@@ -5,6 +5,45 @@ Pods/
 DerivedData/
 *.xcworkspace
 *.xcuserdata
+*.xcuserstate
+*.xccheckout
+*.xcschememanagement.plist
+build/
+*.xcarchive
+
+# XcodeGen (generated)
+*.xcodeproj/project.pbxproj
+*.xcodeproj/xcuserdata/
 
 # macOS
 .DS_Store
+
+# Private Keys / Credentials
+AuthKey_*.p8
+*.p8
+*.pem
+*.key
+serviceAccount*.json
+firebase-*.json
+GoogleService-Info.plist
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+functions/node_modules/
+functions/lib/
+.build/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Misc
+Thumbs.db
+Docker*.exe
