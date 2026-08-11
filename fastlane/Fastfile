@@ -168,7 +168,7 @@ platform :ios do
   desc "Upload symbols to Firebase Crashlytics"
   lane :upload_symbols do
     download_google_service_info_plist(
-      bundle_id: "com.neyesem.neyesem",
+      bundle_id: "com.neyesem.app",
       app_id: ENV["FIREBASE_APP_ID"],
       json_secret: ENV["FIREBASE_SERVICE_ACCOUNT_JSON"]
     )
