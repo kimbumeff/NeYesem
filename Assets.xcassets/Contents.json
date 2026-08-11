@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>AssetsLibraryMajorVersion</Key>
+	<integer>1</Integer>
+	<key>AssetsLibraryMinorVersion</Integer>
+	<integer>0</Integer>
+	<key>Properties</Key>
+	<dict>
+		<key>Xcode</Key>
+		<dict>
+			<key>LastModifiedAwareSortKeys</Key>
+			<false/>
+		</Dict>
+	</Dict>
+</Dict>
+</Plist>
