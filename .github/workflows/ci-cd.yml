@@ -1,0 +1,193 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+env:
+  DEVELOPER_DIR: /Applications/Xcode_16.1.app/Contents/Developer
+  SCHEME: NeYesem
+  PROJECT: NeYesem.xcodeproj
+  IOS_SDK: iphonesimulator
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup SwiftLint
+        uses: norio-nomura/action-swiftlint@3.2.1
+
+      - name: Run SwiftLint
+        run: swiftlint lint --strict
+
+  test:
+    name: Test
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_16.1.app/Contents/Developer
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Cache SPM dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/Library/Caches/org.swift.swiftpm
+            .build
+          key: ${{ runner.os }}-spm-${{ hashFiles('**/Package.resolved') }}
+          restore-keys: |
+            ${{ runner.os }}-spm-
+
+      - name: Resolve dependencies
+        run: xcodebuild -resolvePackageDependencies -project ${{ env.PROJECT }} -scheme ${{ env.SCHEME }}
+
+      - name: Run Tests
+        run: |
+          xcodebuild test \
+            -project ${{ env.PROJECT }} \
+            -scheme ${{ env.SCHEME }} \
+            -destination 'platform=iOS Simulator,name=iPhone 16,OS=latest' \
+            -enableCodeCoverage YES \
+            -resultBundlePath TestResults.xcresult \
+            ONLY_ACTIVE_ARCH=YES
+
+      - name: Upload Test Results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Test Results
+          path: TestResults.xcresult
+
+      - name: Generate Coverage Report
+        run: |
+          xcrun xccov view --report --json TestResults.xcresult > coverage.json
+
+      - name: Upload Coverage
+        uses: codecov/codecov-action@v4
+        with:
+          files: ./coverage.json
+          flags: unittests
+          name: codecov-umbrella
+
+  build:
+    name: Build
+    needs: test
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_16.1.app/Contents/Developer
+
+      - name: Install Fastlane
+        run: |
+          sudo gem install fastlane -NV
+
+      - name: Setup Fastlane
+        run: |
+          cd fastlane
+          bundle install
+
+      - name: Build App
+        run: |
+          xcodebuild \
+            -project ${{ env.PROJECT }} \
+            -scheme ${{ env.SCHEME }} \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath ${{ runner.temp }}/NeYesem.xcarchive \
+            archive \
+            ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Export IPA
+        run: |
+          xcodebuild \
+            -exportArchive \
+            -archivePath ${{ runner.temp }}/NeYesem.xcarchive \
+            -exportPath ${{ runner.temp }}/export \
+            -exportOptionsPlist ExportOptions.plist
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NeYesem.ipa
+          path: ${{ runner.temp }}/export/NeYesem.ipa
+
+  deploy-testflight:
+    name: Deploy to TestFlight
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_16.1.app/Contents/Developer
+
+      - name: Install Fastlane
+        run: sudo gem install fastlane -NV
+
+      - name: Download Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: NeYesem.ipa
+          path: ${{ runner.temp }}/export
+
+      - name: Deploy to TestFlight
+        env:
+          APP_STORE_CONNECT_API_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
+          APP_STORE_CONNECT_API_ISSUER: ${{ secrets.APP_STORE_CONNECT_API_ISSUER }}
+          APP_STORE_CONNECT_API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+        run: |
+          cd fastlane
+          bundle exec fastlane ios beta
+
+  deploy-release:
+    name: Deploy to App Store
+    needs: build
+    if: github.event_name == 'release' || github.event.workflow_dispatch == true
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_16.1.app/Contents/Developer
+
+      - name: Install Fastlane
+        run: sudo gem install fastlane -NV
+
+      - name: Download Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: NeYesem.ipa
+          path: ${{ runner.temp }}/export
+
+      - name: Deploy to App Store
+        env:
+          APP_STORE_CONNECT_API_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
+          APP_STORE_CONNECT_API_ISSUER: ${{ secrets.APP_STORE_CONNECT_API_ISSUER }}
+          APP_STORE_CONNECT_API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+        run: |
+          cd fastlane
+          bundle exec fastlane ios release
+
+  notify:
+    name: Notify on Failure
+    if: failure()
+    runs-on: macos-latest
+    needs: [lint, test, build, deploy-testflight, deploy-release]
+    steps:
+      - name: Send notification
+        run: |
+          echo "Build failed! Check GitHub Actions for details."
+          # Add Slack/Discord/Email notification here
