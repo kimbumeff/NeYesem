@@ -1,0 +1,294 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ============================================================
+    // HELPER FUNCTIONS
+    // ============================================================
+
+    // Check if user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Get current user ID
+    function currentUserId() {
+      return request.auth.uid;
+    }
+
+    // Check if user owns the document (userId matches auth.uid)
+    function isOwner(userId) {
+      return isAuthenticated() && currentUserId() == userId;
+    }
+
+    // Check if user is member of household
+    function isHouseholdMember(householdId) {
+      return isAuthenticated() && exists(/databases/$(database)/documents/households/$(householdId)/members/$(currentUserId()));
+    }
+
+    // Check if user is household owner
+    function isHouseholdOwner(householdId) {
+      return isAuthenticated() &&
+        get(/databases/$(database)/documents/households/$(householdId)).data.ownerId == currentUserId();
+    }
+
+    // Check if user is household admin or owner
+    function isHouseholdAdmin(householdId) {
+      return isAuthenticated() && (
+        isHouseholdOwner(householdId) ||
+        get(/databases/$(database)/documents/households/$(householdId)/members/$(currentUserId())).data.role in ['owner', 'admin']
+      );
+    }
+
+    // Validate required fields exist and are correct type
+    function hasRequiredFields(data, fields) {
+      return fields.all(field -> data[field] != null && data[field] != '');
+    }
+
+    // Validate string length
+    function validLength(str, min, max) {
+      return str != null && str is string && str.size() >= min && str.size() <= max;
+    }
+
+    // Validate number range
+    function validRange(num, min, max) {
+      return num != null && num is number && num >= min && num <= max;
+    }
+
+    // ============================================================
+    // USER PROFILES
+    // ============================================================
+    match /users/{userId} {
+      // Users can read/write their own profile
+      allow read, write: if isOwner(userId);
+
+      // ============================================================
+      // USER SUBCOLLECTIONS - INVENTORY
+      // ============================================================
+      match /inventory/{itemId} {
+        allow read, write: if isOwner(userId);
+
+        // Validate inventory item on create/update
+        allow create, update: if isOwner(userId) && validateInventoryItem(request.resource.data);
+      }
+
+      // ============================================================
+      // USER SUBCOLLECTIONS - RECIPES (Saved/Personal)
+      // ============================================================
+      match /recipes/{recipeId} {
+        allow read, write: if isOwner(userId);
+
+        allow create, update: if isOwner(userId) && validateRecipe(request.resource.data);
+      }
+
+      // ============================================================
+      // USER SUBCOLLECTIONS - SHOPPING LIST
+      // ============================================================
+      match /shoppingList/{itemId} {
+        allow read, write: if isOwner(userId);
+
+        allow create, update: if isOwner(userId) && validateShoppingItem(request.resource.data);
+      }
+
+      // ============================================================
+      // USER SUBCOLLECTIONS - MEAL PLAN
+      // ============================================================
+      match /mealPlan/{planId} {
+        allow read, write: if isOwner(userId);
+
+        allow create, update: if isOwner(userId) && validateMealPlan(request.resource.data);
+      }
+
+      // ============================================================
+      // USER SUBCOLLECTIONS - SCAN HISTORY
+      // ============================================================
+      match /scanHistory/{scanId} {
+        allow read, write: if isOwner(userId);
+
+        // Scan history is append-only (no updates after create)
+        allow create: if isOwner(userId) && validateScanHistory(request.resource.data);
+        allow update: if false; // Immutable after creation
+      }
+
+      // ============================================================
+      // USER SUBCOLLECTIONS - SETTINGS
+      // ============================================================
+      match /settings/{settingId} {
+        allow read, write: if isOwner(userId);
+      }
+    }
+
+    // ============================================================
+    // HOUSEHOLDS (Shared Data)
+    // ============================================================
+    match /households/{householdId} {
+      // Household document: members can read, owner can write
+      allow read: if isHouseholdMember(householdId);
+      allow write: if isHouseholdOwner(householdId) && validateHousehold(request.resource.data);
+      allow create: if isAuthenticated() && validateHousehold(request.resource.data);
+      allow delete: if isHouseholdOwner(householdId);
+
+      // Invite code generation - only owner
+      match /inviteCode {
+        allow read: if isHouseholdMember(householdId);
+        allow write: if isHouseholdOwner(householdId);
+      }
+
+      // ============================================================
+      // HOUSEHOLD MEMBERS
+      // ============================================================
+      match /members/{userId} {
+        // Members can read all members
+        allow read: if isHouseholdMember(householdId);
+
+        // Owner/admin can add/remove/update members
+        allow create: if isHouseholdAdmin(householdId) && validateMember(request.resource.data);
+        allow update: if isHouseholdAdmin(householdId) && validateMember(request.resource.data);
+        allow delete: if isHouseholdOwner(householdId) || (isHouseholdAdmin(householdId) && userId != currentUserId());
+
+        // Users can remove themselves (leave household)
+        allow delete: if isAuthenticated() && userId == currentUserId();
+      }
+
+      // ============================================================
+      // HOUSEHOLD SHARED INVENTORY
+      // ============================================================
+      match /inventory/{itemId} {
+        allow read: if isHouseholdMember(householdId);
+        allow write: if isHouseholdMember(householdId) && validateInventoryItem(request.resource.data);
+      }
+
+      // ============================================================
+      // HOUSEHOLD SHARED SHOPPING LIST
+      // ============================================================
+      match /shoppingList/{itemId} {
+        allow read: if isHouseholdMember(householdId);
+        allow write: if isHouseholdMember(householdId) && validateShoppingItem(request.resource.data);
+      }
+
+      // ============================================================
+      // HOUSEHOLD SHARED MEAL PLANS
+      // ============================================================
+      match /mealPlans/{planId} {
+        allow read: if isHouseholdMember(householdId);
+        allow write: if isHouseholdMember(householdId) && validateMealPlan(request.resource.data);
+      }
+    }
+
+    // ============================================================
+    // PUBLIC RECIPES (Community/App-curated)
+    // ============================================================
+    match /publicRecipes/{recipeId} {
+      // All authenticated users can read
+      allow read: if isAuthenticated();
+
+      // Only admin/backend can write (via Admin SDK, bypasses rules)
+      allow write: if false;
+
+      // Or if you want to allow users to submit recipes for review:
+      // allow create: if isAuthenticated() && validateRecipe(request.resource.data);
+    }
+  }
+
+  // ============================================================
+  // VALIDATION FUNCTIONS
+  // ============================================================
+
+  function validateInventoryItem(data) {
+    return hasRequiredFields(data, ['displayName', 'normalizedName', 'source', 'ownerId', 'ownerType', 'createdBy', 'createdAt', 'updatedAt']) &&
+      validLength(data.displayName, 1, 100) &&
+      validLength(data.normalizedName, 1, 100) &&
+      data.source in [0, 1, 2, 3] && // manual, photoScan, barcode, voice
+      data.ownerType in ['user', 'household'] &&
+      validLength(data.createdBy, 1, 50) &&
+      // Optional fields validation
+      (data.quantity == null || data.quantity is number) &&
+      (data.unit == null || (data.unit is string && data.unit.size() <= 20)) &&
+      (data.category == null || (data.category is string && data.category.size() <= 30)) &&
+      (data.brand == null || (data.brand is string && data.brand.size() <= 50)) &&
+      (data.expiryDate == null || data.expiryDate is timestamp) &&
+      (data.storageLocation == null || data.storageLocation in ['pantry', 'fridge', 'freezer']) &&
+      (data.confidence == null || (data.confidence is number && data.confidence >= 0 && data.confidence <= 1));
+  }
+
+  function validateRecipe(data) {
+    return hasRequiredFields(data, ['title', 'summary', 'ingredients', 'steps', 'cookingTimeMinutes', 'servings', 'difficulty', 'category']) &&
+      validLength(data.title, 1, 100) &&
+      validLength(data.summary, 1, 500) &&
+      data.ingredients is list &&
+      data.ingredients.size() > 0 &&
+      data.steps is list &&
+      data.steps.size() > 0 &&
+      validRange(data.cookingTimeMinutes, 1, 1440) && // 1 min to 24 hours
+      validRange(data.servings, 1, 50) &&
+      data.difficulty in ['kolay', 'orta', 'zor'] &&
+      data.category in ['kahvalti', 'corba', 'zeytinyagli', 'anaYemek', 'yanYemek', 'salata', 'atisirmalik', 'tatli', 'icecek'] &&
+      (data.imageName == null || (data.imageName is string && data.imageName.size() <= 100)) &&
+      (data.nutrition == null || validateNutrition(data.nutrition)) &&
+      (data.dietTags == null || (data.dietTags is list && validateDietTags(data.dietTags))) &&
+      (data.feasibilityScore == null || (data.feasibilityScore is number && data.feasibilityScore >= 0 && data.feasibilityScore <= 10)) &&
+      (data.expiryAlert == null || data.expiryAlert is bool) &&
+      (data.allergens == null || (data.allergens is list && validateAllergens(data.allergens)));
+  }
+
+  function validateShoppingItem(data) {
+    return hasRequiredFields(data, ['displayName', 'quantity', 'unit', 'isPurchased', 'priority', 'createdBy', 'createdAt']) &&
+      validLength(data.displayName, 1, 100) &&
+      data.quantity is number && data.quantity > 0 &&
+      validLength(data.unit, 1, 20) &&
+      data.isPurchased is bool &&
+      data.priority in ['low', 'medium', 'high'] &&
+      validLength(data.createdBy, 1, 50) &&
+      (data.category == null || (data.category is string && data.category.size() <= 30));
+  }
+
+  function validateMealPlan(data) {
+    return hasRequiredFields(data, ['date', 'mealType', 'recipeId', 'userId', 'createdAt', 'updatedAt']) &&
+      data.date is timestamp &&
+      data.mealType in ['kahvalti', 'ogle', 'aksam', 'aratiski'] &&
+      validLength(data.recipeId, 1, 100) &&
+      validLength(data.userId, 1, 100);
+  }
+
+  function validateScanHistory(data) {
+    return hasRequiredFields(data, ['barcode', 'source', 'result', 'timestamp', 'userId']) &&
+      (data.barcode == null || (data.barcode is string && data.barcode.size() <= 50)) &&
+      data.source in [0, 1, 2] && // barcode, vision, manual
+      data.result in ['success', 'not_found', 'error'] &&
+      data.timestamp is timestamp &&
+      validLength(data.userId, 1, 100);
+  }
+
+  function validateHousehold(data) {
+    return hasRequiredFields(data, ['name', 'ownerId', 'inviteCode', 'createdAt', 'updatedAt']) &&
+      validLength(data.name, 1, 50) &&
+      validLength(data.ownerId, 1, 100) &&
+      validLength(data.inviteCode, 6, 6) && // 6-char alphanumeric
+      data.inviteCode.matches('^[A-Z0-9]{6}$');
+  }
+
+  function validateMember(data) {
+    return hasRequiredFields(data, ['userId', 'role', 'joinedAt']) &&
+      validLength(data.userId, 1, 100) &&
+      data.role in ['owner', 'admin', 'member'] &&
+      data.joinedAt is timestamp;
+  }
+
+  function validateNutrition(nutrition) {
+    return nutrition.calories is int && nutrition.calories >= 0 &&
+      nutrition.protein is number && nutrition.protein >= 0 &&
+      nutrition.carbs is number && nutrition.carbs >= 0 &&
+      nutrition.fat is number && nutrition.fat >= 0 &&
+      (nutrition.fiber == null || (nutrition.fiber is number && nutrition.fiber >= 0)) &&
+      (nutrition.sugar == null || (nutrition.sugar is number && nutrition.sugar >= 0));
+  }
+
+  function validateDietTags(tags) {
+    let validTags = ['vegetarian', 'vegan', 'glutenFree', 'lactoseFree', 'nutFree', 'dairyFree', 'lowCarb', 'lowFat', 'highProtein', 'kosher', 'halal'];
+    return tags.all(tag -> tag in validTags);
+  }
+
+  function validateAllergens(allergens) {
+    let validAllergens = ['gluten', 'dairy', 'eggs', 'nuts', 'peanuts', 'soy', 'fish', 'shellfish', 'sesame', 'sulfites'];
+    return allergens.all(allergen -> allergen in validAllergens);
+  }
+}

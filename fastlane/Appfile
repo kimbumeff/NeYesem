@@ -1,0 +1,12 @@
+app_identifier "com.neyesem.neyesem"
+apple_id "your-apple-id@example.com"
+itc_team_id "YOUR_TEAM_ID"
+team_id "YOUR_TEAM_ID"
+
+for_lane :beta do
+  app_identifier "com.neyesem.neyesem"
+end
+
+for_lane :release do
+  app_identifier "com.neyesem.neyesem"
+end
