@@ -80,7 +80,7 @@ enum Category: String, CaseIterable, Codable {
     case icecek = "İçecek"
 }
 
-struct NutritionInfo: Codable {
+struct NutritionInfo: Equatable, Codable {
     let calories: Int // kcal per serving
     let protein: Double // grams per serving
     let carbs: Double // grams per serving
@@ -112,4 +112,49 @@ enum DietTag: String, CaseIterable, Codable {
     case highProtein = "Yüksek Protein"
     case kosher = "Kosher"
     case halal = "Halal"
+}
+
+extension Difficulty {
+    static func fromAIValue(_ value: String) -> Difficulty {
+        switch value.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() {
+        case "easy", "kolay": return .easy
+        case "hard", "zor": return .hard
+        default: return .medium
+        }
+    }
+}
+
+extension Category {
+    static func fromAIValue(_ value: String) -> Category {
+        switch value.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() {
+        case "kahvalti", "kahvaltı", "breakfast": return .kahvalti
+        case "corba", "çorba", "soup": return .corba
+        case "zeytinyagli", "zeytinyağlı": return .zeytinyagli
+        case "yan yemek", "yanyemek", "side": return .yanYemek
+        case "salata", "salad": return .salata
+        case "atisirmalik", "atıştırmalık", "snack": return .atisirmalik
+        case "tatli", "tatlı", "dessert": return .tatli
+        case "icecek", "içecek", "drink": return .icecek
+        default: return .anaYemek
+        }
+    }
+}
+
+extension DietTag {
+    static func fromAIValue(_ value: String) -> DietTag? {
+        switch value.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() {
+        case "vegetarian", "vejetaryen": return .vegetarian
+        case "vegan": return .vegan
+        case "glutenfree", "gluten-free", "glütensiz", "glutensiz": return .glutenFree
+        case "lactosefree", "lactose-free", "laktozsuz": return .lactoseFree
+        case "nutfree", "nut-free": return .nutFree
+        case "dairyfree", "dairy-free", "sütsüz", "laktozsuz": return .dairyFree
+        case "lowcarb", "low-carb": return .lowCarb
+        case "lowfat", "low-fat": return .lowFat
+        case "highprotein", "high-protein": return .highProtein
+        case "kosher": return .kosher
+        case "halal", "helal": return .halal
+        default: return nil
+        }
+    }
 }

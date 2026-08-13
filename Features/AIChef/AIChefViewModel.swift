@@ -48,12 +48,9 @@ final class AIChefViewModel: ObservableObject {
         errorMessage = nil
 
         // Build context from inventory and preferences
-        let context = buildContext()
-        let fullPrompt = buildPrompt(query: query, context: context)
-
         Task {
             do {
-                let recipe = try await callAIChefFunction(prompt: fullPrompt)
+                let recipe = try await callAIChefFunction(query: query)
                 await MainActor.run {
                     self.generatedRecipe = recipe
                     self.isGenerating = false
@@ -122,59 +119,17 @@ final class AIChefViewModel: ObservableObject {
         return contextParts.joined(separator: "\n")
     }
 
-    private func buildPrompt(query: String, context: String) -> String {
-        var prompt = """
-        Sen profesyonel bir aşçısın. Kullanıcının malzemelerine ve tercihlerine göre pratik, lezzetli ve dengeli tarifler öneriyorsun.
-
-        Kullanıcı isteği: \(query)
-        """
-
-        if !context.isEmpty {
-            prompt += "\n\nKullanıcı bağlamı:\n\(context)"
-        }
-
-        prompt += """
-
-        Lütfen şu formatta JSON yanıtı ver:
-        {
-            "title": "Tarif adı",
-            "summary": "Kısa açıklama",
-            "cookTimeMinutes": 30,
-            "servings": 4,
-            "difficulty": "easy|medium|hard",
-            "category": "main|soup|salad|dessert|breakfast|snack|side|drink",
-            "dietTags": ["vegetarian", "gluten-free", ...],
-            "ingredients": [
-                {"name": "Malzeme adı", "quantity": 200, "unit": "g", "normalizedName": "malzeme_adı"},
-                ...
-            ],
-            "steps": ["Adım 1", "Adım 2", ...],
-            "allergens": ["gluten", "dairy", ...],
-            "nutrition": {
-                "energyKcal": 350,
-                "proteins": 20,
-                "carbohydrates": 40,
-                "fat": 15,
-                "fiber": 5,
-                "sugar": 8,
-                "salt": 1.2
-            },
-            "expiryAlert": false
-        }
-
-        Kural:
-        - Sadece geçerli JSON döndür
-        - Miktarlar gerçekçi olmalı
-        - Adımlar net ve sıralı olmalı
-        - Türkçe yanıt ver
-        """
-
-        return prompt
-    }
-
-    private func callAIChefFunction(prompt: String) async throws -> Recipe {
+    private func callAIChefFunction(query: String) async throws -> Recipe {
         let callable = functions.httpsCallable("generateRecipe")
-        let result = try await callable.call(["prompt": prompt])
+        let inventoryPayload = inventoryViewModel?.items.prefix(30).map { item in
+            item.toAIChefPayload()
+        } ?? []
+
+        let result = try await callable.call([
+            "query": query,
+            "inventory": inventoryPayload,
+            "preferences": preferences.toAIChefPayload()
+        ])
 
         guard let data = result.data as? [String: Any] else {
             throw NSError(domain: "AIChefViewModel", code: -1, userInfo: [NSLocalizedDescriptionKey: "Invalid function response"])
@@ -195,8 +150,8 @@ final class AIChefViewModel: ObservableObject {
             throw NSError(domain: "AIChefViewModel", code: -2, userInfo: [NSLocalizedDescriptionKey: "Missing required fields in recipe response"])
         }
 
-        let difficulty = Difficulty(rawValue: difficultyRaw.lowercased()) ?? .medium
-        let category = Category(rawValue: categoryRaw.lowercased()) ?? .main
+        let difficulty = Difficulty.fromAIValue(difficultyRaw)
+        let category = Category.fromAIValue(categoryRaw)
 
         let ingredients = ingredientsData.compactMap { dict -> RecipeIngredient? in
             guard let name = dict["name"] as? String else { return nil }
@@ -212,20 +167,19 @@ final class AIChefViewModel: ObservableObject {
         }
 
         let dietTagsData = data["dietTags"] as? [String] ?? []
-        let dietTags = dietTagsData.compactMap { DietTag(rawValue: $0.lowercased()) }
+        let dietTags = dietTagsData.compactMap { DietTag.fromAIValue($0) }
 
         let allergens = data["allergens"] as? [String] ?? []
 
         let nutritionInfo: NutritionInfo? = {
             guard let nutritionData = data["nutrition"] as? [String: Any] else { return nil }
             return NutritionInfo(
-                energyKcal: nutritionData["energyKcal"] as? Double,
-                proteins: nutritionData["proteins"] as? Double,
-                carbohydrates: nutritionData["carbohydrates"] as? Double,
-                fat: nutritionData["fat"] as? Double,
-                fiber: nutritionData["fiber"] as? Double,
-                sugar: nutritionData["sugar"] as? Double,
-                salt: nutritionData["salt"] as? Double
+                calories: nutritionData["calories"] as? Int ?? Int(nutritionData["energyKcal"] as? Double ?? 0),
+                protein: nutritionData["protein"] as? Double ?? nutritionData["proteins"] as? Double ?? 0,
+                carbs: nutritionData["carbs"] as? Double ?? nutritionData["carbohydrates"] as? Double ?? 0,
+                fat: nutritionData["fat"] as? Double ?? 0,
+                fiber: nutritionData["fiber"] as? Double ?? 0,
+                sugar: nutritionData["sugar"] as? Double ?? 0
             )
         }()
 
@@ -250,6 +204,38 @@ final class AIChefViewModel: ObservableObject {
             expiryAlert: expiryAlert,
             allergens: allergens
         )
+    }
+}
+
+private extension InventoryItem {
+    func toAIChefPayload() -> [String: Any] {
+        [
+            "id": id.uuidString,
+            "displayName": displayName,
+            "normalizedName": normalizedName,
+            "quantity": quantity as Any,
+            "unit": unit as Any,
+            "category": category as Any,
+            "brand": brand as Any,
+            "source": source.rawValue,
+            "ownerType": ownerType.rawValue,
+            "createdBy": createdBy,
+            "createdAt": ISO8601DateFormatter().string(from: createdAt),
+            "updatedAt": ISO8601DateFormatter().string(from: updatedAt)
+        ]
+    }
+}
+
+private extension UserPreferences {
+    func toAIChefPayload() -> [String: Any] {
+        [
+            "dietaryPreferences": dietaryPreferences.map { $0.rawValue },
+            "dislikedIngredients": dislikedIngredients,
+            "allergies": allergies,
+            "preferredCookingTime": maxCookTime,
+            "defaultServings": householdSize,
+            "preferredCuisines": preferredCuisines
+        ]
     }
 }
 

@@ -82,11 +82,6 @@ final class InventoryViewModel: ObservableObject {
         }
     }
 
-    private func handleTransaction {
-        // Transaction code
-        ...
-    }
-
     func enablePersistence() {
         let settings = FirestoreSettings()
         settings.isPersistenceEnabled = true
@@ -175,10 +170,11 @@ final class InventoryViewModel: ObservableObject {
         }
         itemToUpdate.updatedAt = Date()
 
-        inventoryService.updateItem(itemToUpdate) { [weak self] error in
-            if let error = error {
+        inventoryService.updateItem(itemToUpdate) { [weak self] result in
+            switch result {
+            case .failure(let error):
                 print("Error updating item: \(error)")
-            } else {
+            case .success:
                 print("Item updated successfully")
                 // Update local item - items are value types, so we need to replace
                 if let index = self?.items.firstIndex(where: { $0.id == itemToUpdate.id }) {
@@ -200,10 +196,11 @@ final class InventoryViewModel: ObservableObject {
             }
 
             // Delete from Firestore
-            inventoryService.deleteItem(id: documentID) { error in
-                if let error = error {
+            inventoryService.deleteItem(id: documentID) { result in
+                switch result {
+                case .failure(let error):
                     print("Error removing item: \(error)")
-                } else {
+                case .success:
                     print("Item successfully removed!")
                 }
             }
@@ -265,7 +262,9 @@ final class InventoryViewModel: ObservableObject {
         self.recognitionRequest = SFSpeechAudioBufferRecognitionRequest()
 
         guard let recognitionRequest = self.recognitionRequest else {
-            fatalError("Unable to create a SFSpeechAudioBufferRecognitionRequest object")
+            print("Unable to create a SFSpeechAudioBufferRecognitionRequest object")
+            completion(nil)
+            return
         }
 
         // Configure request so that results are returned before audio recording is finished
@@ -297,7 +296,9 @@ final class InventoryViewModel: ObservableObject {
                 }
             }
         } else {
-            fatalError("Unable to create a recognition task")
+            print("Unable to create a recognition task")
+            completion(nil)
+            return
         }
         self.recognitionTask = recognitionTask
 

@@ -142,7 +142,7 @@ final class ScanService: ScanServiceProtocol {
                             }
                         }
 
-                        dispatchGroup.notify(queue: .DispatchQueue.main) {
+                        dispatchGroup.notify(queue: DispatchQueue.main) {
                             completion(.success(documentIDs))
                         }
                     }
