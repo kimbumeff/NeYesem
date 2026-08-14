@@ -74,8 +74,22 @@ jobs:
         run: |
           xcrun simctl list devices available
 
+      - name: Debug - Show project structure
+        run: |
+          echo "=== PROJECT STRUCTURE ==="
+          ls -la
+          echo "=== XCODEPROJ CONTENTS ==="
+          xcodebuild -list -project NeYesem.xcodeproj
+
+      - name: Debug - CocoaPods status
+        run: |
+          echo "=== COCOAPODS STATUS ==="
+          pod --version
+          ls -la Pods 2>/dev/null || echo "Pods directory not found"
+
       - name: Run Tests
         run: |
+          echo "=== STARTING XCODEBUILD TEST ==="
           # Use generic iOS simulator destination (auto-selects available runtime)
           xcodebuild test \
             -project ${{ env.PROJECT }} \
@@ -83,7 +97,8 @@ jobs:
             -destination 'platform=iOS Simulator,OS=latest' \
             -enableCodeCoverage YES \
             -resultBundlePath TestResults.xcresult \
-            ONLY_ACTIVE_ARCH=YES
+            ONLY_ACTIVE_ARCH=YES \
+          || (echo "=== XCODEBUILD TEST FAILED ===" && find . -maxdepth 3 -name "*.xcresult" -print && exit 1)
 
       - name: Upload Test Results
         if: always()
