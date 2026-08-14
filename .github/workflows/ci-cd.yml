@@ -10,7 +10,6 @@ on:
     types: [published]
 
 env:
-  DEVELOPER_DIR: /Applications/Xcode_16.1.app/Contents/Developer
   SCHEME: NeYesem
   PROJECT: NeYesem.xcodeproj
   IOS_SDK: iphonesimulator
@@ -22,8 +21,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup SwiftLint
-        uses: norio-nomura/action-swiftlint@3.2.1
+      - name: Install SwiftLint via Homebrew
+        run: brew install swiftlint
 
       - name: Run SwiftLint
         run: swiftlint lint --strict
@@ -34,11 +33,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Select Xcode
-        run: sudo xcode-select -s /Applications/Xcode_16.1.app/Contents/Developer
-
       - name: Show Xcode version
-        run: xcodebuild -version
+        run: |
+          xcodebuild -version
+          echo "Available Xcode versions:"
+          ls /Applications | grep Xcode
+
+      - name: Select Xcode (use default on runner)
+        run: |
+          # Use the default Xcode on macos-latest (typically Xcode 15.x on macOS 14)
+          # Do NOT hardcode Xcode_16.1 path - it doesn't exist on GitHub runners
+          sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+          xcodebuild -version
 
       - name: Cache SPM dependencies
         uses: actions/cache@v4
@@ -49,6 +55,17 @@ jobs:
           key: ${{ runner.os }}-spm-${{ hashFiles('**/Package.resolved') }}
           restore-keys: |
             ${{ runner.os }}-spm-
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project with XcodeGen
+        run: xcodegen generate
+
+      - name: Install CocoaPods
+        run: |
+          brew install cocoapods
+          pod install --repo-update
 
       - name: Resolve dependencies
         run: xcodebuild -resolvePackageDependencies -project ${{ env.PROJECT }} -scheme ${{ env.SCHEME }}
@@ -88,8 +105,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Select Xcode
-        run: sudo xcode-select -s /Applications/Xcode_16.1.app/Contents/Developer
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Select Xcode (use default on runner)
+        run: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project with XcodeGen
+        run: xcodegen generate
+
+      - name: Install CocoaPods
+        run: |
+          brew install cocoapods
+          pod install --repo-update
 
       - name: Install Fastlane
         run: |
@@ -100,7 +131,7 @@ jobs:
           cd fastlane
           bundle install
 
-      - name: Build App
+      - name: Build App (Archive)
         run: |
           xcodebuild \
             -project ${{ env.PROJECT }} \
@@ -112,7 +143,7 @@ jobs:
             ONLY_ACTIVE_ARCH=NO \
             CODE_SIGNING_ALLOWED=NO
 
-      - name: Export IPA
+      - name: Export IPA (unsigned for artifact)
         run: |
           xcodebuild \
             -exportArchive \
@@ -134,11 +165,30 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Select Xcode
-        run: sudo xcode-select -s /Applications/Xcode_16.1.app/Contents/Developer
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Select Xcode (use default on runner)
+        run: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project with XcodeGen
+        run: xcodegen generate
+
+      - name: Install CocoaPods
+        run: |
+          brew install cocoapods
+          pod install --repo-update
 
       - name: Install Fastlane
         run: sudo gem install fastlane -NV
+
+      - name: Setup Fastlane
+        run: |
+          cd fastlane
+          bundle install
 
       - name: Download Artifact
         uses: actions/download-artifact@v4
@@ -163,11 +213,30 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Select Xcode
-        run: sudo xcode-select -s /Applications/Xcode_16.1.app/Contents/Developer
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Select Xcode (use default on runner)
+        run: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project with XcodeGen
+        run: xcodegen generate
+
+      - name: Install CocoaPods
+        run: |
+          brew install cocoapods
+          pod install --repo-update
 
       - name: Install Fastlane
         run: sudo gem install fastlane -NV
+
+      - name: Setup Fastlane
+        run: |
+          cd fastlane
+          bundle install
 
       - name: Download Artifact
         uses: actions/download-artifact@v4
