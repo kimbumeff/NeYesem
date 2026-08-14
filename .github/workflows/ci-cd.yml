@@ -59,9 +59,9 @@ jobs:
       - name: Install XcodeGen 2.46.0 (pre-built binary for macOS 26)
         run: |
           curl -L -o xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.46.0/xcodegen.zip
-          unzip -o xcodegen.zip -d /usr/local/bin
-          /usr/local/bin/xcodegen/install.sh
-          export PATH="/usr/local/bin/xcodegen/bin:$PATH"
+          unzip -o xcodegen.zip -d /tmp/xcodegen
+          /tmp/xcodegen/install.sh
+          export PATH="/usr/local/bin:$PATH"
           xcodegen --version
 
       - name: Debug - Show project.json content before xcodegen
@@ -148,9 +148,9 @@ jobs:
       - name: Install XcodeGen 2.46.0 (pre-built binary for macOS 26)
         run: |
           curl -L -o xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.46.0/xcodegen.zip
-          unzip -o xcodegen.zip -d /usr/local/bin
-          /usr/local/bin/xcodegen/install.sh
-          export PATH="/usr/local/bin/xcodegen/bin:$PATH"
+          unzip -o xcodegen.zip -d /tmp/xcodegen
+          /tmp/xcodegen/install.sh
+          export PATH="/usr/local/bin:$PATH"
           xcodegen --version
 
       - name: Generate Xcode project with XcodeGen
@@ -213,9 +213,9 @@ jobs:
       - name: Install XcodeGen 2.46.0 (pre-built binary for macOS 26)
         run: |
           curl -L -o xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.46.0/xcodegen.zip
-          unzip -o xcodegen.zip -d /usr/local/bin
-          /usr/local/bin/xcodegen/install.sh
-          export PATH="/usr/local/bin/xcodegen/bin:$PATH"
+          unzip -o xcodegen.zip -d /tmp/xcodegen
+          /tmp/xcodegen/install.sh
+          export PATH="/usr/local/bin:$PATH"
           xcodegen --version
 
       - name: Generate Xcode project with XcodeGen
@@ -266,9 +266,9 @@ jobs:
       - name: Install XcodeGen 2.46.0 (pre-built binary for macOS 26)
         run: |
           curl -L -o xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.46.0/xcodegen.zip
-          unzip -o xcodegen.zip -d /usr/local/bin
-          /usr/local/bin/xcodegen/install.sh
-          export PATH="/usr/local/bin/xcodegen/bin:$PATH"
+          unzip -o xcodegen.zip -d /tmp/xcodegen
+          /tmp/xcodegen/install.sh
+          export PATH="/usr/local/bin:$PATH"
           xcodegen --version
 
       - name: Generate Xcode project with XcodeGen
