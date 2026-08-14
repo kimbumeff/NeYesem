@@ -75,15 +75,6 @@ targets:
         Release:
           OTHER_SWIFT_FLAGS: "$(inherited)"
     dependencies: []
-    cocoapods:
-      - Firebase/Core
-      - Firebase/Analytics
-      - Firebase/Crashlytics
-      - Firebase/Storage
-      - Firebase/Functions
-      - Firebase/Firestore
-      - Firebase/Auth
-      - FirebaseMessaging
 
   NeYesemTests:
     type: bundle.unit-test
@@ -102,18 +93,9 @@ targets:
         CODE_SIGN_STYLE: Automatic
         TEST_TARGET_NAME: NeYesem
         BUNDLE_LOADER: "$(BUILT_PRODUCTS_DIR)/NeYesem.app/NeYesem"
-        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks @loader_path/Frameworks"
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks @loader_path/FrameWorks"
     dependencies:
       - target: NeYesem
-    cocoapods:
-      - Firebase/Core
-      - Firebase/Analytics
-      - Firebase/Crashlytics
-      - Firebase/Storage
-      - Firebase/Functions
-      - Firebase/Firestore
-      - Firebase/Auth
-      - FirebaseMessaging
 
   NeYesemUITests:
     type: bundle.ui-testing
