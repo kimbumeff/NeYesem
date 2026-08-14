@@ -18,7 +18,7 @@ settings:
   base:
     SWIFT_VERSION: 5.9
     IPHONEOS_DEPLOYMENT_TARGET: "14.0"
-    DEVELOPMENT_TEAM: ""  # Fill in with your Team ID
+    DEVELOPMENT_TEAM: ""
     CODE_SIGN_STYLE: Automatic
     ENABLE_BITCODE: false
     ENABLE_TESTABILITY: true
@@ -91,11 +91,11 @@ targets:
       - path: NeYesem/tr.lproj
     settings:
       base:
-        INFOPLIST_FILE: ""  # Using @main entry point, no Info.plist
+        INFOPLIST_FILE: ""
         PRODUCT_BUNDLE_IDENTIFIER: com.neyesem.app
         SWIFT_VERSION: 5.9
         IPHONEOS_DEPLOYMENT_TARGET: "14.0"
-        DEVELOPMENT_TEAM: ""  # Fill in with your Team ID
+        DEVELOPMENT_TEAM: ""
         CODE_SIGN_STYLE: Automatic
         LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks"
         OTHER_LDFLAGS: "$(inherited) -ObjC"
@@ -106,13 +106,13 @@ targets:
         Release:
           OTHER_SWIFT_FLAGS: "$(inherited)"
     dependencies:
-      - cocoaPods: Firebase/Analytics
-      - cocoaPods: Firebase/Crashlytics
-      - cocoaPods: Firebase/Storage
-      - cocoaPods: Firebase/Functions
-      - cocoaPods: Firebase/Firestore
-      - cocoaPods: Firebase/Auth
-      - cocoaPods: FirebaseMessaging
+      - pod: Firebase/Analytics
+      - pod: Firebase/Crashlytics
+      - pod: Firebase/Storage
+      - pod: Firebase/Functions
+      - pod: Firebase/Firestore
+      - pod: Firebase/Auth
+      - pod: FirebaseMessaging
     scheme:
       name: NeYesem
       testTargets: [NeYesemTests, NeYesemUITests]
@@ -150,13 +150,13 @@ targets:
         LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks @loader_path/Frameworks"
     dependencies:
       - target: NeYesem
-      - cocoaPods: Firebase/Analytics
-      - cocoaPods: Firebase/Crashlytics
-      - cocoaPods: Firebase/Storage
-      - cocoaPods: Firebase/Functions
-      - cocoaPods: Firebase/Firestore
-      - cocoaPods: Firebase/Auth
-      - cocoaPods: FirebaseMessaging
+      - pod: Firebase/Analytics
+      - pod: Firebase/Crashlytics
+      - pod: Firebase/Storage
+      - pod: Firebase/Functions
+      - pod: Firebase/Firestore
+      - pod: Firebase/Auth
+      - pod: FirebaseMessaging
     scheme:
       testTargets: [NeYesemTests]
 

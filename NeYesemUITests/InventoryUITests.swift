@@ -59,7 +59,7 @@ final class InventoryUITests: XCTestCase {
         if !nameField.exists {
             // Try by placeholder
             let fields = app.textFields.matching(NSPredicate(format: "placeholderValue CONTAINS 'Ürün adı' OR placeholderValue CONTAINS 'Product name'"))
-            if fields.count > 0 {
+            if !fields.isEmpty {
                 fields.element.tap()
                 fields.element.typeText("Test Elma")
             }
@@ -126,7 +126,7 @@ final class InventoryUITests: XCTestCase {
         if !searchField.exists {
             // Try by placeholder or identifier
             let textFields = app.textFields.matching(NSPredicate(format: "placeholderValue CONTAINS 'ara' OR placeholderValue CONTAINS 'search'"))
-            if textFields.count > 0 {
+            if !textFields.isEmpty {
                 textFields.element.tap()
                 textFields.element.typeText("Elma")
             }
@@ -174,7 +174,7 @@ final class InventoryUITests: XCTestCase {
         let list = app.collectionViews["list_inventory_items"]
         if list.exists {
             let cells = list.cells
-            if cells.count > 0 {
+            if !cells.isEmpty {
                 // Swipe to delete
                 let cell = cells.element(boundBy: 0)
                 cell.swipeLeft()

@@ -126,7 +126,7 @@ final class ShoppingUITests: XCTestCase {
         let list = app.collectionViews.firstMatch
         if list.exists {
             let cells = list.cells
-            if cells.count > 0 {
+            if !cells.isEmpty {
                 let cell = cells.element(boundBy: 0)
                 // Tap the checkbox/button in the cell
                 cell.tap()
