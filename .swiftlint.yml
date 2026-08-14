@@ -1,0 +1,112 @@
+# SwiftLint Configuration for NeYesem
+# Balanced: catches real bugs while allowing pragmatic style choices
+
+disabled_rules:
+  - trailing_newline
+  - line_length
+  - file_length
+  - type_body_length
+  - function_body_length
+  - identifier_name
+  - cyclomatic_complexity
+  - todo
+  - redundant_discardable_let
+  - redundant_string_enum_value
+  - empty_enum_arguments
+  - multiple_closures_with_trailing_closure
+  - unused_closure_parameter
+  - non_optional_string_data_conversion
+  - force_try
+  - implicit_optional_initialization
+  - duplicate_conditions
+  - vertical_parameter_alignment
+  - colon
+  - nesting
+  - unused_optional_binding
+  - trailing_comma
+
+opt_in_rules:
+  - explicit_init
+  - empty_count
+  - missing_docs
+
+included:
+  - NeYesem
+  - NeYesemTests
+  - NeYesemUITests
+
+excluded:
+  - Pods
+  - .build
+  - fastlane
+  - functions
+  - NodeModules
+  - Carthage
+
+analyzer_rules:
+  - explicit_self
+
+# Line length warning at 120, error at 200 (relaxed from 120/200 strict)
+line_length:
+  warning: 150
+  error: 250
+
+# File length warning at 500, error at 1000
+file_length:
+  warning: 600
+  error: 1200
+
+# Type body warning at 350, error at 500
+type_body_length:
+  warning: 400
+  error: 600
+
+# Function body warning at 60, error at 100
+function_body_length:
+  warning: 80
+  error: 120
+
+# Identifier name minimum 2 chars (allows 'vm', 'db', 'id', 'h', 'm', 's', 'i', 'x', 'y')
+identifier_name:
+  min_length: 2
+  max_length: 50
+  excluded:
+    - "vm"
+    - "db"
+    - "id"
+    - "h"
+    - "m"
+    - "s"
+    - "i"
+    - "x"
+    - "y"
+    - "vc"
+    - "url"
+    - "json"
+    - "uuid"
+    - "fcm"
+    - "api"
+    - "ui"
+    - "spm"
+    - "ci"
+    - "cd"
+
+# Cyclomatic complexity warning at 15, error at 25
+cyclomatic_complexity:
+  warning: 15
+  error: 25
+
+# Allow trailing comma in multi-line collections
+trailing_comma: warning
+
+# Force try - warning only
+force_try: warning
+
+# TODO comments - warning only (don't fail build for TODOs)
+todo:
+  keywords:
+    - TODO
+    - FIXME
+    - DOING
+    - HACK
+    - REFACTOR

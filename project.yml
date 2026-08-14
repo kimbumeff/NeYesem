@@ -106,7 +106,6 @@ targets:
         Release:
           OTHER_SWIFT_FLAGS: "$(inherited)"
     dependencies:
-      - cocoaPods: Firebase/Core
       - cocoaPods: Firebase/Analytics
       - cocoaPods: Firebase/Crashlytics
       - cocoaPods: Firebase/Storage
@@ -151,7 +150,6 @@ targets:
         LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks @loader_path/Frameworks"
     dependencies:
       - target: NeYesem
-      - cocoaPods: Firebase/Core
       - cocoaPods: Firebase/Analytics
       - cocoaPods: Firebase/Crashlytics
       - cocoaPods: Firebase/Storage
