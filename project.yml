@@ -106,13 +106,13 @@ targets:
         Release:
           OTHER_SWIFT_FLAGS: "$(inherited)"
     dependencies:
-      - "Firebase/Analytics"
-      - "Firebase/Crashlytics"
-      - "Firebase/Storage"
-      - "Firebase/Functions"
-      - "Firebase/Firestore"
-      - "Firebase/Auth"
-      - "FirebaseMessaging"
+      - cocoaPods: Firebase/Analytics
+      - cocoaPods: Firebase/Crashlytics
+      - cocoaPods: Firebase/Storage
+      - cocoaPods: Firebase/Functions
+      - cocoaPods: Firebase/Firestore
+      - cocoaPods: Firebase/Auth
+      - cocoaPods: FirebaseMessaging
     scheme:
       name: NeYesem
       testTargets: [NeYesemTests, NeYesemUITests]
@@ -150,13 +150,13 @@ targets:
         LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks @loader_path/Frameworks"
     dependencies:
       - target: NeYesem
-      - "Firebase/Analytics"
-      - "Firebase/Crashlytics"
-      - "Firebase/Storage"
-      - "Firebase/Functions"
-      - "Firebase/Firestore"
-      - "Firebase/Auth"
-      - "FirebaseMessaging"
+      - cocoaPods: Firebase/Analytics
+      - cocoaPods: Firebase/Crashlytics
+      - cocoaPods: Firebase/Storage
+      - cocoaPods: Firebase/Functions
+      - cocoaPods: Firebase/Firestore
+      - cocoaPods: Firebase/Auth
+      - cocoaPods: FirebaseMessaging
     scheme:
       testTargets: [NeYesemTests]
 
