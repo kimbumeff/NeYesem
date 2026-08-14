@@ -56,11 +56,12 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-spm-
 
-      - name: Install XcodeGen (latest via mint to avoid 2.46.0 bug on macOS 26)
+      - name: Install XcodeGen 2.46.0 (pre-built binary for macOS 26)
         run: |
-          brew install mint
-          mint install yonaskolb/XcodeGen@2.47.0
-          export PATH="$HOME/.mint/bin:$PATH"
+          curl -L -o xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.46.0/xcodegen.zip
+          unzip -o xcodegen.zip -d /usr/local/bin
+          chmod +x /usr/local/bin/xcodegen
+          xcodegen --version
 
       - name: Debug - Show project.json content before xcodegen
         run: |
@@ -143,11 +144,12 @@ jobs:
       - name: Select Xcode (use default on runner)
         run: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
 
-      - name: Install XcodeGen (latest via mint to avoid 2.46.0 bug on macOS 26)
+      - name: Install XcodeGen 2.46.0 (pre-built binary for macOS 26)
         run: |
-          brew install mint
-          mint install yonaskolb/XcodeGen@2.47.0
-          export PATH="$HOME/.mint/bin:$PATH"
+          curl -L -o xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.46.0/xcodegen.zip
+          unzip -o xcodegen.zip -d /usr/local/bin
+          chmod +x /usr/local/bin/xcodegen
+          xcodegen --version
 
       - name: Generate Xcode project with XcodeGen
         run: xcodegen generate --spec project.json
@@ -206,11 +208,12 @@ jobs:
       - name: Select Xcode (use default on runner)
         run: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
 
-      - name: Install XcodeGen (latest via mint to avoid 2.46.0 bug on macOS 26)
+      - name: Install XcodeGen 2.46.0 (pre-built binary for macOS 26)
         run: |
-          brew install mint
-          mint install yonaskolb/XcodeGen@2.47.0
-          export PATH="$HOME/.mint/bin:$PATH"
+          curl -L -o xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.46.0/xcodegen.zip
+          unzip -o xcodegen.zip -d /usr/local/bin
+          chmod +x /usr/local/bin/xcodegen
+          xcodegen --version
 
       - name: Generate Xcode project with XcodeGen
         run: xcodegen generate --spec project.json
@@ -257,11 +260,12 @@ jobs:
       - name: Select Xcode (use default on runner)
         run: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
 
-      - name: Install XcodeGen (latest via mint to avoid 2.46.0 bug on macOS 26)
+      - name: Install XcodeGen 2.46.0 (pre-built binary for macOS 26)
         run: |
-          brew install mint
-          mint install yonaskolb/XcodeGen@2.47.0
-          export PATH="$HOME/.mint/bin:$PATH"
+          curl -L -o xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.46.0/xcodegen.zip
+          unzip -o xcodegen.zip -d /usr/local/bin
+          chmod +x /usr/local/bin/xcodegen
+          xcodegen --version
 
       - name: Generate Xcode project with XcodeGen
         run: xcodegen generate --spec project.json
