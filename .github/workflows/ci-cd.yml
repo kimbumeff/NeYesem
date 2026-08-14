@@ -69,7 +69,7 @@ jobs:
           cat project.yml
 
       - name: Generate Xcode project with XcodeGen
-        run: xcodegen generate
+        run: xcodegen generate --spec project.json
 
       - name: Install CocoaPods
         run: |
@@ -144,7 +144,7 @@ jobs:
         run: brew install xcodegen
 
       - name: Generate Xcode project with XcodeGen
-        run: xcodegen generate
+        run: xcodegen generate --spec project.json
 
       - name: Install CocoaPods
         run: |
@@ -204,7 +204,7 @@ jobs:
         run: brew install xcodegen
 
       - name: Generate Xcode project with XcodeGen
-        run: xcodegen generate
+        run: xcodegen generate --spec project.json
 
       - name: Install CocoaPods
         run: |
@@ -252,7 +252,7 @@ jobs:
         run: brew install xcodegen
 
       - name: Generate Xcode project with XcodeGen
-        run: xcodegen generate
+        run: xcodegen generate --spec project.json
 
       - name: Install CocoaPods
         run: |
