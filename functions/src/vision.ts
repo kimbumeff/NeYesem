@@ -1,6 +1,7 @@
 import { ImageAnnotatorClient } from '@google-cloud/vision';
-import * as admin from 'firebase-admin';
-import { HttpsError } from 'firebase-functions/v2/https';
+import { getStorage } from 'firebase-admin/storage';
+import { FieldValue } from 'firebase-admin/firestore';
+import { HttpsError } from 'firebase-functions/lib/common/providers/https';
 
 const vision = new ImageAnnotatorClient();
 
@@ -30,7 +31,7 @@ export const visionProcessor = async (data: any, context: any) => {
     const objectPath = decodeURIComponent(encodedObjectPath); // e.g., "images/some-uuid.jpg"
 
     // Get the file from Firebase Storage
-    const bucket = admin.storage().bucket();
+    const bucket = getStorage().bucket();
     const file = bucket.file(objectPath);
 
     // Download the image as a buffer
@@ -71,8 +72,8 @@ export const visionProcessor = async (data: any, context: any) => {
         ownerId: context.auth.uid,
         ownerType: 'user', // default; could be extended to support household
         createdBy: context.auth.token?.name ?? context.auth.uid ?? 'unknown',
-        createdAt: admin.firestore.FieldValue.serverTimestamp(),
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        createdAt: FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
         confidence: score // Store original confidence
       };
       candidates.push(item);
@@ -140,8 +141,8 @@ export const visionProcessor = async (data: any, context: any) => {
               ownerId: context.auth.uid,
               ownerType: 'user',
               createdBy: context.auth.token?.name ?? context.auth.uid ?? 'unknown',
-              createdAt: admin.firestore.FieldValue.serverTimestamp(),
-              updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+              createdAt: FieldValue.serverTimestamp(),
+              updatedAt: FieldValue.serverTimestamp(),
               confidence: 0.8 // Good confidence for text-based extraction
             };
             candidates.push(item);

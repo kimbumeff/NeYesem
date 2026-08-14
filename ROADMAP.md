@@ -53,6 +53,18 @@
 - [ ] Memory leak detection - OPTIONAL
 - [x] **Comprehensive code audit completed** - 40 issues documented in AUDIT_REPORT.md
 
+## CRITICAL PRE-RELEASE FIXES COMPLETED (2026-08-14)
+- [x] **Firebase Functions TypeScript Build Fixed** - Resolved `firebase-functions/v2/https` import (v4.9.0 uses v1), updated to `HttpsError` from `lib/common/providers/https`
+- [x] **Firebase Admin SDK v14 Migration** - Modular imports: `getStorage()`, `getFirestore()`, `FieldValue` from `firebase-admin/storage`, `firebase-admin/firestore`
+- [x] **Firestore Security Rules Schema Aligned** - `validateInventoryItem` accepts all ItemSource enum values (0-6) matching Swift `ItemSource`
+- [x] **Swift AI Chef Parsing Fixed** - Handles both `cookingTimeMinutes` (AI backend) and `cookTimeMinutes` (local)
+- [x] **Category Enum Mapping Fixed** - Backend "anaYemek"/"yanYemek" correctly mapped in `Category.fromAIValue()`
+- [x] **Duplicate Models Removed** - PersistenceService.swift now uses shared Models from Features/Shared/Models
+- [x] **Critical Security Remediation** - Removed exposed Firebase service account private key from repository
+- [x] **GoogleService-Info.plist Secured** - Removed from git tracking, added to .gitignore
+- [x] **Functions Build & Lint Clean** - 0 errors, 21 warnings (acceptable), successful TypeScript compilation
+- [x] **Dependencies Updated** - firebase-admin v14.2.0 fixes 13 vulnerabilities (protobufjs, grpc-js, jsonwebtoken, uuid)
+
 ## SECURITY & QUALITY FIXES COMPLETED (2026-08-05)
 - [x] Auth Architecture Unification - All 11 ViewModels migrated to AuthManager
 - [x] @MainActor on All ViewModels - Eliminated background thread UI update risks

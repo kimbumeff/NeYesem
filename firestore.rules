@@ -197,7 +197,8 @@ service cloud.firestore {
     return hasRequiredFields(data, ['displayName', 'normalizedName', 'source', 'ownerId', 'ownerType', 'createdBy', 'createdAt', 'updatedAt']) &&
       validLength(data.displayName, 1, 100) &&
       validLength(data.normalizedName, 1, 100) &&
-      data.source in [0, 1, 2, 3] && // manual, photoScan, barcode, voice
+      // ItemSource enum values from Swift: manual=0, photoScan=1, shoppingList=2, mealPlan=3, recipe=4, aiRecipe=5, aiGenerated=5, inventory=6
+      data.source in [0, 1, 2, 3, 4, 5, 6] &&
       data.ownerType in ['user', 'household'] &&
       validLength(data.createdBy, 1, 50) &&
       // Optional fields validation

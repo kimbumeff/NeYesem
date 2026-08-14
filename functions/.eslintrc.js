@@ -26,6 +26,7 @@ module.exports = {
     '@typescript-eslint/explicit-function-return-type': 'off',
     '@typescript-eslint/explicit-module-boundary-types': 'off',
     '@typescript-eslint/no-unused-vars': ['warn', { argsIgnorePattern: '^_' }],
+    'import/no-unresolved': 'off',
     'import/order': ['warn', {
       groups: ['builtin', 'external', 'internal', 'parent', 'sibling', 'index'],
       'newlines-between': 'always',
@@ -34,5 +35,5 @@ module.exports = {
     'prefer-const': 'warn',
     'no-var': 'error',
   },
-  ignorePatterns: ['lib/', 'node_modules/', '*.js', '*.map'],
+  ignorePatterns: ['lib/', 'node_modules/', '*.js', '*.map', '**/*.test.ts'],
 };

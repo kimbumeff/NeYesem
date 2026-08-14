@@ -25,6 +25,18 @@
 ## Sıradaki Adım: Release Preparation Phase
 Bu görevler Firebase CLI, GitHub repo erişimi, Apple Developer hesabı, Firebase Console erişimi ve fiziksel cihaz/simülatör gerektirir - **otomatikleştirilemez**.
 
+## 2026-08-14 (Critical Pre-Release Fixes - COMPLETED)
+- **Firebase Functions TypeScript Build Fixed** - Resolved `firebase-functions/v2/https` import (v4.9.0 uses v1), updated to `HttpsError` from `lib/common/providers/https`
+- **Firebase Admin SDK v14 Migration** - Modular imports: `getStorage()`, `getFirestore()`, `FieldValue` from `firebase-admin/storage`, `firebase-admin/firestore`
+- **Firestore Security Rules Schema Aligned** - `validateInventoryItem` accepts all ItemSource enum values (0-6) matching Swift `ItemSource`
+- **Swift AI Chef Parsing Fixed** - Handles both `cookingTimeMinutes` (AI backend) and `cookTimeMinutes` (local)
+- **Category Enum Mapping Fixed** - Backend "anaYemek"/"yanYemek" correctly mapped in `Category.fromAIValue()`
+- **Duplicate Models Removed** - PersistenceService.swift now uses shared Models from Features/Shared/Models
+- **Critical Security Remediation** - Removed exposed Firebase service account private key from repository
+- **GoogleService-Info.plist Secured** - Removed from git tracking, added to .gitignore
+- **Functions Build & Lint Clean** - 0 errors, 21 warnings (acceptable), successful TypeScript compilation
+- **Dependencies Updated** - firebase-admin v14.2.0 fixes 13 vulnerabilities (protobufjs, grpc-js, jsonwebtoken, uuid)
+
 ## 2026-08-10 (Oturum Kapanışı - Final Checkpoint)
 - **Tüm dokümantasyon dosyaları senkronize edildi**: CHANGELOG.md, TODO.md, ROADMAP.md, PROJECT_STATUS.md, NEXT_SESSION.md
 - **Checkpoint oluşturuldu**: Proje %100 kod geliştirme tamamlandı, sıfır Critical/High/Medium issue

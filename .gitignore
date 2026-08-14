@@ -47,3 +47,7 @@ functions/lib/
 # Misc
 Thumbs.db
 Docker*.exe
+*.exe
+
+# Checkpoint files
+CHECKPOINT_*.md

@@ -139,9 +139,11 @@ final class AIChefViewModel: ObservableObject {
     }
 
     private func parseRecipe(from data: [String: Any]) throws -> Recipe {
+        // Handle both field names from backend: "cookingTimeMinutes" (AI) and "cookTimeMinutes" (local)
+        let cookTimeMinutes = (data["cookingTimeMinutes"] as? Int) ?? (data["cookTimeMinutes"] as? Int)
         guard let title = data["title"] as? String,
               let summary = data["summary"] as? String,
-              let cookTimeMinutes = data["cookTimeMinutes"] as? Int,
+              let cookTime = cookTimeMinutes,
               let servings = data["servings"] as? Int,
               let difficultyRaw = data["difficulty"] as? String,
               let categoryRaw = data["category"] as? String,
@@ -193,7 +195,7 @@ final class AIChefViewModel: ObservableObject {
             summary: summary,
             ingredients: ingredients,
             steps: steps,
-            cookTimeMinutes: cookTimeMinutes,
+            cookTimeMinutes: cookTime,
             servings: servings,
             difficulty: difficulty,
             category: category,

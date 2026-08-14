@@ -1,6 +1,6 @@
 import { VertexAI } from '@google-cloud/vertexai';
 import * as admin from 'firebase-admin';
-import { HttpsError } from 'firebase-functions/v2/https';
+import { HttpsError } from 'firebase-functions/lib/common/providers/https';
 
 admin.initializeApp();
 
@@ -10,22 +10,7 @@ const projectId = process.env.GCLOUD_PROJECT || 'neyesem';
 const vertexAI = new VertexAI({ project: projectId, location: 'us-central1' });
 const generativeModel = vertexAI.getGenerativeModel({ model: 'gemini-pro' });
 
-// Define the InventoryItem interface to match what we receive from the app
-interface InventoryItem {
-  id: string;
-  displayName: string;
-  normalizedName: string;
-  quantity?: number;
-  unit?: string;
-  category?: string;
-  brand?: string;
-  source: number;
-  ownerType: string;
-  createdBy: string;
-  createdAt: string; // ISO string or timestamp
-  updatedAt: string; // ISO string or timestamp
-  documentID?: string;
-}
+// Inventory item received from the app (inline type used in generatePrompt)
 
 export const aiChefProcessor = async (data: any, context: any) => {
   // Auth check: only allow authenticated users

@@ -59,6 +59,16 @@
 - [x] **Task 1.9** TestFlight External Beta - TESTFLIGHT_EXTERNAL_BETA.md oluşturuldu ✅
 - [x] **Task 1.10** App Store Submission - App Store Connect version create, review submit ✅ (DOCS READY)
 
+## CRITICAL FIXES - 2026-08-14 (Pre-Release)
+- [x] **Firebase Functions TypeScript Fixes** - v2/v1 import issues resolved, modular Admin SDK v14 migration
+- [x] **Firestore Rules Schema Alignment** - validateInventoryItem accepts all ItemSource enum values (0-6)
+- [x] **Swift AI Chef Parsing Fix** - Handle both cookingTimeMinutes (AI) and cookTimeMinutes (local)
+- [x] **Category Enum Mapping Fix** - Backend "anaYemek"/"yanYemek" correctly mapped
+- [x] **Duplicate Models Removed** - PersistenceService uses shared Models
+- [x] **Security Remediation** - Removed exposed Firebase service account key from repo
+- [x] **GoogleService-Info.plist Secured** - Removed from git tracking, added to .gitignore
+- [x] **Functions Build & Lint Clean** - 0 errors, build successful
+
 ## AUDIT FIXES - 2026-08-05 (Code Complete)
 - [x] **Auth Architecture Unification** - Migrated all 11 ViewModels from AuthViewModel to AuthManager (MainTabView, SettingsView, HomeView, InventoryViewModel, ScanViewModel, MealPlanViewModel, HouseholdViewModel, AIChefViewModel, ShoppingViewModel, RecipesViewModel, BackupService)
 - [x] **@MainActor Added to All ViewModels** - InventoryViewModel, RecipesViewModel, MealPlanViewModel, HouseholdViewModel, ScanViewModel, AIChefViewModel, ShoppingViewModel, BackupService

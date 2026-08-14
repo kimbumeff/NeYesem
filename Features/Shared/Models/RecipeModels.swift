@@ -126,11 +126,13 @@ extension Difficulty {
 
 extension Category {
     static func fromAIValue(_ value: String) -> Category {
-        switch value.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() {
+        let normalized = value.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        switch normalized {
         case "kahvalti", "kahvaltı", "breakfast": return .kahvalti
         case "corba", "çorba", "soup": return .corba
         case "zeytinyagli", "zeytinyağlı": return .zeytinyagli
-        case "yan yemek", "yanyemek", "side": return .yanYemek
+        case "anayemek", "ana yemek", "main", "anayemek": return .anaYemek
+        case "yan yemek", "yanyemek", "side", "yanyemek": return .yanYemek
         case "salata", "salad": return .salata
         case "atisirmalik", "atıştırmalık", "snack": return .atisirmalik
         case "tatli", "tatlı", "dessert": return .tatli

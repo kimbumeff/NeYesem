@@ -5,6 +5,20 @@
 
 # CHANGELOG
 
+## 2026-08-14 (Critical Bug Fixes & Security Remediation - Pre-Release)
+- **Fixed Firebase Functions TypeScript errors** - Resolved `firebase-functions/v2/https` import issues (v4.9.0 doesn't support v2), updated to v1 compatible imports (`HttpsError` from `lib/common/providers/https`)
+- **Fixed Firebase Admin SDK v14 breaking changes** - Updated imports from `admin.storage()`/`admin.firestore()` to modular `getStorage()`/`getFirestore()`/`FieldValue`
+- **Fixed Firestore Security Rules schema validation** - Updated `validateInventoryItem` to accept all ItemSource enum values (0-6) matching Swift `ItemSource` enum
+- **Fixed Swift AI Chef parsing** - AIChefViewModel now handles both `cookingTimeMinutes` (AI backend field) and `cookTimeMinutes` (local field)
+- **Fixed Category enum mapping** - RecipeModels.swift `Category.fromAIValue()` now correctly maps backend "anaYemek"/"yanYemek" values
+- **Removed duplicate model definitions** - PersistenceService.swift cleaned up, now uses shared models from Features/Shared/Models
+- **Critical security remediation** - Removed exposed Firebase service account private key (neyesem-1-firebase-adminsdk-fbsvc-2af18ea229.json) from repository
+- **Removed GoogleService-Info.plist from git tracking** - Added to .gitignore (contains API_KEY)
+- **Updated .gitignore** - Added `*.exe` and `CHECKPOINT_*.md` patterns
+- **Functions lint clean** - 0 errors, 21 warnings (acceptable - only any types/non-null assertions in tested code)
+- **Functions build clean** - TypeScript compiles successfully
+- **Firebase Admin updated to v14.2.0** - Fixed 13 vulnerabilities (CVE in protobufjs, grpc-js, jsonwebtoken, uuid)
+
 ## 2026-08-10 (Final Documentation Update - Session Complete)
 - **Documentation synchronized** - CHANGELOG.md, TODO.md, ROADMAP.md, PROJECT_STATUS.md, NEXT_SESSION.md updated
 - **Static code analysis completed** - All 70+ Swift files verified for:

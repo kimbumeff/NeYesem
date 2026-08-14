@@ -565,8 +565,8 @@ public class InventoryItemEntity: NSManagedObject {
     @NSManaged public var notes: String?
     @NSManaged public var imageData: Data?
     @NSManaged public var storageType: Int16
-    @NSManaged public var source: Int16
-    @NSManaged public var ownerType: Int16
+    @NSManaged public var source: String
+    @NSManaged public var ownerType: String
     @NSManaged public var ownerId: String?
     @NSManaged public var createdBy: String?
     @NSManaged public var createdAt: Date
@@ -709,8 +709,8 @@ extension InventoryItemEntity {
         self.notes = nil
         self.imageData = nil
         self.storageType = Int16(item.storageLocation?.hashValue ?? 0)
-        self.source = Int16(item.source.intValue)
-        self.ownerType = Int16(item.ownerType.rawValue.hashValue)
+        self.source = item.source.rawValue  // Use String rawValue from shared ItemSource
+        self.ownerType = item.ownerType.rawValue  // Use String rawValue
         self.ownerId = item.ownerId
         self.createdBy = item.createdBy
         self.createdAt = item.createdAt
@@ -722,9 +722,9 @@ extension InventoryItemEntity {
         let storageLocations: [StorageLocation] = [.pantry, .fridge, .freezer]
         let storageLocation = storageType < storageLocations.count ? storageLocations[Int(storageType)] : nil
 
-        let source = ItemSource.allCases.first(where: { $0.intValue == source }) ?? .manual
-        let ownerTypes: [OwnerType] = [.user, .household]
-        let ownerType = ownerType < ownerTypes.count ? ownerTypes[Int(ownerType)] : .user
+        // Use fromInt for backward compatibility, but prefer rawValue matching
+        let source = ItemSource(rawValue: source) ?? ItemSource.fromInt(Int(source))
+        let ownerType = OwnerType(rawValue: ownerType) ?? .user
 
         return InventoryItem(
             id: id,
@@ -808,6 +808,10 @@ extension RecipeEntity {
         let nutrition = nutritionInfo.flatMap { try? JSONDecoder().decode(NutritionInfo.self, from: $0) }
         let dietTags = dietTags.compactMap { DietTag(rawValue: $0) }
 
+        // Use shared enum initializers - fallback to default if invalid
+        let difficulty = Difficulty(rawValue: Difficulty.allCases[Int(difficulty) % Difficulty.allCases.count].rawValue)
+        let category = Category(rawValue: Category.allCases.first?.rawValue ?? "Ana Yemek") ?? .anaYemek
+
         return Recipe(
             id: id,
             title: title,
@@ -816,8 +820,8 @@ extension RecipeEntity {
             steps: instructions,
             cookTimeMinutes: Int(cookTimeMinutes),
             servings: Int(servings),
-            difficulty: Difficulty.allCases[Int(difficulty) % Difficulty.allCases.count],
-            category: Category.allCases.first ?? .anaYemek,
+            difficulty: difficulty,
+            category: category,
             imageName: imageURL,
             nutrition: nutrition,
             dietTags: dietTags,
@@ -828,8 +832,15 @@ extension RecipeEntity {
     }
 }
 
-// MARK: - Supporting Enums and Structs (matching xcdatamodeld)
+// MARK: - Shared Model Extensions for Persistence
 
+// The following models are now sourced from Features/Shared/Models/RecipeModels.swift
+// and Features/Shared/Models/ShoppingItem.swift to avoid duplication:
+// - Recipe, RecipeIngredient, Difficulty, Category, NutritionInfo, DietTag
+// - ShoppingItem
+// - ItemSource (from Features/Shared/Models/ItemSource.swift) - using String rawValue
+
+// Local persistence-only models that don't exist in shared models
 enum StorageLocation: String, CaseIterable {
     case pantry = "Pantry"
     case fridge = "Fridge"
@@ -841,15 +852,8 @@ enum OwnerType: String, CaseIterable {
     case household = "household"
 }
 
-enum ItemSource: Int, CaseIterable {
-    case manual = 0
-    case photoScan = 1
-    case shoppingList = 2
-    case recipe = 3
-    case aiRecipe = 4
-    case inventory = 5
-}
-
+// Local InventoryItem for persistence layer - matches Features/Inventory/Models/InventoryItem.swift
+// NOTE: In a proper module setup, this would be imported from SharedModels
 struct InventoryItem: Identifiable, Equatable {
     let id: UUID
     let displayName: String
@@ -864,81 +868,11 @@ struct InventoryItem: Identifiable, Equatable {
     let createdBy: String
     let createdAt: Date
     let updatedAt: Date
-    let documentID: String?
+    let documentID: String? // Firestore document ID
     let barcode: String?
     let storageLocation: StorageLocation?
     let nutritionalScore: Int?
     let expiryDate: Date?
-}
-
-// ShoppingItem is defined in Features/Shared/Models/ShoppingItem.swift
-// Using the shared model to avoid duplication
-
-struct Recipe: Identifiable, Equatable {
-    let id: UUID
-    let title: String
-    let summary: String
-    let ingredients: [RecipeIngredient]
-    let steps: [String]
-    let cookTimeMinutes: Int
-    let servings: Int
-    let difficulty: Difficulty
-    let category: Category
-    let imageName: String?
-    let nutrition: NutritionInfo?
-    let dietTags: [DietTag]
-    let feasibilityScore: Double
-    let expiryAlert: Bool
-    let allergens: [String]
-}
-
-struct RecipeIngredient: Identifiable, Equatable {
-    let id = UUID()
-    let name: String
-    let normalizedName: String
-    let quantity: Double?
-    let unit: String?
-}
-
-enum Difficulty: String, CaseIterable {
-    case easy = "Easy"
-    case medium = "Medium"
-    case hard = "Hard"
-}
-
-enum Category: String, CaseIterable {
-    case kahvalti = "Kahvaltı"
-    case corba = "Çorba"
-    case zeytinyagli = "Zeytinyağlı"
-    case anaYemek = "Ana Yemek"
-    case yanYemek = "Yan Yemek"
-    case salata = "Salata"
-    case atisirmalik = "Atıştırmalık"
-    case tatli = "Tatlı"
-    case icecek = "İçecek"
-}
-
-struct NutritionInfo: Equatable {
-    let calories: Int
-    let protein: Double
-    let carbs: Double
-    let fat: Double
-    let fiber: Double
-    let sugar: Double
-}
-
-enum DietTag: String, CaseIterable {
-    case vegetarian = "Vejetaryen"
-    case vegan = "Vegan"
-    case glutenFree = "Glütensiz"
-    case lactoseFree = "Laktozsuz"
-    case nutFree = "Ürünsüz"
-    case dairyFree = "Sütsüz"
-    case lowCarb = "Düşük Karbonhidrat"
-    case lowFat = "Düşük Yağ"
-    case highProtein = "Yüksek Protein"
-    case kosher = "Kosher"
-    case halal = "Halal"
 }
 
 // MARK: - UserDefaults Persistence (Lightweight)
