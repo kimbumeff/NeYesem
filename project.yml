@@ -20,16 +20,6 @@ settings:
     ENABLE_TESTABILITY: true
     SWIFT_STRICT_CONCURRENCY: complete
     SWIFT_TREAT_WARNINGS_AS_ERRORS: false
-    CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER: true
-    CLANG_WARN_DOCUMENTATION_COMMENTS: true
-    GCC_WARN_INHIBIT_ALL_WARNINGS: false
-    GCC_WARN_ABOUT_RETURN_TYPE: true
-    GCC_WARN_UNUSED_VARIABLE: true
-    GCC_WARN_UNUSED_FUNCTION: true
-    CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED: true
-    CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION: true
-    OTHER_SWIFT_FLAGS: "-DDEBUG"
-    ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: true
   configs:
     Debug:
       DEBUG_INFORMATION_FORMAT: dwarf
@@ -111,21 +101,6 @@ targets:
       - Firebase/Firestore
       - Firebase/Auth
       - FirebaseMessaging
-    scheme:
-      name: NeYesem
-      testTargets: [NeYesemTests, NeYesemUITests]
-      buildAction:
-        targets: [NeYesem]
-      testAction:
-        targets: [NeYesemTests, NeYesemUITests]
-      runAction:
-        buildConfiguration: Debug
-      archiveAction:
-        buildConfiguration: Release
-      profileAction:
-        buildConfiguration: Release
-      analyzeAction:
-        buildConfiguration: Debug
 
   NeYesemTests:
     type: bundle.unit-test
@@ -157,8 +132,6 @@ targets:
       - Firebase/Firestore
       - Firebase/Auth
       - FirebaseMessaging
-    scheme:
-      testTargets: [NeYesemTests]
 
   NeYesemUITests:
     type: bundle.ui-testing
@@ -178,11 +151,9 @@ targets:
         CODE_SIGN_STYLE: Automatic
         TEST_TARGET_NAME: NeYesem
         BUNDLE_LOADER: "$(BUILT_PRODUCTS_DIR)/NeYesem.app/NeYesem"
-        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks @loader_path/FrameWorks"
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks @loader_path/Frameworks"
     dependencies:
       - target: NeYesem
-    scheme:
-      testTargets: [NeYesemUITests]
 
 schemes:
   NeYesem:
