@@ -60,7 +60,8 @@ jobs:
         run: |
           curl -L -o xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.46.0/xcodegen.zip
           unzip -o xcodegen.zip -d /usr/local/bin
-          chmod +x /usr/local/bin/xcodegen
+          /usr/local/bin/xcodegen/install.sh
+          export PATH="/usr/local/bin/xcodegen/bin:$PATH"
           xcodegen --version
 
       - name: Debug - Show project.json content before xcodegen
@@ -148,7 +149,8 @@ jobs:
         run: |
           curl -L -o xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.46.0/xcodegen.zip
           unzip -o xcodegen.zip -d /usr/local/bin
-          chmod +x /usr/local/bin/xcodegen
+          /usr/local/bin/xcodegen/install.sh
+          export PATH="/usr/local/bin/xcodegen/bin:$PATH"
           xcodegen --version
 
       - name: Generate Xcode project with XcodeGen
@@ -212,7 +214,8 @@ jobs:
         run: |
           curl -L -o xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.46.0/xcodegen.zip
           unzip -o xcodegen.zip -d /usr/local/bin
-          chmod +x /usr/local/bin/xcodegen
+          /usr/local/bin/xcodegen/install.sh
+          export PATH="/usr/local/bin/xcodegen/bin:$PATH"
           xcodegen --version
 
       - name: Generate Xcode project with XcodeGen
@@ -264,7 +267,8 @@ jobs:
         run: |
           curl -L -o xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.46.0/xcodegen.zip
           unzip -o xcodegen.zip -d /usr/local/bin
-          chmod +x /usr/local/bin/xcodegen
+          /usr/local/bin/xcodegen/install.sh
+          export PATH="/usr/local/bin/xcodegen/bin:$PATH"
           xcodegen --version
 
       - name: Generate Xcode project with XcodeGen
