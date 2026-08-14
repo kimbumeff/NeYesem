@@ -59,14 +59,14 @@ jobs:
       - name: Install XcodeGen
         run: brew install xcodegen
 
-      - name: Debug - Show project.yml content before xcodegen
+      - name: Debug - Show project.json content before xcodegen
         run: |
-          echo "=== PROJECT.YML CONTENT (first 100 lines) ==="
-          head -100 project.yml
-          echo "=== PROJECT.YML BYTES (first 200) ==="
-          xxd project.yml | head -200
-          echo "=== FULL PROJECT.YML ==="
-          cat project.yml
+          echo "=== PROJECT.JSON CONTENT (first 100 lines) ==="
+          head -100 project.json
+          echo "=== PROJECT.JSON BYTES (first 200) ==="
+          xxd project.json | head -200
+          echo "=== FULL PROJECT.JSON ==="
+          cat project.json
 
       - name: Generate Xcode project with XcodeGen
         run: xcodegen generate --spec project.json
