@@ -2,9 +2,12 @@ name: CI/CD Pipeline
 
 on:
   push:
-    branches: [main, develop]
+    branches: [master, main, develop]
   pull_request:
-    branches: [main, develop]
+    branches: [master, main, develop]
+  workflow_dispatch:
+  release:
+    types: [published]
 
 env:
   DEVELOPER_DIR: /Applications/Xcode_16.1.app/Contents/Developer
@@ -126,7 +129,7 @@ jobs:
   deploy-testflight:
     name: Deploy to TestFlight
     needs: build
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') && github.event_name == 'push'
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -155,7 +158,7 @@ jobs:
   deploy-release:
     name: Deploy to App Store
     needs: build
-    if: github.event_name == 'release' || github.event.workflow_dispatch == true
+    if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
