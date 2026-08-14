@@ -56,8 +56,11 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-spm-
 
-      - name: Install XcodeGen
-        run: brew install xcodegen
+      - name: Install XcodeGen (latest via mint to avoid 2.46.0 bug on macOS 26)
+        run: |
+          brew install mint
+          mint install yonaskolb/XcodeGen@2.47.0
+          export PATH="$HOME/.mint/bin:$PATH"
 
       - name: Debug - Show project.json content before xcodegen
         run: |
@@ -140,8 +143,11 @@ jobs:
       - name: Select Xcode (use default on runner)
         run: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
 
-      - name: Install XcodeGen
-        run: brew install xcodegen
+      - name: Install XcodeGen (latest via mint to avoid 2.46.0 bug on macOS 26)
+        run: |
+          brew install mint
+          mint install yonaskolb/XcodeGen@2.47.0
+          export PATH="$HOME/.mint/bin:$PATH"
 
       - name: Generate Xcode project with XcodeGen
         run: xcodegen generate --spec project.json
@@ -200,8 +206,11 @@ jobs:
       - name: Select Xcode (use default on runner)
         run: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
 
-      - name: Install XcodeGen
-        run: brew install xcodegen
+      - name: Install XcodeGen (latest via mint to avoid 2.46.0 bug on macOS 26)
+        run: |
+          brew install mint
+          mint install yonaskolb/XcodeGen@2.47.0
+          export PATH="$HOME/.mint/bin:$PATH"
 
       - name: Generate Xcode project with XcodeGen
         run: xcodegen generate --spec project.json
@@ -248,8 +257,11 @@ jobs:
       - name: Select Xcode (use default on runner)
         run: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
 
-      - name: Install XcodeGen
-        run: brew install xcodegen
+      - name: Install XcodeGen (latest via mint to avoid 2.46.0 bug on macOS 26)
+        run: |
+          brew install mint
+          mint install yonaskolb/XcodeGen@2.47.0
+          export PATH="$HOME/.mint/bin:$PATH"
 
       - name: Generate Xcode project with XcodeGen
         run: xcodegen generate --spec project.json
