@@ -20,14 +20,15 @@ jobs:
       - name: Show Xcode version
         run: xcodebuild -version
 
-      - name: Install mint
-        run: brew install mint
-
-      - name: Install XcodeGen 2.48.0 via mint
-        run: mint install yonaskolb/XcodeGen@2.48.0
+      - name: Download and install XcodeGen 2.48.0
+        run: |
+          curl -Ls https://github.com/yonaskolb/XcodeGen/releases/download/2.48.0/xcodegen.zip -o xcodegen.zip
+          unzip -q xcodegen.zip -d /usr/local/bin
+          chmod +x /usr/local/bin/xcodegen
+          xcodegen --version
 
       - name: Generate Xcode project
-        run: mint run xcodegen generate --spec project.yml
+        run: xcodegen generate --spec project.yml
 
       - name: Commit xcodeproj
         run: |
