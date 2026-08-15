@@ -76,7 +76,7 @@ jobs:
           cat project.json
 
       - name: Generate Xcode project with XcodeGen
-        run: xcodegen generate --spec project.json
+        run: mint run xcodegen generate --spec project.json
 
       - name: Install CocoaPods
         run: |
@@ -158,7 +158,7 @@ jobs:
           xcodegen --version
 
       - name: Generate Xcode project with XcodeGen
-        run: xcodegen generate --spec project.json
+        run: mint run xcodegen generate --spec project.json
 
       - name: Install CocoaPods
         run: |
@@ -225,7 +225,7 @@ jobs:
           xcodegen --version
 
       - name: Generate Xcode project with XcodeGen
-        run: xcodegen generate --spec project.json
+        run: mint run xcodegen generate --spec project.json
 
       - name: Install CocoaPods
         run: |
@@ -280,7 +280,7 @@ jobs:
           xcodegen --version
 
       - name: Generate Xcode project with XcodeGen
-        run: xcodegen generate --spec project.json
+        run: mint run xcodegen generate --spec project.json
 
       - name: Install CocoaPods
         run: |
