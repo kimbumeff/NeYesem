@@ -60,9 +60,9 @@ jobs:
         run: |
           brew install mint
 
-      - name: Install XcodeGen 2.47.0 via mint (fixes macOS 26 YAML/JSON parsing)
+      - name: Install XcodeGen from main (fixes macOS 26 parsing)
         run: |
-          mint install yonaskolb/xcodegen@2.47.0
+          mint install yonaskolb/xcodegen@main
           export PATH="$HOME/.mint/bin:$PATH"
           xcodegen --version
 
@@ -151,9 +151,9 @@ jobs:
         run: |
           brew install mint
 
-      - name: Install XcodeGen 2.47.0 via mint (fixes macOS 26 YAML/JSON parsing)
+      - name: Install XcodeGen from main (fixes macOS 26 parsing)
         run: |
-          mint install yonaskolb/xcodegen@2.47.0
+          mint install yonaskolb/xcodegen@main
           export PATH="$HOME/.mint/bin:$PATH"
           xcodegen --version
 
@@ -218,9 +218,9 @@ jobs:
         run: |
           brew install mint
 
-      - name: Install XcodeGen 2.47.0 via mint (fixes macOS 26 YAML/JSON parsing)
+      - name: Install XcodeGen from main (fixes macOS 26 parsing)
         run: |
-          mint install yonaskolb/xcodegen@2.47.0
+          mint install yonaskolb/xcodegen@main
           export PATH="$HOME/.mint/bin:$PATH"
           xcodegen --version
 
@@ -273,9 +273,9 @@ jobs:
         run: |
           brew install mint
 
-      - name: Install XcodeGen 2.47.0 via mint (fixes macOS 26 YAML/JSON parsing)
+      - name: Install XcodeGen from main (fixes macOS 26 parsing)
         run: |
-          mint install yonaskolb/xcodegen@2.47.0
+          mint install yonaskolb/xcodegen@main
           export PATH="$HOME/.mint/bin:$PATH"
           xcodegen --version
 
