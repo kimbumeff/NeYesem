@@ -30,8 +30,7 @@ jobs:
 
       - name: Generate Xcode project
         run: |
-          export PATH="$HOME/.mint/bin:$PATH"
-          $HOME/.mint/bin/xcodegen generate --spec project.json
+          xcodegen generate --spec project.json
 
       - name: Commit xcodeproj
         run: |
