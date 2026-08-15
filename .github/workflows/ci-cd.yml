@@ -78,7 +78,7 @@ jobs:
       - name: Generate Xcode project with XcodeGen
         run: |
           export PATH="$HOME/.mint/bin:$PATH"
-          xcodegen generate --spec project.json
+          $HOME/.mint/bin/xcodegen generate --spec project.json
 
       - name: Install CocoaPods
         run: |
@@ -162,7 +162,7 @@ jobs:
       - name: Generate Xcode project with XcodeGen
         run: |
           export PATH="$HOME/.mint/bin:$PATH"
-          xcodegen generate --spec project.json
+          $HOME/.mint/bin/xcodegen generate --spec project.json
 
       - name: Install CocoaPods
         run: |
@@ -231,7 +231,7 @@ jobs:
       - name: Generate Xcode project with XcodeGen
         run: |
           export PATH="$HOME/.mint/bin:$PATH"
-          xcodegen generate --spec project.json
+          $HOME/.mint/bin/xcodegen generate --spec project.json
 
       - name: Install CocoaPods
         run: |
@@ -288,7 +288,7 @@ jobs:
       - name: Generate Xcode project with XcodeGen
         run: |
           export PATH="$HOME/.mint/bin:$PATH"
-          xcodegen generate --spec project.json
+          $HOME/.mint/bin/xcodegen generate --spec project.json
 
       - name: Install CocoaPods
         run: |
