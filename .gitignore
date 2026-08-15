@@ -12,7 +12,6 @@ build/
 *.xcarchive
 
 # XcodeGen (generated)
-*.xcodeproj/project.pbxproj
 *.xcodeproj/xcuserdata/
 
 # macOS

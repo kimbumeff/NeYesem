@@ -56,28 +56,6 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-spm-
 
-      - name: Install mint
-        run: |
-          brew install mint
-
-      - name: Install XcodeGen from master (fixes macOS 26 YAML/JSON parsing)
-        run: |
-          mint install yonaskolb/xcodegen@master
-          export PATH="$HOME/.mint/bin:$PATH"
-          xcodegen --version
-
-      - name: Debug - Show project.yml content before xcodegen
-        run: |
-          echo "=== PROJECT.YML CONTENT (first 100 lines) ==="
-          head -100 project.yml
-          echo "=== FULL PROJECT.YML ==="
-          cat project.yml
-
-      - name: Generate Xcode project with XcodeGen
-        run: |
-          export PATH="$HOME/.mint/bin:$PATH"
-          $HOME/.mint/bin/xcodegen generate --spec project.yml
-
       - name: Install CocoaPods
         run: |
           brew install cocoapods
@@ -147,21 +125,6 @@ jobs:
       - name: Select Xcode (use default on runner)
         run: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
 
-      - name: Install mint
-        run: |
-          brew install mint
-
-      - name: Install XcodeGen from master (fixes macOS 26 parsing)
-        run: |
-          mint install yonaskolb/xcodegen@master
-          export PATH="$HOME/.mint/bin:$PATH"
-          xcodegen --version
-
-      - name: Generate Xcode project with XcodeGen
-        run: |
-          export PATH="$HOME/.mint/bin:$PATH"
-          $HOME/.mint/bin/xcodegen generate --spec project.json
-
       - name: Install CocoaPods
         run: |
           brew install cocoapods
@@ -216,21 +179,6 @@ jobs:
       - name: Select Xcode (use default on runner)
         run: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
 
-      - name: Install mint
-        run: |
-          brew install mint
-
-      - name: Install XcodeGen from master (fixes macOS 26 parsing)
-        run: |
-          mint install yonaskolb/xcodegen@master
-          export PATH="$HOME/.mint/bin:$PATH"
-          xcodegen --version
-
-      - name: Generate Xcode project with XcodeGen
-        run: |
-          export PATH="$HOME/.mint/bin:$PATH"
-          $HOME/.mint/bin/xcodegen generate --spec project.json
-
       - name: Install CocoaPods
         run: |
           brew install cocoapods
@@ -272,21 +220,6 @@ jobs:
 
       - name: Select Xcode (use default on runner)
         run: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
-
-      - name: Install mint
-        run: |
-          brew install mint
-
-      - name: Install XcodeGen from master (fixes macOS 26 parsing)
-        run: |
-          mint install yonaskolb/xcodegen@master
-          export PATH="$HOME/.mint/bin:$PATH"
-          xcodegen --version
-
-      - name: Generate Xcode project with XcodeGen
-        run: |
-          export PATH="$HOME/.mint/bin:$PATH"
-          $HOME/.mint/bin/xcodegen generate --spec project.json
 
       - name: Install CocoaPods
         run: |
