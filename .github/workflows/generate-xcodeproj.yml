@@ -20,11 +20,14 @@ jobs:
       - name: Show Xcode version
         run: xcodebuild -version
 
-      - name: Install XcodeGen via Homebrew
-        run: brew install xcodegen
+      - name: Install mint
+        run: brew install mint
+
+      - name: Install XcodeGen 2.48.0 via mint
+        run: mint install yonaskolb/XcodeGen@2.48.0
 
       - name: Generate Xcode project
-        run: xcodegen generate --spec project.yml
+        run: mint run xcodegen generate --spec project.yml
 
       - name: Commit xcodeproj
         run: |
