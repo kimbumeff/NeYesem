@@ -20,14 +20,12 @@ jobs:
       - name: Show Xcode version
         run: xcodebuild -version
 
-      - name: Install mint
+      - name: Download XcodeGen 2.48.0 pre-built binary
         run: |
-          brew install mint
-
-      - name: Install XcodeGen 2.47.0 via mint
-        run: |
-          mint install yonaskolb/xcodegen@2.47.0
-          export PATH="$HOME/.mint/bin:$PATH"
+          curl -L -o xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.48.0/xcodegen.zip
+          unzip -o xcodegen.zip -d /tmp/xcodegen
+          chmod +x /tmp/xcodegen/xcodegen
+          export PATH="/tmp/xcodegen:$PATH"
           xcodegen --version
 
       - name: Generate Xcode project
