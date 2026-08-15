@@ -20,9 +20,9 @@ jobs:
       - name: Show Xcode version
         run: xcodebuild -version
 
-      - name: Download XcodeGen 2.48.0 pre-built binary
+      - name: Download XcodeGen 2.46.0 pre-built binary
         run: |
-          curl -L -o xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.48.0/xcodegen.zip
+          curl -L -o xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.46.0/xcodegen.zip
           unzip -o xcodegen.zip -d /tmp/xcodegen
           chmod +x /tmp/xcodegen/xcodegen
           export PATH="/tmp/xcodegen:$PATH"
