@@ -56,6 +56,10 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-spm-
 
+      - name: Install mint
+        run: |
+          brew install mint
+
       - name: Install XcodeGen 2.47.0 via mint (fixes macOS 26 YAML/JSON parsing)
         run: |
           mint install yonaskolb/xcodegen@2.47.0
@@ -143,6 +147,10 @@ jobs:
       - name: Select Xcode (use default on runner)
         run: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
 
+      - name: Install mint
+        run: |
+          brew install mint
+
       - name: Install XcodeGen 2.47.0 via mint (fixes macOS 26 YAML/JSON parsing)
         run: |
           mint install yonaskolb/xcodegen@2.47.0
@@ -206,6 +214,10 @@ jobs:
       - name: Select Xcode (use default on runner)
         run: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
 
+      - name: Install mint
+        run: |
+          brew install mint
+
       - name: Install XcodeGen 2.47.0 via mint (fixes macOS 26 YAML/JSON parsing)
         run: |
           mint install yonaskolb/xcodegen@2.47.0
@@ -256,6 +268,10 @@ jobs:
 
       - name: Select Xcode (use default on runner)
         run: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+
+      - name: Install mint
+        run: |
+          brew install mint
 
       - name: Install XcodeGen 2.47.0 via mint (fixes macOS 26 YAML/JSON parsing)
         run: |
