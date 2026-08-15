@@ -24,9 +24,9 @@ jobs:
         run: |
           brew install mint
 
-      - name: Install XcodeGen from master
+      - name: Install XcodeGen 2.47.0 via mint
         run: |
-          mint install yonaskolb/xcodegen@master
+          mint install yonaskolb/xcodegen@2.47.0
           export PATH="$HOME/.mint/bin:$PATH"
           xcodegen --version
 
