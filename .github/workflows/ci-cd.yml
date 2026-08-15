@@ -56,29 +56,23 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-spm-
 
-      - name: Install mint
+      - name: Install XcodeGen 2.46.0 (pre-built binary for macOS 26)
         run: |
-          brew install mint
-
-      - name: Install XcodeGen from master (fixes macOS 26 parsing)
-        run: |
-          mint install yonaskolb/xcodegen@master
-          export PATH="$HOME/.mint/bin:$PATH"
+          curl -L -o xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.46.0/xcodegen.zip
+          unzip -o xcodegen.zip -d /tmp/xcodegen
+          /tmp/xcodegen/xcodegen/install.sh
+          export PATH="/usr/local/bin:$PATH"
           xcodegen --version
 
-      - name: Debug - Show project.json content before xcodegen
+      - name: Debug - Show project.yml content before xcodegen
         run: |
-          echo "=== PROJECT.JSON CONTENT (first 100 lines) ==="
-          head -100 project.json
-          echo "=== PROJECT.JSON BYTES (first 200) ==="
-          xxd project.json | head -200
-          echo "=== FULL PROJECT.JSON ==="
-          cat project.json
+          echo "=== PROJECT.YML CONTENT (first 100 lines) ==="
+          head -100 project.yml
+          echo "=== FULL PROJECT.YML ==="
+          cat project.yml
 
       - name: Generate Xcode project with XcodeGen
-        run: |
-          export PATH="$HOME/.mint/bin:$PATH"
-          $HOME/.mint/bin/xcodegen generate --spec project.json
+        run: xcodegen generate --spec project.yml
 
       - name: Install CocoaPods
         run: |
