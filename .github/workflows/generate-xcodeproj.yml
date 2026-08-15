@@ -20,12 +20,20 @@ jobs:
       - name: Show Xcode version
         run: xcodebuild -version
 
-      - name: Install XcodeGen
+      - name: Install mint
         run: |
-          brew install xcodegen
+          brew install mint
+
+      - name: Install XcodeGen from master
+        run: |
+          mint install yonaskolb/xcodegen@master
+          export PATH="$HOME/.mint/bin:$PATH"
+          xcodegen --version
 
       - name: Generate Xcode project
-        run: xcodegen generate --spec project.yml
+        run: |
+          export PATH="$HOME/.mint/bin:$PATH"
+          $HOME/.mint/bin/xcodegen generate --spec project.json
 
       - name: Commit xcodeproj
         run: |
