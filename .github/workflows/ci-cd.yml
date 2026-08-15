@@ -60,9 +60,9 @@ jobs:
         run: |
           brew install mint
 
-      - name: Install XcodeGen from main (fixes macOS 26 parsing)
+      - name: Install XcodeGen from master (fixes macOS 26 parsing)
         run: |
-          mint install yonaskolb/xcodegen@main
+          mint install yonaskolb/xcodegen@master
           export PATH="$HOME/.mint/bin:$PATH"
           xcodegen --version
 
@@ -151,9 +151,9 @@ jobs:
         run: |
           brew install mint
 
-      - name: Install XcodeGen from main (fixes macOS 26 parsing)
+      - name: Install XcodeGen from master (fixes macOS 26 parsing)
         run: |
-          mint install yonaskolb/xcodegen@main
+          mint install yonaskolb/xcodegen@master
           export PATH="$HOME/.mint/bin:$PATH"
           xcodegen --version
 
@@ -218,9 +218,9 @@ jobs:
         run: |
           brew install mint
 
-      - name: Install XcodeGen from main (fixes macOS 26 parsing)
+      - name: Install XcodeGen from master (fixes macOS 26 parsing)
         run: |
-          mint install yonaskolb/xcodegen@main
+          mint install yonaskolb/xcodegen@master
           export PATH="$HOME/.mint/bin:$PATH"
           xcodegen --version
 
@@ -273,9 +273,9 @@ jobs:
         run: |
           brew install mint
 
-      - name: Install XcodeGen from main (fixes macOS 26 parsing)
+      - name: Install XcodeGen from master (fixes macOS 26 parsing)
         run: |
-          mint install yonaskolb/xcodegen@main
+          mint install yonaskolb/xcodegen@master
           export PATH="$HOME/.mint/bin:$PATH"
           xcodegen --version
 
