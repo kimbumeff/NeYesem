@@ -6,13 +6,13 @@ target 'NeYesem' do
   use_frameworks!
 
   # Pods for NeYesem
-  pod 'Firebase/Core'
-  pod 'Firebase/Analytics'
-  pod 'Firebase/Crashlytics'
-  pod 'Firebase/Storage'
-  pod 'Firebase/Functions'
-  pod 'Firebase/Firestore'
-  pod 'Firebase/Auth'
+  pod 'FirebaseAnalytics'
+  pod 'FirebaseCrashlytics'
+  pod 'FirebaseStorage'
+  pod 'FirebaseFunctions'
+  pod 'FirebaseFirestore'
+  pod 'FirebaseAuth'
   pod 'FirebaseMessaging'
+  pod 'FirebaseAppCheck'
 
 end

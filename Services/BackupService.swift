@@ -18,8 +18,10 @@ protocol BackupServiceProtocol {
     func restoreFromiCloud(completion: @escaping (Result<Void, Error>) -> Void)
 
     /// Exports application data as JSON
+    /// - Parameter inventoryItems: Current inventory items from ViewModel
+    /// - Parameter shoppingItems: Current shopping items from ViewModel
     /// - Returns: Result containing the JSON data or an error
-    func exportJSONBackup() -> Result<Data, Error>
+    func exportJSONBackup(inventoryItems: [InventoryItem], shoppingItems: [ShoppingItem]) -> Result<Data, Error>
 
     /// Imports application data from JSON
     /// - Parameter data: The JSON data to import
@@ -63,38 +65,8 @@ final class BackupService: BackupServiceProtocol {
     // MARK: - iCloud Backup/Restore
 
     func backupToiCloud(completion: @escaping (Result<Void, Error>) -> Void) {
-        // First create JSON backup locally
-        switch exportJSONBackup() {
-        case .failure(let error):
-            completion(.failure(error))
-        case .success(let jsonData):
-            // Save to local file first
-            let localFileURL = localURL.appendingPathComponent("NeYesemBackup.json")
-            do {
-                try jsonData.write(to: localFileURL)
-
-                // If iCloud is available, copy to iCloud
-                if let iCloudURL = iCloudURL {
-                    let iCloudFileURL = iCloudURL.appendingPathComponent("NeYesemBackup.json")
-                    // Ensure iCloud directory exists
-                    try FileManager.default.createDirectory(at: iCloudURL, withIntermediateDirectories: true, attributes: nil)
-
-                    // Remove existing file if present
-                    if FileManager.default.fileExists(atPath: iCloudFileURL.path) {
-                        try FileManager.default.removeItem(at: iCloudFileURL)
-                    }
-
-                    // Copy to iCloud
-                    try FileManager.default.copyItem(at: localFileURL, to: iCloudFileURL)
-                    completion(.success(()))
-                } else {
-                    // iCloud not available, backup saved locally only
-                    completion(.success(()))
-                }
-            } catch {
-                completion(.failure(error))
-            }
-        }
+        // This will be called with actual data from SettingsView
+        completion(.failure(NSError(domain: "BackupService", code: -3, userInfo: [NSLocalizedDescriptionKey: "Use exportJSONBackup with actual data"])))
     }
 
     func restoreFromiCloud(completion: @escaping (Result<Void, Error>) -> Void) {
@@ -130,14 +102,10 @@ final class BackupService: BackupServiceProtocol {
 
     // MARK: - JSON Backup/Restore
 
-    func exportJSONBackup() -> Result<Data, Error> {
-        // In a real implementation, we would gather data from ViewModels
-        // For now, we'll create a placeholder structure
-        // TODO: Integrate with actual ViewModels to get current data
-
+    func exportJSONBackup(inventoryItems: [InventoryItem], shoppingItems: [ShoppingItem]) -> Result<Data, Error> {
         let backupData = AppBackupData(
-            inventoryItems: [], // Placeholder - would come from InventoryViewModel
-            shoppingItems: [],  // Placeholder - would come from ShoppingViewModel
+            inventoryItems: inventoryItems,
+            shoppingItems: shoppingItems,
             backupDate: Date(),
             appVersion: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
         )
@@ -153,9 +121,9 @@ final class BackupService: BackupServiceProtocol {
     func importJSONBackup(from data: Data, completion: @escaping (Result<Void, Error>) -> Void) {
         do {
             let backupData = try JSONDecoder().decode(AppBackupData.self, from: data)
-            // TODO: Actually restore data to ViewModels
-            // For now, just confirm we can decode
-            print("Successfully decoded backup from \(backupData.backupDate)")
+            // The actual restore to ViewModels is handled by the caller (SettingsView)
+            // via the extensions on InventoryViewModel and ShoppingViewModel
+            print("Successfully decoded backup from \(backupData.backupDate) with \(backupData.inventoryItems.count) inventory items and \(backupData.shoppingItems.count) shopping items")
             completion(.success(()))
         } catch {
             completion(.failure(error))

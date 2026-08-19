@@ -1,0 +1,226 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "JARVIS",
+  "version": "1.0.0",
+  "identifier": "com.neyesem.jarvis",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "JARVIS",
+        "width": 1400,
+        "height": 900,
+        "minWidth": 1000,
+        "minHeight": 700,
+        "resizable": true,
+        "fullscreen": false,
+        "decorations": false,
+        "transparent": true,
+        "backgroundColor": "#00000000",
+        "center": true,
+        "visibleOnAllWorkspaces": false,
+        "skipTaskbar": false,
+        "url": "/",
+        "label": "main",
+        "alwaysOnTop": false,
+        "hiddenTitle": false,
+        "titleBarStyle": "Overlay"
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self' data: blob: https:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https: wss: ws: http://localhost:* http://127.0.0.1:*; frame-src 'self' https:;"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "certificateThumbprint": "",
+      "digestAlgorithm": "sha256",
+      "timestampUrl": "http://timestamp.digicert.com",
+      "tsp": false,
+      "wix": {
+        "language": "tr-TR",
+        "template": "wix/main.wxs",
+        "fragmentPaths": ["wix/fragments"],
+        "componentGroupRefs": ["JarvisComponents"],
+        "featureGroupRefs": ["JarvisFeatures"],
+        "mergeRefs": []
+      },
+      "nsis": {},
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper",
+        "silent": true
+      }
+    },
+    "macOS": {
+      "frameworks": [],
+      "minimumSystemVersion": "10.15",
+      "exceptionDomain": "",
+      "signingIdentity": "-",
+      "providerShortName": "",
+      "entitlements": null,
+      "dmg": {}
+    },
+    "linux": {
+      "deb": {
+        "depends": [
+          "libwebkit2gtk-4.1-0",
+          "libayatana-appindicator3-1",
+          "librsvg2-common",
+          "xdg-utils"
+        ]
+      },
+      "appimage": {
+        "bundleMediaFramework": false
+      }
+    },
+    "longDescription": "JARVIS - Yerel AI Asistan ve Sistem Kontrol Merkezi",
+    "shortDescription": "Yerel LLM, sesli komut ve tam sistem kontrolü",
+    "license": "MIT",
+    "licenseFile": "LICENSE",
+    "copyright": "© 2024 kimbumeff",
+    "category": "DeveloperTools",
+    "externalBin": [],
+    "resources": [
+      "resources/*",
+      "models/*"
+    ]
+  },
+  "plugins": {
+    "fs": {
+      "scope": [
+        "$APPDATA/*",
+        "$LOCALAPPDATA/*",
+        "$HOME/*",
+        "$TEMP/*",
+        "$PUBLIC/*"
+      ]
+    },
+    "shell": {
+      "scope": [
+        {
+          "name": "powershell",
+          "cmd": "powershell.exe",
+          "args": ["-NoProfile", "-NonInteractive", "-Command"]
+        },
+        {
+          "name": "cmd",
+          "cmd": "cmd.exe",
+          "args": ["/c"]
+        },
+        {
+          "name": "winget",
+          "cmd": "winget.exe"
+        },
+        {
+          "name": "pnputil",
+          "cmd": "pnputil.exe"
+        },
+        {
+          "name": "dism",
+          "cmd": "dism.exe"
+        },
+        {
+          "name": "sfc",
+          "cmd": "sfc.exe"
+        },
+        {
+          "name": "netsh",
+          "cmd": "netsh.exe"
+        },
+        {
+          "name": "bcdedit",
+          "cmd": "bcdedit.exe"
+        },
+        {
+          "name": "reg",
+          "cmd": "reg.exe"
+        },
+        {
+          "name": "schtasks",
+          "cmd": "schtasks.exe"
+        },
+        {
+          "name": "tasklist",
+          "cmd": "tasklist.exe"
+        },
+        {
+          "name": "taskkill",
+          "cmd": "taskkill.exe"
+        },
+        {
+          "name": "systeminfo",
+          "cmd": "systeminfo.exe"
+        },
+        {
+          "name": "driverquery",
+          "cmd": "driverquery.exe"
+        },
+        {
+          "name": "wmic",
+          "cmd": "wmic.exe"
+        },
+        {
+          "name": "nvidia-smi",
+          "cmd": "nvidia-smi.exe"
+        }
+      ]
+    },
+    "sql": {
+      "scope": [
+        "sqlite:jarvis.db"
+      ]
+    },
+    "http": {
+      "scope": [
+        "http://localhost:*",
+        "http://127.0.0.1:*",
+        "https://api.openai.com/*",
+        "https://api.anthropic.com/*",
+        "https://openrouter.ai/*",
+        "https://huggingface.co/*",
+        "https://github.com/*"
+      ]
+    },
+    "updater": {
+      "active": true,
+      "endpoints": [
+        "https://github.com/kimbumeff/Jarvis/releases/latest/download/latest.json"
+      ],
+      "dialog": true,
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEQxOEMwRjdENkFGMzI4OUQKUldTZEtQTnFmUStNMFNnYXVhdVlqWnVsTGZESEk0bi9VbjZIeEdSRG10Rk1uWWJpV3hCUWNzSWcK"
+    },
+    "notification": {},
+    "globalShortcut": {
+      "shortcuts": {
+        "CommandOrControl+Space": "toggle-voice",
+        "CommandOrControl+K": "open-command-palette",
+        "CommandOrControl+Shift+J": "show-hide-window"
+      }
+    },
+    "clipboard": {},
+    "dialog": {
+      "open": true,
+      "save": true,
+      "message": true,
+      "confirm": true
+    },
+    "os": {},
+    "positioner": {},
+    "store": {},
+    "websocket": {}
+  }
+}

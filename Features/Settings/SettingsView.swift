@@ -7,6 +7,8 @@ import SwiftUI
 
 struct SettingsView: View {
     @EnvironmentObject var authManager: AuthManager
+    @EnvironmentObject var inventoryViewModel: InventoryViewModel
+    @EnvironmentObject var shoppingViewModel: ShoppingViewModel
     @StateObject private var backupService = BackupService()
     @StateObject private var householdViewModel: HouseholdViewModel
     @State private var showingBackupAlert = false
@@ -133,17 +135,43 @@ struct SettingsView: View {
     }
 
     private func performBackup() {
-        backupService.backupToiCloud { result in
-            switch result {
-            case .success():
-                alertTitle = "Yedekleme Başarılı"
-                alertMessage = "Verileriniz iCloud'a başarıyla yedeklendi."
-            case .failure(let error):
+        // Export JSON with actual data first, then save to iCloud
+        let result = backupService.exportJSONBackup(
+            inventoryItems: inventoryViewModel.getAllItems(),
+            shoppingItems: shoppingViewModel.getAllItems()
+        )
+        switch result {
+        case .success(let jsonData):
+            // Save to local file first
+            let localFileURL = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+                .appendingPathComponent("NeYesemBackup.json")
+            do {
+                try jsonData.write(to: localFileURL)
+
+                // If iCloud is available, copy to iCloud
+                if let iCloudURL = FileManager.default.url(forUbiquityContainerIdentifier: nil)?.appendingPathComponent("Documents") {
+                    let iCloudFileURL = iCloudURL.appendingPathComponent("NeYesemBackup.json")
+                    try FileManager.default.createDirectory(at: iCloudURL, withIntermediateDirectories: true, attributes: nil)
+
+                    if FileManager.default.fileExists(atPath: iCloudFileURL.path) {
+                        try FileManager.default.removeItem(at: iCloudFileURL)
+                    }
+                    try FileManager.default.copyItem(at: localFileURL, to: iCloudFileURL)
+                    alertTitle = "Yedekleme Başarılı"
+                    alertMessage = "Verileriniz iCloud'a başarıyla yedeklendi."
+                } else {
+                    alertTitle = "Yedekleme Başarılı"
+                    alertMessage = "Veriler yerel olarak yedeklendi (iCloud mevcut değil)."
+                }
+            } catch {
                 alertTitle = "Yedekleme Hatası"
                 alertMessage = "Yedekleme sırasında bir hata oluştu: \(error.localizedDescription)"
             }
-            showingBackupAlert = true
+        case .failure(let error):
+            alertTitle = "Yedekleme Hatası"
+            alertMessage = "Yedekleme sırasında bir hata oluştu: \(error.localizedDescription)"
         }
+        showingBackupAlert = true
     }
 
     private func performRestore() {
@@ -161,7 +189,11 @@ struct SettingsView: View {
     }
 
     private func exportJSONBackup() {
-        switch backupService.exportJSONBackup() {
+        let result = backupService.exportJSONBackup(
+            inventoryItems: inventoryViewModel.getAllItems(),
+            shoppingItems: shoppingViewModel.getAllItems()
+        )
+        switch result {
         case .success(let jsonData):
             // Save to temporary file and present share sheet
             let tempURL = FileManager.default.temporaryDirectory
@@ -217,8 +249,17 @@ struct SettingsView: View {
                 backupService.importJSONBackup(from: jsonData) { result in
                     switch result {
                     case .success():
-                        alertTitle = "İçe Aktarım Başarılı"
-                        alertMessage = "JSON yedeklemesi başarıyla içe aktarıldı. Uygulamayı yeniden başlatmanız önerilir."
+                        // Restore to ViewModels
+                        do {
+                            let backupData = try JSONDecoder().decode(AppBackupData.self, from: jsonData)
+                            inventoryViewModel.restoreItems(backupData.inventoryItems)
+                            shoppingViewModel.restoreItems(backupData.shoppingItems)
+                            alertTitle = "İçe Aktarım Başarılı"
+                            alertMessage = "JSON yedeklemesi başarıyla içe aktarıldı. Uygulamayı yeniden başlatmanız önerilir."
+                        } catch {
+                            alertTitle = "İçe Aktarım Hatası"
+                            alertMessage = "Yedek verisi işlenirken hata: \(error.localizedDescription)"
+                        }
                     case .failure(let error):
                         alertTitle = "İçe Aktarım Hatası"
                         alertMessage = "JSON yedeklemesi içe aktarılırken bir hata oluştu: \(error.localizedDescription)"

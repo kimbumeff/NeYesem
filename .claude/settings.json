@@ -1,0 +1,34 @@
+{
+  "modelProviders": [
+    {
+      "name": "anthropic",
+      "apiBaseUrl": "https://api.anthropic.com",
+      "enabled": true,
+      "priority": 100,
+      "models": [
+        "claude-opus-5",
+        "claude-sonnet-5",
+        "claude-fable-5",
+        "claude-haiku-4-5-20251001"
+      ]
+    },
+    {
+      "name": "lm-studio",
+      "apiBaseUrl": "http://localhost:1234/v1",
+      "enabled": true,
+      "priority": 50,
+      "models": [
+        "local-model"
+      ]
+    }
+  ],
+  "fallback": {
+    "enabled": true,
+    "onRateLimit": true,
+    "onApiError": true,
+    "retryAfterMs": 5000,
+    "maxRetries": 3,
+    "resumeWhenAvailable": true
+  },
+  "defaultModel": "claude-opus-5"
+}

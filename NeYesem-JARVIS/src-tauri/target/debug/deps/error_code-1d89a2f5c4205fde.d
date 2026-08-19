@@ -1,0 +1,10 @@
+C:\Users\KimBuMef\Downloads\Ne Yesem\NeYesem\NeYesem-JARVIS\src-tauri\target\debug\deps\error_code-1d89a2f5c4205fde.d: C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\error-code-3.4.0\src\lib.rs C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\error-code-3.4.0\src\defs.rs C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\error-code-3.4.0\src\types.rs C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\error-code-3.4.0\src\utils.rs C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\error-code-3.4.0\src\posix.rs C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\error-code-3.4.0\src\system.rs
+
+C:\Users\KimBuMef\Downloads\Ne Yesem\NeYesem\NeYesem-JARVIS\src-tauri\target\debug\deps\liberror_code-1d89a2f5c4205fde.rmeta: C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\error-code-3.4.0\src\lib.rs C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\error-code-3.4.0\src\defs.rs C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\error-code-3.4.0\src\types.rs C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\error-code-3.4.0\src\utils.rs C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\error-code-3.4.0\src\posix.rs C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\error-code-3.4.0\src\system.rs
+
+C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\error-code-3.4.0\src\lib.rs:
+C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\error-code-3.4.0\src\defs.rs:
+C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\error-code-3.4.0\src\types.rs:
+C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\error-code-3.4.0\src\utils.rs:
+C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\error-code-3.4.0\src\posix.rs:
+C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\error-code-3.4.0\src\system.rs:

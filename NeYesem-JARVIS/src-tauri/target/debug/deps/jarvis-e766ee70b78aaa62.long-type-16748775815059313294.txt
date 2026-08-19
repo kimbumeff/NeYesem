@@ -1,0 +1,3 @@
+(dyn erased_serde::ser::Serialize + std::marker::Send + std::marker::Sync + 'erased)
+<tauri::tauri_utils::config::BundleTarget as permissions::_::_serde::Deserialize<'de>>::deserialize::BundleTargetInner
+<tauri::tauri_utils::config_v1::BundleTarget as permissions::_::_serde::Deserialize<'de>>::deserialize::BundleTargetInner

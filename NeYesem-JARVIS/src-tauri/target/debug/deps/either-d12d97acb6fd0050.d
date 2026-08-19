@@ -1,0 +1,9 @@
+C:\Users\KimBuMef\Downloads\Ne Yesem\NeYesem\NeYesem-JARVIS\src-tauri\target\debug\deps\either-d12d97acb6fd0050.d: C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\either-1.17.0\src\lib.rs C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\either-1.17.0\src\serde_untagged.rs C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\either-1.17.0\src\serde_untagged_optional.rs C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\either-1.17.0\src\iterator.rs C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\either-1.17.0\src\into_either.rs
+
+C:\Users\KimBuMef\Downloads\Ne Yesem\NeYesem\NeYesem-JARVIS\src-tauri\target\debug\deps\libeither-d12d97acb6fd0050.rmeta: C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\either-1.17.0\src\lib.rs C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\either-1.17.0\src\serde_untagged.rs C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\either-1.17.0\src\serde_untagged_optional.rs C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\either-1.17.0\src\iterator.rs C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\either-1.17.0\src\into_either.rs
+
+C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\either-1.17.0\src\lib.rs:
+C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\either-1.17.0\src\serde_untagged.rs:
+C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\either-1.17.0\src\serde_untagged_optional.rs:
+C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\either-1.17.0\src\iterator.rs:
+C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\either-1.17.0\src\into_either.rs:

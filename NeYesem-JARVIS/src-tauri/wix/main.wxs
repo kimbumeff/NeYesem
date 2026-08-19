@@ -1,0 +1,293 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi"
+     xmlns:util="http://schemas.microsoft.com/wix/UtilExtension"
+     xmlns:netfx="http://schemas.microsoft.com/wix/NetFxExtension">
+
+  <?define ProductName = "NeYesem JARVIS" ?>
+  <?define ProductVersion = "1.0.0" ?>
+  <?define Manufacturer = "NeYesem Team" ?>
+  <?define UpgradeCode = "{A1B2C3D4-E5F6-7890-ABCD-EF1234567890}" ?>
+
+  <Product Id="*"
+           Name="$(var.ProductName)"
+           Language="1055"
+           Version="$(var.ProductVersion)"
+           Manufacturer="$(var.Manufacturer)"
+           UpgradeCode="$(var.UpgradeCode)">
+
+    <Package InstallerVersion="500"
+             Compressed="yes"
+             InstallScope="perMachine"
+             Platform="x64"
+             Description="NeYesem JARVIS - Yerel AI Asistan ve Sistem Kontrol Merkezi"
+             Manufacturer="$(var.Manufacturer)"
+             InstallPrivileges="elevated"
+             AdminImage="yes"
+             SummaryCodepage="1254" />
+
+    <!-- Major upgrade handling -->
+    <MajorUpgrade DowngradeErrorMessage="Daha yeni bir sürüm zaten yüklü. [ProductName] sürüm $(var.ProductVersion) yüklenemez."
+                  AllowSameVersionUpgrades="yes"
+                  Schedule="afterInstallInitialize" />
+
+    <!-- Media -->
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <!-- Features -->
+    <Feature Id="MainApplication" Title="NeYesem JARVIS" Level="1" ConfigurableDirectory="INSTALLFOLDER">
+      <ComponentGroupRef Id="NeYesemJarvisComponents" />
+      <ComponentRef Id="ApplicationShortcuts" />
+      <ComponentRef Id="UninstallShortcut" />
+      <ComponentRef Id="StartMenuFolder" />
+    </Feature>
+
+    <!-- UI -->
+    <UIRef Id="NeYesemJarvisUI" />
+    <UIRef Id="WixUI_ErrorProgressText" />
+
+    <!-- Properties -->
+    <Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALTEXT" Value="NeYesem JARVIS'i başlat" />
+    <Property Id="ARPCOMMENTS" Value="Yerel AI Asistan ve Sistem Kontrol Merkezi" />
+    <Property Id="ARPCONTACT" Value="NeYesem Team" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/neyesem/neyesem-jarvis" />
+    <Property Id="ARPURLUPDATEINFO" Value="https://github.com/neyesem/neyesem-jarvis/releases" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/neyesem/neyesem-jarvis/wiki" />
+    <Property Id="ARPINSTALLLOCATION" Value="[INSTALLFOLDER]" />
+
+    <!-- Custom Actions -->
+    <CustomAction Id="SetInstallDir"
+                  Property="INSTALLFOLDER"
+                  Value="[ProgramFiles64Folder]\NeYesem\JARVIS"
+                  Execute="firstSequence" />
+
+    <InstallExecuteSequence>
+      <Custom Action="SetInstallDir" Before="CostInitialize">Not REMOVE</Custom>
+    </InstallExecuteSequence>
+
+    <!-- Install Condition -->
+    <Condition Message="Bu uygulamayı yüklemek için Windows 10 1903 (Build 18362) veya üstü gereklidir.">
+      <![CDATA[Installed OR (VersionNT >= 602 AND MsiNTProductType = 1 AND VersionNT >= 10.0.18362)]]>
+    </Condition>
+
+    <!-- Prerequisites -->
+    <PropertyRef Id="NETFRAMEWORK48" />
+    <Condition Message="Bu uygulamayı yüklemek için .NET 6 Runtime gereklidir. Kurulumdan önce yükleyin.">
+      <![CDATA[Installed OR NETFRAMEWORK48]]>
+    </Condition>
+
+  </Product>
+
+  <!-- Directory Structure -->
+  <Fragment>
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="NeYesemFolder" Name="NeYesem">
+          <Directory Id="INSTALLFOLDER" Name="JARVIS" />
+        </Directory>
+      </Directory>
+
+      <Directory Id="ProgramMenuFolder">
+        <Directory Id="NeYesemStartMenu" Name="NeYesem">
+          <Directory Id="NeYesemJarvisStartMenu" Name="JARVIS" />
+        </Directory>
+      </Directory>
+
+      <Directory Id="DesktopFolder" Name="Desktop" />
+    </Directory>
+  </Fragment>
+
+  <!-- Components -->
+  <Fragment>
+    <ComponentGroup Id="NeYesemJarvisComponents" Directory="INSTALLFOLDER">
+      <!-- Main Executable -->
+      <Component Id="MainExecutable" Guid="{B2C3D4E5-F6A7-8901-BCDE-F23456789012}" Win64="yes">
+        <File Id="MainExe"
+              Name="neyesem-jarvis.exe"
+              Source="$(var.NeYesemJarvisTargetDir)\neyesem-jarvis.exe"
+              KeyPath="yes"
+              Vital="yes"
+              Checksum="yes" />
+
+        <!-- File Association -->
+        <ProgId Id="NeYesemJarvis.Protocol"
+                Description="NeYesem JARVIS Protocol"
+                Advertise="yes">
+          <Extension Id="neyesem-jarvis"
+                     ContentType="application/x-neyesem-jarvis">
+            <Verb Id="open"
+                  Command="Open"
+                  TargetFile="[#MainExe]"
+                  Argument="--protocol %1" />
+          </Extension>
+        </ProgId>
+      </Component>
+
+      <!-- Resources -->
+      <Component Id="Resources" Guid="{C3D4E5F6-A7B8-9012-CDEF-345678901234}" Win64="yes">
+        <CreateFolder />
+        <File Id="IconFile" Name="icon.ico" Source="$(var.NeYesemJarvisTargetDir)\icon.ico" />
+      </Component>
+
+      <!-- WebView2 Loader (if bundled) -->
+      <Component Id="WebView2Loader" Guid="{D4E5F6A7-B8C9-0123-DEFA-456789012345}" Win64="yes">
+        <File Id="WebView2LoaderDll"
+              Name="WebView2Loader.dll"
+              Source="$(var.NeYesemJarvisTargetDir)\WebView2Loader.dll"
+              Vital="no" />
+      </Component>
+
+      <!-- Additional DLLs -->
+      <Component Id="AdditionalDlls" Guid="{E5F6A7B8-C9D0-1234-EFAB-567890123456}" Win64="yes">
+        <File Id="NvmlDll"
+              Name="nvml.dll"
+              Source="$(var.NeYesemJarvisTargetDir)\nvml.dll"
+              Vital="no" />
+        <File Id="SqliteDll"
+              Name="sqlite3.dll"
+              Source="$(var.NeYesemJarvisTargetDir)\sqlite3.dll"
+              Vital="no" />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+
+  <!-- Shortcuts -->
+  <Fragment>
+    <Component Id="StartMenuFolder" Directory="NeYesemJarvisStartMenu" Guid="{F6A7B8C9-D0E1-2345-FABC-678901234567}">
+      <CreateFolder />
+      <RemoveFolder Id="CleanupStartMenu" On="uninstall" />
+      <RegistryValue Root="HKCU" Key="Software\NeYesem\JARVIS" Name="Installed" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+
+    <Component Id="ApplicationShortcuts" Directory="NeYesemJarvisStartMenu" Guid="{A7B8C9D0-E1F2-3456-ABCD-789012345678}">
+      <Shortcut Id="StartMenuShortcut"
+                Name="NeYesem JARVIS"
+                Description="Yerel AI Asistan ve Sistem Kontrol Merkezi"
+                Target="[INSTALLFOLDER]neyesem-jarvis.exe"
+                WorkingDirectory="INSTALLFOLDER"
+                Icon="IconFile"
+                IconIndex="0"
+                Show="normal"
+                HotKey="CTRL+ALT+J" />
+
+      <Shortcut Id="UninstallShortcut"
+                Name="NeYesem JARVIS'i Kaldır"
+                Description="NeYesem JARVIS'i bilgisayarınızdan kaldırır"
+                Target="[System64Folder]msiexec.exe"
+                Arguments="/x [ProductCode]"
+                Show="normal" />
+
+      <RemoveFolder Id="CleanupShortcuts" On="uninstall" />
+      <RegistryValue Root="HKCU" Key="Software\NeYesem\JARVIS\Shortcuts" Name="Created" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+
+    <Component Id="DesktopShortcut" Directory="DesktopFolder" Guid="{B8C9D0E1-F2A3-4567-BCDE-890123456789}">
+      <Shortcut Id="DesktopShortcut"
+                Name="NeYesem JARVIS"
+                Description="Yerel AI Asistan ve Sistem Kontrol Merkezi"
+                Target="[INSTALLFOLDER]neyesem-jarvis.exe"
+                WorkingDirectory="INSTALLFOLDER"
+                Icon="IconFile"
+                IconIndex="0"
+                Show="normal" />
+      <RemoveFolder Id="CleanupDesktop" On="uninstall" />
+      <Condition><![CDATA[WIXUI_CREATEDESKTOPSHORTCUT = 1]]></Condition>
+      <RegistryValue Root="HKCU" Key="Software\NeYesem\JARVIS\DesktopShortcut" Name="Created" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+
+    <Component Id="UninstallShortcut" Directory="NeYesemStartMenu" Guid="{C9D0E1F2-A3B4-5678-CDEF-901234567890}">
+      <Shortcut Id="UninstallMenuShortcut"
+                Name="NeYesem JARVIS'i Kaldır"
+                Target="[System64Folder]msiexec.exe"
+                Arguments="/x [ProductCode]"
+                Description="NeYesem JARVIS'i kaldırın" />
+      <RegistryValue Root="HKCU" Key="Software\NeYesem\JARVIS\Uninstall" Name="Created" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+  </Fragment>
+
+  <!-- Custom UI -->
+  <Fragment>
+    <UI Id="NeYesemJarvisUI">
+      <TextStyle Id="WixUI_Font_Normal" FaceName="Segoe UI" Size="9" />
+      <TextStyle Id="WixUI_Font_Bigger" FaceName="Segoe UI" Size="12" Bold="yes" />
+      <TextStyle Id="WixUI_Font_Title" FaceName="Segoe UI" Size="16" Bold="yes" />
+
+      <Property Id="DefaultUIFont" Value="WixUI_Font_Normal" />
+      <Property Id="WixUI_Mode" value="InstallDir" />
+
+      <!-- Dialogs -->
+      <DialogRef Id="InstallDirDlg" />
+      <DialogRef Id="VerifyReadyDlg" />
+      <DialogRef Id="WelcomeDlg" />
+      <DialogRef Id="LicenseAgreementDlg" />
+      <DialogRef Id="ExitDialog" />
+      <DialogRef Id="FatalError" />
+      <DialogRef Id="UserExit" />
+      <DialogRef Id="FilesInUse" />
+      <DialogRef Id="MsiRMFilesInUse" />
+      <DialogRef Id="PrepareDlg" />
+      <DialogRef Id="ProgressDlg" />
+      <DialogRef Id="ResumeDlg" />
+      <DialogRef Id="DiskCostDlg" />
+
+      <!-- Custom Welcome Dialog -->
+      <Dialog Id="WelcomeDlg" Width="500" Height="380" Title="NeYesem JARVIS Kurulumuna Hoş Geldiniz">
+        <Control Id="Title" Type="Text" X="150" Y="20" Width="320" Height="60" Transparent="yes" NoPrefix="yes" Text="{\WixUI_Font_Title}NeYesem JARVIS" />
+        <Control Id="Subtitle" Type="Text" X="150" Y="70" Width="320" Height="30" Transparent="yes" NoPrefix="yes" Text="{\WixUI_Font_Bigger}Yerel AI Asistan ve Sistem Kontrol Merkezi" />
+        <Control Id="BannerBitmap" Type="Bitmap" X="0" Y="0" Width="500" Height="380" TabSkip="no" Text="WixUI_Bmp_Banner" />
+        <Control Id="Next" Type="PushButton" X="382" Y="340" Width="90" Height="25" Default="yes" Text="İleri >" />
+        <Control Id="Cancel" Type="PushButton" X="478" Y="340" Width="90" Height="25" Cancel="yes" Text="İptal" />
+        <Control Id="Description" Type="Text" X="50" Y="120" Width="400" Height="180" Transparent="yes" NoPrefix="yes">
+          <Text>NeYesem JARVIS, tamamen yerel çalışan, gizliliğinize saygı duyan bir AI asistanıdır.
+
+Özellikler:
+• Yerel LLM (LM Studio, Ollama) ve bulut API desteği
+• Sesli komut (Wake word: "Hey Jarvis")
+• Tam sistem kontrolü (Windows Update, NVIDIA, Sürücüler, Servisler, Ağ, Güç, Ses)
+• Hafıza ve vektör arama
+• Eklenti sistemi
+• Denetim kayıtları ve güvenlik</Text>
+        </Control>
+      </Dialog>
+
+      <!-- Exit Dialog -->
+      <Dialog Id="ExitDialog" Width="500" Height="380" Title="Kurulum Tamamlandı">
+        <Control Id="Title" Type="Text" X="150" Y="20" Width="320" Height="60" Transparent="yes" NoPrefix="yes" Text="{\WixUI_Font_Title}Kurulum Tamamlandı" />
+        <Control Id="Subtitle" Type="Text" X="150" Y="70" Width="320" Height="30" Transparent="yes" NoPrefix="yes" Text="{\WixUI_Font_Bigger}NeYesem JARVIS başarıyla kuruldu" />
+        <Control Id="BannerBitmap" Type="Bitmap" X="0" Y="0" Width="500" Height="380" TabSkip="no" Text="WixUI_Bmp_Banner" />
+        <Control Id="Finish" Type="PushButton" X="382" Y="340" Width="90" Height="25" Default="yes" Text="Bitir" Cancel="yes" />
+        <Control Id="LaunchCheckBox" Type="CheckBox" X="50" Y="280" Width="400" Height="20" Property="LAUNCHAPP" CheckBoxValue="1" Text="NeYesem JARVIS'i başlat" />
+        <Control Id="Description" Type="Text" X="50" Y="120" Width="400" Height="150" Transparent="yes" NoPrefix="yes">
+          <Text>NeYesem JARVIS kurulumu başarıyla tamamlandı.
+
+İlk başlatmada:
+• Windows güvenlik duvarı izni istenebilir
+• Mikrofon erişim izni gerekli (sesli komutlar için)
+• NVIDIA GPU varsa NVML sürücüsü yüklenecek
+
+Başlangıç menüsünden veya masaüstü kısayolundan başlatabilirsiniz.</Text>
+        </Control>
+      </Dialog>
+
+      <!-- Publish Events -->
+      <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="LicenseAgreementDlg">1</Publish>
+      <Publish Dialog="LicenseAgreementDlg" Control="Back" Event="NewDialog" Value="WelcomeDlg">1</Publish>
+      <Publish Dialog="LicenseAgreementDlg" Control="Next" Event="NewDialog" Value="InstallDirDlg">LicenseAccepted = "1"</Publish>
+      <Publish Dialog="InstallDirDlg" Control="Back" Event="NewDialog" Value="LicenseAgreementDlg">1</Publish>
+      <Publish Dialog="InstallDirDlg" Control="Next" Event="SetTargetPath" Value="[WIXUI_INSTALLDIR]" Order="1">1</Publish>
+      <Publish Dialog="InstallDirDlg" Control="Next" Event="NewDialog" Value="VerifyReadyDlg" Order="2">1</Publish>
+      <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog" Value="InstallDirDlg">1</Publish>
+      <Publish Dialog="VerifyReadyDlg" Control="Install" Event="NewDialog" Value="PrepareDlg">1</Publish>
+      <Publish Dialog="PrepareDlg" Control="Next" Event="NewDialog" Value="ProgressDlg">1</Publish>
+      <Publish Dialog="ProgressDlg" Control="Next" Event="NewDialog" Value="ExitDialog">1</Publish>
+      <Publish Dialog="ExitDialog" Control="Finish" Event="EndDialog" Value="Return">1</Publish>
+      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="LaunchApplication">LAUNCHAPP = 1</Publish>
+
+      <!-- Launch Application Custom Action -->
+      <CustomAction Id="LaunchApplication" FileKey="MainExe" ExeCommand="" Return="asyncNoWait" Impersonate="yes" />
+
+    </UI>
+  </Fragment>
+
+</Wix>

@@ -1,0 +1,11 @@
+C:\Users\KimBuMef\Downloads\Ne Yesem\NeYesem\NeYesem-JARVIS\src-tauri\target\debug\deps\winreg-6252e0987862f3e4.d: C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\winreg-0.11.0\src\lib.rs C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\winreg-0.11.0\src\common.rs C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\winreg-0.11.0\src\enums.rs C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\winreg-0.11.0\src\reg_key.rs C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\winreg-0.11.0\src\reg_key_metadata.rs C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\winreg-0.11.0\src\reg_value.rs C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\winreg-0.11.0\src\types.rs
+
+C:\Users\KimBuMef\Downloads\Ne Yesem\NeYesem\NeYesem-JARVIS\src-tauri\target\debug\deps\libwinreg-6252e0987862f3e4.rmeta: C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\winreg-0.11.0\src\lib.rs C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\winreg-0.11.0\src\common.rs C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\winreg-0.11.0\src\enums.rs C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\winreg-0.11.0\src\reg_key.rs C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\winreg-0.11.0\src\reg_key_metadata.rs C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\winreg-0.11.0\src\reg_value.rs C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\winreg-0.11.0\src\types.rs
+
+C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\winreg-0.11.0\src\lib.rs:
+C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\winreg-0.11.0\src\common.rs:
+C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\winreg-0.11.0\src\enums.rs:
+C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\winreg-0.11.0\src\reg_key.rs:
+C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\winreg-0.11.0\src\reg_key_metadata.rs:
+C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\winreg-0.11.0\src\reg_value.rs:
+C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\winreg-0.11.0\src\types.rs:

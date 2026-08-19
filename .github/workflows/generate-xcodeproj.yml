@@ -20,9 +20,9 @@ jobs:
       - name: Show Xcode version
         run: xcodebuild -version
 
-      - name: Download and install XcodeGen 2.48.0
+      - name: Download and install XcodeGen 2.46.0
         run: |
-          curl -Ls https://github.com/yonaskolb/XcodeGen/releases/download/2.48.0/xcodegen.zip -o xcodegen.zip
+          curl -Ls https://github.com/yonaskolb/XcodeGen/releases/download/2.46.0/xcodegen.zip -o xcodegen.zip
           unzip -q xcodegen.zip -d /usr/local/bin
           chmod +x /usr/local/bin/xcodegen
           xcodegen --version

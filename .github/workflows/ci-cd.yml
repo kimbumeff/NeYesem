@@ -13,11 +13,14 @@ env:
   SCHEME: NeYesem
   PROJECT: NeYesem.xcodeproj
   IOS_SDK: iphonesimulator
+  XCODE_VERSION: "15.4"
+  COCOAPODS_VERSION: "1.15.2"
+  SIMULATOR: "platform=iOS Simulator,name=iPhone 16,OS=18.0"
 
 jobs:
   lint:
     name: Lint
-    runs-on: macos-latest
+    runs-on: macos-14
     steps:
       - uses: actions/checkout@v4
 
@@ -29,7 +32,7 @@ jobs:
 
   test:
     name: Test
-    runs-on: macos-latest
+    runs-on: macos-14
     steps:
       - uses: actions/checkout@v4
 
@@ -39,11 +42,9 @@ jobs:
           echo "Available Xcode versions:"
           ls /Applications | grep Xcode
 
-      - name: Select Xcode (use default on runner)
+      - name: Select Xcode (pinned version)
         run: |
-          # Use the default Xcode on macos-latest (typically Xcode 15.x on macOS 14)
-          # Do NOT hardcode Xcode_16.1 path - it doesn't exist on GitHub runners
-          sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+          sudo xcode-select -s /Applications/Xcode_${{ env.XCODE_VERSION }}.app/Contents/Developer
           xcodebuild -version
 
       - name: Cache SPM dependencies
@@ -56,9 +57,9 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-spm-
 
-      - name: Install CocoaPods
+      - name: Install CocoaPods (pinned version)
         run: |
-          brew install cocoapods
+          sudo gem install cocoapods -v ${{ env.COCOAPODS_VERSION }}
           pod install --repo-update
 
       - name: Resolve dependencies
@@ -84,11 +85,10 @@ jobs:
       - name: Run Tests
         run: |
           echo "=== STARTING XCODEBUILD TEST ==="
-          # Use generic iOS simulator destination (auto-selects available runtime)
           xcodebuild test \
             -project ${{ env.PROJECT }} \
             -scheme ${{ env.SCHEME }} \
-            -destination 'platform=iOS Simulator,OS=latest' \
+            -destination '${{ env.SIMULATOR }}' \
             -enableCodeCoverage YES \
             -resultBundlePath TestResults.xcresult \
             ONLY_ACTIVE_ARCH=YES \
@@ -115,19 +115,19 @@ jobs:
   build:
     name: Build
     needs: test
-    runs-on: macos-latest
+    runs-on: macos-14
     steps:
       - uses: actions/checkout@v4
 
       - name: Show Xcode version
         run: xcodebuild -version
 
-      - name: Select Xcode (use default on runner)
-        run: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+      - name: Select Xcode (pinned version)
+        run: sudo xcode-select -s /Applications/Xcode_${{ env.XCODE_VERSION }}.app/Contents/Developer
 
-      - name: Install CocoaPods
+      - name: Install CocoaPods (pinned version)
         run: |
-          brew install cocoapods
+          sudo gem install cocoapods -v ${{ env.COCOAPODS_VERSION }}
           pod install --repo-update
 
       - name: Install Fastlane
@@ -169,19 +169,19 @@ jobs:
     name: Deploy to TestFlight
     needs: build
     if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') && github.event_name == 'push'
-    runs-on: macos-latest
+    runs-on: macos-14
     steps:
       - uses: actions/checkout@v4
 
       - name: Show Xcode version
         run: xcodebuild -version
 
-      - name: Select Xcode (use default on runner)
-        run: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+      - name: Select Xcode (pinned version)
+        run: sudo xcode-select -s /Applications/Xcode_${{ env.XCODE_VERSION }}.app/Contents/Developer
 
-      - name: Install CocoaPods
+      - name: Install CocoaPods (pinned version)
         run: |
-          brew install cocoapods
+          sudo gem install cocoapods -v ${{ env.COCOAPODS_VERSION }}
           pod install --repo-update
 
       - name: Install Fastlane
@@ -211,19 +211,19 @@ jobs:
     name: Deploy to App Store
     needs: build
     if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
-    runs-on: macos-latest
+    runs-on: macos-14
     steps:
       - uses: actions/checkout@v4
 
       - name: Show Xcode version
         run: xcodebuild -version
 
-      - name: Select Xcode (use default on runner)
-        run: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+      - name: Select Xcode (pinned version)
+        run: sudo xcode-select -s /Applications/Xcode_${{ env.XCODE_VERSION }}.app/Contents/Developer
 
-      - name: Install CocoaPods
+      - name: Install CocoaPods (pinned version)
         run: |
-          brew install cocoapods
+          sudo gem install cocoapods -v ${{ env.COCOAPODS_VERSION }}
           pod install --repo-update
 
       - name: Install Fastlane
@@ -252,10 +252,9 @@ jobs:
   notify:
     name: Notify on Failure
     if: failure()
-    runs-on: macos-latest
+    runs-on: macos-14
     needs: [lint, test, build, deploy-testflight, deploy-release]
     steps:
       - name: Send notification
         run: |
           echo "Build failed! Check GitHub Actions for details."
-          # Add Slack/Discord/Email notification here

@@ -3,6 +3,7 @@ import FirebaseCore
 import FirebaseAuth
 import FirebaseCrashlytics
 import FirebaseMessaging
+import FirebaseAppCheck
 import UserNotifications
 
 // Importers/Callers: None (App entry point)
@@ -16,6 +17,14 @@ struct NeYesemApp: App {
     @StateObject private var notificationService = NotificationService.shared
 
     init() {
+        // Initialize Firebase App Check with DeviceCheck provider (production)
+        #if DEBUG
+        let providerFactory = AppCheckDebugProviderFactory()
+        #else
+        let providerFactory = DeviceCheckProviderFactory()
+        #endif
+        AppCheck.setAppCheckProviderFactory(providerFactory)
+
         FirebaseApp.configure()
         Crashlytics.crashlytics()
 
