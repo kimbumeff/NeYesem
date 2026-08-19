@@ -15,7 +15,7 @@ env:
   IOS_SDK: iphonesimulator
   XCODE_VERSION: "15.4"
   COCOAPODS_VERSION: "1.15.2"
-  SIMULATOR: "platform=iOS Simulator,name=iPhone 16,OS=18.0"
+  SIMULATOR: "platform=iOS Simulator,name=iPhone 16,OS=latest"
 
 jobs:
   lint:
@@ -90,6 +90,8 @@ jobs:
         run: |
           echo "=== STARTING XCODEBUILD TEST ==="
           set +e
+          # Ensure log file exists from the start
+          echo "Test started at $(date)" > test_output.log
           xcodebuild test \
             -project ${{ env.PROJECT }} \
             -scheme ${{ env.SCHEME }} \
@@ -97,12 +99,12 @@ jobs:
             -enableCodeCoverage YES \
             -resultBundlePath TestResults.xcresult \
             ONLY_ACTIVE_ARCH=YES \
-            2>&1 | tee test_output.log
+            2>&1 | tee -a test_output.log
           TEST_EXIT_CODE=${PIPESTATUS[0]}
-          echo "=== TEST EXIT CODE: $TEST_EXIT_CODE ==="
+          echo "=== TEST EXIT CODE: $TEST_EXIT_CODE ===" | tee -a test_output.log
           if [ $TEST_EXIT_CODE -ne 0 ]; then
-            echo "=== XCODEBUILD TEST FAILED ==="
-            find . -maxdepth 3 -name "*.xcresult" -print
+            echo "=== XCODEBUILD TEST FAILED ===" | tee -a test_output.log
+            find . -maxdepth 3 -name "*.xcresult" -print | tee -a test_output.log
             echo "test_failed=true" >> $GITHUB_OUTPUT
           else
             echo "test_failed=false" >> $GITHUB_OUTPUT
