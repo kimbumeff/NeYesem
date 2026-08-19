@@ -90,21 +90,25 @@ jobs:
         run: |
           echo "=== STARTING XCODEBUILD TEST ==="
           set +e
-          # Ensure log file exists from the start
-          echo "Test started at $(date)" > test_output.log
+          # Create log file in workspace root
+          LOG_FILE="${GITHUB_WORKSPACE}/test_output.log"
+          echo "Test started at $(date)" > "$LOG_FILE"
+          echo "Workspace: ${GITHUB_WORKSPACE}" >> "$LOG_FILE"
+          echo "Simulator: ${{ env.SIMULATOR }}" >> "$LOG_FILE"
+          
           xcodebuild test \
             -project ${{ env.PROJECT }} \
             -scheme ${{ env.SCHEME }} \
             -destination '${{ env.SIMULATOR }}' \
             -enableCodeCoverage YES \
-            -resultBundlePath TestResults.xcresult \
+            -resultBundlePath "${GITHUB_WORKSPACE}/TestResults.xcresult" \
             ONLY_ACTIVE_ARCH=YES \
-            2>&1 | tee -a test_output.log
+            2>&1 | tee -a "$LOG_FILE"
           TEST_EXIT_CODE=${PIPESTATUS[0]}
-          echo "=== TEST EXIT CODE: $TEST_EXIT_CODE ===" | tee -a test_output.log
+          echo "=== TEST EXIT CODE: $TEST_EXIT_CODE ===" | tee -a "$LOG_FILE"
           if [ $TEST_EXIT_CODE -ne 0 ]; then
-            echo "=== XCODEBUILD TEST FAILED ===" | tee -a test_output.log
-            find . -maxdepth 3 -name "*.xcresult" -print | tee -a test_output.log
+            echo "=== XCODEBUILD TEST FAILED ===" | tee -a "$LOG_FILE"
+            find . -maxdepth 3 -name "*.xcresult" -print | tee -a "$LOG_FILE"
             echo "test_failed=true" >> $GITHUB_OUTPUT
           else
             echo "test_failed=false" >> $GITHUB_OUTPUT
@@ -129,7 +133,7 @@ jobs:
       - name: Generate Coverage Report
         if: steps.test.outputs.test_failed != 'true'
         run: |
-          xcrun xccov view --report --json TestResults.xcresult > coverage.json
+          xcrun xccov view --report --json "${GITHUB_WORKSPACE}/TestResults.xcresult" > coverage.json
 
       - name: Upload Coverage
         if: steps.test.outputs.test_failed != 'true'
