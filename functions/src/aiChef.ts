@@ -1,6 +1,6 @@
 import { VertexAI } from '@google-cloud/vertexai';
 import * as admin from 'firebase-admin';
-import { HttpsError } from 'firebase-functions/lib/common/providers/https';
+import { HttpsError } from 'firebase-functions/v1/https';
 
 admin.initializeApp();
 

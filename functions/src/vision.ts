@@ -1,7 +1,7 @@
 import { ImageAnnotatorClient } from '@google-cloud/vision';
 import { getStorage } from 'firebase-admin/storage';
 import { FieldValue } from 'firebase-admin/firestore';
-import { HttpsError } from 'firebase-functions/lib/common/providers/https';
+import { HttpsError } from 'firebase-functions/v1/https';
 
 const vision = new ImageAnnotatorClient();
 
