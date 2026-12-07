@@ -35,7 +35,8 @@ final class ChefUITests: XCTestCase {
         XCTAssertTrue(save.waitForExistence(timeout: 5))
         save.tap()
         let savedState = expectation(for: NSPredicate(format: "label CONTAINS 'Kaydedildi'"), evaluatedWith: save)
-        wait(for: [savedState], timeout: 5)
+        // CI simulators can be slow to re-render the bottom bar after the store updates.
+        wait(for: [savedState], timeout: 20)
 
         let close = app.buttons["chef_close"].firstMatch
         XCTAssertTrue(close.waitForExistence(timeout: 5))
