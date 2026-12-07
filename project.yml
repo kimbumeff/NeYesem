@@ -102,10 +102,10 @@ targets:
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         ENABLE_PREVIEWS: YES
         CODE_SIGN_ENTITLEMENTS: App/NeYesem.entitlements
-        # Placeholders until Google sign-in is configured; the app hides the Google button
-        # unless a real client id and its URL scheme are present.
-        GOOGLE_CLIENT_ID: "unset"
-        GOOGLE_REVERSED_CLIENT_ID: "com.neyesem.google-unset"
+        # Google sign-in iOS OAuth client (public identifier, not a secret). The app hides the
+        # Google button unless the client id and its reversed URL scheme are both present.
+        GOOGLE_CLIENT_ID: "1038134753386-0be782ujmkscvbptjfnjal7lfs1q88cp.apps.googleusercontent.com"
+        GOOGLE_REVERSED_CLIENT_ID: "com.googleusercontent.apps.1038134753386-0be782ujmkscvbptjfnjal7lfs1q88cp"
         # The Crashlytics upload script reads SourcePackages and GoogleService-Info.plist.
         ENABLE_USER_SCRIPT_SANDBOXING: NO
       configs:

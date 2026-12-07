@@ -7,7 +7,7 @@ Bu metin, **Ne Yesem?** iOS uygulamasını ("Uygulama") kullandığında kişise
 ## 1. Veri sorumlusu
 
 - **Veri sorumlusu:** [Geliştirici adı]
-- **İletişim:** https://kimbumeff.github.io/NeYesem/destek.html
+- **İletişim:** neyesem-destek@googlegroups.com · https://kimbumeff.github.io/NeYesem/destek.html
 
 Bu politikayla veya kişisel verilerinle ilgili tüm soru ve taleplerin için bu adrese yazabilirsin.
 
@@ -198,7 +198,7 @@ Bu politikayı uygulamadaki veya mevzuattaki değişikliklere göre güncelleyeb
 ## 12. İletişim
 
 [Geliştirici adı]
-İletişim: https://kimbumeff.github.io/NeYesem/destek.html
+E-posta: neyesem-destek@googlegroups.com
 
 ---
 
@@ -211,7 +211,7 @@ This policy explains how personal data is processed when you use the **Ne Yesem?
 ## 1. Data controller
 
 - **Data controller:** [Geliştirici adı]
-- **Contact:** https://kimbumeff.github.io/NeYesem/en/support.html
+- **Contact:** neyesem-destek@googlegroups.com · https://kimbumeff.github.io/NeYesem/en/support.html
 
 ## 2. Summary
 
@@ -388,4 +388,4 @@ We may update this policy as the App or the law changes. The current version is 
 ## 12. Contact
 
 [Geliştirici adı]
-Contact: https://kimbumeff.github.io/NeYesem/en/support.html
+Email: neyesem-destek@googlegroups.com
