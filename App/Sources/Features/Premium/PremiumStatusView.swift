@@ -2,8 +2,8 @@ import NeYesemCore
 import StoreKit
 import SwiftUI
 
-/// Profile section: current plan, this month's remaining free AI uses, and the next step
-/// ("Premium'a geç" opens the paywall, "Aboneliği yönet" opens Apple's manage sheet).
+/// Profile section: current plan, this month's remaining free AI uses (with small meters), and
+/// the next step ("Premium'a geç" card opens the paywall, "Aboneliği yönet" opens Apple's sheet).
 /// Use inside a `Form`/`List`: `PremiumStatusView()`.
 struct PremiumStatusView: View {
     @Environment(SubscriptionStore.self) private var subscriptions
@@ -14,26 +14,28 @@ struct PremiumStatusView: View {
     var body: some View {
         Section {
             LabeledContent("Plan") {
-                Text(planName)
+                Label(planName, systemImage: subscriptions.isPremium ? "checkmark.seal.fill" : "leaf")
+                    .labelStyle(.titleAndIcon)
+                    .fontWeight(subscriptions.isPremium ? .semibold : .regular)
                     .foregroundStyle(subscriptions.isPremium ? Color.olive : Color.inkSoft)
             }
             .accessibilityIdentifier("premium_plan")
 
             ForEach(AIFeature.allCases, id: \.self) { feature in
-                LabeledContent(feature.premiumTitle) {
-                    Text(usageText(for: feature))
-                        .monospacedDigit()
-                        .foregroundStyle(usageColor(for: feature))
-                }
+                UsageMeterRow(
+                    feature: feature,
+                    remaining: ai.remainingUses(feature),
+                    freeLimit: UsageLimits.standard.limit(for: feature, tier: .free)
+                )
             }
 
             if subscriptions.isPremium {
                 Button("Aboneliği yönet") { isManagingSubscription = true }
                     .accessibilityIdentifier("premium_manage")
             } else {
-                Button("Premium'a geç") { isPaywallPresented = true }
-                    .fontWeight(.semibold)
-                    .foregroundStyle(Color.tomato)
+                PremiumUpgradeCard(isComingSoon: isComingSoon) { isPaywallPresented = true }
+                    .listRowInsets(EdgeInsets(top: 10, leading: 0, bottom: 4, trailing: 0))
+                    .listRowBackground(Color.clear)
                     .accessibilityIdentifier("premium_upgrade")
             }
         } header: {
@@ -54,21 +56,15 @@ struct PremiumStatusView: View {
         }
     }
 
+    /// Products did not load: the paywall will say "çok yakında", so the card does too.
+    private var isComingSoon: Bool {
+        subscriptions.isEnabled && subscriptions.productsState == .failed
+    }
+
     private var planName: String {
         guard subscriptions.isPremium else { return "Ücretsiz" }
         guard let product = subscriptions.activeProduct else { return "Premium" }
         return "Premium · \(product.planTitle)"
-    }
-
-    private func usageText(for feature: AIFeature) -> String {
-        guard let remaining = ai.remainingUses(feature) else { return "Sınırsız" }
-        let limit = UsageLimits.standard.limit(for: feature, tier: .free)
-        return "\(remaining)/\(limit) kaldı"
-    }
-
-    private func usageColor(for feature: AIFeature) -> Color {
-        guard let remaining = ai.remainingUses(feature) else { return .olive }
-        return remaining == 0 ? .tomato : .inkSoft
     }
 
     private var footerText: String {
@@ -79,5 +75,87 @@ struct PremiumStatusView: View {
             return "Mevcut dönem \(date) tarihinde biter; iptal etmediysen otomatik yenilenir. \(fairUse)"
         }
         return "Ücretsiz AI hakların her ayın başında yenilenir. Premium'da sınır yok."
+    }
+}
+
+/// "AI Şef — 2/3 kaldı" with a thin meter; "Sınırsız" for premium (`remaining == nil`).
+private struct UsageMeterRow: View {
+    let feature: AIFeature
+    let remaining: Int?
+    let freeLimit: Int
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Label(feature.premiumTitle, systemImage: feature.premiumSymbol)
+                    .foregroundStyle(Color.ink)
+                Spacer()
+                Text(valueText)
+                    .monospacedDigit()
+                    .foregroundStyle(valueColor)
+            }
+            if let remaining, freeLimit > 0 {
+                ProgressView(value: Double(min(max(remaining, 0), freeLimit)), total: Double(freeLimit))
+                    .tint(remaining == 0 ? Color.tomato : Color.olive)
+                    .accessibilityHidden(true)
+            }
+        }
+        .padding(.vertical, 2)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var valueText: String {
+        guard let remaining else { return "Sınırsız" }
+        return "\(remaining)/\(freeLimit) kaldı"
+    }
+
+    private var valueColor: Color {
+        guard let remaining else { return .olive }
+        return remaining == 0 ? .tomato : .inkSoft
+    }
+}
+
+/// The prominent "Premium'a geç" call to action in the profile.
+private struct PremiumUpgradeCard: View {
+    let isComingSoon: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 14) {
+                Image(systemName: "sparkles")
+                    .font(.system(size: 20, weight: .semibold))
+                    .frame(width: 42, height: 42)
+                    .background(Color.onTomato.opacity(0.18), in: Circle())
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Premium'a geç")
+                        .font(.headline)
+                    Text(isComingSoon ? "Çok yakında · ayrıntılara göz at" : "Sınırsız AI Şef ve fotoğraf tarama")
+                        .font(.subheadline)
+                        .opacity(0.9)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.bold))
+                    .accessibilityHidden(true)
+            }
+            .foregroundStyle(Color.onTomato)
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                LinearGradient(
+                    colors: [Color.tomato, Color.tomato.opacity(0.82)],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                ),
+                in: RoundedRectangle(cornerRadius: Theme.cornerRadius, style: .continuous)
+            )
+            .contentShape(RoundedRectangle(cornerRadius: Theme.cornerRadius, style: .continuous))
+        }
+        .buttonStyle(PressableCardStyle())
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
     }
 }

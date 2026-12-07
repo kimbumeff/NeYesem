@@ -144,8 +144,15 @@ public enum DietaryTag: String, Codable, CaseIterable, Sendable {
     }
 }
 
+/// The 14 major allergens of the Turkish Food Codex / EU Regulation 1169/2011.
+///
+/// Raw values are persisted (device storage and Firestore `settings/preferences`) and must never
+/// change; new cases are appended. Older categories stay supersets for safety: `kuruyemis` still
+/// flags peanuts and `kabuklu` still flags the molluscs it always did, so users who picked them
+/// before `yerfistigi` / `yumusakca` existed never lose a warning.
 public enum Allergen: String, Codable, CaseIterable, Sendable {
     case gluten, sut, yumurta, kuruyemis, balik, kabuklu, soya, susam
+    case yerfistigi, kereviz, hardal, sulfit, acibakla, yumusakca
 
     public var displayName: String {
         switch self {
@@ -157,7 +164,19 @@ public enum Allergen: String, Codable, CaseIterable, Sendable {
         case .kabuklu: return "Kabuklu deniz ürünleri"
         case .soya: return "Soya"
         case .susam: return "Susam"
+        case .yerfistigi: return "Yer fıstığı"
+        case .kereviz: return "Kereviz"
+        case .hardal: return "Hardal"
+        case .sulfit: return "Sülfit"
+        case .acibakla: return "Acı bakla (lupin)"
+        case .yumusakca: return "Yumuşakçalar"
         }
+    }
+
+    /// Known allergens among `rawValues`. Values written by a newer app version are skipped
+    /// instead of failing the whole preferences document (which would drop every allergy).
+    public static func knownSet(fromRawValues rawValues: [String]) -> Set<Allergen> {
+        Set(rawValues.compactMap(Allergen.init(rawValue:)))
     }
 }
 
@@ -459,8 +478,10 @@ public struct UserPreferences: Codable, Hashable, Sendable {
     /// Tolerates data written by older versions (missing keys fall back to defaults).
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
+        // Decoded as strings so an allergen unknown to this version cannot fail the whole document.
+        let rawAllergies = try c.decodeIfPresent([String].self, forKey: .allergies) ?? []
         self.init(
-            allergies: try c.decodeIfPresent(Set<Allergen>.self, forKey: .allergies) ?? [],
+            allergies: Allergen.knownSet(fromRawValues: rawAllergies),
             dislikedIngredients: try c.decodeIfPresent([String].self, forKey: .dislikedIngredients) ?? [],
             defaultServings: try c.decodeIfPresent(Int.self, forKey: .defaultServings) ?? 2,
             favoriteRecipeIds: try c.decodeIfPresent([String].self, forKey: .favoriteRecipeIds) ?? []

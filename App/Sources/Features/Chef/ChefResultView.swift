@@ -61,9 +61,15 @@ struct ChefResultView: View {
     }
 
     private var aiBanner: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Image(systemName: "info.circle")
-                .foregroundStyle(Color.inkSoft)
+        HStack(alignment: .center, spacing: 10) {
+            Image(systemName: "sparkles")
+                .font(.system(size: 14, weight: .bold))
+                .foregroundStyle(Color.white)
+                .frame(width: 28, height: 28)
+                .background(
+                    Circle().fill(LinearGradient(colors: [Color.plum, Color.tomato],
+                                                 startPoint: .topLeading, endPoint: .bottomTrailing))
+                )
             Text("\(aiLabel) · Malzemeleri ve pişirme süresini kontrol et.")
                 .foregroundStyle(Color.inkSoft)
                 .fixedSize(horizontal: false, vertical: true)
@@ -72,7 +78,11 @@ struct ChefResultView: View {
         .font(.footnote)
         .padding(.horizontal, 20)
         .padding(.vertical, 10)
-        .background(Color.card)
+        .background(
+            LinearGradient(colors: [Color.plum.opacity(0.12), Color.saffron.opacity(0.1)],
+                           startPoint: .leading, endPoint: .trailing)
+                .background(Color.card)
+        )
         .overlay(alignment: .bottom) {
             Rectangle().fill(Color.rule).frame(height: 1)
         }

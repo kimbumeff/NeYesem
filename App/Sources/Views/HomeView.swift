@@ -10,17 +10,28 @@ struct HomeView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 28) {
+                VStack(alignment: .leading, spacing: 30) {
                     greeting
+                        .staggeredAppear(0)
                     if store.inventory.isEmpty {
                         onboardingCard
+                            .staggeredAppear(1)
                     } else {
                         cookNowCard
+                            .staggeredAppear(1)
+                    }
+                    categorySection
+                        .staggeredAppear(2)
+                    if !store.inventory.isEmpty {
                         cookNowSection
+                            .staggeredAppear(3)
                         favoritesSection
+                            .staggeredAppear(4)
                         waitingSection
+                            .staggeredAppear(5)
                     }
                     suggestedSection
+                        .staggeredAppear(6)
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 32)
@@ -32,9 +43,10 @@ struct HomeView: View {
                     Button {
                         isProfilePresented = true
                     } label: {
-                        Image(systemName: "person.crop.circle")
-                            .font(.system(size: 19, weight: .regular))
-                            .foregroundStyle(Color.ink)
+                        Image(systemName: "person.crop.circle.fill")
+                            .font(.system(size: 22, weight: .regular))
+                            .symbolRenderingMode(.hierarchical)
+                            .foregroundStyle(Color.tomato)
                             .frame(width: 44, height: 44)
                     }
                     .accessibilityLabel("Profil ve tercihler")
@@ -42,87 +54,121 @@ struct HomeView: View {
             }
             .sheet(isPresented: $isProfilePresented) { ProfileView() }
             .navigationDestination(for: Recipe.self) { RecipeDetailView(recipe: $0) }
+            .navigationDestination(for: RecipeCategory.self) { CategoryRecipesView(category: $0) }
         }
     }
+
+    // MARK: Header
 
     private var greeting: some View {
-        Text(Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(Locale(identifier: "tr_TR"))))
-            .font(.subheadline.weight(.medium))
-            .foregroundStyle(Color.inkSoft)
-            .padding(.top, -12)
+        VStack(alignment: .leading, spacing: 2) {
+            Text(Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(Locale(identifier: "tr_TR"))))
+                .font(.system(.subheadline, design: .rounded, weight: .semibold))
+                .foregroundStyle(Color.inkSoft)
+            Text(Self.salutation(for: Date.now))
+                .font(.display(22, weight: .semibold))
+                .foregroundStyle(Color.ink)
+        }
+        .padding(.top, -10)
+        .accessibilityElement(children: .combine)
     }
 
-    /// Kitchen at a glance; tapping opens Tarifler in the most useful mode.
+    private static func salutation(for date: Date) -> String {
+        switch Calendar.current.component(.hour, from: date) {
+        case 5..<11: return "Günaydın, kahvaltıya ne dersin? ☀️"
+        case 11..<16: return "Öğle için güzel bir şeyler 🥗"
+        case 16..<22: return "Akşam yemeği vakti 🍲"
+        default: return "Gece atıştırmalığı? 🌙"
+        }
+    }
+
+    // MARK: Hero
+
+    /// Kitchen at a glance with the best recipe full-bleed; tapping opens Tarifler in the most useful mode.
     private var cookNowCard: some View {
         let ready = store.cookableNow.count
-        let oneAway = store.safeMatches.filter { $0.tier == .oneMissing }.count
+        let oneAwayMatches = store.safeMatches.filter { $0.tier == .oneMissing }
+        let featured = store.cookableNow.first ?? oneAwayMatches.first
         return Button(action: onShowRecipes) {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack {
-                    Text(ready == 0 ? "Bir malzemeyle neler yapabileceğine bak" : "Şimdi pişirebileceklerin")
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(Color.inkSoft)
-                    Spacer()
-                    Image(systemName: "chevron.right")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(Color.inkSoft)
-                }
-                HStack(alignment: .top, spacing: 0) {
-                    metric(ready, "hazır tarif", color: .olive)
-                    Divider().frame(height: 40).overlay(Color.rule)
-                    metric(oneAway, "1 malzeme uzakta", color: .tomato)
-                    Divider().frame(height: 40).overlay(Color.rule)
-                    metric(store.inventory.count, "ürün dolabında", color: .ink)
-                }
-            }
-            .padding(16)
-            .cardSurface()
+            HomeHeroCard(
+                headline: ready == 0 ? "Bir malzemeyle neler yapabileceğine bak" : "Şimdi pişirebileceklerin",
+                recipe: featured?.recipe,
+                ready: ready,
+                oneAway: oneAwayMatches.count,
+                pantryCount: store.inventory.count
+            )
         }
         .buttonStyle(PressableCardStyle())
+        .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.6), trigger: store.cookableNow.count)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(ready) tarif şimdi hazır, \(oneAway) tarif bir malzeme uzakta")
+        .accessibilityLabel("\(ready) tarif şimdi hazır, \(oneAwayMatches.count) tarif bir malzeme uzakta")
         .accessibilityIdentifier("home_cta")
     }
 
-    private func metric(_ value: Int, _ label: String, color: Color) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text("\(value)")
-                .font(.system(.title, weight: .bold))
-                .monospacedDigit()
-                .foregroundStyle(color)
-            Text(label)
-                .font(.caption)
-                .foregroundStyle(Color.inkSoft)
-                .lineLimit(2)
+    private var onboardingCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: -8) {
+                ForEach(["🍅", "🥚", "🧀", "🥖"], id: \.self) { emoji in
+                    Text(emoji)
+                        .font(.system(size: 26))
+                        .frame(width: 48, height: 48)
+                        .background(Color.white.opacity(0.9), in: Circle())
+                        .overlay(Circle().strokeBorder(Color.white, lineWidth: 2))
+                }
+            }
+            Text("Dolabını tanıyalım")
+                .font(.display(26))
+                .foregroundStyle(Color.white)
+            Text("Evdeki malzemeleri ekle; elindekilerle yapabileceğin tarifleri hemen gösterelim.")
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(Color.white.opacity(0.92))
+                .fixedSize(horizontal: false, vertical: true)
+            Button(action: onAddTapped) {
+                Label("Malzeme ekle", systemImage: "plus")
+            }
+            .buttonStyle(PrimaryButtonStyle(color: .ink))
+            .padding(.top, 6)
+            .accessibilityIdentifier("home_onboarding_add")
         }
+        .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.leading, 12)
+        .background(Theme.sunriseGradient, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .softShadow(strength: 1.4)
     }
 
-    private var onboardingCard: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("Dolabını tanıyalım")
-                .font(.title3.weight(.semibold))
-                .foregroundStyle(Color.ink)
-            Text("Evdeki malzemeleri ekle; elindekilerle yapabileceğin tarifleri hemen gösterelim.")
-                .font(.subheadline)
-                .foregroundStyle(Color.inkSoft)
-                .fixedSize(horizontal: false, vertical: true)
-            Button("Malzeme ekle", action: onAddTapped)
-                .buttonStyle(PrimaryButtonStyle())
-                .padding(.top, 6)
-                .accessibilityIdentifier("home_onboarding_add")
+    // MARK: Categories
+
+    private var categorySection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SectionHeading(title: "Kategoriler", symbol: "square.grid.2x2.fill", tint: .saffron)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 10) {
+                    ForEach(RecipeCategory.allCases, id: \.self) { category in
+                        NavigationLink(value: category) {
+                            CategoryChip(
+                                title: category.displayName,
+                                emoji: category.emoji,
+                                tint: category.tint
+                            )
+                        }
+                        .buttonStyle(PressableCardStyle())
+                    }
+                }
+                .padding(.horizontal, 20)
+                .padding(.vertical, 2)
+            }
+            .padding(.horizontal, -20)
         }
-        .padding(18)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .cardSurface()
     }
+
+    // MARK: Rails
 
     @ViewBuilder
     private var cookNowSection: some View {
         let cookable = store.cookableNow
         if !cookable.isEmpty {
-            rail(title: "Dolabındakilerle yapabileceklerin", matches: Array(cookable.prefix(8)))
+            rail(title: "Dolabındakilerle yapabileceklerin", symbol: "flame.fill", tint: .tomato,
+                 matches: Array(cookable.prefix(8)))
         }
     }
 
@@ -130,52 +176,49 @@ struct HomeView: View {
     private var favoritesSection: some View {
         let favorites = store.favoriteMatches
         if !favorites.isEmpty {
-            rail(title: "Favorilerin", matches: Array(favorites.prefix(10)))
+            rail(title: "Favorilerin", symbol: "heart.fill", tint: .plum, matches: Array(favorites.prefix(10)))
         }
     }
 
-    private func rail(title: String, matches: [RecipeMatch]) -> some View {
+    private func rail(title: String, symbol: String, tint: Color, matches: [RecipeMatch]) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionHeading(title: title)
+            SectionHeading(title: title, symbol: symbol, tint: tint)
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 12) {
+                LazyHStack(spacing: 14) {
                     ForEach(matches) { match in
                         NavigationLink(value: match.recipe) {
                             RecipeCard(match: match)
                         }
                         .buttonStyle(PressableCardStyle())
+                        .railScrollTransition()
                     }
                 }
+                .scrollTargetLayout()
                 .padding(.horizontal, 20)
+                .padding(.vertical, 12)
             }
+            .scrollTargetBehavior(.viewAligned)
             .padding(.horizontal, -20)
+            .padding(.vertical, -12)
         }
     }
+
+    // MARK: Lists
 
     @ViewBuilder
     private var waitingSection: some View {
         let waiting = store.waitingItems.filter { store.daysInPantry($0) >= 3 }
         if !waiting.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
-                SectionHeading(title: "Bunları bitirelim", trailing: "en uzun bekleyenler")
+                SectionHeading(title: "Bunları bitirelim", trailing: "en uzun bekleyenler",
+                               symbol: "leaf.fill", tint: .olive)
                 VStack(spacing: 0) {
                     ForEach(Array(waiting.enumerated()), id: \.element.id) { index, item in
-                        if index > 0 { Divider().overlay(Color.rule).padding(.leading, 16) }
-                        HStack {
-                            Text(item.displayName)
-                                .foregroundStyle(Color.ink)
-                            Spacer()
-                            Text("\(store.daysInPantry(item)) gün")
-                                .font(.subheadline.weight(.medium))
-                                .monospacedDigit()
-                                .foregroundStyle(store.daysInPantry(item) >= 5 ? Color.tomato : Color.inkSoft)
-                        }
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 13)
-                        .accessibilityElement(children: .combine)
-                        .accessibilityLabel("\(item.displayName), \(store.daysInPantry(item)) gündür dolabında")
+                        if index > 0 { Divider().overlay(Color.rule).padding(.leading, 68) }
+                        WaitingItemRow(item: item, days: store.daysInPantry(item))
                     }
                 }
+                .padding(.vertical, 4)
                 .cardSurface()
             }
         }
@@ -183,18 +226,18 @@ struct HomeView: View {
 
     private var suggestedSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionHeading(title: "Sana uygun tarifler")
+            SectionHeading(title: "Sana uygun tarifler", symbol: "sparkles", tint: .saffron)
             VStack(spacing: 0) {
                 ForEach(Array(store.safeMatches.prefix(5).enumerated()), id: \.element.id) { index, match in
-                    if index > 0 { Divider().overlay(Color.rule).padding(.leading, 74) }
+                    if index > 0 { Divider().overlay(Color.rule).padding(.leading, 104) }
                     NavigationLink(value: match.recipe) {
                         HStack {
                             RecipeRow(match: match)
                             Image(systemName: "chevron.right")
-                                .font(.footnote.weight(.semibold))
-                                .foregroundStyle(Color.rule)
+                                .font(.footnote.weight(.bold))
+                                .foregroundStyle(Color.inkSoft.opacity(0.5))
                         }
-                        .padding(.horizontal, 16)
+                        .padding(.horizontal, 14)
                     }
                     .buttonStyle(PressableCardStyle())
                 }
@@ -202,38 +245,5 @@ struct HomeView: View {
             .padding(.vertical, 4)
             .cardSurface()
         }
-    }
-}
-
-/// Compact card for the horizontal rails.
-struct RecipeCard: View {
-    let match: RecipeMatch
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if let name = Illustration.recipe(match.recipe) {
-                IllustrationTile(name: name, cornerRadius: 0)
-                    .frame(width: 168, height: 120)
-            }
-            VStack(alignment: .leading, spacing: 10) {
-                if Illustration.recipe(match.recipe) == nil {
-                    RecipeThumbnail(recipe: match.recipe, size: 40)
-                }
-                Text(match.recipe.title)
-                    .font(.headline)
-                    .foregroundStyle(Color.ink)
-                    .multilineTextAlignment(.leading)
-                    .lineLimit(2, reservesSpace: true)
-                Text("\(match.recipe.cookingTimeMinutes) dk · \(match.recipe.difficulty.displayName)")
-                    .font(.subheadline)
-                    .monospacedDigit()
-                    .foregroundStyle(Color.inkSoft)
-            }
-            .padding(14)
-        }
-        .frame(width: 168, alignment: .leading)
-        .clipShape(RoundedRectangle(cornerRadius: Theme.cornerRadius, style: .continuous))
-        .cardSurface()
-        .accessibilityElement(children: .combine)
     }
 }

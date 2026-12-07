@@ -54,7 +54,7 @@ struct ScanFlowView: View {
             }
             .padding(20)
         }
-        .background(Color.paper.ignoresSafeArea())
+        .background(PaperBackdrop().ignoresSafeArea())
         .safeAreaInset(edge: .bottom) { bottomBar }
         .navigationTitle("Fotoğrafla Tara")
         .navigationBarTitleDisplayMode(.inline)
@@ -74,7 +74,25 @@ struct ScanFlowView: View {
     // MARK: Sections
 
     private var intro: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: -10) {
+                ForEach(Array(["🥛", "🍅", "🥚", "🧀"].enumerated()), id: \.offset) { _, emoji in
+                    Text(emoji)
+                        .font(.system(size: 24))
+                        .frame(width: 46, height: 46)
+                        .background(Circle().fill(Color.card))
+                        .overlay(Circle().strokeBorder(Color.rule, lineWidth: 1))
+                        .softShadow()
+                }
+                Image(systemName: "camera.viewfinder")
+                    .font(.system(size: 22, weight: .bold))
+                    .foregroundStyle(Color.white)
+                    .frame(width: 46, height: 46)
+                    .background(Circle().fill(Theme.tomatoGradient))
+                    .padding(.leading, 18)
+            }
+            .accessibilityHidden(true)
+            .padding(.bottom, 4)
             Text("Fotoğraftan ekle")
                 .font(.display(28))
                 .foregroundStyle(Color.ink)
@@ -125,7 +143,8 @@ struct ScanFlowView: View {
 
     private var photoStrip: some View {
         VStack(alignment: .leading, spacing: 10) {
-            SectionHeading(title: "Seçilen fotoğraflar", trailing: "\(photos.count) / \(Self.maxPhotos)")
+            SectionHeading(title: "Seçilen fotoğraflar", trailing: "\(photos.count) / \(Self.maxPhotos)",
+                           symbol: "photo.stack.fill", tint: .saffron)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 12) {
                     ForEach(photos) { photo in
@@ -145,8 +164,9 @@ struct ScanFlowView: View {
             .clipShape(RoundedRectangle(cornerRadius: Theme.tileRadius, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: Theme.tileRadius, style: .continuous)
-                    .strokeBorder(Color.rule, lineWidth: 1)
+                    .strokeBorder(Color.white.opacity(0.6), lineWidth: 2)
             )
+            .softShadow()
             .overlay(alignment: .topTrailing) {
                 if !isScanning {
                     Button {
@@ -156,7 +176,7 @@ struct ScanFlowView: View {
                             .font(.system(size: 11, weight: .bold))
                             .foregroundStyle(Color.paper)
                             .frame(width: 24, height: 24)
-                            .background(Color.ink, in: Circle())
+                            .background(Color.tomato, in: Circle())
                             .frame(width: 44, height: 44)
                             .contentShape(Rectangle())
                     }
@@ -219,7 +239,7 @@ struct ScanFlowView: View {
                 } label: {
                     Text(photos.isEmpty ? "Tara" : "\(photos.count) fotoğrafı tara")
                 }
-                .buttonStyle(PrimaryButtonStyle(color: canScan ? .ink : .inkSoft))
+                .buttonStyle(PrimaryButtonStyle(color: canScan ? .tomato : .inkSoft))
                 .disabled(!canScan)
                 .accessibilityIdentifier("scan_start")
             }
@@ -232,9 +252,8 @@ struct ScanFlowView: View {
 
     private var scanningState: some View {
         VStack(spacing: 12) {
-            HStack(spacing: 12) {
-                ProgressView()
-                    .tint(Color.ink)
+            HStack(spacing: 14) {
+                FoodHopAnimation(symbols: ["camera.fill", "carrot.fill", "drop.fill"], size: 18)
                 Text("Fotoğraflar inceleniyor…")
                     .font(.display(18))
                     .foregroundStyle(Color.ink)

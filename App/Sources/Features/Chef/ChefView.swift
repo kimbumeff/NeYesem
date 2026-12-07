@@ -67,16 +67,34 @@ struct ChefView: View {
     // MARK: Sections
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 10) {
+            FoodHopAnimation(size: 20)
+                .padding(.bottom, 2)
             Text("Bugün sana ne pişireyim?")
                 .font(.display(30, weight: .bold))
-                .foregroundStyle(Color.ink)
+                .foregroundStyle(Color.white)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
             Text("Malzemeleri seç, gerisini birlikte düşünelim.")
-                .font(.subheadline)
-                .foregroundStyle(Color.inkSoft)
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(Color.white.opacity(0.9))
         }
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            RoundedRectangle(cornerRadius: 26, style: .continuous)
+                .fill(LinearGradient(colors: [Color.plum, Color.tomato, Color.saffron],
+                                     startPoint: .topLeading, endPoint: .bottomTrailing))
+                .overlay(alignment: .topTrailing) {
+                    Image(systemName: "wand.and.stars")
+                        .font(.system(size: 64, weight: .bold))
+                        .foregroundStyle(Color.white.opacity(0.16))
+                        .rotationEffect(.degrees(-12))
+                        .offset(x: -14, y: 14)
+                        .accessibilityHidden(true)
+                }
+        }
+        .softShadow(strength: 1.4)
         .padding(.top, 8)
     }
 
@@ -85,7 +103,9 @@ struct ChefView: View {
         VStack(alignment: .leading, spacing: 12) {
             SectionHeading(
                 title: "Malzemeler",
-                trailing: selectedIds.isEmpty ? nil : "\(selectedNames.count) seçili"
+                trailing: selectedIds.isEmpty ? nil : "\(selectedNames.count) seçili",
+                symbol: "basket.fill",
+                tint: .olive
             )
             if pantryItems.isEmpty {
                 Text("Dolabın şu an boş. Ne istediğini aşağıdaki nota yazabilirsin.")
@@ -128,13 +148,13 @@ struct ChefView: View {
 
     private var constraintsSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionHeading(title: "Süre")
+            SectionHeading(title: "Süre", symbol: "clock.fill", tint: .saffron)
             ChefFlowLayout(spacing: 8) {
                 ForEach(ChefTimeOption.allCases) { option in
                     ChefChip(title: option.title, isSelected: time == option) { time = option }
                 }
             }
-            SectionHeading(title: "Kaç kişilik")
+            SectionHeading(title: "Kaç kişilik", symbol: "person.2.fill", tint: .olive)
                 .padding(.top, 6)
             Stepper(value: $servings, in: 1...12) {
                 Text("\(servings) kişilik")
@@ -151,7 +171,7 @@ struct ChefView: View {
 
     private var dietSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionHeading(title: "Tercihler")
+            SectionHeading(title: "Tercihler", symbol: "leaf.fill", tint: .olive)
             ChefFlowLayout(spacing: 8) {
                 ForEach(DietaryTag.allCases, id: \.self) { tag in
                     ChefChip(title: tag.displayName, isSelected: dietTags.contains(tag)) {
@@ -164,7 +184,8 @@ struct ChefView: View {
 
     private var noteSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionHeading(title: "Not", trailing: "\(note.count)/\(ChefRequest.maxNoteLength)")
+            SectionHeading(title: "Not", trailing: "\(note.count)/\(ChefRequest.maxNoteLength)",
+                           symbol: "text.bubble.fill", tint: .plum)
             TextField("Örn. hafif bir akşam yemeği olsun", text: $note, axis: .vertical)
                 .lineLimit(2...5)
                 .foregroundStyle(Color.ink)
@@ -215,17 +236,22 @@ struct ChefView: View {
                 .foregroundStyle(Color.inkSoft)
                 .accessibilityIdentifier("chef_remaining")
         }
+        .animation(.spring(response: 0.4, dampingFraction: 0.85), value: isLoading)
         .padding(.horizontal, 20)
         .padding(.top, 12)
         .padding(.bottom, 8)
-        .background(Color.paper.opacity(0.96).ignoresSafeArea())
+        .background(
+            LinearGradient(colors: [Color.paper.opacity(0), Color.paper.opacity(0.95), Color.paper],
+                           startPoint: .top, endPoint: .init(x: 0.5, y: 0.3))
+                .ignoresSafeArea()
+        )
     }
 
     private var generateButton: some View {
         Button {
             startGeneration(makeRequest())
         } label: {
-            Label("Tarif oluştur", systemImage: "frying.pan")
+            Label("Tarif oluştur", systemImage: "wand.and.stars")
         }
         .buttonStyle(PrimaryButtonStyle(color: .tomato))
         .disabled(!canGenerate)
@@ -234,13 +260,13 @@ struct ChefView: View {
     }
 
     private var loadingCard: some View {
-        VStack(spacing: 12) {
-            HStack(spacing: 12) {
-                ProgressView()
-                    .tint(Color.ink)
+        VStack(spacing: 14) {
+            HStack(spacing: 14) {
+                FoodHopAnimation(symbols: ["carrot.fill", "leaf.fill", "flame.fill"], size: 18)
+                    .frame(width: 92)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Dolabına bakıp tarifini yazıyorum…")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.system(.subheadline, design: .rounded, weight: .bold))
                         .foregroundStyle(Color.ink)
                     Text("Bu birkaç saniye sürebilir.")
                         .font(.caption)
@@ -249,12 +275,14 @@ struct ChefView: View {
                 Spacer(minLength: 0)
             }
             .accessibilityElement(children: .combine)
+            RecipeSkeleton()
             Button("Vazgeç", action: cancelGeneration)
                 .buttonStyle(SecondaryButtonStyle())
                 .accessibilityIdentifier("chef_cancel")
         }
         .padding(16)
         .cardSurface()
+        .transition(.opacity.combined(with: .move(edge: .bottom)))
     }
 
     private func errorCard(_ error: AIServiceError) -> some View {
@@ -281,7 +309,11 @@ struct ChefView: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.tomato.opacity(0.1), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(Color.tomato.opacity(0.1), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .strokeBorder(Color.tomato.opacity(0.25), lineWidth: 1)
+        )
     }
 
     // MARK: Derived state
@@ -446,7 +478,7 @@ private enum ChefTimeOption: CaseIterable, Identifiable {
     }
 }
 
-/// Toggleable capsule: ink when selected, card with a hairline otherwise.
+/// Toggleable capsule: tomato gradient when selected, card with a hairline otherwise.
 private struct ChefChip: View {
     let title: String
     let isSelected: Bool
@@ -463,17 +495,44 @@ private struct ChefChip: View {
                     .font(.subheadline.weight(.semibold))
                     .lineLimit(1)
             }
-            .foregroundStyle(isSelected ? Color.paper : Color.ink)
+            .foregroundStyle(isSelected ? Color.white : Color.ink)
             .padding(.horizontal, 14)
             .frame(minHeight: 40)
-            .background(isSelected ? Color.ink : Color.card, in: Capsule())
+            .background {
+                if isSelected {
+                    Capsule().fill(Theme.tomatoGradient)
+                } else {
+                    Capsule().fill(Color.card)
+                }
+            }
             .overlay(Capsule().strokeBorder(isSelected ? Color.clear : Color.rule, lineWidth: 1))
+            .shadow(color: Color.tomato.opacity(isSelected ? 0.25 : 0), radius: 6, x: 0, y: 3)
             .contentShape(Capsule())
         }
         .buttonStyle(PressableCardStyle())
         .accessibilityLabel(title)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
-        .animation(.easeOut(duration: 0.15), value: isSelected)
+        .animation(.spring(response: 0.3, dampingFraction: 0.7), value: isSelected)
+    }
+}
+
+/// Placeholder recipe card with a moving shimmer while the AI writes.
+private struct RecipeSkeleton: View {
+    var body: some View {
+        HStack(spacing: 12) {
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(LinearGradient(colors: [Color.saffron.opacity(0.35), Color.tomato.opacity(0.25)],
+                                     startPoint: .topLeading, endPoint: .bottomTrailing))
+                .frame(width: 56, height: 56)
+            VStack(alignment: .leading, spacing: 8) {
+                Capsule().fill(Color.well).frame(height: 12)
+                Capsule().fill(Color.well).frame(width: 140, height: 10)
+                Capsule().fill(Color.well).frame(width: 90, height: 10)
+            }
+            Spacer(minLength: 0)
+        }
+        .shimmering()
+        .accessibilityHidden(true)
     }
 }
 

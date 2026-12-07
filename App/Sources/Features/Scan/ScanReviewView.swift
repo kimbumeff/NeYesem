@@ -37,7 +37,7 @@ struct ScanReviewView: View {
             .padding(20)
         }
         .scrollDismissesKeyboard(.interactively)
-        .background(Color.paper.ignoresSafeArea())
+        .background(PaperBackdrop().ignoresSafeArea())
         .safeAreaInset(edge: .bottom) { confirmBar }
         .navigationTitle("Kontrol et")
         .navigationBarTitleDisplayMode(.inline)
@@ -51,6 +51,11 @@ struct ScanReviewView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
+            Image(systemName: isPartial ? "questionmark.circle.fill" : "checkmark.seal.fill")
+                .font(.system(size: 26, weight: .bold))
+                .foregroundStyle(isPartial ? Color.saffron : Color.olive)
+                .symbolEffect(.bounce, value: drafts.count)
+                .accessibilityHidden(true)
             Text(isPartial ? "Bazı ürünleri bulduk. Eklemek istediklerini kontrol et." : "\(drafts.count) ürün bulduk")
                 .font(.display(24))
                 .foregroundStyle(Color.ink)
@@ -69,7 +74,7 @@ struct ScanReviewView: View {
 
     private var confirmBar: some View {
         Button(confirmTitle, action: confirm)
-            .buttonStyle(PrimaryButtonStyle(color: canConfirm ? .ink : .inkSoft))
+            .buttonStyle(PrimaryButtonStyle(color: canConfirm ? .olive : .inkSoft))
             .disabled(!canConfirm)
             .accessibilityIdentifier("scan_confirm")
             .padding(.horizontal, 20)
@@ -221,6 +226,13 @@ private struct ScanReviewRow: View {
         }
         .padding(16)
         .cardSurface()
+        .overlay(alignment: .leading) {
+            Capsule()
+                .fill(draft.isSelected ? Color.olive : Color.rule)
+                .frame(width: 4)
+                .padding(.vertical, 18)
+                .accessibilityHidden(true)
+        }
         .opacity(draft.isSelected ? 1 : 0.6)
         .animation(.easeOut(duration: 0.15), value: draft.isSelected)
         .accessibilityElement(children: .contain)

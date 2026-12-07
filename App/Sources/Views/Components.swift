@@ -9,16 +9,18 @@ struct EmptyStateView: View {
     let message: String
     var actionTitle: String?
     var action: (() -> Void)?
+    var tint: Color = .tomato
+
+    @State private var bounce = 0
 
     var body: some View {
         VStack(spacing: 10) {
-            Image(systemName: symbol)
-                .font(.system(size: 34, weight: .regular))
-                .foregroundStyle(Color.inkSoft)
-                .padding(.bottom, 6)
+            halo
+                .padding(.bottom, 8)
             Text(title)
-                .font(.title3.weight(.semibold))
+                .font(.display(22))
                 .foregroundStyle(Color.ink)
+                .multilineTextAlignment(.center)
             Text(message)
                 .font(.subheadline)
                 .foregroundStyle(Color.inkSoft)
@@ -34,23 +36,53 @@ struct EmptyStateView: View {
         .padding(.vertical, 36)
         .padding(.horizontal, 28)
         .frame(maxWidth: .infinity)
+        .onAppear { bounce += 1 }
+    }
+
+    /// Symbol on a soft two-tone disc with a couple of floating food dots around it.
+    private var halo: some View {
+        ZStack {
+            Circle()
+                .fill(LinearGradient(colors: [tint.opacity(0.22), Color.saffron.opacity(0.16)],
+                                     startPoint: .topLeading, endPoint: .bottomTrailing))
+                .frame(width: 108, height: 108)
+            Circle()
+                .fill(Color.card)
+                .frame(width: 76, height: 76)
+                .softShadow()
+            Image(systemName: symbol)
+                .font(.system(size: 32, weight: .semibold))
+                .foregroundStyle(tint)
+                .symbolEffect(.bounce, value: bounce)
+            Circle().fill(Color.saffron).frame(width: 12, height: 12).offset(x: 48, y: -36)
+            Circle().fill(Color.olive.opacity(0.8)).frame(width: 9, height: 9).offset(x: -50, y: 30)
+            Circle().fill(Color.plum.opacity(0.6)).frame(width: 7, height: 7).offset(x: -40, y: -44)
+        }
+        .accessibilityHidden(true)
     }
 }
 
-/// Section title above content blocks, with an optional trailing note.
+/// Section title above content blocks, with an optional trailing note and leading symbol.
 struct SectionHeading: View {
     let title: String
     var trailing: String?
+    var symbol: String?
+    var tint: Color = .tomato
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline) {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            if let symbol {
+                Image(systemName: symbol)
+                    .font(.system(size: 15, weight: .bold))
+                    .foregroundStyle(tint)
+            }
             Text(title)
-                .font(.title3.weight(.semibold))
+                .font(.display(21))
                 .foregroundStyle(Color.ink)
             Spacer()
             if let trailing {
                 Text(trailing)
-                    .font(.subheadline)
+                    .font(.system(.subheadline, design: .rounded, weight: .medium))
                     .foregroundStyle(Color.inkSoft)
             }
         }
@@ -61,7 +93,7 @@ struct SectionHeading: View {
     }
 }
 
-/// "Hepsi dolabında" in green, or what is missing in the accent colour.
+/// "Hepsi dolabında" in a green pill, or what is missing in a tomato pill.
 struct AvailabilityBadge: View {
     let match: RecipeMatch
 
@@ -69,11 +101,14 @@ struct AvailabilityBadge: View {
         Label {
             Text(text).lineLimit(1)
         } icon: {
-            Image(systemName: match.missing.isEmpty ? "checkmark.circle.fill" : "circle.dashed")
+            Image(systemName: match.missing.isEmpty ? "checkmark.circle.fill" : "cart.badge.plus")
         }
-        .font(.footnote.weight(.medium))
+        .font(.system(.caption, design: .rounded, weight: .semibold))
         .foregroundStyle(color)
         .labelStyle(.titleAndIcon)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 4)
+        .background(color.opacity(0.12), in: Capsule())
     }
 
     private var color: Color { match.missing.isEmpty ? .olive : .tomato }
@@ -84,19 +119,21 @@ struct AvailabilityBadge: View {
     }
 }
 
+/// List row: large artwork, serif title, time/difficulty pills and availability.
 struct RecipeRow: View {
     let match: RecipeMatch
+    var thumbnailSize: CGFloat = 76
 
     var body: some View {
         HStack(spacing: 14) {
-            RecipeThumbnail(recipe: match.recipe, size: 64)
-            VStack(alignment: .leading, spacing: 3) {
+            RecipeThumbnail(recipe: match.recipe, size: thumbnailSize)
+            VStack(alignment: .leading, spacing: 6) {
                 Text(match.recipe.title)
-                    .font(.body.weight(.semibold))
+                    .font(.system(.headline, design: .serif, weight: .bold))
                     .foregroundStyle(Color.ink)
-                RecipeMeta(recipe: match.recipe)
+                    .lineLimit(2)
+                RecipePills(recipe: match.recipe)
                 AvailabilityBadge(match: match)
-                    .padding(.top, 2)
             }
             Spacer(minLength: 0)
         }
@@ -119,26 +156,91 @@ struct RecipeMeta: View {
     }
 }
 
-/// Small category icon: tinted symbol on a soft square (Settings / Reminders style).
+/// Time and difficulty as two small coloured pills.
+struct RecipePills: View {
+    let recipe: Recipe
+
+    var body: some View {
+        HStack(spacing: 6) {
+            MetaPill(symbol: "clock.fill", text: "\(recipe.cookingTimeMinutes) dk", tint: .saffron)
+            MetaPill(symbol: recipe.difficulty.symbolName, text: recipe.difficulty.displayName,
+                     tint: recipe.difficulty.tint)
+        }
+    }
+}
+
+/// Tiny icon + text capsule ("⏱ 15 dk").
+struct MetaPill: View {
+    let symbol: String
+    let text: String
+    var tint: Color = .inkSoft
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Image(systemName: symbol)
+                .font(.system(size: 10, weight: .bold))
+                .foregroundStyle(tint)
+            Text(text)
+                .font(.system(.caption, design: .rounded, weight: .semibold))
+                .monospacedDigit()
+                .foregroundStyle(Color.ink)
+                .lineLimit(1)
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 4)
+        .background(tint.opacity(0.14), in: Capsule())
+    }
+}
+
+/// Recipe artwork in a rounded tile; recipes without art get a category gradient with emoji.
 struct RecipeThumbnail: View {
     let recipe: Recipe
     var size: CGFloat = 44
 
     var body: some View {
+        RecipeArtwork(recipe: recipe, cornerRadius: size * 0.24, emojiSize: size * 0.5)
+            .frame(width: size, height: size)
+            .accessibilityHidden(true)
+    }
+}
+
+/// Illustration filling whatever frame it gets, or a gradient fallback.
+struct RecipeArtwork: View {
+    let recipe: Recipe
+    var cornerRadius: CGFloat = Theme.cornerRadius
+    var emojiSize: CGFloat = 64
+
+    var body: some View {
         if let name = Illustration.recipe(recipe) {
-            IllustrationTile(name: name, cornerRadius: size * 0.22)
-                .frame(width: size, height: size)
+            IllustrationTile(name: name, cornerRadius: cornerRadius)
         } else {
-            RoundedRectangle(cornerRadius: size * 0.26, style: .continuous)
-                .fill(recipe.category.tint.opacity(0.14))
-                .frame(width: size, height: size)
-                .overlay {
-                    Image(systemName: recipe.category.symbolName)
-                        .font(.system(size: size * 0.44, weight: .medium))
-                        .foregroundStyle(recipe.category.tint)
-                }
-                .accessibilityHidden(true)
+            CategoryArtwork(category: recipe.category, cornerRadius: cornerRadius, emojiSize: emojiSize)
         }
+    }
+}
+
+/// Category gradient with a big emoji and a soft highlight; used where no illustration exists.
+struct CategoryArtwork: View {
+    let category: RecipeCategory
+    var cornerRadius: CGFloat = Theme.cornerRadius
+    var emojiSize: CGFloat = 64
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+            .fill(category.gradient)
+            .overlay(alignment: .topLeading) {
+                Circle()
+                    .fill(Color.white.opacity(0.18))
+                    .scaleEffect(0.9)
+                    .offset(x: -emojiSize * 0.4, y: -emojiSize * 0.4)
+            }
+            .overlay {
+                Text(category.emoji)
+                    .font(.system(size: emojiSize))
+                    .shadow(color: .black.opacity(0.15), radius: 4, y: 3)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+            .accessibilityHidden(true)
     }
 }
 
@@ -147,11 +249,47 @@ struct TagChip: View {
 
     var body: some View {
         Text(text)
-            .font(.footnote.weight(.medium))
+            .font(.system(.footnote, design: .rounded, weight: .semibold))
             .foregroundStyle(Color.olive)
             .padding(.horizontal, 10)
             .padding(.vertical, 5)
-            .background(Color.olive.opacity(0.1), in: Capsule())
+            .background(Color.olive.opacity(0.12), in: Capsule())
+    }
+}
+
+/// Colourful category capsule: emoji + name; filled with the category gradient when selected.
+struct CategoryChip: View {
+    let title: String
+    let emoji: String
+    let tint: Color
+    var gradient: LinearGradient?
+    var isSelected = false
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Text(emoji)
+                .font(.system(size: 16))
+            Text(title)
+                .font(.system(.subheadline, design: .rounded, weight: .semibold))
+                .lineLimit(1)
+        }
+        .foregroundStyle(isSelected ? Color.white : Color.ink)
+        .padding(.horizontal, 14)
+        .frame(minHeight: 40)
+        .background {
+            if isSelected, let gradient {
+                Capsule().fill(gradient)
+            } else if isSelected {
+                Capsule().fill(tint)
+            } else {
+                Capsule().fill(tint.opacity(0.13))
+            }
+        }
+        .overlay(Capsule().strokeBorder(tint.opacity(isSelected ? 0 : 0.25), lineWidth: 1))
+        .contentShape(Capsule())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(title)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 
@@ -166,6 +304,24 @@ extension RecipeCategory {
         case .atistirmalik: return "popcorn.fill"
         case .tatli: return "birthday.cake.fill"
         case .icecek: return "cup.and.saucer.fill"
+        }
+    }
+}
+
+extension Difficulty {
+    var symbolName: String {
+        switch self {
+        case .easy: return "leaf.fill"
+        case .medium: return "flame.fill"
+        case .hard: return "bolt.fill"
+        }
+    }
+
+    var tint: Color {
+        switch self {
+        case .easy: return .olive
+        case .medium: return .amber
+        case .hard: return .tomato
         }
     }
 }

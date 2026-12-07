@@ -120,29 +120,54 @@ final class CoreLoopUITests: XCTestCase {
         snapshot("11-profil")
     }
 
-    func test07_producePickerFillsName() {
+    func test07_quickAddAddsSeveralProductsAtOnce() {
         app.tabBars.buttons["Ekle"].tap()
-        let manual = app.buttons["add_manual"]
-        XCTAssertTrue(manual.waitForExistence(timeout: 5))
-        manual.tap()
+        let pepper = app.buttons["quick_sivri-biber"]
+        XCTAssertTrue(pepper.waitForExistence(timeout: 5), "Add sheet should open on illustrated quick-add tiles")
 
-        let pick = app.buttons["produce_sivri-biber"]
-        XCTAssertTrue(pick.waitForExistence(timeout: 5), "Add sheet should offer illustrated fruit and vegetables")
+        // Tap a tile to add one portion, then fine-tune with − / + on the tile.
+        pepper.tap()
+        pepper.tap()
+        app.buttons["quick_domates"].tap()
+        let tomatoPlus = app.buttons["quick_plus_domates"]
+        XCTAssertTrue(tomatoPlus.waitForExistence(timeout: 5), "A picked tile should show − / +")
+        tomatoPlus.tap()
+        tomatoPlus.tap()
+        app.buttons["quick_minus_domates"].tap()
+        app.buttons["quick_salatalik"].tap()
+
+        let commit = app.buttons["quick_commit"]
+        XCTAssertTrue(commit.isEnabled)
+        XCTAssertEqual(commit.label, "3 ürünü dolabıma ekle")
         snapshot("12-meyve-sebze")
-        pick.tap()
-
-        let name = app.textFields["item_name"]
-        XCTAssertEqual(name.value as? String, "Sivri biber")
-        app.buttons["item_save"].tap()
+        commit.tap()
 
         app.tabBars.buttons["Dolabım"].tap()
         let search = app.searchFields.firstMatch
         XCTAssertTrue(search.waitForExistence(timeout: 5))
         search.tap()
         search.typeText("Sivri")
-        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Sivri biber'")).firstMatch
+        // Seeded 3 adet + 2 taps = 5 adet: quick add merges with what is already in the pantry.
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Sivri biber' AND label CONTAINS '5 adet'")).firstMatch
             .waitForExistence(timeout: 5))
         snapshot("13-dolabim-gorselli")
+    }
+
+    func test08_pantryRowAdjustsAmountInline() {
+        app.tabBars.buttons["Dolabım"].tap()
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        search.typeText("Yumurta")
+
+        let plus = app.buttons["inventory_plus_yumurta"]
+        XCTAssertTrue(plus.waitForExistence(timeout: 5), "Pantry rows should offer an inline +")
+        plus.tap()
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Yumurta' AND label CONTAINS '7 adet'")).firstMatch
+            .waitForExistence(timeout: 5), "Seeded 6 adet + 1 = 7 adet")
+        app.buttons["inventory_minus_yumurta"].tap()
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Yumurta' AND label CONTAINS '6 adet'")).firstMatch
+            .waitForExistence(timeout: 5))
     }
 
     // MARK: - Screenshots

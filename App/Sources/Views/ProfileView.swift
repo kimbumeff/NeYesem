@@ -14,14 +14,23 @@ struct ProfileView: View {
                 PremiumStatusView()
 
                 Section {
-                    ForEach(Allergen.allCases, id: \.self) { allergen in
-                        Toggle(allergen.displayName, isOn: Binding(
-                            get: { store.preferences.allergies.contains(allergen) },
-                            set: { store.setAllergy(allergen, enabled: $0) }
-                        ))
-                    }
+                    AllergenPicker(
+                        selection: store.preferences.allergies,
+                        onToggle: { allergen in
+                            store.setAllergy(allergen, enabled: !store.preferences.allergies.contains(allergen))
+                        }
+                    )
+                    .listRowInsets(EdgeInsets(top: 12, leading: 12, bottom: 14, trailing: 12))
                 } header: {
-                    Text("Alerjilerim")
+                    HStack(alignment: .firstTextBaseline) {
+                        Text("Alerjilerim")
+                        Spacer()
+                        Text(allergyCountText)
+                            .monospacedDigit()
+                            .foregroundStyle(store.preferences.allergies.isEmpty ? Color.inkSoft : Color.tomato)
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("profile_allergies_header")
                 } footer: {
                     Text("Seçtiğin alerjenleri içeren tarifler gösterilmez. Bu kontrol malzeme listesine göre yapılır; etiketleri yine de kontrol et. Alerji seçimin sağlık bilgisi sayılabilir; yalnızca tarifleri filtrelemek için kullanılır, giriş yaptıysan hesabınla eşitlenir ve istediğin an kaldırabilirsin. Seçim yaparak bu kullanıma açık rıza vermiş olursun.")
                 }
@@ -80,6 +89,11 @@ struct ProfileView: View {
         }
     }
 
+    private var allergyCountText: String {
+        let count = store.preferences.allergies.count
+        return count == 0 ? "Seçilmedi" : "\(count) / \(Allergen.allCases.count) seçili"
+    }
+
     private func addDisliked() {
         store.addDisliked(newDisliked)
         newDisliked = ""
@@ -91,5 +105,166 @@ extension Bundle {
         let version = infoDictionary?["CFBundleShortVersionString"] as? String ?? "-"
         let build = infoDictionary?["CFBundleVersion"] as? String ?? "-"
         return "\(version) (\(build))"
+    }
+}
+
+// MARK: - Allergen picker
+
+/// Grouped grid of selectable allergen chips (emoji, name, short examples).
+/// Selection lives in `KitchenStore`; this view only reports taps.
+private struct AllergenPicker: View {
+    let selection: Set<Allergen>
+    let onToggle: (Allergen) -> Void
+
+    private let columns = [
+        GridItem(.flexible(), spacing: 10, alignment: .top),
+        GridItem(.flexible(), spacing: 10, alignment: .top)
+    ]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            ForEach(AllergenGroup.allCases, id: \.self) { group in
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(group.title)
+                        .font(.eyebrow)
+                        .foregroundStyle(Color.inkSoft)
+                        .accessibilityAddTraits(.isHeader)
+                    LazyVGrid(columns: columns, alignment: .leading, spacing: 10) {
+                        ForEach(group.members, id: \.self) { allergen in
+                            AllergenChip(
+                                allergen: allergen,
+                                isSelected: selection.contains(allergen),
+                                action: { onToggle(allergen) }
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        .sensoryFeedback(.selection, trigger: selection)
+    }
+}
+
+private struct AllergenChip: View {
+    let allergen: Allergen
+    let isSelected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(alignment: .center, spacing: 6) {
+                    Text(allergen.emoji)
+                        .font(.title3)
+                        .accessibilityHidden(true)
+                    Text(allergen.displayName)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Color.ink)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.85)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                        .font(.body)
+                        .foregroundStyle(isSelected ? Color.tomato : Color.inkSoft.opacity(0.5))
+                        .accessibilityHidden(true)
+                }
+                Text(allergen.hint)
+                    .font(.caption)
+                    .foregroundStyle(Color.inkSoft)
+                    .lineLimit(3)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(10)
+            .frame(maxWidth: .infinity, minHeight: 78, alignment: .topLeading)
+            .background(
+                RoundedRectangle(cornerRadius: Theme.tileRadius, style: .continuous)
+                    .fill(isSelected ? Color.tomato.opacity(0.1) : Color.well)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: Theme.tileRadius, style: .continuous)
+                    .strokeBorder(isSelected ? Color.tomato : Color.clear, lineWidth: 1.5)
+            )
+            .contentShape(RoundedRectangle(cornerRadius: Theme.tileRadius, style: .continuous))
+        }
+        // Several buttons share one Form row: a plain style keeps taps on the tapped chip only.
+        .buttonStyle(.plain)
+        .animation(.easeOut(duration: 0.15), value: isSelected)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(allergen.displayName)
+        .accessibilityHint(allergen.hint)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityIdentifier("allergy_\(allergen.rawValue)")
+    }
+}
+
+private enum AllergenGroup: CaseIterable {
+    case common, nutsAndSeeds, seafood, other
+
+    var title: String {
+        switch self {
+        case .common: return "TEMEL"
+        case .nutsAndSeeds: return "KURUYEMİŞ VE TOHUMLAR"
+        case .seafood: return "DENİZ ÜRÜNLERİ"
+        case .other: return "DİĞER"
+        }
+    }
+
+    /// Members in display order; every allergen belongs to exactly one group (see `Allergen.group`).
+    var members: [Allergen] {
+        Allergen.allCases.filter { $0.group == self }
+    }
+}
+
+/// Profile-only presentation of allergens. Exhaustive switches: a new `Allergen` case fails the
+/// build here until it gets a group, an emoji and a hint.
+private extension Allergen {
+    var group: AllergenGroup {
+        switch self {
+        case .gluten, .sut, .yumurta, .soya: return .common
+        case .yerfistigi, .kuruyemis, .susam, .hardal, .acibakla: return .nutsAndSeeds
+        case .balik, .kabuklu, .yumusakca: return .seafood
+        case .kereviz, .sulfit: return .other
+        }
+    }
+
+    var emoji: String {
+        switch self {
+        case .gluten: return "🌾"
+        case .sut: return "🥛"
+        case .yumurta: return "🥚"
+        case .soya: return "🫘"
+        case .yerfistigi: return "🥜"
+        case .kuruyemis: return "🌰"
+        case .susam: return "🥯"
+        case .hardal: return "🌭"
+        case .acibakla: return "🫛"
+        case .balik: return "🐟"
+        case .kabuklu: return "🦐"
+        case .yumusakca: return "🦑"
+        case .kereviz: return "🥬"
+        case .sulfit: return "🍷"
+        }
+    }
+
+    /// Short examples of what the filter catches (mirrors `AllergyGuard` keywords).
+    var hint: String {
+        switch self {
+        case .gluten: return "Buğday, arpa, çavdar, yulaf; un, ekmek, makarna"
+        case .sut: return "Süt, yoğurt, peynir, tereyağı, krema"
+        case .yumurta: return "Yumurta, mayonez"
+        case .soya: return "Soya sosu, tofu, edamame"
+        case .yerfistigi: return "Yer fıstığı, fıstık ezmesi, fıstık yağı"
+        case .kuruyemis: return "Fındık, ceviz, badem, antep fıstığı; yer fıstığı da"
+        case .susam: return "Susam, tahin, simit"
+        case .hardal: return "Hardal, hardal tohumu, mayonez"
+        case .acibakla: return "Acı bakla (termiye), lupin unu"
+        case .balik: return "Somon, hamsi, ton balığı ve diğer balıklar"
+        case .kabuklu: return "Karides, yengeç, ıstakoz; midye, kalamar da"
+        case .yumusakca: return "Midye, kalamar, ahtapot, istiridye"
+        case .kereviz: return "Kereviz sapı ve kökü, bulyon"
+        case .sulfit: return "Şarap, sirke, kuru kayısı, limon sosu"
+        }
     }
 }

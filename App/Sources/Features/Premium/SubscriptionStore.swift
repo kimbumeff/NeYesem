@@ -215,12 +215,29 @@ final class SubscriptionStore {
         }
     }
 
-    private func purchaseErrorMessage(_ error: Error) -> String {
-        if let storeError = error as? StoreKitError, case .networkError = storeError {
-            return "İnternet bağlantısı yok gibi görünüyor. Bağlantını kontrol edip tekrar dene."
+    /// Turkish, user-facing text for a thrown purchase error; `nil` when the user simply cancelled.
+    private func purchaseErrorMessage(_ error: Error) -> String? {
+        if let storeError = error as? StoreKitError {
+            switch storeError {
+            case .userCancelled:
+                return nil
+            case .networkError:
+                return "İnternet bağlantısı yok gibi görünüyor. Bağlantını kontrol edip tekrar dene."
+            case .notAvailableInStorefront:
+                return "Premium, bu ülkenin App Store'unda henüz satışta değil."
+            default:
+                break
+            }
         }
-        if let purchaseError = error as? Product.PurchaseError, case .purchaseNotAllowed = purchaseError {
-            return "Bu cihazda satın alma kapalı. Ekran Süresi ayarlarındaki kısıtlamaları kontrol edebilirsin."
+        if let purchaseError = error as? Product.PurchaseError {
+            switch purchaseError {
+            case .purchaseNotAllowed:
+                return "Bu cihazda satın alma kapalı. Ekran Süresi ayarlarındaki kısıtlamaları kontrol edebilirsin."
+            case .productUnavailable:
+                return "Bu abonelik şu anda satın alınamıyor. Premium çok yakında; lütfen daha sonra tekrar dene."
+            default:
+                break
+            }
         }
         return "Satın alma tamamlanamadı. Lütfen biraz sonra tekrar dene."
     }

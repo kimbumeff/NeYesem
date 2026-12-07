@@ -59,7 +59,7 @@ enum Illustration {
         "kultur-mantari": "mantar",
     ]
 
-    /// Fruit and vegetables offered as one-tap picks when adding to the pantry, in display order.
+    /// Fruit and vegetables offered on the quick-add screen (`QuickAddCatalog`), in display order.
     static let produceNames: [String] = [
         "domates", "salatalık", "biber", "sivri biber", "kapya biber", "çarliston biber", "soğan",
         "mor soğan", "taze soğan", "sarımsak", "patates", "tatlı patates", "havuç", "patlıcan", "kabak",
@@ -141,38 +141,6 @@ struct IllustrationTile: View {
                     .strokeBorder(Color.black.opacity(0.06), lineWidth: 0.5)
             )
             .accessibilityHidden(true)
-    }
-}
-
-/// One-tap grid of illustrated fruit and vegetables; hands back a display name ("Kırmızı lahana").
-struct ProducePicker: View {
-    let onPick: (String) -> Void
-    private var names: [String] { Illustration.availableProduce }
-    private let columns = [GridItem(.adaptive(minimum: 68), spacing: 10)]
-
-    var body: some View {
-        LazyVGrid(columns: columns, spacing: 12) {
-            ForEach(names, id: \.self) { name in
-                let display = TextNormalizer.capitalizedTurkish(name)
-                Button { onPick(display) } label: {
-                    VStack(spacing: 4) {
-                        IngredientThumbnail(normalizedName: name, category: .sebzeMeyve, size: 52)
-                        Text(display)
-                            .font(.caption2)
-                            .foregroundStyle(Color.ink)
-                            .lineLimit(2)
-                            .multilineTextAlignment(.center)
-                            .frame(height: 28, alignment: .top)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(display)
-                .accessibilityIdentifier("produce_\(Illustration.slug(name))")
-            }
-        }
-        .padding(.vertical, 6)
     }
 }
 

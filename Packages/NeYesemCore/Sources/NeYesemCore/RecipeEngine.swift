@@ -126,35 +126,66 @@ public enum AllergyGuard {
         .sut: ["süt", "yoğurt", "yoğurd", "peynir", "kaşar", "tereyağ", "krema", "kaymak", "labne",
                "ayran", "beşamel", "süzme yoğurt", "kefir", "mozzarella", "parmesan", "krem şanti"],
         .yumurta: ["yumurta", "mayonez"],
+        // Still flags peanuts ("fıstık", "yer fıstığı"): users who picked "Kuruyemiş" before
+        // `.yerfistigi` existed must not lose a warning.
         .kuruyemis: ["fındık", "fındığ", "ceviz", "badem", "fıstık", "fıstığ", "antep fıstığı", "kaju",
-                     "çam fıstığı", "kuruyemiş", "pekan"],
+                     "çam fıstığı", "kuruyemiş", "pekan", "yerfıstık", "yerfıstığ"],
         .balik: ["balık", "balığ", "somon", "hamsi", "levrek", "çipura", "uskumru", "sardalya", "sardalye",
                  "alabalık", "alabalığ", "palamut", "lüfer", "ançüez", "mezgit", "istavrit", "orkinos"],
+        // Crustaceans, plus the molluscs this category always covered (kept for existing users;
+        // mollusc-only allergies use `.yumusakca`).
         .kabuklu: ["karides", "midye", "yengeç", "yengec", "ıstakoz", "kalamar", "ahtapot", "istiridye", "kerevit"],
         .soya: ["soya", "soya sosu", "tofu", "edamame"],
-        .susam: ["susam", "tahin", "simit", "simid"]
+        .susam: ["susam", "tahin", "simit", "simid"],
+        // Peanut. Bare "fıstık" is ambiguous in Turkish (peanut or pistachio), so it is matched
+        // exactly in `exactKeywords`; named tree nuts are exempted below.
+        .yerfistigi: ["yer fıstık", "yer fıstığ", "yerfıstık", "yerfıstığ", "fıstık ezme", "fıstık yağ"],
+        // "bulyon": Turkish stock cubes commonly list celery.
+        .kereviz: ["kereviz", "bulyon"],
+        // Turkish mayonnaise and sauces made with it typically contain mustard.
+        .hardal: ["hardal", "mayonez"],
+        // Conservative: wine, every vinegar (grape/wine vinegar carries sulphites and many others
+        // have them added), sulphured dried apricots and bottled lemon sauce. Sun-dried
+        // ("gün kurusu") apricots are not matched because "kurusu" ≠ "kuru".
+        .sulfit: ["sülfit", "sülfür", "kükürt", "şarap", "şarab", "sirke", "balzamik", "kuru kayısı",
+                  "limon sosu"],
+        .acibakla: ["acı bakla", "lupin", "termiye", "termis"],
+        .yumusakca: ["midye", "kalamar", "ahtapot", "istiridye", "salyangoz", "deniz tarağ", "mürekkep balığ",
+                     "sübye", "deniz kulağ"]
     ]
 
     /// Whole-token-only keywords whose stems would over-match as prefixes
     /// ("kek" vs "kekik", "arpa" vs "arpacık", "bira" vs "biraz").
     static let exactKeywords: [Allergen: [String]] = [
         .gluten: ["unu", "unlu", "unun", "arpa", "arpası", "kek", "keki", "bira", "birası"],
-        .sut: ["lor"]
+        .sut: ["lor"],
+        // Bare "fıstık" may be peanut; "antep/çam/şam fıstığı" are exempted.
+        .yerfistigi: ["fıstık", "fıstığı", "fıstıklı", "fıstıkları"],
+        // E-numbers of sulphur dioxide and sulphites.
+        .sulfit: ["e220", "e221", "e222", "e223", "e224", "e226", "e227", "e228"]
     ]
 
     /// Phrases that look like an allergen keyword but are not that allergen ("pirinç unu" is gluten-free).
     static let exemptions: [Allergen: [String]] = [
         .gluten: ["pirinç unu", "mısır unu", "nohut unu", "badem unu", "patates unu", "karabuğday unu",
-                  "hindistan cevizi unu"],
+                  "hindistan cevizi unu", "lupin unu", "acı bakla unu"],
         .sut: ["hindistan cevizi sütü", "badem sütü", "soya sütü", "yulaf sütü", "pirinç sütü", "fındık sütü",
-               "hindistan cevizi kreması"]
+               "hindistan cevizi kreması"],
+        // Kerevitaş is a frozen-vegetable brand, not crayfish.
+        .kabuklu: ["kerevitaş"],
+        // Tree nuts called "fıstık" are not peanuts (they stay `.kuruyemis`).
+        .yerfistigi: ["antep fıstığı", "antep fıstık", "antep fıstıklı", "antep fıstığının", "antep fıstıkları",
+                      "çam fıstığı", "çam fıstık", "çam fıstıklı", "şam fıstığı", "şam fıstık", "şam fıstıklı"]
     ]
 
     /// A name containing one of these words is explicitly free of the allergen ("glutensiz makarna").
     static let freeFromMarkers: [Allergen: [String]] = [
         .gluten: ["glutensiz"],
         .sut: ["sütsüz"],
-        .yumurta: ["yumurtasız"]
+        .yumurta: ["yumurtasız"],
+        .hardal: ["hardalsız"],
+        .kereviz: ["kerevizsiz"],
+        .sulfit: ["sülfitsiz", "sülfürsüz", "kükürtsüz"]
     ]
 
     /// STRICT: allergens present in any ingredient, optional ones and substitutes included.

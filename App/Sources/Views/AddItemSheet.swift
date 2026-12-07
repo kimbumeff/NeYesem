@@ -1,68 +1,76 @@
 import NeYesemCore
 import SwiftUI
 
-/// "Dolabına ne eklemek istersin?" — entry point of the + tab.
+/// Entry point of the + tab. The main content is quick add (tap products, − / +, add all at
+/// once); typing, shopping-list and photo scan stay one tap away at the top.
 struct AddItemSheet: View {
     @Environment(KitchenStore.self) private var store
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
-            List {
-                Section {
-                    NavigationLink {
-                        ItemEditorView(mode: .add) { dismiss() }
-                    } label: {
-                        option("Elle Ekle", "Malzemeyi yazarak ekle", "square.and.pencil")
-                    }
-                    .accessibilityIdentifier("add_manual")
-
-                    NavigationLink {
-                        PurchasedItemsView { dismiss() }
-                    } label: {
-                        option(
-                            "Alışverişten Ekle",
-                            store.purchasedItems.isEmpty
-                                ? "Alındı işaretlediğin ürün yok"
-                                : "\(store.purchasedItems.count) alınan ürün bekliyor",
-                            "cart"
-                        )
-                    }
-                    .disabled(store.purchasedItems.isEmpty)
-                }
-                Section {
-                    NavigationLink {
-                        ScanFlowView { dismiss() }
-                    } label: {
-                        option("Fotoğrafla Tara", "Dolabın, tezgâhın ya da fişin; 5 fotoğrafa kadar", "camera")
-                    }
-                    .accessibilityIdentifier("add_scan")
-                } footer: {
-                    Text("Bulunan ürünler dolabına eklenmeden önce sana gösterilir; düzeltip onaylarsın.")
-                }
-            }
-            .paperBackground()
-            .navigationTitle("Dolabına ne eklemek istersin?")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Kapat") { dismiss() }
-                }
+            QuickAddView(onFinish: { dismiss() }) {
+                otherWays
             }
         }
     }
 
-    private func option(_ title: String, _ subtitle: String, _ symbol: String) -> some View {
-        Label {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.body.weight(.medium))
-                Text(subtitle).font(.caption).foregroundStyle(Color.inkSoft)
+    private var otherWays: some View {
+        HStack(alignment: .top, spacing: 10) {
+            NavigationLink {
+                ItemEditorView(mode: .add) { dismiss() }
+            } label: {
+                option("Elle Ekle", "Yazarak ekle", "square.and.pencil")
             }
-        } icon: {
-            Image(systemName: symbol)
-                .foregroundStyle(Color.tomato)
+            .buttonStyle(PressableCardStyle())
+            .accessibilityIdentifier("add_manual")
+
+            NavigationLink {
+                PurchasedItemsView { dismiss() }
+            } label: {
+                option(
+                    "Alışverişten",
+                    store.purchasedItems.isEmpty ? "Bekleyen yok" : "\(store.purchasedItems.count) ürün bekliyor",
+                    "cart"
+                )
+            }
+            .buttonStyle(PressableCardStyle())
+            .disabled(store.purchasedItems.isEmpty)
+            .opacity(store.purchasedItems.isEmpty ? 0.55 : 1)
+            .accessibilityIdentifier("add_purchased")
+
+            NavigationLink {
+                ScanFlowView { dismiss() }
+            } label: {
+                option("Fotoğrafla Tara", "Dolap ya da fiş", "camera")
+            }
+            .buttonStyle(PressableCardStyle())
+            .accessibilityIdentifier("add_scan")
         }
-        .padding(.vertical, 4)
+        .padding(.top, 8)
+    }
+
+    private func option(_ title: String, _ subtitle: String, _ symbol: String) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Image(systemName: symbol)
+                .font(.system(size: 18, weight: .medium))
+                .foregroundStyle(Color.tomato)
+                .frame(height: 22)
+                .accessibilityHidden(true)
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Color.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            Text(subtitle)
+                .font(.caption)
+                .foregroundStyle(Color.inkSoft)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, minHeight: 88, alignment: .topLeading)
+        .padding(12)
+        .cardSurface(radius: Theme.cornerRadius)
     }
 }
 
@@ -124,14 +132,6 @@ struct ItemEditorView: View {
                 }
             } header: {
                 Text("Ürün")
-            }
-            if !isEditing && trimmedName.isEmpty {
-                Section("Meyve ve sebze") {
-                    ProducePicker { picked in
-                        name = picked
-                        nameFocused = false
-                    }
-                }
             }
             Section {
                 TextField("Bilmiyorsan boş bırak", text: $quantityText)

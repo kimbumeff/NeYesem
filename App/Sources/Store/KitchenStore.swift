@@ -280,6 +280,56 @@ final class KitchenStore {
         commit(inventory: inventory.filter { !ids.contains($0.id) })
     }
 
+    /// Adds everything picked on the quick-add screen in one save. Each product merges with an
+    /// existing pantry entry exactly like `addInventory`. Returns how many products were added.
+    @discardableResult
+    func addInventoryBatch(_ additions: [PantryAddition]) -> Int {
+        let date = now()
+        let items: [InventoryItem] = additions.compactMap { addition -> InventoryItem? in
+            let trimmed = addition.name.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !trimmed.isEmpty, addition.quantity > 0, addition.quantity.isFinite else { return nil }
+            return InventoryItem(
+                normalizedName: TextNormalizer.normalizeIngredient(trimmed),
+                displayName: TextNormalizer.capitalizedTurkish(trimmed),
+                quantity: addition.quantity,
+                unit: addition.unit,
+                category: addition.category,
+                source: .manual,
+                createdAt: date,
+                updatedAt: date
+            )
+        }
+        guard !items.isEmpty else { return 0 }
+        let newInventory = items.reduce(inventory) { current, item in
+            InventoryMerger.adding(item, to: current, at: date)
+        }
+        commit(inventory: newInventory)
+        return items.count
+    }
+
+    /// Sets an item's amount from the pantry's inline −/+ controls. Name, category and "waiting
+    /// since" stay as they are. Zero (or less) removes the item: it ran out.
+    func setInventoryAmount(_ item: InventoryItem, quantity: Double, unit: MeasureUnit) {
+        guard let current = inventory.first(where: { $0.id == item.id }) else { return }
+        guard quantity > 0, quantity.isFinite else {
+            removeInventory(ids: [current.id])
+            return
+        }
+        let updated = InventoryItem(
+            id: current.id,
+            normalizedName: current.normalizedName,
+            displayName: current.displayName,
+            quantity: quantity,
+            unit: unit,
+            category: current.category,
+            brand: current.brand,
+            source: current.source,
+            createdAt: current.createdAt,
+            updatedAt: now()
+        )
+        commit(inventory: inventory.map { $0.id == current.id ? updated : $0 })
+    }
+
     // MARK: Shopping
 
     func addShopping(text: String) {
@@ -391,6 +441,14 @@ final class KitchenStore {
             savedRecipes: savedRecipes.filter { $0.recipe.id != recipe.id }
         )
     }
+}
+
+/// One product picked on the quick-add screen, with the amount the user stepped to.
+struct PantryAddition: Hashable, Sendable {
+    let name: String
+    let quantity: Double
+    let unit: MeasureUnit
+    let category: FoodCategory
 }
 
 extension KitchenStore {
