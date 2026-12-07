@@ -39,7 +39,7 @@ ACCOUNT DELETION
 Profile > "Hesap" (Account) > "Hesabı sil" (Delete account). The user re-verifies with Sign in with Apple; the app then deletes the user's cloud data (pantry, shopping list, saved recipes, allergies/preferences), leaves or deletes their household, revokes the Sign in with Apple token, deletes the Firebase account and clears the local copy. (A household owner who still has other members is asked to remove them first.)
 
 PRIVACY
-No ads, no analytics SDKs, no tracking, no IDFA. Camera is used only for photo scanning; photos are picked via the system PhotosPicker. Photos are sent to Google Gemini only for recognition and are not stored by the app's backend.
+No ads, no tracking, no IDFA. Firebase Analytics (usage statistics) and Firebase Crashlytics (crash reports) are used without any user ID, with advertising consents denied, and can be turned off in Profile ("Anonim kullanım verileri ve çökme raporları"). Camera is used only for photo scanning; photos are picked via the system PhotosPicker. Photos are sent to Google Gemini only for recognition and are not stored by the app's backend.
 
 Contact: [iletişim e-postası]
 ```

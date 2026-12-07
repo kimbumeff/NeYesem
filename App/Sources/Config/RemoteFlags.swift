@@ -1,0 +1,164 @@
+import FirebaseRemoteConfig
+import Foundation
+import NeYesemCore
+import Observation
+import os
+
+/// Every Remote Config key the app reads. Names are what you type in the Firebase console.
+enum RemoteFlagKey: String, CaseIterable, Sendable {
+    case aiVisionModel = "ai_vision_model"
+    case aiChefModel = "ai_chef_model"
+    case aiFallbackChefModel = "ai_fallback_chef_model"
+    case freeChefPerMonth = "free_chef_per_month"
+    case freeScanPerMonth = "free_scan_per_month"
+    case paywallVariant = "paywall_variant"
+    case featureMealPlanner = "feature_meal_planner"
+    case featureChefChat = "feature_chef_chat"
+    case featureBarcode = "feature_barcode"
+    case featureReceiptMode = "feature_receipt_mode"
+    case whatsNewVersion = "whats_new_version"
+}
+
+/// Paywall layout under test. Unknown remote values fall back to `.a`.
+enum PaywallVariant: String, CaseIterable, Sendable {
+    case a
+    case b
+}
+
+/// Remote Config feature flags with in-code defaults, so the app behaves the same offline,
+/// in UI tests (`-uiTesting`) and in builds without `GoogleService-Info.plist`.
+///
+/// Read flags from SwiftUI with `@Environment(RemoteFlags.self) private var flags` and e.g.
+/// `if flags.isMealPlannerEnabled { ... }`. Views re-render once fresh values are activated.
+/// `AIModelConfig` (used by `GeminiAIService`) is a typealias of this class.
+@MainActor
+@Observable
+final class RemoteFlags {
+    static let minimumFetchInterval: TimeInterval = 3600
+    /// Free-tier quotas from the console are clamped to this range so a typo cannot
+    /// give away (or block) everything.
+    static let freeQuotaRange = 0...50
+
+    nonisolated static let logger = Logger(subsystem: "com.neyesem.app", category: "RemoteFlags")
+
+    @ObservationIgnored private let remoteConfig: RemoteConfig?
+    @ObservationIgnored private var hasStarted = false
+    /// Bumped on every successful activation; every getter reads it so SwiftUI re-renders.
+    private(set) var activationCount = 0
+
+    /// - Parameter useRemoteConfig: pass `true` only after `FirebaseApp.configure()`.
+    ///   With `false` (UI tests, previews, builds without Firebase) the in-code defaults are used.
+    init(useRemoteConfig: Bool) {
+        guard useRemoteConfig else {
+            remoteConfig = nil
+            return
+        }
+        let config = RemoteConfig.remoteConfig()
+        let settings = RemoteConfigSettings()
+        settings.minimumFetchInterval = Self.minimumFetchInterval
+        config.configSettings = settings
+        config.setDefaults(Self.inCodeDefaults)
+        remoteConfig = config
+    }
+
+    /// Flags backed only by the in-code defaults (previews, UI tests).
+    static func defaultsOnly() -> RemoteFlags {
+        RemoteFlags(useRemoteConfig: false)
+    }
+
+    /// Fetches and activates remote values in the background. Never blocks startup; on
+    /// failure the last activated values (or the defaults) stay in use.
+    func start() {
+        guard let remoteConfig, !hasStarted else { return }
+        hasStarted = true
+        // Strong capture is fine: the flags live as long as the app.
+        remoteConfig.fetchAndActivate { status, error in
+            if let error {
+                Self.logger.error("Remote Config fetch failed: \(error.localizedDescription, privacy: .public)")
+                return
+            }
+            Self.logger.info("Remote Config activated (status \(status.rawValue, privacy: .public))")
+            Task { @MainActor in self.activationCount += 1 }
+        }
+    }
+
+    // MARK: Feature flags
+
+    var isMealPlannerEnabled: Bool { bool(.featureMealPlanner) }
+    var isChefChatEnabled: Bool { bool(.featureChefChat) }
+    var isBarcodeEnabled: Bool { bool(.featureBarcode) }
+    var isReceiptModeEnabled: Bool { bool(.featureReceiptMode) }
+
+    var paywallVariant: PaywallVariant {
+        PaywallVariant(rawValue: string(.paywallVariant).lowercased()) ?? .a
+    }
+
+    /// Version whose "What's new" sheet should be shown; empty = none configured.
+    var whatsNewVersion: String { string(.whatsNewVersion) }
+
+    // MARK: Quotas
+
+    var freeChefPerMonth: Int { quota(.freeChefPerMonth, fallback: Self.defaultFreeChefPerMonth) }
+    var freeScanPerMonth: Int { quota(.freeScanPerMonth, fallback: Self.defaultFreeScanPerMonth) }
+
+    /// `UsageLimits.standard` with the free-tier numbers from Remote Config. Premium fair-use
+    /// caps stay in code.
+    var usageLimits: UsageLimits {
+        let standard = UsageLimits.standard
+        return UsageLimits(
+            free: [.chef: freeChefPerMonth, .photoScan: freeScanPerMonth],
+            premium: [
+                .chef: standard.limit(for: .chef, tier: .premium),
+                .photoScan: standard.limit(for: .photoScan, tier: .premium)
+            ]
+        )
+    }
+
+    // MARK: Defaults
+
+    static let defaultFreeChefPerMonth = UsageLimits.standard.limit(for: .chef, tier: .free)
+    static let defaultFreeScanPerMonth = UsageLimits.standard.limit(for: .photoScan, tier: .free)
+
+    /// The value used when Remote Config is off, unreachable, or has no value for `key`.
+    static func defaultValue(for key: RemoteFlagKey) -> NSObject {
+        switch key {
+        case .aiVisionModel: return AIModelConfig.defaultVisionModel as NSString
+        case .aiChefModel: return AIModelConfig.defaultChefModel as NSString
+        case .aiFallbackChefModel: return AIModelConfig.defaultFallbackChefModel as NSString
+        case .freeChefPerMonth: return NSNumber(value: defaultFreeChefPerMonth)
+        case .freeScanPerMonth: return NSNumber(value: defaultFreeScanPerMonth)
+        case .paywallVariant: return PaywallVariant.a.rawValue as NSString
+        case .featureMealPlanner, .featureChefChat, .featureBarcode, .featureReceiptMode:
+            return NSNumber(value: true)
+        case .whatsNewVersion: return "" as NSString
+        }
+    }
+
+    static var inCodeDefaults: [String: NSObject] {
+        Dictionary(uniqueKeysWithValues: RemoteFlagKey.allCases.map { ($0.rawValue, defaultValue(for: $0)) })
+    }
+
+    // MARK: Typed readers
+
+    func string(_ key: RemoteFlagKey) -> String {
+        _ = activationCount
+        guard let remoteConfig else { return (Self.defaultValue(for: key) as? String) ?? "" }
+        return remoteConfig.configValue(forKey: key.rawValue).stringValue
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    func bool(_ key: RemoteFlagKey) -> Bool {
+        _ = activationCount
+        guard let remoteConfig else { return (Self.defaultValue(for: key) as? NSNumber)?.boolValue ?? false }
+        return remoteConfig.configValue(forKey: key.rawValue).boolValue
+    }
+
+    private func quota(_ key: RemoteFlagKey, fallback: Int) -> Int {
+        _ = activationCount
+        guard let remoteConfig else { return fallback }
+        let raw = remoteConfig.configValue(forKey: key.rawValue).stringValue
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let value = Int(raw) else { return fallback }
+        return min(max(value, Self.freeQuotaRange.lowerBound), Self.freeQuotaRange.upperBound)
+    }
+}

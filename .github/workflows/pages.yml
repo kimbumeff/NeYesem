@@ -1,0 +1,49 @@
+name: Pages
+
+# Publishes the static site in site/ to the gh-pages branch.
+# One-time setup by the repo owner: Settings → Pages → Build and deployment →
+# Source "Deploy from a branch", Branch "gh-pages" / "(root)".
+# Site URL: https://kimbumeff.github.io/NeYesem/
+
+on:
+  push:
+    branches: [mvp]
+    paths:
+      - "site/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check required files
+        run: |
+          for f in index.html gizlilik.html kosullar.html destek.html hesap-silme.html \
+                   en/index.html en/privacy.html en/terms.html en/support.html en/delete-account.html \
+                   .nojekyll sitemap.xml robots.txt favicon.svg 404.html; do
+            test -f "site/$f" || { echo "::error::missing site/$f"; exit 1; }
+          done
+
+      - name: Deploy to gh-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./site
+          publish_branch: gh-pages
+          keep_files: false
+          enable_jekyll: false # adds .nojekyll
+          force_orphan: true
+          user_name: "github-actions[bot]"
+          user_email: "41898282+github-actions[bot]@users.noreply.github.com"
+          commit_message: "deploy: ${{ github.sha }}"

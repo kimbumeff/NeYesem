@@ -3,6 +3,7 @@ import SwiftUI
 
 struct ProfileView: View {
     @Environment(KitchenStore.self) private var store
+    @Environment(AppSettings.self) private var settings
     @Environment(\.dismiss) private var dismiss
     @State private var newDisliked = ""
 
@@ -67,6 +68,21 @@ struct ProfileView: View {
                         Label("Bildirimler", systemImage: "bell")
                     }
                     .accessibilityIdentifier("profile_reminders")
+                }
+
+                Section {
+                    Toggle(isOn: Binding(
+                        get: { settings.analyticsEnabled },
+                        set: { settings.analyticsEnabled = $0 }
+                    )) {
+                        Label("Anonim kullanım verileri ve çökme raporları", systemImage: "chart.bar.xaxis")
+                    }
+                    .tint(Color.olive)
+                    .accessibilityIdentifier("profile_analytics_toggle")
+                } header: {
+                    Text("Gizlilik")
+                } footer: {
+                    Text("Uygulamayı iyileştirmek için anonim kullanım istatistikleri ve çökme raporları toplarız. Kişisel bilgi, dolap içeriği veya alerji bilgisi gönderilmez. Kapatırsan analiz hemen, çökme raporları en geç bir sonraki açılışta durur.")
                 }
 
                 Section("Hakkında") {

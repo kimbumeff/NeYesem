@@ -36,7 +36,7 @@ tarif,yemek,buzdolabı,kiler,alışveriş,liste,yapay zeka,şef,akşam,israf,men
 
 Notlar: Uygulama adı ("ne", "yesem") ve alt başlıktaki kelimeler tekrar edilmedi; Apple bunları zaten indeksliyor. App Store Connect'in sınırı karakter bazlıdır; bayt olarak da tam 100'de; bayt bazlı bir uyarı alırsan "AI" çıkarılabilir.
 
-## Açıklama (≤ 4000) — 2.560 karakter
+## Açıklama (≤ 4000) — 2.652 karakter
 
 <!-- field:description max:4000 -->
 Ne Yesem? mutfağını bilen uygulama. Dolabında ne olduğunu hatırlar, elindekilerle neler pişirebileceğini gösterir, eksikleri alışveriş listene ekler.
@@ -84,8 +84,9 @@ Ne Yesem? ücretsizdir. Ücretsiz planda her ay 5 fotoğraf tarama ve 5 AI Şef 
 
 Premium ile AI fotoğraf tarama ve AI Şef'i ay boyunca dert etmeden kullanırsın (adil kullanım için her biri ayda 200 kullanımla sınırlı). Premium aylık veya yıllık, otomatik yenilenen bir aboneliktir. Ödeme, satın almayı onayladığında Apple hesabından alınır. Abonelik, dönem bitiminden en az 24 saat önce iptal edilmezse aynı süre ve fiyatla otomatik olarak yenilenir. Aboneliğini App Store'daki hesap ayarlarından yönetebilir veya iptal edebilirsin.
 
-Kullanım Koşulları: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
-Gizlilik Politikası: [gizlilik politikası URL'si]
+Kullanım Koşulları: https://kimbumeff.github.io/NeYesem/kosullar.html
+Apple Standart EULA: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Gizlilik Politikası: https://kimbumeff.github.io/NeYesem/gizlilik.html
 <!-- /field -->
 
 ## Bu sürümdeki yenilikler (1.0) — 163 karakter
@@ -98,14 +99,20 @@ Ne Yesem? yayında! Dolabını yönet, elindekilerle tarif bul, eksikleri alış
 
 ## URL'ler
 
+Site kaynakları `site/` klasöründe; `.github/workflows/pages.yml` `mvp`'ye push'ta `gh-pages` dalına yayınlar.
+
 | Alan | Değer |
 |---|---|
-| Destek URL'si (zorunlu) | `[destek URL'si]` — ör. `https://<kullanıcı>.github.io/neyesem/destek` |
-| Pazarlama URL'si (isteğe bağlı) | `[pazarlama URL'si]` |
-| Gizlilik Politikası URL'si (zorunlu) | `[gizlilik politikası URL'si]` — `docs/app-store/privacy-policy.html` buraya yüklenecek |
-| Kullanım Koşulları (EULA) | Apple standart EULA: `https://www.apple.com/legal/internet-services/itunes/dev/stdeula/` (App Store Connect'te özel EULA girilmezse otomatik geçerli) |
+| Destek URL'si (zorunlu) | `https://kimbumeff.github.io/NeYesem/destek.html` |
+| Pazarlama URL'si (isteğe bağlı) | `https://kimbumeff.github.io/NeYesem/` |
+| Gizlilik Politikası URL'si (zorunlu) | `https://kimbumeff.github.io/NeYesem/gizlilik.html` |
+| Kullanım Koşulları | `https://kimbumeff.github.io/NeYesem/kosullar.html` (Apple standart EULA'ya atıf yapar; App Store Connect'te özel EULA girilmezse `https://www.apple.com/legal/internet-services/itunes/dev/stdeula/` otomatik geçerli) |
+| Hesap silme sayfası | `https://kimbumeff.github.io/NeYesem/hesap-silme.html` |
+| İngilizce sürümler | `/en/`, `/en/privacy.html`, `/en/terms.html`, `/en/support.html`, `/en/delete-account.html` |
 
-**Önemli:** Uygulamadaki `PremiumConfig.privacyURL` şu an `https://neyesem.app/gizlilik` (yer tutucu). Gizlilik politikası nerede yayınlanacaksa bu adres onunla aynı olmalı ve gönderimden önce açılabiliyor olmalı.
+Uygulamadaki `PremiumConfig` (`App/Sources/Features/Premium/SubscriptionStore.swift`) bu adresleri kullanır: `privacyURL`, `termsURL`, `supportURL`, `accountDeletionURL`, `websiteURL`, `appleEULAURL`. App Store Connect'e girilen adreslerle aynı olmalı ve gönderimden önce açılabiliyor olmalı (Pages kaynağı: Settings → Pages → Deploy from a branch → `gh-pages` / root).
+
+**Not (gizlilik etiketi):** Yayınlanan gizlilik politikası Firebase Crashlytics, Google Analytics for Firebase (uygulamadan kapatılabilir) ve e-posta ile girişi kapsar. Bu SDK'lar uygulamaya eklendiğinde aşağıdaki "App Privacy" tablosunda **Tanılama → Çökme Verileri / Performans Verileri** ve **Kullanım Verileri → Ürün Etkileşimi** "Evet, kullanıcıya bağlı değil, izleme yok, amaç: Analiz / Uygulama İşlevselliği" olarak güncellenmeli.
 
 ## Kategori
 
@@ -152,10 +159,10 @@ Ne Yesem? yayında! Dolabını yönet, elindekilerle tarif bul, eksikleri alış
 
 ## App Privacy ("Gizlilik etiketi") cevapları
 
-Kod incelemesine dayanır (`App/Sources/Cloud/*`, `App/Sources/AI/*`, `firebase/firestore.rules`, `project.yml`). Tanımlar: **Toplanıyor mu?** = veri cihazdan çıkıp gerçek zamanlı isteğin ötesinde erişilebilir şekilde saklanıyor mu; **Kullanıcıya bağlı mı?** = hesap/kimlikle ilişkilendiriliyor mu; **İzleme** = üçüncü taraf verisiyle reklam/ölçüm için birleştirme veya veri simsarlarıyla paylaşma.
+Kod incelemesine dayanır (`App/Sources/Cloud/*`, `App/Sources/AI/*`, `App/Sources/Observability/*`, `firebase/firestore.rules`, `project.yml`, `App/Resources/PrivacyInfo.xcprivacy`). Tanımlar: **Toplanıyor mu?** = veri cihazdan çıkıp gerçek zamanlı isteğin ötesinde erişilebilir şekilde saklanıyor mu; **Kullanıcıya bağlı mı?** = hesap/kimlikle ilişkilendiriliyor mu; **İzleme** = üçüncü taraf verisiyle reklam/ölçüm için birleştirme veya veri simsarlarıyla paylaşma.
 
 **Genel cevap:** "Evet, bu uygulamadan veri topluyoruz."
-**İzleme (tracking):** Hiçbir veri türü izleme için kullanılmıyor. Reklam SDK'sı, analiz SDK'sı, IDFA/ATT yok.
+**İzleme (tracking):** Hiçbir veri türü izleme için kullanılmıyor. Reklam SDK'sı ve IDFA/ATT yok. Firebase Analytics reklam kimliği (IDFA) olmadan, reklam izinleri kapalı (`GOOGLE_ANALYTICS_*` = false, AdSupport bağlı değil) ve kullanıcı kimliği atanmadan çalışıyor; Crashlytics'e kullanıcı kimliği verilmiyor. Kullanıcı Profil'deki ayarla ikisini de kapatabiliyor (`AppSettings.analyticsEnabled`).
 
 | Veri türü (App Store Connect) | Toplanıyor mu? | Kullanıcıya bağlı mı? | İzleme? | Amaç | Kaynak / gerekçe |
 |---|---|---|---|---|---|
@@ -165,19 +172,22 @@ Kod incelemesine dayanır (`App/Sources/Cloud/*`, `App/Sources/AI/*`, `firebase/
 | Kullanıcı İçeriği → **Fotoğraflar veya Videolar** | Evet (ihtiyatlı) | Hayır (bkz. not) | Hayır | Uygulama İşlevselliği | Tarama fotoğrafları Gemini'ye gönderiliyor. Uygulama saklamıyor, ama Gemini ücretsiz katman koşullarında Google içeriği saklayıp hizmet geliştirmede kullanabildiği için "yalnızca gerçek zamanlı işleme" istisnasına güvenmek riskli. |
 | Kullanıcı İçeriği → **Diğer Kullanıcı İçeriği** | Evet | Evet | Hayır | Uygulama İşlevselliği | Dolap, alışveriş listesi, kayıtlı tarifler, sevmediğin malzemeler, favoriler, ev adı (Firestore); AI Şef notu ve malzeme listesi (Gemini) |
 | Tanımlayıcılar → **Kullanıcı Kimliği** | Evet | Evet | Hayır | Uygulama İşlevselliği | Firebase UID (Firestore yolları, ev üyeliği) |
-| Tanımlayıcılar → **Cihaz Kimliği** | Evet | Hayır | Hayır | Uygulama İşlevselliği | Firebase Remote Config, Firebase Installations kimliği (FID) kullanır; App Check, App Attest/DeviceCheck belirteçleri gönderir |
+| Tanımlayıcılar → **Cihaz Kimliği** | Evet | Hayır | Hayır | Uygulama İşlevselliği, Analiz | Firebase Remote Config/Crashlytics, Firebase Installations kimliği (FID) kullanır; Firebase Analytics uygulama örneği kimliği (app instance ID) üretir; App Check, App Attest/DeviceCheck belirteçleri gönderir. IDFA yok. |
 | Satın Almalar → Satın Alma Geçmişi | Hayır | — | — | — | StoreKit 2 cihazda doğruluyor; geliştirici sunucusuna gönderilmiyor (Apple'ın IAP için topladığı veri bildirilmez) |
 | Konum (Kesin/Yaklaşık) | Hayır | — | — | — | — |
 | Kişiler | Hayır | — | — | — | Davet kodu sistem paylaşım sayfasıyla gönderiliyor, kişi listesi okunmuyor |
-| Kullanım Verileri (Ürün Etkileşimi, Reklam Verileri) | Hayır | — | — | — | Analiz SDK'sı yok; AI kullanım sayacı yalnızca cihazda (UserDefaults) |
-| Tanılama (Çökme, Performans) | Hayır | — | — | — | Crashlytics/Performance yok; `os.Logger` cihazda kalır |
+| Kullanım Verileri → **Ürün Etkileşimi** | Evet | Hayır | Hayır | Analiz | Firebase Analytics: ekran/özellik kullanımı olayları (ör. tarif açıldı, tarama başladı, AI Şef istendi; yalnızca sayılar, tarif kimliği, kısa kaynak/hata kodları — ad, e-posta, not veya malzeme metni yok). Kullanıcı Profil'den kapatabilir. |
+| Kullanım Verileri → Reklam Verileri | Hayır | — | — | — | Reklam yok, reklam izinleri reddedilmiş (`setConsent`), IDFA toplanmıyor |
+| Tanılama → **Çökme Verileri** | Evet | Hayır | Hayır | Uygulama İşlevselliği | Firebase Crashlytics: çökme raporları, yığın izleri, cihaz modeli/iOS sürümü, sabit olay adlarından oluşan iz kayıtları, yalnızca alan+kod içeren hata kayıtları. Kullanıcı kimliği atanmıyor. Kullanıcı Profil'den kapatabilir. |
+| Tanılama → **Performans Verileri** | Evet | Hayır | Hayır | Uygulama İşlevselliği, Analiz | Firebase Analytics/Crashlytics oturum süresi, uygulama açılışı gibi teknik ölçümler toplar |
+| Tanılama → Diğer Tanılama Verileri | Hayır | — | — | — | — |
 | Finansal Bilgi, Hassas Bilgi, Tarama/Arama Geçmişi, Ses, Oyun İçeriği | Hayır | — | — | — | — |
 
 Not (Fotoğraflar, "bağlı mı?"): Firebase AI Logic istekleri App Check belirteciyle ve oturum açıkken Firebase Auth kimlik belirteciyle gönderilir; istek metnine ad/e-posta/UID eklenmez. Daha ihtiyatlı olmak istersen "Kullanıcıya bağlı: Evet" seç — bu, etiketi kötüleştirmez ama ret riskini sıfırlar.
 
-### Ek: Uygulamada eksik olan `PrivacyInfo.xcprivacy` için taslak
+### Ek: `PrivacyInfo.xcprivacy`
 
-Repoda uygulama hedefine ait bir gizlilik bildirimi (privacy manifest) yok. Uygulama `UserDefaults` kullanıyor (zorunlu gerekçeli API). Firebase SDK'ları kendi manifestlerini getiriyor, ama uygulamanın kendi manifesti de eklenmeli. Aşağıdaki içerik `App/Resources/PrivacyInfo.xcprivacy` olarak eklenebilir (bu oturumda Swift/proje dosyalarına dokunulmadığı için eklenmedi):
+Uygulamanın gizlilik bildirimi artık `App/Resources/PrivacyInfo.xcprivacy` içinde (asıl kaynak o dosya). Yukarıdaki tabloya ek olarak Çökme Verileri, Performans Verileri ve Ürün Etkileşimi (bağlı değil, izleme yok) bildiriliyor; Cihaz Kimliği amacına Analiz eklendi. Firebase SDK'ları kendi manifestlerini getiriyor, uygulamanın kendi manifestinde yalnızca uygulamanın kendi `UserDefaults` kullanımı var. Aşağıdaki ilk sürüm taslağı tarihçe için duruyor:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -219,7 +229,7 @@ name           9 / 30    OK
 subtitle      30 / 30    OK
 promo        142 / 170   OK
 keywords      92 / 100   OK  (100 bytes UTF-8)
-description 2560 / 4000  OK
+description 2652 / 4000  OK
 whatsnew     163 / 4000  OK
 ```
 

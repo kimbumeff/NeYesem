@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy Policy — Ne Yesem?</title>
+  <meta name="description" content="What personal data the Ne Yesem? app processes, why, on what legal basis, and your rights under GDPR and Turkey's KVKK.">
+  <link rel="canonical" href="https://kimbumeff.github.io/NeYesem/en/privacy.html">
+  <link rel="alternate" hreflang="tr" href="https://kimbumeff.github.io/NeYesem/gizlilik.html">
+  <link rel="alternate" hreflang="en" href="https://kimbumeff.github.io/NeYesem/en/privacy.html">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/style.css">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Ne Yesem?">
+  <meta property="og:title" content="Privacy Policy — Ne Yesem?">
+  <meta property="og:url" content="https://kimbumeff.github.io/NeYesem/en/privacy.html">
+  <meta property="og:image" content="https://kimbumeff.github.io/NeYesem/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="Ne Yesem? home"><img src="../favicon.svg" width="34" height="34" alt=""><span>Ne Yesem?</span></a>
+    <nav class="nav" aria-label="Main">
+      <a href="support.html">Support</a>
+      <a href="privacy.html" aria-current="page">Privacy</a>
+      <a class="lang" href="../gizlilik.html" hreflang="tr" lang="tr">Türkçe</a>
+    </nav>
+  </div>
+</header>
+
+<main id="content" class="prose">
+  <div class="narrow">
+    <h1>Privacy Policy</h1>
+    <p class="meta">Effective date: December 7, 2026 · Last updated: December 7, 2026</p>
+
+    <p>This policy explains how personal data is processed when you use the <strong>Ne Yesem?</strong> iOS app (the "App") and this website. It serves as the information notice under Turkey's Personal Data Protection Law No. 6698 ("KVKK", Art. 10), the information required by the EU General Data Protection Regulation ("GDPR", Art. 13) and the App Store privacy requirements. If the Turkish version (<a href="../gizlilik.html" hreflang="tr" lang="tr">Gizlilik Politikası</a>) and this translation differ, the Turkish version prevails.</p>
+
+    <nav class="toc" aria-label="Contents">
+      <strong>Contents</strong>
+      <ol>
+        <li><a href="#controller">Data controller and contact</a></li>
+        <li><a href="#summary">Summary</a></li>
+        <li><a href="#data">Data we process</a></li>
+        <li><a href="#purposes">Purposes and legal bases</a></li>
+        <li><a href="#recipients">Recipients</a></li>
+        <li><a href="#transfers">International transfers</a></li>
+        <li><a href="#retention">Retention</a></li>
+        <li><a href="#deletion">Account and data deletion</a></li>
+        <li><a href="#security">Security</a></li>
+        <li><a href="#rights">Your rights</a></li>
+        <li><a href="#children">Children</a></li>
+        <li><a href="#website">This website</a></li>
+        <li><a href="#changes">Changes</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="controller">1. Data controller and contact</h2>
+    <p><strong>Data controller:</strong> the developer of Ne Yesem? ("we", "us").</p>
+    <p><strong>Contact:</strong> reach us through the <a href="support.html">Support page</a> by opening an issue on GitHub: <a href="https://github.com/kimbumeff/NeYesem/issues/new">github.com/kimbumeff/NeYesem/issues/new</a>. We do not currently offer a contact form or a support email address.</p>
+    <div class="callout">
+      <p><strong>Important:</strong> GitHub issues are public. Do not write your name, email address, health information or any other personal data in an issue. For a request about your personal data, only state the type of request (e.g. "GDPR access request"); we will agree on a secure way to verify your identity and receive your request without sharing personal data in the issue. You don't need GitHub to delete your account; you can do it yourself in the App (<a href="#deletion">see section 8</a>).</p>
+    </div>
+
+    <h2 id="summary">2. Summary</h2>
+    <ul>
+      <li>You can use the App <strong>without an account</strong>. Your pantry, shopping list, saved recipes and preferences then stay <strong>only on your device</strong>.</li>
+      <li>If you <strong>Sign in with Apple</strong> or <strong>sign in with email</strong>, this data is stored on Google Firebase so it can sync across your devices.</li>
+      <li><strong>Photo Scan</strong> and <strong>AI Chef</strong> send the request content (photos, or ingredient and preference information) to Google's Gemini AI model. We do not store the photos.</li>
+      <li>We collect <strong>crash reports</strong> (Firebase Crashlytics) and <strong>pseudonymous usage statistics</strong> (Google Analytics for Firebase) to keep the App stable and improve it. You can <strong>turn these off</strong> in <strong>Profile → "Anonymous usage data and crash reports"</strong>.</li>
+      <li>We show no ads, do <strong>not track</strong> you across apps or websites (no tracking in the App Tracking Transparency sense), do not collect the advertising identifier (IDFA) and do <strong>not sell</strong> your data.</li>
+      <li>You can <strong>permanently delete</strong> your account and cloud data from inside the App.</li>
+    </ul>
+
+    <h2 id="data">3. Data we process</h2>
+
+    <h3>3.1. Without an account (on device only)</h3>
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Data</th><th scope="col">Where</th><th scope="col">Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Pantry items, shopping list, saved recipes</td><td>Your device (encrypted with iOS file protection)</td><td>Entered by you or confirmed from a scan.</td></tr>
+        <tr><td>Allergies, disliked ingredients, default servings, favorites</td><td>Your device</td><td>To personalize suggestions and hide recipes with your allergens.</td></tr>
+        <tr><td>Reminder settings, monthly free AI usage counter</td><td>Your device</td><td>Settings and counts only.</td></tr>
+      </tbody>
+    </table></div>
+    <p>This data is not sent to us. Crash reports and usage statistics (see 3.5) are sent even without an account unless you turn them off.</p>
+
+    <h3>3.2. When you sign in (with Apple or with email)</h3>
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Category</th><th scope="col">Content</th><th scope="col">Source</th></tr></thead>
+      <tbody>
+        <tr><td>Identity and contact</td><td>Sign in with Apple: the name (if you share it) and email address Apple provides (may be a "Hide My Email" relay address). Email sign-in: your email address and password (the password is stored one-way hashed by Firebase Authentication; we cannot see it). In both cases: your Firebase user ID (UID).</td><td>Sign in with Apple, Firebase Authentication</td></tr>
+        <tr><td>Kitchen data</td><td>Pantry items (name, quantity, unit, category, brand, how added, timestamps, expiry date), shopping list, saved recipes</td><td>Your input</td></tr>
+        <tr><td>Preferences</td><td>Allergies, disliked ingredients, dietary preferences, default servings, favorites</td><td>Your input</td></tr>
+        <tr><td>Household (shared kitchen)</td><td>Household name, the display name you show to members, your role (owner/member), join date, invite code and its expiry</td><td>If you use the "Evim" (My Home) feature</td></tr>
+        <tr><td>Technical and security data</td><td>App integrity tokens (Firebase App Check via Apple App Attest / DeviceCheck), Firebase installation ID, IP address processed by infrastructure providers when you connect</td><td>Device and infrastructure services</td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="callout">
+      <p><strong>Allergy information (health data):</strong> Allergies are <strong>special category (health) data</strong> under GDPR Art. 9 and KVKK Art. 6. Entering them is entirely optional and they are processed only with your <strong>explicit consent</strong>: to hide recipes with your allergens and to stop AI Chef from using them. You can withdraw consent at any time by deleting your allergies in the App. Your allergies are never shared with household members.</p>
+    </div>
+
+    <h3>3.3. When you use AI features</h3>
+    <ul>
+      <li><strong>Photo Scan:</strong> Up to 5 photos you take or pick are downscaled on your device and sent via Firebase AI Logic to Google's Gemini model, which lists the food products it sees. Nothing is added to your pantry until you confirm. <strong>We do not store the photos</strong> and they are not uploaded to our cloud database.</li>
+      <li><strong>AI Chef:</strong> Your pantry ingredient names, allergies, disliked ingredients, dietary preferences, time and servings choices and your optional note are sent to the Gemini model. <strong>Your name, email or user ID are not included in the request text.</strong></li>
+      <li>Please avoid capturing non-food personal information in scan photos (faces, addresses, card details, e.g. on receipts).</li>
+    </ul>
+    <p>How Google processes and retains Gemini requests is governed by Google's Gemini API and Firebase terms. Depending on the service tier, Google may retain submitted content for a limited time for abuse monitoring; on the free tier content may be used to improve Google's services and may be reviewed by humans. Please do not include confidential or sensitive information in photos or notes.</p>
+
+    <h3>3.4. Notifications</h3>
+    <p>Reminders (e.g. items nearing their expiry date, dinner, shopping list) are created as <strong>local notifications on your device</strong>; their content is not sent to any server.</p>
+
+    <h3>3.5. Crash reports and usage statistics</h3>
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Service</th><th scope="col">Data</th><th scope="col">Purpose</th></tr></thead>
+      <tbody>
+        <tr><td>Firebase Crashlytics</td><td>Crash and error logs (stack trace, the last few fixed event names before the crash, error type and code), device model, iOS and app version, memory/disk state, Crashlytics installation ID</td><td>Find and fix bugs</td></tr>
+        <tr><td>Google Analytics for Firebase</td><td>App instance ID, events about which features are used and how often (e.g. opening a recipe, starting a scan, requesting AI Chef), counts, recipe IDs, short error codes, session duration, device model, iOS and app version, language, approximate location derived from IP address (country/city level)</td><td>Understand which features work and improve the App</td></tr>
+      </tbody>
+    </table></div>
+    <p>We never add your name, email, user ID, notes, ingredient list or photos to this data, and it is not used for advertising, profiling or tracking; the IDFA is not collected. You can <strong>turn them off</strong> at any time in <strong>Profile → "Anonymous usage data and crash reports"</strong> ("Anonim kullanım verileri ve çökme raporları"). Usage statistics stop immediately; crash reporting stops at the latest on the next launch and unsent reports are deleted.</p>
+
+    <h3>3.6. Subscriptions and payments</h3>
+    <p>Premium subscriptions are purchased entirely through <strong>Apple (App Store)</strong>. We never see or store your payment details. The App verifies your subscription status on device with Apple's StoreKit.</p>
+
+    <h3>3.7. Data we do not collect</h3>
+    <p>We do not collect precise location, contacts, Health app data, the advertising identifier or browsing history. The camera is used only when you take a photo to scan; photo library access is limited to the photos you pick in the system picker.</p>
+
+    <h2 id="purposes">4. Purposes and legal bases</h2>
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Purpose</th><th scope="col">Data</th><th scope="col">GDPR</th><th scope="col">KVKK</th></tr></thead>
+      <tbody>
+        <tr><td>Account creation, sign-in, account security</td><td>Identity and contact, UID, technical data</td><td>Art. 6(1)(b) contract; 6(1)(f) legitimate interest</td><td>Art. 5/2-c; 5/2-f</td></tr>
+        <tr><td>Cloud backup and cross-device sync</td><td>Kitchen data, preferences</td><td>Art. 6(1)(b)</td><td>Art. 5/2-c</td></tr>
+        <tr><td>Household (shared kitchen)</td><td>Household data, display name, shared kitchen data</td><td>Art. 6(1)(b)</td><td>Art. 5/2-c</td></tr>
+        <tr><td>Hiding recipes with your allergens and passing them to AI Chef</td><td>Allergies (health data)</td><td>Art. 9(2)(a) explicit consent</td><td>Art. 6/2 explicit consent</td></tr>
+        <tr><td>Photo product recognition, AI recipe generation</td><td>Photos, ingredient and preference data, note</td><td>Art. 6(1)(b); Art. 9(2)(a) for allergies</td><td>Art. 5/2-c; explicit consent for allergies</td></tr>
+        <tr><td>Abuse prevention (App Check, usage limits), remote configuration (Remote Config)</td><td>Technical and security data</td><td>Art. 6(1)(f)</td><td>Art. 5/2-f</td></tr>
+        <tr><td>Crash reports and usage statistics</td><td>See 3.5</td><td>Art. 6(1)(f) (you can object / switch off)</td><td>Art. 5/2-f (can be switched off)</td></tr>
+        <tr><td>Legal obligations, handling requests</td><td>Relevant data</td><td>Art. 6(1)(c); 6(1)(f)</td><td>Art. 5/2-ç; 5/2-e</td></tr>
+      </tbody>
+    </table></div>
+    <p>Data is collected by <strong>automated means</strong> through in-app forms, sign-in services and your device. No decision producing legal effects is made about you based solely on automated processing (GDPR Art. 22).</p>
+
+    <h2 id="recipients">5. Recipients</h2>
+    <p>We do not sell your data or share it for advertising or marketing. It is shared only with these service providers (processors) to run the service:</p>
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Provider</th><th scope="col">Service</th><th scope="col">Data</th></tr></thead>
+      <tbody>
+        <tr><td>Google LLC / Google Ireland Ltd. (Firebase)</td><td>Firebase Authentication, Cloud Firestore, App Check, Remote Config</td><td>Account, kitchen, preference, household and technical data</td></tr>
+        <tr><td>Google (Firebase AI Logic, Gemini API)</td><td>Photo product recognition, AI Chef</td><td>Scan photos; ingredient, allergy and preference data and your note</td></tr>
+        <tr><td>Google (Firebase Crashlytics, Google Analytics for Firebase)</td><td>Crash reports, usage statistics</td><td>See 3.5</td></tr>
+        <tr><td>Apple Inc. / Apple Distribution International</td><td>Sign in with Apple, App Store subscriptions, App Attest/DeviceCheck</td><td>Data Apple processes under its own services (subject to Apple's privacy policy)</td></tr>
+        <tr><td>Household members</td><td>Shared kitchen</td><td>If you join a household, its shared pantry, shopping list and saved recipes, plus your display name, role and join date, are visible to the other members. Your allergies and personal preferences are <strong>not shared</strong>.</td></tr>
+        <tr><td>Authorities</td><td>Legal requirements</td><td>Only where legally required and only as much as necessary</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="transfers">6. International transfers</h2>
+    <p>Data is stored and processed on Google Cloud infrastructure (data centers in the European Union and/or the United States); Apple's services also run on servers outside Turkey. Your personal data is therefore <strong>transferred internationally</strong>.</p>
+    <ul>
+      <li><strong>GDPR Arts. 44-49:</strong> Transfers outside the EU/EEA rely on European Commission adequacy decisions (e.g. the EU-U.S. Data Privacy Framework) and/or Standard Contractual Clauses (SCCs). Google and Apple commit to these mechanisms.</li>
+      <li><strong>KVKK Art. 9:</strong> Transfers rely on the standard contracts announced by the Turkish Personal Data Protection Board and the appropriate safeguards offered by the providers; in incidental cases where these cannot be applied, on the exceptions in Art. 9/6 or your explicit consent.</li>
+    </ul>
+
+    <h2 id="retention">7. Retention</h2>
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Data</th><th scope="col">Retention</th></tr></thead>
+      <tbody>
+        <tr><td>On-device data</td><td>Until you delete it, uninstall the App or delete your account.</td></tr>
+        <tr><td>Account and personal cloud data</td><td>While your account exists; permanently deleted when you delete your account. Removal from the provider's backups may take a few weeks.</td></tr>
+        <tr><td>Household data</td><td>While the household exists. When you leave, your membership record is deleted; items you added to the shared kitchen stay with the household. When the last member leaves, the household and its shared data are deleted.</td></tr>
+        <tr><td>Invite codes</td><td>Valid for at most 8 days; deleted when rotated or when the household is deleted.</td></tr>
+        <tr><td>AI requests (photos, request text)</td><td>Not stored by us; Google's terms apply.</td></tr>
+        <tr><td>Crash reports</td><td>Up to 90 days (Firebase Crashlytics default).</td></tr>
+        <tr><td>Usage statistics</td><td>Up to 14 months per the Google Analytics data retention setting; aggregated (non-identifying) reports may be kept longer.</td></tr>
+        <tr><td>Infrastructure security logs</td><td>For the periods set out in the respective provider's policies.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="deletion">8. Deleting your account and data</h2>
+    <p>In the App go to <strong>Profile → Account → Delete Account</strong> ("Profil → Hesap → Hesabı sil"). For security you re-verify your identity (with Apple or your password). Your personal cloud data (pantry, shopping list, saved recipes, allergies and preferences) is then deleted, your household membership ends, your Sign in with Apple authorization is revoked and your Firebase account is deleted; the copy on this device is deleted too. Step-by-step guide: <a href="delete-account.html">Account and data deletion</a>.</p>
+    <p>Without an account, delete items one by one in the App or uninstall the App to remove everything.</p>
+
+    <h2 id="security">9. Security</h2>
+    <ul>
+      <li>Data is encrypted in transit (TLS) and at rest on the providers' servers. On-device files use iOS file protection.</li>
+      <li>Firestore security rules ensure each user can access only their own data and household members only their household's shared data.</li>
+      <li>Firebase App Check ensures only the genuine App can call the AI service.</li>
+    </ul>
+    <p>No system is 100% secure, but we take reasonable technical and organizational measures. If a data breach occurs, we will make the notifications required by GDPR and KVKK.</p>
+
+    <h2 id="rights">10. Your rights</h2>
+    <h3>GDPR (users in the EU/EEA)</h3>
+    <p>You have the right of access (Art. 15), rectification (Art. 16), erasure (Art. 17), restriction of processing (Art. 18), data portability (Art. 20), to object to processing based on legitimate interests (Art. 21) and to withdraw consent at any time (Art. 7(3)). Withdrawing consent does not affect the lawfulness of processing before withdrawal.</p>
+    <h3>KVKK Art. 11 (Turkey)</h3>
+    <p>You may ask the data controller to: learn whether your data is processed; request information about it; learn the purpose of processing and whether it is used accordingly; know the third parties in Turkey or abroad to whom it is transferred; request correction of incomplete or inaccurate data; request deletion or destruction under KVKK Art. 7; request that corrections or deletions be notified to those third parties; object to an adverse result arising exclusively from automated analysis; and claim compensation for damages from unlawful processing.</p>
+    <h3>How to exercise them</h3>
+    <p>You can do most deletions and corrections yourself in the App. For other requests contact us as described in <a href="#controller">section 1</a> (no personal data in the issue). Requests are handled free of charge within <strong>30 days</strong> at the latest. There is no in-app data export tool yet; you can send a portability request this way. If you are not satisfied with our answer, you may lodge a complaint with the <strong>data protection supervisory authority</strong> in your EU/EEA country of residence or with the <strong>Turkish Personal Data Protection Board</strong>.</p>
+
+    <h2 id="children">11. Children</h2>
+    <p>The App is <strong>not directed to children under 13</strong> and does not knowingly collect personal data from them. If you are under 18 (or under the age of digital consent in your country), get permission from a parent or legal guardian before creating an account or using the AI features. If you believe a child has given us personal data without permission, let us know as described in section 1 and we will delete it.</p>
+
+    <h2 id="website">12. This website</h2>
+    <p>This website is a static site hosted on GitHub Pages. It uses no cookies, analytics or third-party tracking code. The host, GitHub, Inc., may process visitors' IP addresses in technical logs to serve and secure the site (subject to GitHub's privacy statement).</p>
+
+    <h2 id="changes">13. Changes</h2>
+    <p>We may update this policy as the App or the law changes. The current version is always published on this page with an updated date at the top. We will also announce significant changes in the App and ask for your consent again where required.</p>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>© 2026 Ne Yesem?</p>
+    <nav aria-label="Footer">
+      <ul>
+        <li><a href="./">Home</a></li>
+        <li><a href="support.html">Support</a></li>
+        <li><a href="terms.html">Terms of Use</a></li>
+        <li><a href="delete-account.html">Delete account</a></li>
+        <li><a href="../gizlilik.html" hreflang="tr" lang="tr">Türkçe</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

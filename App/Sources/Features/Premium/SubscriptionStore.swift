@@ -13,10 +13,18 @@ enum PremiumConfig {
     /// Subscription group reference name in App Store Connect / NeYesem.storekit.
     static let subscriptionGroupName = "Ne Yesem Premium"
 
-    /// Apple's standard EULA. Replace if a custom EULA is added in App Store Connect.
-    static let termsURL = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
-    /// Placeholder: point at the published privacy policy before release.
-    static let privacyURL = URL(string: "https://neyesem.app/gizlilik")!
+    /// Public site (GitHub Pages, sources in `site/`, deployed by `.github/workflows/pages.yml`).
+    static let websiteURL = URL(string: "https://kimbumeff.github.io/NeYesem/")!
+    /// Terms of Use incl. subscription terms; references Apple's standard EULA.
+    static let termsURL = URL(string: "https://kimbumeff.github.io/NeYesem/kosullar.html")!
+    /// Privacy Policy / KVKK aydınlatma metni. Must match App Store Connect's Privacy Policy URL.
+    static let privacyURL = URL(string: "https://kimbumeff.github.io/NeYesem/gizlilik.html")!
+    /// Support / FAQ page. Must match App Store Connect's Support URL.
+    static let supportURL = URL(string: "https://kimbumeff.github.io/NeYesem/destek.html")!
+    /// Public "how to delete your account and data" page.
+    static let accountDeletionURL = URL(string: "https://kimbumeff.github.io/NeYesem/hesap-silme.html")!
+    /// Apple's Standard Licensed Application EULA (applies since no custom EULA is set).
+    static let appleEULAURL = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
 }
 
 /// Premium state from StoreKit 2. Entitlement = a verified (JWS checked by StoreKit), unrevoked,

@@ -18,11 +18,17 @@ struct NeYesemApp: App {
                 .environment(services.subscriptions)
                 .environment(services.reminders)
                 .environment(services.household)
+                .environment(services.settings)
+                .environment(services.analytics)
+                .environment(services.flags)
                 .tint(Color.tomato)
                 .task { services.account.start() }
                 .task { await services.subscriptions.start() }
                 .onChange(of: services.account.signedInUID) { oldUID, newUID in
                     CloudSession.userChanged(from: oldUID, to: newUID, services: services)
+                }
+                .onChange(of: services.settings.analyticsEnabled) { _, enabled in
+                    services.applyAnalyticsConsent(enabled)
                 }
         }
     }
@@ -38,10 +44,22 @@ final class AppServices {
     let ai: AIClient
     let reminders: ReminderScheduler
     let household: HouseholdService
+    let settings: AppSettings
+    let analytics: AppAnalytics
+    let flags: RemoteFlags
 
     init() {
         let isUITesting = ProcessInfo.processInfo.arguments.contains("-uiTesting")
         let firebaseReady = AccountService.configureFirebaseIfPossible()
+        // Observability right after Firebase: never in UI tests (firebaseReady is false there),
+        // and only with the user's consent.
+        settings = AppSettings()
+        if firebaseReady {
+            CrashReporter.shared.activate(collectionEnabled: settings.analyticsEnabled)
+        }
+        analytics = AppAnalytics(isLive: firebaseReady, isEnabled: settings.analyticsEnabled)
+        flags = RemoteFlags(useRemoteConfig: firebaseReady)
+        flags.start()
         store = KitchenStore.makeDefault()
         account = AccountService(isAvailable: firebaseReady)
         subscriptions = SubscriptionStore(isEnabled: !isUITesting)
@@ -55,14 +73,18 @@ final class AppServices {
         if isUITesting {
             service = MockAIService()
         } else if firebaseReady {
-            let config = AIModelConfig(useRemoteConfig: true)
-            config.start()
-            service = GeminiAIService(config: config)
+            service = GeminiAIService(config: flags)
         } else {
             service = UnavailableAIService()
         }
         let accountService = self.account
         ai = AIClient(service: service, gate: usage, isSignedIn: { isUITesting || accountService.signedInUID != nil })
+    }
+
+    /// Applies the analytics/crash-report toggle from `AppSettings` without waiting for a relaunch.
+    func applyAnalyticsConsent(_ enabled: Bool) {
+        analytics.setCollectionEnabled(enabled)
+        CrashReporter.shared.setCollectionEnabled(enabled)
     }
 }
 

@@ -320,6 +320,12 @@ public struct Recipe: Identifiable, Codable, Hashable, Sendable {
     public let ingredients: [RecipeIngredient]
     public let steps: [RecipeStep]
     public let isAiGenerated: Bool
+    /// Per-serving nutrition estimate; `nil` when unknown (older data, AI recipes).
+    public let nutrition: Nutrition?
+    /// Occasions the recipe suits ("Hızlı", "Misafir"…). Unknown raw values are dropped on decode.
+    public let occasions: [RecipeOccasion]
+    /// Regional cuisine; `nil` when unknown or written by a newer app version.
+    public let region: CuisineRegion?
 
     public init(
         id: String,
@@ -332,7 +338,10 @@ public struct Recipe: Identifiable, Codable, Hashable, Sendable {
         dietaryTags: [DietaryTag] = [],
         ingredients: [RecipeIngredient],
         steps: [RecipeStep],
-        isAiGenerated: Bool = false
+        isAiGenerated: Bool = false,
+        nutrition: Nutrition? = nil,
+        occasions: [RecipeOccasion] = [],
+        region: CuisineRegion? = nil
     ) {
         self.id = id
         self.title = title
@@ -345,11 +354,35 @@ public struct Recipe: Identifiable, Codable, Hashable, Sendable {
         self.ingredients = ingredients
         self.steps = steps
         self.isAiGenerated = isAiGenerated
+        self.nutrition = nutrition
+        self.occasions = occasions
+        self.region = region
     }
 
     private enum CodingKeys: String, CodingKey {
         case id, title, summary, category, cookingTimeMinutes, difficulty, servings
         case dietaryTags, ingredients, steps, isAiGenerated
+        case nutrition, occasions, region
+    }
+
+    /// Writes the same keys as before the optional metadata existed; `nutrition`, `occasions`
+    /// and `region` are only written when they carry a value.
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(id, forKey: .id)
+        try c.encode(title, forKey: .title)
+        try c.encode(summary, forKey: .summary)
+        try c.encode(category, forKey: .category)
+        try c.encode(cookingTimeMinutes, forKey: .cookingTimeMinutes)
+        try c.encode(difficulty, forKey: .difficulty)
+        try c.encode(servings, forKey: .servings)
+        try c.encode(dietaryTags, forKey: .dietaryTags)
+        try c.encode(ingredients, forKey: .ingredients)
+        try c.encode(steps, forKey: .steps)
+        try c.encode(isAiGenerated, forKey: .isAiGenerated)
+        try c.encodeIfPresent(nutrition, forKey: .nutrition)
+        if !occasions.isEmpty { try c.encode(occasions, forKey: .occasions) }
+        try c.encodeIfPresent(region, forKey: .region)
     }
 
     public init(from decoder: Decoder) throws {
@@ -365,6 +398,13 @@ public struct Recipe: Identifiable, Codable, Hashable, Sendable {
         ingredients = try c.decode([RecipeIngredient].self, forKey: .ingredients)
         steps = try c.decode([RecipeStep].self, forKey: .steps)
         isAiGenerated = try c.decodeIfPresent(Bool.self, forKey: .isAiGenerated) ?? false
+        // Optional metadata is decoded tolerantly: malformed or newer values never fail the recipe.
+        let decodedNutrition: Nutrition? = try? c.decodeIfPresent(Nutrition.self, forKey: .nutrition)
+        nutrition = decodedNutrition
+        let rawOccasions: [String]? = try? c.decodeIfPresent([String].self, forKey: .occasions)
+        occasions = RecipeOccasion.known(fromRawValues: rawOccasions ?? [])
+        let rawRegion: String? = try? c.decodeIfPresent(String.self, forKey: .region)
+        region = rawRegion.flatMap(CuisineRegion.init(rawValue:))
     }
 }
 

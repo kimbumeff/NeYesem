@@ -1,6 +1,6 @@
 # Ne Yesem? Gizlilik Politikası ve KVKK Aydınlatma Metni
 
-**Yürürlük ve son güncelleme tarihi:** 7 Aralık 2026
+**Yürürlük ve son güncelleme tarihi:** 8 Aralık 2026
 
 Bu metin, **Ne Yesem?** iOS uygulamasını ("Uygulama") kullandığında kişisel verilerinin nasıl işlendiğini anlatır. 6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") kapsamında aydınlatma metni olarak da hazırlanmıştır.
 
@@ -16,7 +16,7 @@ Bu politikayla veya kişisel verilerinle ilgili tüm soru ve taleplerin için bu
 - Uygulamayı **hesap açmadan** kullanabilirsin. Bu durumda dolabın, alışveriş listen, kayıtlı tariflerin ve tercihlerin **yalnızca cihazında** saklanır.
 - **Apple ile giriş** yaparsan bu veriler, cihazlar arasında eşitlenmesi için Google Firebase üzerinde saklanır.
 - **Fotoğrafla Tara** ve **AI Şef** özellikleri, istek içeriğini (fotoğraflar veya malzeme ve tercih bilgileri) işlenmesi için Google'ın Gemini yapay zeka modeline gönderir. Bu özellikler için giriş yapmış olman gerekir.
-- Reklam göstermiyoruz, seni uygulamalar ve siteler arasında **izlemiyoruz** (tracking), analiz veya reklam SDK'sı kullanmıyoruz, verilerini satmıyoruz.
+- Reklam göstermiyoruz, seni uygulamalar ve siteler arasında **izlemiyoruz** (tracking), reklam SDK'sı kullanmıyoruz, verilerini satmıyoruz. Uygulamayı iyileştirmek için kimliğinle ilişkilendirilmeyen çökme raporları ve kullanım istatistikleri topluyoruz; bunu **Profil → "Anonim kullanım verileri ve çökme raporları"** ayarından kapatabilirsin.
 - Hesabını ve buluttaki verilerini uygulamanın içinden **Profil → Hesabı sil** ile kalıcı olarak silebilirsin.
 
 ## 3. Hangi verileri işliyoruz?
@@ -57,7 +57,16 @@ Hatırlatmalar (ör. "Bunları bitirelim", akşam yemeği, alışveriş listesi)
 
 Premium abonelik satın alımları tamamen **Apple (App Store)** üzerinden yapılır. Ödeme bilgilerini görmeyiz ve saklamayız. Uygulama yalnızca abonelik durumunu Apple'ın StoreKit altyapısı ile cihazında doğrular; satın alma bilgisini kendi sunucularımıza göndermez.
 
-### 3.6. İşlemediğimiz veriler
+### 3.6. Çökme raporları ve kullanım istatistikleri
+
+Uygulamayı düzeltmek ve geliştirmek için **Firebase Crashlytics** (çökme raporları) ve **Google Analytics for Firebase** (kullanım istatistikleri) kullanıyoruz:
+
+- **Çökme raporları:** Uygulama çöktüğünde veya bir hata oluştuğunda yığın izi, cihaz modeli, iOS ve uygulama sürümü, çökmeden önceki son birkaç sabit olay adı ve hatanın yalnızca türü ile kodu gönderilir.
+- **Kullanım istatistikleri:** Hangi özelliklerin ne sıklıkla kullanıldığı (ör. bir tarifin açılması, taramanın başlaması, AI Şef isteği, abonelik ekranının gösterilmesi), adet bilgileri, tarif kimlikleri ve kısa hata kodları; ayrıca oturum süresi gibi teknik ölçümler ve Firebase'in rastgele uygulama örneği kimliği.
+- Bu verilere **adını, e-postanı, kullanıcı kimliğini, notlarını, malzeme listeni veya fotoğraflarını eklemeyiz**. Reklam kimliği (IDFA) toplanmaz, reklam amaçlı izinler kapalıdır ve veriler izleme (tracking) için kullanılmaz.
+- Bunu istediğin zaman **Profil → "Anonim kullanım verileri ve çökme raporları"** ayarından kapatabilirsin. Kapattığında kullanım istatistikleri hemen durur; çökme raporları en geç uygulamanın bir sonraki açılışında durur ve gönderilmemiş raporlar silinir.
+
+### 3.7. İşlemediğimiz veriler
 
 Konum, rehber, sağlık uygulaması verileri, reklam kimliği (IDFA), tarama geçmişi gibi verileri toplamıyoruz. Kamera yalnızca sen tarama için fotoğraf çektiğinde kullanılır; fotoğraf kitaplığına yalnızca sistem seçicisiyle senin seçtiğin fotoğraflar için erişilir.
 
@@ -71,6 +80,7 @@ Konum, rehber, sağlık uygulaması verileri, reklam kimliği (IDFA), tarama ge�
 | Tarif önerilerinde alerjen içeren tariflerin gizlenmesi ve AI Şef'e iletilmesi | Alerjiler | Açık rıza (md. 6/2); bilgiyi girmek isteğe bağlıdır ve istediğin zaman silebilirsin |
 | Fotoğraftan ürün tanıma ve AI tarif üretimi | Fotoğraflar, malzeme ve tercih bilgileri, not | Sözleşmenin ifası (md. 5/2-c); alerjiler için açık rıza |
 | Kötüye kullanımın ve yetkisiz erişimin önlenmesi (App Check, kullanım sınırları) | Teknik ve güvenlik verileri | Meşru menfaat (md. 5/2-f) |
+| Hataların giderilmesi ve uygulamanın iyileştirilmesi (çökme raporları, kullanım istatistikleri) | Çökme ve tanılama verileri, kullanım istatistikleri, uygulama örneği kimliği | Meşru menfaat (md. 5/2-f); istediğin zaman Profil → "Anonim kullanım verileri ve çökme raporları" ayarından kapatabilirsin |
 | Hukuki yükümlülüklerin yerine getirilmesi ve taleplerin yanıtlanması | İlgili veriler | Hukuki yükümlülük (md. 5/2-ç); hakkın tesisi, kullanılması veya korunması (md. 5/2-e) |
 
 Verilerin, uygulama içi formlar, Apple ile giriş ve cihazın aracılığıyla **otomatik yollarla** toplanır.
@@ -81,7 +91,7 @@ Verilerini satmıyor, reklam veya pazarlama amacıyla kimseyle paylaşmıyoruz. 
 
 | Sağlayıcı | Hizmet | Aktarılan veriler |
 |---|---|---|
-| **Google LLC / Google Cloud (Firebase)** | Firebase Authentication (giriş), Cloud Firestore (bulut veritabanı), Firebase App Check (uygulama doğrulama), Firebase Remote Config (yapılandırma) | Hesap bilgileri, mutfak verileri, tercihler, ev bilgileri, teknik veriler |
+| **Google LLC / Google Cloud (Firebase)** | Firebase Authentication (giriş), Cloud Firestore (bulut veritabanı), Firebase App Check (uygulama doğrulama), Firebase Remote Config (yapılandırma), Firebase Crashlytics (çökme raporları), Google Analytics for Firebase (kullanım istatistikleri) | Hesap bilgileri, mutfak verileri, tercihler, ev bilgileri, teknik veriler, çökme raporları ve kullanım istatistikleri |
 | **Google (Firebase AI Logic, Gemini Developer API)** | Fotoğraftan ürün tanıma ve AI Şef tarif üretimi | Tarama fotoğrafları; malzeme, alerji, tercih bilgileri ve not |
 | **Apple Inc.** | Apple ile giriş, App Store abonelikleri, App Attest/DeviceCheck | Apple'ın kendi hizmetleri kapsamında işlediği veriler (Apple'ın gizlilik politikasına tabidir) |
 | **Ev (ortak mutfak) üyeleri** | Ortak mutfak | Bir eve katılırsan, o evin ortak dolabı, alışveriş listesi ve kayıtlı tarifleri ile görünen adın, rolün ve katılma tarihin evdeki diğer üyelerce görülür. Alerjilerin ve kişisel tercihlerin **paylaşılmaz**. |
@@ -99,6 +109,7 @@ Verilerini satmıyor, reklam veya pazarlama amacıyla kimseyle paylaşmıyoruz. 
 | Ev (ortak mutfak) verileri | Ev var olduğu sürece. Evden çıktığında üyelik kaydın silinir; ortak mutfağa eklediğin ürünler ev için kalmaya devam eder. Tek kalan ev sahibi evden çıktığında ev ve tüm ortak verileri silinir. |
 | Davet kodları | En fazla 8 gün geçerlidir; kod yenilendiğinde veya ev silindiğinde silinir. |
 | AI istekleri | Biz saklamayız. Google'ın kendi koşullarındaki süreler geçerlidir. |
+| Çökme raporları ve kullanım istatistikleri | Crashlytics çökme raporları 90 gün; Analytics olay verileri Google Analytics'te ayarlanan süre boyunca (en fazla 14 ay). |
 | Altyapı sağlayıcılarının güvenlik ve sistem kayıtları | İlgili sağlayıcının politikalarındaki süreler boyunca. |
 
 ## 7. Hesabını ve verilerini silme
@@ -155,7 +166,7 @@ E-posta: [iletişim e-postası]
 
 # Ne Yesem? Privacy Policy
 
-**Effective date and last updated:** December 7, 2026
+**Effective date and last updated:** December 8, 2026
 
 This policy explains how personal data is processed when you use the **Ne Yesem?** iOS app (the "App"). It also serves as the information notice under Turkey's Personal Data Protection Law No. 6698 ("KVKK").
 
@@ -169,7 +180,7 @@ This policy explains how personal data is processed when you use the **Ne Yesem?
 - You can use the App **without an account**. In that case your pantry, shopping list, saved recipes and preferences are stored **only on your device**.
 - If you **Sign in with Apple**, this data is stored on Google Firebase so it can sync across your devices.
 - **Photo Scan** and **AI Chef** send the request content (photos, or ingredient and preference information) to Google's Gemini AI model for processing. These features require you to be signed in.
-- We show no ads, do **not track** you across apps or websites, use no analytics or advertising SDKs, and do not sell your data.
+- We show no ads, do **not track** you across apps or websites, use no advertising SDKs, and do not sell your data. To improve the App we collect crash reports and usage statistics that are not linked to your identity; you can turn this off in **Profile → "Anonymous usage data and crash reports"**.
 - You can permanently delete your account and cloud data in the App under **Profile → Delete Account** ("Hesabı sil").
 
 ## 3. What data we process
@@ -210,7 +221,16 @@ Reminders are created as **local notifications on your device**. Their content i
 
 Premium subscriptions are purchased entirely through **Apple (App Store)**. We never see or store your payment details. The App verifies your subscription status on device with Apple's StoreKit and does not send purchase information to our servers.
 
-### 3.6. Data we do not collect
+### 3.6. Crash reports and usage statistics
+
+To fix and improve the App we use **Firebase Crashlytics** (crash reports) and **Google Analytics for Firebase** (usage statistics):
+
+- **Crash reports:** When the App crashes or hits an error, we receive the stack trace, device model, iOS and App version, the last few fixed event names before the crash, and only the type and code of the error.
+- **Usage statistics:** Which features are used and how often (e.g. opening a recipe, starting a scan, requesting AI Chef, showing the subscription screen), counts, recipe IDs and short error codes, plus technical measurements such as session length and Firebase's random app instance ID.
+- We **never add your name, email, user ID, notes, ingredient list or photos** to this data. The advertising identifier (IDFA) is not collected, advertising consents are denied and the data is not used for tracking.
+- You can turn this off at any time in **Profile → "Anonymous usage data and crash reports"**. Usage statistics stop immediately; crash reporting stops at the latest on the next launch and unsent reports are deleted.
+
+### 3.7. Data we do not collect
 
 We do not collect location, contacts, Health app data, the advertising identifier (IDFA) or browsing history. The camera is used only when you take a photo to scan; photo library access is limited to the photos you choose in the system picker.
 
@@ -224,6 +244,7 @@ We do not collect location, contacts, Health app data, the advertising identifie
 | Hiding recipes with your allergens and passing them to AI Chef | Allergies | Explicit consent (Art. 6/2); optional and deletable at any time |
 | Photo product recognition and AI recipe generation | Photos, ingredient and preference data, note | Performance of a contract (Art. 5/2-c); explicit consent for allergies |
 | Abuse prevention (App Check, usage limits) | Technical and security data | Legitimate interest (Art. 5/2-f) |
+| Fixing bugs and improving the App (crash reports, usage statistics) | Crash and diagnostic data, usage statistics, app instance ID | Legitimate interest (Art. 5/2-f); you can turn it off at any time in Profile → "Anonymous usage data and crash reports" |
 | Legal obligations and handling requests | Relevant data | Legal obligation (Art. 5/2-ç); establishing, exercising or defending rights (Art. 5/2-e) |
 
 Data is collected by **automated means** through in-app forms, Sign in with Apple and your device.
@@ -234,7 +255,7 @@ We do not sell your data or share it for advertising or marketing. It is shared 
 
 | Provider | Service | Data |
 |---|---|---|
-| **Google LLC / Google Cloud (Firebase)** | Firebase Authentication, Cloud Firestore, Firebase App Check, Firebase Remote Config | Account data, kitchen data, preferences, household data, technical data |
+| **Google LLC / Google Cloud (Firebase)** | Firebase Authentication, Cloud Firestore, Firebase App Check, Firebase Remote Config, Firebase Crashlytics (crash reports), Google Analytics for Firebase (usage statistics) | Account data, kitchen data, preferences, household data, technical data, crash reports and usage statistics |
 | **Google (Firebase AI Logic, Gemini Developer API)** | Photo product recognition and AI Chef | Scan photos; ingredient, allergy and preference data and your note |
 | **Apple Inc.** | Sign in with Apple, App Store subscriptions, App Attest/DeviceCheck | Data Apple processes under its own services (subject to Apple's privacy policy) |
 | **Household members** | Shared kitchen | If you join a household, its shared pantry, shopping list and saved recipes, plus your display name, role and join date, are visible to the other members. Your allergies and personal preferences are **not shared**. |
@@ -252,6 +273,7 @@ We do not sell your data or share it for advertising or marketing. It is shared 
 | Household data | While the household exists. When you leave, your membership record is deleted; items you added to the shared kitchen stay with the household. When the last remaining owner leaves, the household and all its shared data are deleted. |
 | Invite codes | Valid for at most 8 days; deleted when the code is rotated or the household is deleted. |
 | AI requests | Not stored by us; Google's terms apply. |
+| Crash reports and usage statistics | Crashlytics crash reports for 90 days; Analytics event data for the retention period set in Google Analytics (at most 14 months). |
 | Infrastructure providers' security and system logs | For the periods set out in the respective provider's policies. |
 
 ## 7. Deleting your account and data

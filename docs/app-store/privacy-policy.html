@@ -36,7 +36,7 @@ footer{text-align:center;color:var(--soft);font-size:13px}
 <nav class="lang" aria-label="Dil / Language"><a href="#tr" hreflang="tr">Türkçe</a><a href="#en" hreflang="en">English</a></nav>
 <article id="tr" lang="tr">
 <h1>Ne Yesem? Gizlilik Politikası ve KVKK Aydınlatma Metni</h1>
-<p><strong>Yürürlük ve son güncelleme tarihi:</strong> 7 Aralık 2026</p>
+<p><strong>Yürürlük ve son güncelleme tarihi:</strong> 8 Aralık 2026</p>
 <p>Bu metin, <strong>Ne Yesem?</strong> iOS uygulamasını ("Uygulama") kullandığında kişisel verilerinin nasıl işlendiğini anlatır. 6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") kapsamında aydınlatma metni olarak da hazırlanmıştır.</p>
 <h2>1. Veri sorumlusu</h2>
 <ul>
@@ -49,7 +49,7 @@ footer{text-align:center;color:var(--soft);font-size:13px}
 <li>Uygulamayı <strong>hesap açmadan</strong> kullanabilirsin. Bu durumda dolabın, alışveriş listen, kayıtlı tariflerin ve tercihlerin <strong>yalnızca cihazında</strong> saklanır.</li>
 <li><strong>Apple ile giriş</strong> yaparsan bu veriler, cihazlar arasında eşitlenmesi için Google Firebase üzerinde saklanır.</li>
 <li><strong>Fotoğrafla Tara</strong> ve <strong>AI Şef</strong> özellikleri, istek içeriğini (fotoğraflar veya malzeme ve tercih bilgileri) işlenmesi için Google'ın Gemini yapay zeka modeline gönderir. Bu özellikler için giriş yapmış olman gerekir.</li>
-<li>Reklam göstermiyoruz, seni uygulamalar ve siteler arasında <strong>izlemiyoruz</strong> (tracking), analiz veya reklam SDK'sı kullanmıyoruz, verilerini satmıyoruz.</li>
+<li>Reklam göstermiyoruz, seni uygulamalar ve siteler arasında <strong>izlemiyoruz</strong> (tracking), reklam SDK'sı kullanmıyoruz, verilerini satmıyoruz. Uygulamayı iyileştirmek için kimliğinle ilişkilendirilmeyen çökme raporları ve kullanım istatistikleri topluyoruz; bunu <strong>Profil → "Anonim kullanım verileri ve çökme raporları"</strong> ayarından kapatabilirsin.</li>
 <li>Hesabını ve buluttaki verilerini uygulamanın içinden <strong>Profil → Hesabı sil</strong> ile kalıcı olarak silebilirsin.</li>
 </ul>
 <h2>3. Hangi verileri işliyoruz?</h2>
@@ -131,7 +131,15 @@ footer{text-align:center;color:var(--soft);font-size:13px}
 <p>Hatırlatmalar (ör. "Bunları bitirelim", akşam yemeği, alışveriş listesi) <strong>cihazında yerel bildirim</strong> olarak hazırlanır. Bildirim içerikleri bir sunucuya gönderilmez; uzaktan anlık bildirim (push) kullanmıyoruz. Bildirimler yalnızca sen bir hatırlatmayı açtığında ve izin verdiğinde gelir.</p>
 <h3>3.5. Abonelik ve ödemeler</h3>
 <p>Premium abonelik satın alımları tamamen <strong>Apple (App Store)</strong> üzerinden yapılır. Ödeme bilgilerini görmeyiz ve saklamayız. Uygulama yalnızca abonelik durumunu Apple'ın StoreKit altyapısı ile cihazında doğrular; satın alma bilgisini kendi sunucularımıza göndermez.</p>
-<h3>3.6. İşlemediğimiz veriler</h3>
+<h3>3.6. Çökme raporları ve kullanım istatistikleri</h3>
+<p>Uygulamayı düzeltmek ve geliştirmek için <strong>Firebase Crashlytics</strong> (çökme raporları) ve <strong>Google Analytics for Firebase</strong> (kullanım istatistikleri) kullanıyoruz:</p>
+<ul>
+<li><strong>Çökme raporları:</strong> Uygulama çöktüğünde veya bir hata oluştuğunda yığın izi, cihaz modeli, iOS ve uygulama sürümü, çökmeden önceki son birkaç sabit olay adı ve hatanın yalnızca türü ile kodu gönderilir.</li>
+<li><strong>Kullanım istatistikleri:</strong> Hangi özelliklerin ne sıklıkla kullanıldığı (ör. bir tarifin açılması, taramanın başlaması, AI Şef isteği, abonelik ekranının gösterilmesi), adet bilgileri, tarif kimlikleri ve kısa hata kodları; ayrıca oturum süresi gibi teknik ölçümler ve Firebase'in rastgele uygulama örneği kimliği.</li>
+<li>Bu verilere <strong>adını, e-postanı, kullanıcı kimliğini, notlarını, malzeme listeni veya fotoğraflarını eklemeyiz</strong>. Reklam kimliği (IDFA) toplanmaz, reklam amaçlı izinler kapalıdır ve veriler izleme (tracking) için kullanılmaz.</li>
+<li>Bunu istediğin zaman <strong>Profil → "Anonim kullanım verileri ve çökme raporları"</strong> ayarından kapatabilirsin. Kapattığında kullanım istatistikleri hemen durur; çökme raporları en geç uygulamanın bir sonraki açılışında durur ve gönderilmemiş raporlar silinir.</li>
+</ul>
+<h3>3.7. İşlemediğimiz veriler</h3>
 <p>Konum, rehber, sağlık uygulaması verileri, reklam kimliği (IDFA), tarama geçmişi gibi verileri toplamıyoruz. Kamera yalnızca sen tarama için fotoğraf çektiğinde kullanılır; fotoğraf kitaplığına yalnızca sistem seçicisiyle senin seçtiğin fotoğraflar için erişilir.</p>
 <h2>4. İşleme amaçları ve hukuki sebepler (KVKK md. 4, 5 ve 6)</h2>
 <div class="table-wrap"><table>
@@ -174,6 +182,11 @@ footer{text-align:center;color:var(--soft);font-size:13px}
 <td>Meşru menfaat (md. 5/2-f)</td>
 </tr>
 <tr>
+<td>Hataların giderilmesi ve uygulamanın iyileştirilmesi (çökme raporları, kullanım istatistikleri)</td>
+<td>Çökme ve tanılama verileri, kullanım istatistikleri, uygulama örneği kimliği</td>
+<td>Meşru menfaat (md. 5/2-f); istediğin zaman Profil → "Anonim kullanım verileri ve çökme raporları" ayarından kapatabilirsin</td>
+</tr>
+<tr>
 <td>Hukuki yükümlülüklerin yerine getirilmesi ve taleplerin yanıtlanması</td>
 <td>İlgili veriler</td>
 <td>Hukuki yükümlülük (md. 5/2-ç); hakkın tesisi, kullanılması veya korunması (md. 5/2-e)</td>
@@ -194,8 +207,8 @@ footer{text-align:center;color:var(--soft);font-size:13px}
 <tbody>
 <tr>
 <td><strong>Google LLC / Google Cloud (Firebase)</strong></td>
-<td>Firebase Authentication (giriş), Cloud Firestore (bulut veritabanı), Firebase App Check (uygulama doğrulama), Firebase Remote Config (yapılandırma)</td>
-<td>Hesap bilgileri, mutfak verileri, tercihler, ev bilgileri, teknik veriler</td>
+<td>Firebase Authentication (giriş), Cloud Firestore (bulut veritabanı), Firebase App Check (uygulama doğrulama), Firebase Remote Config (yapılandırma), Firebase Crashlytics (çökme raporları), Google Analytics for Firebase (kullanım istatistikleri)</td>
+<td>Hesap bilgileri, mutfak verileri, tercihler, ev bilgileri, teknik veriler, çökme raporları ve kullanım istatistikleri</td>
 </tr>
 <tr>
 <td><strong>Google (Firebase AI Logic, Gemini Developer API)</strong></td>
@@ -246,6 +259,10 @@ footer{text-align:center;color:var(--soft);font-size:13px}
 <td>Biz saklamayız. Google'ın kendi koşullarındaki süreler geçerlidir.</td>
 </tr>
 <tr>
+<td>Çökme raporları ve kullanım istatistikleri</td>
+<td>Crashlytics çökme raporları 90 gün; Analytics olay verileri Google Analytics'te ayarlanan süre boyunca (en fazla 14 ay). [Geliştirici: Google Analytics veri saklama ayarını (2 veya 14 ay) burada belirt.]</td>
+</tr>
+<tr>
 <td>Altyapı sağlayıcılarının güvenlik ve sistem kayıtları</td>
 <td>İlgili sağlayıcının politikalarındaki süreler boyunca.</td>
 </tr>
@@ -292,7 +309,7 @@ E-posta: [iletişim e-postası]</p>
 </article>
 <article id="en" lang="en">
 <h1>Ne Yesem? Privacy Policy</h1>
-<p><strong>Effective date and last updated:</strong> December 7, 2026</p>
+<p><strong>Effective date and last updated:</strong> December 8, 2026</p>
 <p>This policy explains how personal data is processed when you use the <strong>Ne Yesem?</strong> iOS app (the "App"). It also serves as the information notice under Turkey's Personal Data Protection Law No. 6698 ("KVKK").</p>
 <h2>1. Data controller</h2>
 <ul>
@@ -304,7 +321,7 @@ E-posta: [iletişim e-postası]</p>
 <li>You can use the App <strong>without an account</strong>. In that case your pantry, shopping list, saved recipes and preferences are stored <strong>only on your device</strong>.</li>
 <li>If you <strong>Sign in with Apple</strong>, this data is stored on Google Firebase so it can sync across your devices.</li>
 <li><strong>Photo Scan</strong> and <strong>AI Chef</strong> send the request content (photos, or ingredient and preference information) to Google's Gemini AI model for processing. These features require you to be signed in.</li>
-<li>We show no ads, do <strong>not track</strong> you across apps or websites, use no analytics or advertising SDKs, and do not sell your data.</li>
+<li>We show no ads, do <strong>not track</strong> you across apps or websites, use no advertising SDKs, and do not sell your data. To improve the App we collect crash reports and usage statistics that are not linked to your identity; you can turn this off in <strong>Profile → "Anonymous usage data and crash reports"</strong>.</li>
 <li>You can permanently delete your account and cloud data in the App under <strong>Profile → Delete Account</strong> ("Hesabı sil").</li>
 </ul>
 <h2>3. What data we process</h2>
@@ -386,7 +403,15 @@ E-posta: [iletişim e-postası]</p>
 <p>Reminders are created as <strong>local notifications on your device</strong>. Their content is not sent to any server; we do not use remote push notifications. You only get reminders you switch on and allow.</p>
 <h3>3.5. Subscriptions and payments</h3>
 <p>Premium subscriptions are purchased entirely through <strong>Apple (App Store)</strong>. We never see or store your payment details. The App verifies your subscription status on device with Apple's StoreKit and does not send purchase information to our servers.</p>
-<h3>3.6. Data we do not collect</h3>
+<h3>3.6. Crash reports and usage statistics</h3>
+<p>To fix and improve the App we use <strong>Firebase Crashlytics</strong> (crash reports) and <strong>Google Analytics for Firebase</strong> (usage statistics):</p>
+<ul>
+<li><strong>Crash reports:</strong> When the App crashes or hits an error, we receive the stack trace, device model, iOS and App version, the last few fixed event names before the crash, and only the type and code of the error.</li>
+<li><strong>Usage statistics:</strong> Which features are used and how often (e.g. opening a recipe, starting a scan, requesting AI Chef, showing the subscription screen), counts, recipe IDs and short error codes, plus technical measurements such as session length and Firebase's random app instance ID.</li>
+<li>We <strong>never add your name, email, user ID, notes, ingredient list or photos</strong> to this data. The advertising identifier (IDFA) is not collected, advertising consents are denied and the data is not used for tracking.</li>
+<li>You can turn this off at any time in <strong>Profile → "Anonymous usage data and crash reports"</strong>. Usage statistics stop immediately; crash reporting stops at the latest on the next launch and unsent reports are deleted.</li>
+</ul>
+<h3>3.7. Data we do not collect</h3>
 <p>We do not collect location, contacts, Health app data, the advertising identifier (IDFA) or browsing history. The camera is used only when you take a photo to scan; photo library access is limited to the photos you choose in the system picker.</p>
 <h2>4. Purposes and legal bases (KVKK Arts. 4, 5 and 6)</h2>
 <div class="table-wrap"><table>
@@ -429,6 +454,11 @@ E-posta: [iletişim e-postası]</p>
 <td>Legitimate interest (Art. 5/2-f)</td>
 </tr>
 <tr>
+<td>Fixing bugs and improving the App (crash reports, usage statistics)</td>
+<td>Crash and diagnostic data, usage statistics, app instance ID</td>
+<td>Legitimate interest (Art. 5/2-f); you can turn it off at any time in Profile → "Anonymous usage data and crash reports"</td>
+</tr>
+<tr>
 <td>Legal obligations and handling requests</td>
 <td>Relevant data</td>
 <td>Legal obligation (Art. 5/2-ç); establishing, exercising or defending rights (Art. 5/2-e)</td>
@@ -449,8 +479,8 @@ E-posta: [iletişim e-postası]</p>
 <tbody>
 <tr>
 <td><strong>Google LLC / Google Cloud (Firebase)</strong></td>
-<td>Firebase Authentication, Cloud Firestore, Firebase App Check, Firebase Remote Config</td>
-<td>Account data, kitchen data, preferences, household data, technical data</td>
+<td>Firebase Authentication, Cloud Firestore, Firebase App Check, Firebase Remote Config, Firebase Crashlytics (crash reports), Google Analytics for Firebase (usage statistics)</td>
+<td>Account data, kitchen data, preferences, household data, technical data, crash reports and usage statistics</td>
 </tr>
 <tr>
 <td><strong>Google (Firebase AI Logic, Gemini Developer API)</strong></td>
@@ -499,6 +529,10 @@ E-posta: [iletişim e-postası]</p>
 <tr>
 <td>AI requests</td>
 <td>Not stored by us; Google's terms apply.</td>
+</tr>
+<tr>
+<td>Crash reports and usage statistics</td>
+<td>Crashlytics crash reports for 90 days; Analytics event data for the retention period set in Google Analytics (at most 14 months). [Developer: state the Google Analytics data retention setting (2 or 14 months) here.]</td>
 </tr>
 <tr>
 <td>Infrastructure providers' security and system logs</td>

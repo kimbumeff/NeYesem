@@ -1,64 +1,38 @@
-import FirebaseRemoteConfig
 import Foundation
-import os
 
 /// Gemini model names, remotely switchable so a retired model never bricks the app
-/// (AI_SPEC §17). Remote Config keys: `ai_vision_model`, `ai_chef_model`.
-@MainActor
-final class AIModelConfig {
-    static let visionModelKey = "ai_vision_model"
-    static let chefModelKey = "ai_chef_model"
+/// (AI_SPEC §17). Remote Config keys: `ai_vision_model`, `ai_chef_model`,
+/// `ai_fallback_chef_model`. The Remote Config plumbing lives in `RemoteFlags`;
+/// `AIModelConfig` stays as its name for the AI layer (`GeminiAIService(config:)`).
+typealias AIModelConfig = RemoteFlags
+
+extension RemoteFlags {
+    static let visionModelKey = RemoteFlagKey.aiVisionModel.rawValue
+    static let chefModelKey = RemoteFlagKey.aiChefModel.rawValue
+    static let fallbackChefModelKey = RemoteFlagKey.aiFallbackChefModel.rawValue
     /// Stable, no-billing Gemini Developer API models (firebase.google.com/docs/ai-logic/models,
     /// checked 2026-12). Vision needs the stronger model to read package labels.
     static let defaultVisionModel = "gemini-3.8-flash"
     static let defaultChefModel = "gemini-3.5-flash-lite"
-    static let minimumFetchInterval: TimeInterval = 3600
+    /// Tried when the chef model fails (retired, overloaded, quota).
+    static let defaultFallbackChefModel = "gemini-3.5-flash"
     private static let maxModelNameLength = 80
 
-    nonisolated private static let logger = Logger(subsystem: "com.neyesem.app", category: "AIModelConfig")
-
-    private let remoteConfig: RemoteConfig?
-    private var hasStarted = false
-
-    /// - Parameter useRemoteConfig: pass `true` only after `FirebaseApp.configure()`.
-    ///   With `false` (UI tests, builds without Firebase) the in-code defaults are used.
-    init(useRemoteConfig: Bool) {
-        guard useRemoteConfig else {
-            remoteConfig = nil
-            return
-        }
-        let config = RemoteConfig.remoteConfig()
-        let settings = RemoteConfigSettings()
-        settings.minimumFetchInterval = Self.minimumFetchInterval
-        config.configSettings = settings
-        config.setDefaults([
-            Self.visionModelKey: Self.defaultVisionModel as NSString,
-            Self.chefModelKey: Self.defaultChefModel as NSString
-        ])
-        remoteConfig = config
+    var visionModel: String { modelName(for: .aiVisionModel, fallback: Self.defaultVisionModel) }
+    var chefModel: String { modelName(for: .aiChefModel, fallback: Self.defaultChefModel) }
+    var fallbackChefModel: String {
+        modelName(for: .aiFallbackChefModel, fallback: Self.defaultFallbackChefModel)
     }
 
-    var visionModel: String { modelName(for: Self.visionModelKey, fallback: Self.defaultVisionModel) }
-    var chefModel: String { modelName(for: Self.chefModelKey, fallback: Self.defaultChefModel) }
-
-    /// Fetches and activates remote values in the background. Never blocks startup; on
-    /// failure the last activated values (or the defaults) stay in use.
-    func start() {
-        guard let remoteConfig, !hasStarted else { return }
-        hasStarted = true
-        remoteConfig.fetchAndActivate { status, error in
-            if let error {
-                Self.logger.error("Remote Config fetch failed: \(error.localizedDescription, privacy: .public)")
-                return
-            }
-            Self.logger.info("Remote Config activated (status \(status.rawValue, privacy: .public))")
-        }
+    /// Chef models to try in order: the configured model, then the fallback (deduplicated).
+    var chefModelCandidates: [String] {
+        let primary = chefModel
+        let fallback = fallbackChefModel
+        return fallback == primary ? [primary] : [primary, fallback]
     }
 
-    private func modelName(for key: String, fallback: String) -> String {
-        guard let remoteConfig else { return fallback }
-        let value = remoteConfig.configValue(forKey: key).stringValue
-            .trimmingCharacters(in: .whitespacesAndNewlines)
+    private func modelName(for key: RemoteFlagKey, fallback: String) -> String {
+        let value = string(key)
         return Self.isPlausibleModelName(value) ? value : fallback
     }
 
