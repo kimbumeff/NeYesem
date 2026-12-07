@@ -1,1 +1,0 @@
-State<'_, commands::AppState>: CommandArg<'_, tauri_runtime_wry::Wry<EventLoopMessage>>

@@ -1,0 +1,120 @@
+import XCTest
+
+/// Drives the real app through the core loop: pantry → recipes → shopping → pantry.
+/// Screenshots are attached to the test result and, when SCREENSHOT_DIR is set, written to disk for CI.
+final class CoreLoopUITests: XCTestCase {
+    private var app: XCUIApplication!
+
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+        app = XCUIApplication()
+        app.launchArguments = ["-uiTesting"]
+        app.launch()
+    }
+
+    func test01_homeShowsCookableRecipes() {
+        XCTAssertTrue(app.navigationBars["Ne Yesem?"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["home_cta"].exists)
+        XCTAssertTrue(app.staticTexts["Dolabındakilerle yapabileceklerin"].exists)
+        snapshot("01-ana-sayfa")
+    }
+
+    func test02_recipeDiscoveryAndDetail() {
+        app.tabBars.buttons["Tarifler"].tap()
+        XCTAssertTrue(app.navigationBars["Tarifler"].waitForExistence(timeout: 5))
+        let menemen = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Menemen'")).firstMatch
+        XCTAssertTrue(menemen.waitForExistence(timeout: 5), "Seeded pantry should make Menemen cookable")
+        snapshot("02-dolabimdakilerle")
+
+        app.segmentedControls.buttons["1 Malzeme Al"].tap()
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS '1 malzeme eksik'")).firstMatch
+            .waitForExistence(timeout: 5))
+        snapshot("03-bir-malzeme-al")
+
+        app.segmentedControls.buttons["Dolabımdakilerle"].tap()
+        menemen.tap()
+        XCTAssertTrue(app.navigationBars["Menemen"].waitForExistence(timeout: 5))
+        snapshot("04-tarif-detay")
+
+        app.buttons["start_cooking"].tap()
+        XCTAssertTrue(app.staticTexts["Adım 1 / 4"].waitForExistence(timeout: 5))
+        snapshot("05-pisirme-modu")
+        app.buttons["cooking_next"].tap()
+        XCTAssertTrue(app.staticTexts["Adım 2 / 4"].waitForExistence(timeout: 5))
+        app.buttons["Kapat"].tap()
+    }
+
+    func test03_missingIngredientsGoToShoppingList() {
+        app.tabBars.buttons["Tarifler"].tap()
+        app.segmentedControls.buttons["1 Malzeme Al"].tap()
+        let recipe = app.buttons.matching(NSPredicate(format: "label CONTAINS '1 malzeme eksik'")).firstMatch
+        XCTAssertTrue(recipe.waitForExistence(timeout: 5))
+        recipe.tap()
+
+        let addMissing = app.buttons["add_missing_to_shopping"]
+        XCTAssertTrue(addMissing.waitForExistence(timeout: 5))
+        addMissing.tap()
+        XCTAssertTrue(app.alerts.firstMatch.waitForExistence(timeout: 5))
+        app.alerts.buttons["Tamam"].tap()
+
+        app.tabBars.buttons["Alışveriş"].tap()
+        XCTAssertTrue(app.buttons["shopping_row"].firstMatch.waitForExistence(timeout: 5))
+        snapshot("06-alisveris-listesi")
+    }
+
+    func test04_manualAddParsesQuantity() {
+        app.tabBars.buttons["Ekle"].tap()
+        let manual = app.buttons["add_manual"]
+        XCTAssertTrue(manual.waitForExistence(timeout: 5))
+        snapshot("07-ekle")
+        manual.tap()
+
+        let name = app.textFields["item_name"]
+        XCTAssertTrue(name.waitForExistence(timeout: 5))
+        name.tap()
+        name.typeText("2L süt")
+        snapshot("08-elle-ekle")
+        app.buttons["item_save"].tap()
+
+        app.tabBars.buttons["Dolabım"].tap()
+        let milk = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Süt' AND label CONTAINS '2 L'")).firstMatch
+        XCTAssertTrue(milk.waitForExistence(timeout: 5), "'2L süt' should be stored as Süt, 2 L")
+        snapshot("09-dolabim")
+    }
+
+    func test05_purchasedItemMovesToPantry() {
+        app.tabBars.buttons["Alışveriş"].tap()
+        let input = app.textFields["shopping_input"]
+        XCTAssertTrue(input.waitForExistence(timeout: 5))
+        input.tap()
+        input.typeText("Mercimek\n")
+
+        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Mercimek'")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        row.tap()
+
+        let addToPantry = app.buttons["Mercimek dolabıma ekle"]
+        XCTAssertTrue(addToPantry.waitForExistence(timeout: 5), "Checking an item should offer 'Dolabına ekleyelim mi?'")
+        snapshot("10-dolabina-ekleyelim-mi")
+        addToPantry.tap()
+
+        app.tabBars.buttons["Dolabım"].tap()
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Mercimek'")).firstMatch
+            .waitForExistence(timeout: 5))
+    }
+
+    // MARK: - Screenshots
+
+    private func snapshot(_ name: String) {
+        let screenshot = XCUIScreen.main.screenshot()
+        let attachment = XCTAttachment(screenshot: screenshot)
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+
+        guard let dir = ProcessInfo.processInfo.environment["SCREENSHOT_DIR"], !dir.isEmpty else { return }
+        let url = URL(fileURLWithPath: dir).appendingPathComponent("\(name).png")
+        try? FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
+        try? screenshot.pngRepresentation.write(to: url)
+    }
+}

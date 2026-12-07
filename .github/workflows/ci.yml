@@ -1,0 +1,120 @@
+name: CI
+
+on:
+  push:
+    branches: [mvp]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  core-tests:
+    name: Core tests (Linux)
+    runs-on: ubuntu-latest
+    container: swift:6.0
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: swift test
+        shell: bash
+        working-directory: Packages/NeYesemCore
+        run: |
+          set -o pipefail
+          mkdir -p "$GITHUB_WORKSPACE/ci-out"
+          swift test 2>&1 | tee "$GITHUB_WORKSPACE/ci-out/core-tests.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: core
+          path: ci-out/
+
+  ios:
+    name: iOS build + UI tests (macOS)
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tooling
+        run: |
+          xcodebuild -version
+          brew install xcodegen
+      - name: Generate Xcode project
+        run: xcodegen generate
+      - name: Pick simulator
+        run: |
+          SIM_ID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          data = json.load(sys.stdin)["devices"]
+          ios = sorted((k for k in data if "iOS" in k), key=lambda k: [int(x) for x in k.split("iOS-")[-1].split("-")])
+          for runtime in reversed(ios):
+              phones = [d for d in data[runtime] if d["name"].startswith("iPhone") and "Pro" not in d["name"]] or \
+                       [d for d in data[runtime] if d["name"].startswith("iPhone")]
+              if phones:
+                  print(phones[0]["udid"]); break
+          ')
+          echo "SIM_ID=$SIM_ID" >> "$GITHUB_ENV"
+          xcrun simctl list devices available | grep "$SIM_ID"
+      - name: Build and test
+        run: |
+          set -o pipefail
+          mkdir -p ci-out/screenshots
+          export TEST_RUNNER_SCREENSHOT_DIR="$PWD/ci-out/screenshots"
+          xcodebuild test \
+            -project NeYesem.xcodeproj \
+            -scheme NeYesem \
+            -destination "id=$SIM_ID" \
+            -resultBundlePath build/Results.xcresult \
+            CODE_SIGNING_ALLOWED=NO \
+            2>&1 | tee ci-out/ios-full.log
+      - name: Collect diagnostics
+        if: always()
+        run: |
+          mkdir -p ci-out
+          touch ci-out/ios-full.log
+          grep -E "error:|warning: .*NeYesem|Test Case .* (failed|passed)|\*\* (BUILD|TEST) .*\*\*|XCTAssert" ci-out/ios-full.log > ci-out/ios-summary.log || true
+          tail -n 400 ci-out/ios-full.log > ci-out/ios-tail.log
+          if [ -d build/Results.xcresult ] && [ -z "$(ls -A ci-out/screenshots 2>/dev/null)" ]; then
+            xcrun xcresulttool export attachments --path build/Results.xcresult --output-path ci-out/screenshots || true
+          fi
+          gzip -f ci-out/ios-full.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios
+          path: ci-out/
+
+  publish-results:
+    name: Publish results to ci-results branch
+    needs: [core-tests, ios]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+      - name: Push results
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd out
+          {
+            echo "# CI results"
+            echo
+            echo "- commit: ${GITHUB_SHA}"
+            echo "- run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            echo "- core-tests: ${{ needs.core-tests.result }}"
+            echo "- ios: ${{ needs.ios.result }}"
+          } > SUMMARY.md
+          git init -q -b ci-results
+          git config user.name "ci-bot"
+          git config user.email "ci-bot@users.noreply.github.com"
+          git add -A
+          git commit -q -m "CI results for ${GITHUB_SHA}"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-results

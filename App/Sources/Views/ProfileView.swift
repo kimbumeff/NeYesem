@@ -1,0 +1,70 @@
+import NeYesemCore
+import SwiftUI
+
+struct ProfileView: View {
+    @Environment(KitchenStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    @State private var newDisliked = ""
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    ForEach(Allergen.allCases, id: \.self) { allergen in
+                        Toggle(allergen.displayName, isOn: Binding(
+                            get: { store.preferences.allergies.contains(allergen) },
+                            set: { store.setAllergy(allergen, enabled: $0) }
+                        ))
+                    }
+                } header: {
+                    Text("Alerjilerim")
+                } footer: {
+                    Text("Seçtiğin alerjenleri içeren tarifler gösterilmez. Bu kontrol malzeme listesine göre yapılır; etiketleri yine de kontrol et.")
+                }
+
+                Section {
+                    ForEach(store.preferences.dislikedIngredients, id: \.self) { name in
+                        Text(TextNormalizer.capitalizedTurkish(name))
+                    }
+                    .onDelete { offsets in
+                        offsets.map { store.preferences.dislikedIngredients[$0] }.forEach(store.removeDisliked)
+                    }
+                    HStack {
+                        TextField("Ör. patlıcan", text: $newDisliked)
+                            .onSubmit(addDisliked)
+                        Button("Ekle", action: addDisliked)
+                            .disabled(newDisliked.trimmingCharacters(in: .whitespaces).isEmpty)
+                    }
+                } header: {
+                    Text("Sevmediğim malzemeler")
+                } footer: {
+                    Text("Tarifler ekranındaki filtreden \"Sevmediklerimi çıkar\" seçeneğiyle gizleyebilirsin.")
+                }
+
+                Section("Hakkında") {
+                    LabeledContent("Sürüm", value: Bundle.main.appVersion)
+                    LabeledContent("Verilerin", value: "Bu cihazda saklanıyor")
+                }
+            }
+            .navigationTitle("Profil")
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Bitti") { dismiss() }
+                }
+            }
+        }
+    }
+
+    private func addDisliked() {
+        store.addDisliked(newDisliked)
+        newDisliked = ""
+    }
+}
+
+extension Bundle {
+    var appVersion: String {
+        let version = infoDictionary?["CFBundleShortVersionString"] as? String ?? "-"
+        let build = infoDictionary?["CFBundleVersion"] as? String ?? "-"
+        return "\(version) (\(build))"
+    }
+}

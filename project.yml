@@ -1,129 +1,70 @@
 name: NeYesem
-projectDir: "."
 options:
+  bundleIdPrefix: com.neyesem
+  deploymentTarget:
+    iOS: "17.0"
+  developmentLanguage: tr
   createIntermediateGroups: true
-  indentWidth: 2
-  tabWidth: 2
-  usesTabs: false
+
 settings:
   base:
-    SWIFT_VERSION: "5.9"
-    IPHONEOS_DEPLOYMENT_TARGET: "14.0"
-    CODE_SIGN_STYLE: "Automatic"
-    ENABLE_BITCODE: false
-  configs:
-    Debug:
-      DEBUG_INFORMATION_FORMAT: "dwarf"
-      SWIFT_OPTIMIZATION_LEVEL: "-Onone"
-    Release:
-      DEBUG_INFORMATION_FORMAT: "dwarf-with-dsym"
-      SWIFT_OPTIMIZATION_LEVEL: "-O"
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: C4VK6K2BT8
+
+packages:
+  NeYesemCore:
+    path: Packages/NeYesemCore
+
 targets:
   NeYesem:
     type: application
     platform: iOS
-    productName: NeYesem
-    bundleId: com.neyesem.app
-    deploymentTarget: "14.0"
     sources:
-      - path: "."
-        excludes:
-          - "NeYesemTests/**"
-          - "NeYesemUITests/**"
-          - "Resources/**"
-          - "*.xcodeproj/**"
-          - "*.xcworkspace/**"
-          - "Pods/**"
-          - "functions/**"
-          - "fastlane/**"
-          - ".github/**"
-          - "node_modules/**"
-          - "*.md"
-          - "*.p8"
-          - "*.json"
-          - "*.plist"
-          - "*.yml"
-          - "*.yaml"
-          - "Podfile"
-          - "Podfile.lock"
-          - ".gitignore"
-          - "ExportOptions.plist"
-          - "firebase.json"
-          - ".firebaserc"
-    resources:
-      - path: "Assets.xcassets"
-      - path: "GoogleService-Info.plist"
-      - path: "Resources/Recipes.json"
-      - path: "PrivacyInfo.xcprivacy"
-      - path: "NeYesem/en.lproj"
-      - path: "NeYesem/tr.lproj"
-    settings:
-      base:
-        INFOPLIST_FILE: ""
-        PRODUCT_BUNDLE_IDENTIFIER: "com.neyesem.app"
-        SWIFT_VERSION: "5.9"
-        IPHONEOS_DEPLOYMENT_TARGET: "14.0"
-        CODE_SIGN_STYLE: "Automatic"
-        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks"
-        OTHER_LDFLAGS: "$(inherited) -ObjC"
-        ASSETCATALOG_COMPILER_APPICON_NAME: "AppIcon"
-      configs:
-        Debug:
-          OTHER_SWIFT_FLAGS: "$(inherited) -D DEBUG"
-        Release:
-          OTHER_SWIFT_FLAGS: "$(inherited)"
-    dependencies: []
-  NeYesemTests:
-    type: bundle.unit-test
-    platform: iOS
-    productName: NeYesemTests
-    bundleId: com.neyesem.app.NeYesemTests
-    deploymentTarget: "14.0"
-    sources:
-      - path: "NeYesemTests"
-    settings:
-      base:
-        INFOPLIST_FILE: ""
-        PRODUCT_BUNDLE_IDENTIFIER: "com.neyesem.app.NeYesemTests"
-        SWIFT_VERSION: "5.9"
-        IPHONEOS_DEPLOYMENT_TARGET: "14.0"
-        CODE_SIGN_STYLE: "Automatic"
-        TEST_TARGET_NAME: "NeYesem"
-        BUNDLE_LOADER: "$(BUILT_PRODUCTS_DIR)/NeYesem.app/NeYesem"
-        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks @loader_path/FrameWorks"
+      - path: App/Sources
+      - path: App/Resources
     dependencies:
-      - target: "NeYesem"
+      - package: NeYesemCore
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: "Ne Yesem?"
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        CFBundleDevelopmentRegion: tr
+        CFBundleLocalizations: [tr]
+        UILaunchScreen: {}
+        UIApplicationSupportsIndirectInputEvents: true
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.neyesem.app
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        ENABLE_PREVIEWS: YES
+
   NeYesemUITests:
     type: bundle.ui-testing
     platform: iOS
-    productName: NeYesemUITests
-    bundleId: com.neyesem.app.NeYesemUITests
-    deploymentTarget: "14.0"
     sources:
-      - path: "NeYesemUITests"
+      - path: AppUITests
+    dependencies:
+      - target: NeYesem
     settings:
       base:
-        INFOPLIST_FILE: ""
-        PRODUCT_BUNDLE_IDENTIFIER: "com.neyesem.app.NeYesemUITests"
-        SWIFT_VERSION: "5.9"
-        IPHONEOS_DEPLOYMENT_TARGET: "14.0"
-        CODE_SIGN_STYLE: "Automatic"
-        TEST_TARGET_NAME: "NeYesem"
-        BUNDLE_LOADER: "$(BUILT_PRODUCTS_DIR)/NeYesem.app/NeYesem"
-        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks @loader_path/Frameworks"
-    dependencies:
-      - target: "NeYesem"
+        PRODUCT_BUNDLE_IDENTIFIER: com.neyesem.app.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: NeYesem
+
 schemes:
   NeYesem:
     build:
-      targets: ["NeYesem"]
+      targets:
+        NeYesem: all
+        NeYesemUITests: [test]
     test:
-      targets: ["NeYesemTests", "NeYesemUITests"]
-    run:
-      config: "Debug"
-    archive:
-      config: "Release"
-    profile:
-      config: "Release"
-    analyze:
-      config: "Debug"
+      targets:
+        - NeYesemUITests

@@ -1,9 +1,0 @@
-C:\Users\KimBuMef\Downloads\Ne Yesem\NeYesem\NeYesem-JARVIS\src-tauri\target\debug\deps\global_hotkey-18f1cbcdc52cefa3.d: C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\global-hotkey-0.8.0\src\lib.rs C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\global-hotkey-0.8.0\src\error.rs C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\global-hotkey-0.8.0\src\hotkey.rs C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\global-hotkey-0.8.0\src\platform_impl\mod.rs C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\global-hotkey-0.8.0\src\platform_impl\windows\mod.rs
-
-C:\Users\KimBuMef\Downloads\Ne Yesem\NeYesem\NeYesem-JARVIS\src-tauri\target\debug\deps\libglobal_hotkey-18f1cbcdc52cefa3.rmeta: C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\global-hotkey-0.8.0\src\lib.rs C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\global-hotkey-0.8.0\src\error.rs C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\global-hotkey-0.8.0\src\hotkey.rs C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\global-hotkey-0.8.0\src\platform_impl\mod.rs C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\global-hotkey-0.8.0\src\platform_impl\windows\mod.rs
-
-C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\global-hotkey-0.8.0\src\lib.rs:
-C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\global-hotkey-0.8.0\src\error.rs:
-C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\global-hotkey-0.8.0\src\hotkey.rs:
-C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\global-hotkey-0.8.0\src\platform_impl\mod.rs:
-C:\Users\KimBuMef\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\global-hotkey-0.8.0\src\platform_impl\windows\mod.rs:

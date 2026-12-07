@@ -1,0 +1,223 @@
+import NeYesemCore
+import SwiftUI
+
+/// "Dolabına ne eklemek istersin?" — entry point of the + tab.
+struct AddItemSheet: View {
+    @Environment(KitchenStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    NavigationLink {
+                        ItemEditorView(mode: .add) { dismiss() }
+                    } label: {
+                        option("Elle Ekle", "Malzemeyi yazarak ekle", "square.and.pencil")
+                    }
+                    .accessibilityIdentifier("add_manual")
+
+                    NavigationLink {
+                        PurchasedItemsView { dismiss() }
+                    } label: {
+                        option(
+                            "Alışverişten Ekle",
+                            store.purchasedItems.isEmpty
+                                ? "Alındı işaretlediğin ürün yok"
+                                : "\(store.purchasedItems.count) alınan ürün bekliyor",
+                            "cart"
+                        )
+                    }
+                    .disabled(store.purchasedItems.isEmpty)
+                }
+                Section {
+                    option("Fotoğrafla Tara", "Yakında", "camera")
+                        .foregroundStyle(.secondary)
+                    option("Birden Fazla Fotoğraf Seç", "Yakında", "photo.on.rectangle")
+                        .foregroundStyle(.secondary)
+                } footer: {
+                    Text("AI ile fotoğraftan ürün tanıma bir sonraki sürümde geliyor. Sonuçlar her zaman önce senin onayına sunulacak.")
+                }
+            }
+            .navigationTitle("Dolabına ne eklemek istersin?")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Kapat") { dismiss() }
+                }
+            }
+        }
+    }
+
+    private func option(_ title: String, _ subtitle: String, _ symbol: String) -> some View {
+        Label {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.body.weight(.medium))
+                Text(subtitle).font(.caption).foregroundStyle(.secondary)
+            }
+        } icon: {
+            Image(systemName: symbol)
+        }
+        .padding(.vertical, 4)
+    }
+}
+
+/// Add or edit a pantry item. Quantity is optional — unknown stays unknown.
+struct ItemEditorView: View {
+    enum Mode: Equatable {
+        case add
+        case edit(InventoryItem)
+    }
+
+    @Environment(KitchenStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    let mode: Mode
+    let onDone: () -> Void
+
+    @State private var name = ""
+    @State private var quantityText = ""
+    @State private var unit: MeasureUnit = .adet
+    @State private var category: FoodCategory = .diger
+    @State private var categoryTouched = false
+    @State private var didLoad = false
+    @FocusState private var nameFocused: Bool
+
+    private var parsedQuantity: Double? {
+        let cleaned = quantityText.replacingOccurrences(of: ",", with: ".").trimmingCharacters(in: .whitespaces)
+        guard let value = Double(cleaned), value > 0, value.isFinite else { return nil }
+        return value
+    }
+
+    private var quantityIsInvalid: Bool {
+        !quantityText.trimmingCharacters(in: .whitespaces).isEmpty && parsedQuantity == nil
+    }
+
+    private var canSave: Bool {
+        !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !quantityIsInvalid
+    }
+
+    var body: some View {
+        Form {
+            Section {
+                TextField("Ör. Süt, 2L süt, 6 yumurta", text: $name)
+                    .focused($nameFocused)
+                    .autocorrectionDisabled()
+                    .submitLabel(.done)
+                    .accessibilityIdentifier("item_name")
+                    .onChange(of: name) { applyNameHints() }
+            } header: {
+                Text("Ürün")
+            }
+            Section {
+                TextField("Bilmiyorsan boş bırak", text: $quantityText)
+                    .keyboardType(.decimalPad)
+                    .accessibilityIdentifier("item_quantity")
+                Picker("Birim", selection: $unit) {
+                    ForEach(MeasureUnit.pantryUnits, id: \.self) { Text($0.displayName).tag($0) }
+                }
+                .disabled(parsedQuantity == nil)
+            } header: {
+                Text("Miktar (isteğe bağlı)")
+            } footer: {
+                if quantityIsInvalid {
+                    Text("Miktarı sayı olarak yaz, ör. 1,5").foregroundStyle(.red)
+                }
+            }
+            Section("Kategori") {
+                Picker("Kategori", selection: Binding(
+                    get: { category },
+                    set: { category = $0; categoryTouched = true }
+                )) {
+                    ForEach(FoodCategory.allCases, id: \.self) { Text($0.displayName).tag($0) }
+                }
+            }
+        }
+        .navigationTitle(isEditing ? "Düzenle" : "Elle Ekle")
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button("Kaydet", action: save)
+                    .disabled(!canSave)
+                    .accessibilityIdentifier("item_save")
+            }
+        }
+        .onAppear(perform: loadIfNeeded)
+    }
+
+    private var isEditing: Bool { mode != .add }
+
+    private func loadIfNeeded() {
+        guard !didLoad else { return }
+        didLoad = true
+        if case let .edit(item) = mode {
+            name = item.displayName
+            quantityText = item.quantity.map { QuantityFormatter.format($0, nil) ?? "" } ?? ""
+            unit = item.unit ?? .adet
+            category = item.category
+            categoryTouched = true
+        } else {
+            nameFocused = true
+        }
+    }
+
+    /// Typing "2L süt" fills quantity/unit; category follows the name until the user picks one.
+    private func applyNameHints() {
+        guard !isEditing else { return }
+        if !categoryTouched {
+            category = CategoryGuesser.guess(name)
+        }
+    }
+
+    private func save() {
+        guard canSave else { return }
+        var finalName = name
+        var finalQuantity = parsedQuantity
+        var finalUnit: MeasureUnit? = parsedQuantity == nil ? nil : unit
+        if !isEditing, finalQuantity == nil, let parsed = QuantityParser.parse(name), parsed.quantity != nil {
+            finalName = parsed.name
+            finalQuantity = parsed.quantity
+            finalUnit = parsed.unit
+        }
+        switch mode {
+        case .add:
+            store.addInventory(name: finalName, quantity: finalQuantity, unit: finalUnit, category: category)
+        case let .edit(item):
+            store.updateInventory(item, name: finalName, quantity: finalQuantity, unit: finalUnit, category: category)
+        }
+        dismiss()
+        onDone()
+    }
+}
+
+/// Lists items checked off in the shopping list so they can be moved into the pantry.
+struct PurchasedItemsView: View {
+    @Environment(KitchenStore.self) private var store
+    let onDone: () -> Void
+
+    var body: some View {
+        List {
+            Section {
+                ForEach(store.purchasedItems) { item in
+                    HStack {
+                        Text(item.displayName)
+                        Spacer()
+                        if let amount = item.quantityText {
+                            Text(amount).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+            } footer: {
+                Text("Bu ürünler Dolabım'a eklenecek ve alışveriş listesinden kaldırılacak.")
+            }
+        }
+        .navigationTitle("Alışverişten Ekle")
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button("Hepsini ekle") {
+                    store.moveToInventory(store.purchasedItems)
+                    onDone()
+                }
+                .disabled(store.purchasedItems.isEmpty)
+            }
+        }
+    }
+}

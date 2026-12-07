@@ -1,52 +1,22 @@
-# CocoaPods
-Pods/
-
-# Xcode
+# Xcode / XcodeGen (project is generated in CI)
+*.xcodeproj/
+*.xcworkspace/
 DerivedData/
-*.xcworkspace
-*.xcuserdata
-*.xcuserstate
-*.xccheckout
-*.xcschememanagement.plist
 build/
-*.xcarchive
+.build/
+.swiftpm/
+*.xcresult
 
-# XcodeGen (generated)
-*.xcodeproj/xcuserdata/
-
-# macOS
-.DS_Store
-
-# Private Keys / Credentials
-AuthKey_*.p8
+# Secrets — never commit
 *.p8
 *.pem
 *.key
-serviceAccount*.json
-firebase-*.json
 GoogleService-Info.plist
-
-# Environment
 .env
 .env.*
-!.env.example
 
-# Dependencies
-node_modules/
-functions/node_modules/
-functions/lib/
-.build/
-
-# IDE
-.idea/
-.vscode/
-*.swp
-*.swo
-
-# Misc
+# OS / tools
+.DS_Store
 Thumbs.db
-Docker*.exe
 *.exe
-
-# Checkpoint files
-CHECKPOINT_*.md
+App/Info.plist
