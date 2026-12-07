@@ -212,12 +212,8 @@ struct RecipeCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if let name = Illustration.recipe(match.recipe) {
-                Image(name)
-                    .resizable()
-                    .scaledToFill()
+                IllustrationTile(name: name, cornerRadius: 0)
                     .frame(width: 168, height: 120)
-                    .clipped()
-                    .accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 10) {
                 if Illustration.recipe(match.recipe) == nil {

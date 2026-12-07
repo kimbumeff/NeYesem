@@ -61,9 +61,14 @@ struct IllustrationTile: View {
     var cornerRadius: CGFloat = 12
 
     var body: some View {
-        Image(name)
-            .resizable()
-            .scaledToFill()
+        // Color.clear takes the size the caller proposes; the fill image is then cropped to it,
+        // so `.frame(height:)` outside actually bounds the artwork.
+        Color.clear
+            .overlay {
+                Image(name)
+                    .resizable()
+                    .scaledToFill()
+            }
             .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
