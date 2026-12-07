@@ -80,7 +80,7 @@ struct ChefView: View {
             if isOn { selectedIds.formUnion(soonItems.map(\.id)) }
         }
         .onDisappear { generationTask?.cancel() }
-        .sheet(isPresented: $showsPaywall) { PaywallView() }
+        .sheet(isPresented: $showsPaywall) { PaywallView(source: "chef") }
     }
 
     // MARK: Sections

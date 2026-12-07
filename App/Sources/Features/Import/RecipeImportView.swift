@@ -57,7 +57,7 @@ struct RecipeImportView: View {
                 didSave(recipe)
             }
         }
-        .sheet(isPresented: $showsPaywall) { PaywallView() }
+        .sheet(isPresented: $showsPaywall) { PaywallView(source: "import") }
         .onDisappear {
             // Leaving the screen (back / close) stops a running import; pushing the preview
             // happens only after the import finished.

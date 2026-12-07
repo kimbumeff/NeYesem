@@ -140,10 +140,12 @@ public enum SnapshotMerger {
                   localRecord.updatedAt > remoteRecord.updatedAt else { return remoteRecord }
             return localRecord
         }
+        // A duplicated device id is kept once (its first eligible copy), never uploaded twice.
+        var keptLocalIds = Set<UUID>()
         let localOnly = local.filter { record in
             guard !remoteIds.contains(record.id) else { return false }
-            guard let lastSync else { return true }
-            return record.updatedAt > lastSync
+            if let lastSync, record.updatedAt <= lastSync { return false }
+            return keptLocalIds.insert(record.id).inserted
         }
         return fromRemote + localOnly
     }

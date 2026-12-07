@@ -2,159 +2,174 @@ import NeYesemCore
 import StoreKit
 import SwiftUI
 
-/// Honest paywall: what Premium adds, what stays free, real App Store prices, restore and
-/// the auto-renewal disclosure. Present as a sheet: `.sheet(isPresented:) { PaywallView() }`.
+/// Honest paywall: what Premium adds, what stays free, real App Store prices (and the free
+/// trial when the Apple ID can still redeem it), restore and the auto-renewal disclosure.
+/// Present as a sheet: `.sheet(isPresented:) { PaywallView(source: "chef") }`.
+///
+/// The layout is an A/B test driven by Remote Config `paywall_variant` (`RemoteFlags.paywallVariant`):
+/// `.a` is the calm card layout, `.b` the illustrated layout (`PaywallLayoutB`). The variant is
+/// frozen when the sheet opens and logged as `paywall_shown` with `source = "<source>.<variant>"`.
+/// UI tests can force a layout with the launch arguments `-uiTesting -paywallVariant b`.
 ///
 /// When StoreKit returns no products (not yet created in App Store Connect, offline, …) the
 /// plan area shows a friendly "Premium çok yakında" card with a retry instead of an empty screen.
 struct PaywallView: View {
+    /// Where the paywall was opened from ("chef", "scan", "profile", …); analytics only.
+    let source: String
+
     @Environment(SubscriptionStore.self) private var subscriptions
+    @Environment(RemoteFlags.self) private var flags
+    @Environment(AppAnalytics.self) private var analytics
     @Environment(\.dismiss) private var dismiss
     @State private var selectedProductID: String?
+    /// Frozen on first appearance so a Remote Config activation never swaps the layout mid-view.
+    @State private var shownVariant: PaywallVariant?
+
+    init(source: String = "unknown") {
+        self.source = source
+    }
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    PaywallHero(isPremium: subscriptions.isPremium)
-                    if subscriptions.isPremium {
-                        PremiumActiveCard()
-                    } else {
-                        PaywallFeatureList()
-                        plans
-                        PaywallFreeList()
+            layout
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Kapat") { dismiss() }
+                            .accessibilityIdentifier("paywall_close")
                     }
-                    PaywallLegalFooter()
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 16)
-            }
-            .paperBackground()
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Kapat") { dismiss() }
-                        .accessibilityIdentifier("paywall_close")
-                }
-            }
-            .alert(
-                "Premium",
-                isPresented: Binding(
-                    get: { subscriptions.message != nil },
-                    set: { if !$0 { subscriptions.message = nil } }
-                ),
-                actions: { Button("Tamam", role: .cancel) {} },
-                message: { Text(subscriptions.message ?? "") }
-            )
+                .alert(
+                    "Premium",
+                    isPresented: Binding(
+                        get: { subscriptions.message != nil },
+                        set: { if !$0 { subscriptions.message = nil } }
+                    ),
+                    actions: { Button("Tamam", role: .cancel) {} },
+                    message: { Text(subscriptions.message ?? "") }
+                )
         }
         .accessibilityIdentifier("paywall_view")
         .task {
+            if shownVariant == nil {
+                let variant = resolvedVariant
+                shownVariant = variant
+                analytics.log(.paywallShown(source: "\(source).\(variant.rawValue)"))
+            }
             if subscriptions.products.isEmpty {
                 await subscriptions.loadProducts()
             }
             if selectedProductID == nil {
-                selectedProductID = defaultProductID(in: subscriptions.products.map(\.id))
+                selectedProductID = PaywallCopy.defaultProductID(in: subscriptions.products.map(\.id))
             }
         }
         .onChange(of: subscriptions.products.map(\.id)) { _, ids in
             if selectedProductID == nil || !ids.contains(selectedProductID ?? "") {
-                selectedProductID = defaultProductID(in: ids)
+                selectedProductID = PaywallCopy.defaultProductID(in: ids)
             }
         }
     }
 
-    // MARK: Plans
-
     @ViewBuilder
+    private var layout: some View {
+        switch shownVariant ?? resolvedVariant {
+        case .a:
+            PaywallLayoutA(
+                selectedProductID: $selectedProductID,
+                limits: flags.usageLimits,
+                purchase: { product in purchase(product) }
+            )
+        case .b:
+            PaywallLayoutB(
+                selectedProductID: $selectedProductID,
+                limits: flags.usageLimits,
+                purchase: { product in purchase(product) }
+            )
+        }
+    }
+
+    /// Remote Config value, or the `-paywallVariant` launch argument under `-uiTesting`.
+    private var resolvedVariant: PaywallVariant {
+        if ProcessInfo.processInfo.arguments.contains("-uiTesting"),
+           let raw = UserDefaults.standard.string(forKey: "paywallVariant"),
+           let forced = PaywallVariant(rawValue: raw.lowercased()) {
+            return forced
+        }
+        return flags.paywallVariant
+    }
+
+    private func purchase(_ product: Product) {
+        analytics.log(.purchaseStarted(product: product.id))
+        Task {
+            if await subscriptions.purchase(product) {
+                analytics.log(.purchaseSucceeded(product: product.id))
+                dismiss()
+            }
+        }
+    }
+}
+
+// MARK: - Variant A
+
+/// The original calm layout: hero, what Premium adds, plans, what stays free, legal footer.
+struct PaywallLayoutA: View {
+    @Environment(SubscriptionStore.self) private var subscriptions
+    @Binding private var selectedProductID: String?
+    private let limits: UsageLimits
+    private let purchase: (Product) -> Void
+
+    init(selectedProductID: Binding<String?>, limits: UsageLimits, purchase: @escaping (Product) -> Void) {
+        _selectedProductID = selectedProductID
+        self.limits = limits
+        self.purchase = purchase
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
+                PaywallHero(isPremium: subscriptions.isPremium)
+                if subscriptions.isPremium {
+                    PremiumActiveCard()
+                } else {
+                    PaywallFeatureList()
+                    plans
+                    PaywallFreeList(limits: limits)
+                }
+                PaywallLegalFooter()
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 16)
+        }
+        .paperBackground()
+    }
+
     private var plans: some View {
         VStack(alignment: .leading, spacing: 12) {
             SectionHeading(title: "Plan seç")
-            if !subscriptions.isEnabled {
-                PaywallNotice(text: "Satın alma bu sürümde kapalı.")
-            } else {
-                switch subscriptions.productsState {
-                case .idle, .loading:
-                    PlanPlaceholderList()
-                case .failed:
-                    PremiumComingSoonCard {
-                        Task { await subscriptions.loadProducts() }
-                    }
-                case .loaded:
-                    if subscriptions.products.isEmpty {
-                        PremiumComingSoonCard {
-                            Task { await subscriptions.loadProducts() }
+            PaywallPlanStates {
+                VStack(spacing: 10) {
+                    ForEach(subscriptions.products, id: \.id) { product in
+                        Button {
+                            selectedProductID = product.id
+                        } label: {
+                            PlanOptionRow(
+                                product: product,
+                                isSelected: product.id == selectedProductID,
+                                badge: PaywallCopy.badge(for: product, among: subscriptions.products),
+                                trialText: PaywallCopy.trialTag(subscriptions.freeTrial(for: product))
+                            )
                         }
-                    } else {
-                        productOptions
+                        .buttonStyle(PressableCardStyle())
+                        .accessibilityAddTraits(product.id == selectedProductID ? .isSelected : [])
                     }
+                    PaywallCTA(product: selectedProduct, purchase: purchase)
                 }
             }
-        }
-    }
-
-    private var productOptions: some View {
-        VStack(spacing: 10) {
-            ForEach(subscriptions.products, id: \.id) { product in
-                Button {
-                    selectedProductID = product.id
-                } label: {
-                    PlanOptionRow(
-                        product: product,
-                        isSelected: product.id == selectedProductID,
-                        badge: badge(for: product)
-                    )
-                }
-                .buttonStyle(PressableCardStyle())
-                .accessibilityAddTraits(product.id == selectedProductID ? .isSelected : [])
-            }
-
-            Button {
-                guard let product = selectedProduct else { return }
-                Task {
-                    if await subscriptions.purchase(product) {
-                        dismiss()
-                    }
-                }
-            } label: {
-                if subscriptions.isPurchasing {
-                    ProgressView().tint(Color.onTomato)
-                } else {
-                    Text(purchaseTitle)
-                }
-            }
-            .buttonStyle(PrimaryButtonStyle())
-            .disabled(selectedProduct == nil || subscriptions.isPurchasing || subscriptions.isRestoring)
-            .padding(.top, 6)
-            .accessibilityIdentifier("paywall_purchase")
-
-            Text("İstediğin zaman App Store ayarlarından iptal edebilirsin.")
-                .font(.footnote)
-                .foregroundStyle(Color.inkSoft)
-                .frame(maxWidth: .infinity)
-                .multilineTextAlignment(.center)
         }
     }
 
     private var selectedProduct: Product? {
         subscriptions.products.first { $0.id == selectedProductID }
-    }
-
-    private var purchaseTitle: String {
-        guard let product = selectedProduct else { return "Premium'a geç" }
-        return "Premium'a geç · \(product.displayPrice)\(product.periodSuffix)"
-    }
-
-    /// The yearly plan is preselected when it exists (it is the better deal), else the first one.
-    private func defaultProductID(in ids: [String]) -> String? {
-        ids.contains(PremiumConfig.yearlyProductID) ? PremiumConfig.yearlyProductID : ids.first
-    }
-
-    /// "En avantajlı" (with the real saving when both plans loaded) on the yearly plan only.
-    private func badge(for product: Product) -> String? {
-        guard product.id == PremiumConfig.yearlyProductID else { return nil }
-        let monthly = subscriptions.products.first { $0.id == PremiumConfig.monthlyProductID }
-        guard let saving = monthly.flatMap({ product.savingPercent(comparedToMonthly: $0) }) else { return "En avantajlı" }
-        return "En avantajlı · %\(saving) tasarruf"
     }
 }
 

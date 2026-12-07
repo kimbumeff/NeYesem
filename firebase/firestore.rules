@@ -104,6 +104,99 @@ service cloud.firestore {
         && request.resource.data.defaultServings is int;
     }
 
+    // MARK: AI usage quota
+    //   users/{uid}/usage/{yyyy-MM}          { <feature>: int, updatedAt }  month = request.time in UTC
+    //   users/{uid}/entitlements/current     { premiumUntil, productId?, updatedAt }
+    //
+    // No Cloud Functions, so the counter is enforced here: every write bumps exactly one feature
+    // by exactly 1, stamps the server time, targets the current UTC month and stays within the
+    // monthly limit. Counters are never deleted or reset by the client.
+    // Limits MUST match NeYesemCore UsageLimits.standard (Packages/NeYesemCore/.../UsageQuota.swift).
+    //
+    // Limitation: there is no server to verify StoreKit receipts, so the premium marker is
+    // self-declared by the app (at most 32 days ahead). It only lifts the cap to the premium
+    // fair-use ceiling, which is therefore the hard per-account monthly maximum.
+
+    function usageKeys() {
+      return ['photoScan', 'chef', 'receiptScan', 'recipeImport', 'mealPlan', 'chefChat', 'dishAnalysis', 'updatedAt'];
+    }
+
+    function freeUsageLimits() {
+      return {'photoScan': 5, 'chef': 5, 'receiptScan': 5, 'recipeImport': 10, 'mealPlan': 2, 'chefChat': 20, 'dishAnalysis': 5};
+    }
+
+    function premiumUsageLimits() {
+      return {'photoScan': 200, 'chef': 200, 'receiptScan': 200, 'recipeImport': 300, 'mealPlan': 60, 'chefChat': 1000, 'dishAnalysis': 200};
+    }
+
+    function entitlementPath(uid) {
+      return /databases/$(database)/documents/users/$(uid)/entitlements/current;
+    }
+
+    // Seen after the write, so the app may refresh its marker in the same transaction.
+    function premiumActive(uid) {
+      return existsAfter(entitlementPath(uid))
+        && getAfter(entitlementPath(uid)).data.premiumUntil > request.time;
+    }
+
+    // "yyyy-MM" of request.time (timestamps in rules are UTC).
+    function isCurrentUsagePeriod(period) {
+      let year = string(request.time.year());
+      let month = string(request.time.month());
+      return period.matches('^[0-9]{4}-[0-9]{2}$')
+        && (period == year + '-0' + month || period == year + '-' + month);
+    }
+
+    // `feature` goes from its previous value (0 when absent) to exactly one more, within the limit.
+    function usageBumpOk(uid, before, after, feature) {
+      return after[feature] is int
+        && after[feature] == before.get(feature, 0) + 1
+        && (after[feature] <= freeUsageLimits()[feature]
+            || (after[feature] <= premiumUsageLimits()[feature] && premiumActive(uid)));
+    }
+
+    function eachChangedFeatureOk(uid, before, after, changed) {
+      return (!('photoScan' in changed) || usageBumpOk(uid, before, after, 'photoScan'))
+        && (!('chef' in changed) || usageBumpOk(uid, before, after, 'chef'))
+        && (!('receiptScan' in changed) || usageBumpOk(uid, before, after, 'receiptScan'))
+        && (!('recipeImport' in changed) || usageBumpOk(uid, before, after, 'recipeImport'))
+        && (!('mealPlan' in changed) || usageBumpOk(uid, before, after, 'mealPlan'))
+        && (!('chefChat' in changed) || usageBumpOk(uid, before, after, 'chefChat'))
+        && (!('dishAnalysis' in changed) || usageBumpOk(uid, before, after, 'dishAnalysis'));
+    }
+
+    // Exactly one feature plus updatedAt, both changed by this write.
+    function validUsageWrite(uid, period, before, changed) {
+      let after = request.resource.data;
+      return isCurrentUsagePeriod(period)
+        && after.keys().hasOnly(usageKeys())
+        && changed.hasOnly(usageKeys())
+        && changed.size() == 2
+        && 'updatedAt' in changed
+        && after.updatedAt == request.time
+        && eachChangedFeatureOk(uid, before, after, changed);
+    }
+
+    match /users/{uid}/usage/{period} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid)
+        && validUsageWrite(uid, period, {}, request.resource.data.keys().toSet());
+      allow update: if isOwner(uid)
+        && validUsageWrite(uid, period, resource.data, request.resource.data.diff(resource.data).affectedKeys());
+      allow delete: if false;
+    }
+
+    match /users/{uid}/entitlements/current {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['premiumUntil', 'productId', 'updatedAt'])
+        && request.resource.data.premiumUntil is timestamp
+        && request.resource.data.premiumUntil > request.time
+        && request.resource.data.premiumUntil <= request.time + duration.value(32, 'd')
+        && request.resource.data.updatedAt == request.time
+        && (!('productId' in request.resource.data) || shortString(request.resource.data.productId));
+    }
+
     // MARK: Household pointer (one household per user)
 
     function householdPath(hid) {

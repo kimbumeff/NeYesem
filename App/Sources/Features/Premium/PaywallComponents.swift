@@ -29,6 +29,7 @@ struct PaywallHero: View {
                 .foregroundStyle(Color.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier("paywall_variant_a")
             Text("Ne Yesem? ücretsiz kalıyor. Premium, AI özelliklerini ay boyunca dert etmeden kullanmak isteyenler için.")
                 .font(.subheadline)
                 .foregroundStyle(Color.inkSoft)
@@ -39,6 +40,14 @@ struct PaywallHero: View {
 
 /// What Premium adds. Only features the code actually gates (`AIFeature`) are listed.
 struct PaywallFeatureList: View {
+    /// "Fiş okuma, Tarif içe aktarma, …" — every gated feature besides Şef and photo scan.
+    private static var moreFeatures: String {
+        AIFeature.allCases
+            .filter { $0 != .chef && $0 != .photoScan }
+            .map(\.premiumTitle)
+            .joined(separator: ", ")
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             SectionHeading(title: "Premium ile")
@@ -51,6 +60,11 @@ struct PaywallFeatureList: View {
                 symbol: AIFeature.photoScan.premiumSymbol,
                 title: "Sınırsız \(AIFeature.photoScan.premiumTitle)",
                 text: "Buzdolabının ya da market poşetinin fotoğrafını çek, ürünler listeye gelsin. Sen onaylamadan hiçbir şey eklenmez."
+            )
+            PaywallBullet(
+                symbol: "plus.circle",
+                title: "Ve dahası",
+                text: "\(Self.moreFeatures) de Premium'da rahatça kullanılır."
             )
             PaywallBullet(
                 symbol: "calendar.badge.clock",
@@ -66,6 +80,13 @@ struct PaywallFeatureList: View {
 
 /// What stays free, so the paywall never implies the app is unusable without paying.
 struct PaywallFreeList: View {
+    /// Free quotas to quote (pass `flags.usageLimits` so remote overrides show correctly).
+    let limits: UsageLimits
+
+    init(limits: UsageLimits = .standard) {
+        self.limits = limits
+    }
+
     private let freeFeatures = ["Dolabım ve manuel ekleme", "Tarif keşfi ve favoriler", "Alışveriş listesi", "Ev grubu", "Alerji filtresi"]
 
     var body: some View {
@@ -77,7 +98,7 @@ struct PaywallFreeList: View {
                     .foregroundStyle(Color.ink)
                     .labelStyle(OliveCheckLabelStyle())
             }
-            Text("Ücretsiz planda her ay \(UsageLimits.standard.limit(for: .photoScan, tier: .free)) fotoğraf tarama ve \(UsageLimits.standard.limit(for: .chef, tier: .free)) AI Şef tarifi de var.")
+            Text("Ücretsiz planda her ay \(limits.limit(for: .photoScan, tier: .free)) fotoğraf tarama ve \(limits.limit(for: .chef, tier: .free)) AI Şef tarifi de var.")
                 .font(.footnote)
                 .foregroundStyle(Color.inkSoft)
                 .fixedSize(horizontal: false, vertical: true)
@@ -92,6 +113,8 @@ struct PlanOptionRow: View {
     let isSelected: Bool
     /// "En avantajlı" ribbon text; `nil` for no ribbon.
     let badge: String?
+    /// "7 gün ücretsiz deneme" when this Apple ID can redeem the product's trial.
+    var trialText: String? = nil
 
     var body: some View {
         HStack(spacing: 14) {
@@ -115,6 +138,11 @@ struct PlanOptionRow: View {
                     Text(detail)
                         .font(.footnote)
                         .foregroundStyle(Color.inkSoft)
+                }
+                if let trialText {
+                    Label(trialText, systemImage: "gift")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Color.olive)
                 }
             }
             Spacer(minLength: 8)
@@ -223,7 +251,7 @@ struct PremiumActiveCard: View {
             Label("Premium açık", systemImage: "checkmark.seal.fill")
                 .font(.headline)
                 .foregroundStyle(Color.olive)
-            Text("AI fotoğraf tarama ve AI Şef'i dilediğin kadar kullanabilirsin. Adil kullanım için her biri ayda \(UsageLimits.standard.limit(for: .chef, tier: .premium)) kullanımla sınırlı; bu sınıra ulaştıysan ay başında yenilenir.")
+            Text("Tarama, AI Şef, fiş okuma, haftalık menü ve diğer AI özelliklerini rahatça kullanabilirsin. Adil kullanım için her biri ayda \(UsageLimits.standard.limit(for: .chef, tier: .premium)) kullanımla sınırlı; bu sınıra ulaştıysan ay başında yenilenir.")
                 .font(.subheadline)
                 .foregroundStyle(Color.inkSoft)
                 .fixedSize(horizontal: false, vertical: true)
@@ -271,6 +299,88 @@ struct PaywallLegalFooter: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 4)
+    }
+}
+
+/// The plan area's non-happy states (purchases off, loading, not live yet) shared by both
+/// layouts; `loaded` is only built when StoreKit returned products.
+struct PaywallPlanStates<Loaded: View>: View {
+    @Environment(SubscriptionStore.self) private var subscriptions
+    private let loaded: () -> Loaded
+
+    init(@ViewBuilder loaded: @escaping () -> Loaded) {
+        self.loaded = loaded
+    }
+
+    var body: some View {
+        if !subscriptions.isEnabled {
+            PaywallNotice(text: "Satın alma bu sürümde kapalı.")
+        } else {
+            switch subscriptions.productsState {
+            case .idle, .loading:
+                PlanPlaceholderList()
+            case .failed:
+                comingSoon
+            case .loaded:
+                if subscriptions.products.isEmpty {
+                    comingSoon
+                } else {
+                    loaded()
+                }
+            }
+        }
+    }
+
+    private var comingSoon: some View {
+        PremiumComingSoonCard {
+            Task { await subscriptions.loadProducts() }
+        }
+    }
+}
+
+/// Purchase button plus the price / trial / auto-renewal line right under it.
+struct PaywallCTA: View {
+    @Environment(SubscriptionStore.self) private var subscriptions
+    private let product: Product?
+    private let purchase: (Product) -> Void
+
+    init(product: Product?, purchase: @escaping (Product) -> Void) {
+        self.product = product
+        self.purchase = purchase
+    }
+
+    var body: some View {
+        VStack(spacing: 10) {
+            Button {
+                if let product {
+                    purchase(product)
+                }
+            } label: {
+                if subscriptions.isPurchasing {
+                    ProgressView().tint(Color.onTomato)
+                } else {
+                    Text(PaywallCopy.purchaseTitle(for: product, trial: trial))
+                }
+            }
+            .buttonStyle(PrimaryButtonStyle())
+            .disabled(product == nil || subscriptions.isPurchasing || subscriptions.isRestoring)
+            .accessibilityIdentifier("paywall_purchase")
+
+            if let product {
+                Text(PaywallCopy.priceDisclosure(for: product, trial: trial))
+                    .font(.footnote)
+                    .foregroundStyle(Color.inkSoft)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity)
+                    .accessibilityIdentifier("paywall_price_disclosure")
+            }
+        }
+        .padding(.top, 6)
+    }
+
+    private var trial: Product.SubscriptionOffer? {
+        product.flatMap { subscriptions.freeTrial(for: $0) }
     }
 }
 

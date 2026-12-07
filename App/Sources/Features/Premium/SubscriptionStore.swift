@@ -52,6 +52,9 @@ final class SubscriptionStore {
     private(set) var currentPeriodEnd: Date?
     private(set) var isPurchasing = false
     private(set) var isRestoring = false
+    /// Products whose introductory free trial this Apple ID can still redeem (eligibility is
+    /// per subscription group, so it turns `false` after any earlier subscription or trial).
+    private(set) var trialEligibleProductIDs: Set<String> = []
     /// Turkish, user-facing result of the last purchase/restore; the UI clears it.
     var message: String?
 
@@ -88,6 +91,7 @@ final class SubscriptionStore {
                 fetched.first { $0.id == id && $0.type == .autoRenewable }
             }
             products = ordered
+            await refreshTrialEligibility()
             productsState = ordered.isEmpty ? .failed : .loaded
             if ordered.isEmpty {
                 logger.error("No premium products returned for ids: \(PremiumConfig.productIDs.joined(separator: ","), privacy: .public)")
@@ -168,9 +172,29 @@ final class SubscriptionStore {
         activeProductID = activeID
         currentPeriodEnd = periodEnd
         isPremium = activeID != nil
+        await refreshTrialEligibility()
+    }
+
+    /// The free trial to advertise for `product`: only when the product has one in App Store
+    /// Connect / NeYesem.storekit and this Apple ID is still eligible for it.
+    func freeTrial(for product: Product) -> Product.SubscriptionOffer? {
+        guard trialEligibleProductIDs.contains(product.id) else { return nil }
+        return product.freeTrialOffer
     }
 
     // MARK: - Private
+
+    private func refreshTrialEligibility() async {
+        var eligible: Set<String> = []
+        for product in products where product.freeTrialOffer != nil {
+            guard let subscription = product.subscription else { continue }
+            let isEligible = await subscription.isEligibleForIntroOffer
+            if isEligible {
+                eligible.insert(product.id)
+            }
+        }
+        trialEligibleProductIDs = eligible
+    }
 
     private func listenForTransactionUpdates() -> Task<Void, Never> {
         Task { [weak self] in

@@ -59,7 +59,7 @@ struct ChefChatView: View {
         .navigationTitle("Şefe sor")
         .navigationBarTitleDisplayMode(.inline)
         .onDisappear { sendTask?.cancel() }
-        .sheet(isPresented: $showsPaywall) { PaywallView() }
+        .sheet(isPresented: $showsPaywall) { PaywallView(source: "chef_chat") }
     }
 
     // MARK: Sections

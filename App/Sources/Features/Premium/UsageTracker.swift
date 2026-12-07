@@ -3,11 +3,14 @@ import NeYesemCore
 import Observation
 import os
 
-/// `AIUsageGate` backed by a monthly `UsageQuota` in UserDefaults.
+/// `AIUsageGate` backed by a monthly `UsageQuota` in UserDefaults, plus — for signed-in users —
+/// a server counter enforced by Firestore rules (`UsageCloudCounter`), so reinstalling the app
+/// does not reset the allowance.
 ///
-/// This is a soft, per-device gate (reinstalling or changing the device date resets it).
-/// The hard protection for the Gemini quota is App Check + Firebase per-user rate limits;
-/// server-side quota enforcement needs Cloud Functions (Blaze plan).
+/// The local quota answers instantly (`canUse`, `remainingUses`); `reserve` asks the server right
+/// before an AI call and falls back to the local answer when offline or slower than ~3 s.
+/// The hard protection for the Gemini quota is still App Check + Firebase AI Logic per-user rate
+/// limits: a modified client could skip the reservation.
 @MainActor
 @Observable
 final class UsageTracker: AIUsageGate {
@@ -22,13 +25,16 @@ final class UsageTracker: AIUsageGate {
     @ObservationIgnored private let calendar: Calendar
     @ObservationIgnored private let now: () -> Date
     @ObservationIgnored private let logger = Logger(subsystem: "com.neyesem.app", category: "Usage")
+    /// `nil` under UI tests or without Firebase: local quota only.
+    @ObservationIgnored private let cloud: UsageCloudCounter?
 
     init(
         subscriptions: SubscriptionStore,
         defaults: UserDefaults = .standard,
         limits: UsageLimits = .standard,
         calendar: Calendar = UsageQuota.calendar(timeZone: .autoupdatingCurrent),
-        now: @escaping () -> Date = { Date() }
+        now: @escaping () -> Date = { Date() },
+        usesCloud: Bool = true
     ) {
         self.subscriptions = subscriptions
         self.defaults = defaults
@@ -36,13 +42,14 @@ final class UsageTracker: AIUsageGate {
         self.calendar = calendar
         self.now = now
         self.quota = Self.load(from: defaults)
+        self.cloud = usesCloud ? UsageCloudCounter.makeIfAvailable() : nil
     }
 
     /// Fresh, isolated storage for `-uiTesting` runs so every run starts with the full free allowance.
     static func makeForUITesting(subscriptions: SubscriptionStore) -> UsageTracker {
         let defaults = UserDefaults(suiteName: uiTestingSuiteName) ?? .standard
         defaults.removePersistentDomain(forName: uiTestingSuiteName)
-        return UsageTracker(subscriptions: subscriptions, defaults: defaults)
+        return UsageTracker(subscriptions: subscriptions, defaults: defaults, usesCloud: false)
     }
 
     var tier: UsageTier { subscriptions.isPremium ? .premium : .free }
@@ -62,6 +69,58 @@ final class UsageTracker: AIUsageGate {
     func remainingUses(_ feature: AIFeature) -> Int? {
         guard tier == .free else { return nil }
         return quota.remaining(feature, tier: .free, limits: limits, at: now(), calendar: calendar)
+    }
+
+    // MARK: Server counter
+
+    /// Call right before an AI request, after `canUse`. Signed-in users reserve the use on the
+    /// server (counted even if the request then fails); `false` means the monthly limit is reached.
+    /// Offline, signed out or slow (> ~3 s): the local quota decides.
+    func reserve(_ feature: AIFeature) async -> Bool {
+        guard canUse(feature) else { return false }
+        guard let cloud, cloud.isSignedIn else { return true }
+        let currentTier = tier
+        let limit = limits.limit(for: feature, tier: currentTier)
+        do {
+            switch try await cloud.reserve(feature, limit: limit, premium: premiumClaim(for: currentTier)) {
+            case let .reserved(used):
+                // `recordUse` adds this use locally once the request succeeds.
+                adoptServerCount(used - 1, for: feature)
+                return true
+            case let .limitReached(used):
+                adoptServerCount(used ?? limit, for: feature)
+                logger.info("Server quota reached for \(feature.rawValue, privacy: .public)")
+                return false
+            }
+        } catch {
+            logger.info("Server quota unavailable for \(feature.rawValue, privacy: .public); using the local quota")
+            return true
+        }
+    }
+
+    private func premiumClaim(for tier: UsageTier) -> UsageCloudCounter.PremiumClaim? {
+        guard tier == .premium else { return nil }
+        let fallbackEnd = now().addingTimeInterval(Self.premiumClaimFallback)
+        return UsageCloudCounter.PremiumClaim(
+            until: subscriptions.currentPeriodEnd ?? fallbackEnd,
+            productID: subscriptions.activeProductID
+        )
+    }
+
+    /// Premium without a known period end (e.g. offline entitlement check) claims this long.
+    private static let premiumClaimFallback: TimeInterval = 30 * 24 * 60 * 60
+
+    /// Raises the local count to the server's (e.g. after a reinstall) so the UI shows what is left.
+    private func adoptServerCount(_ serverUsed: Int, for feature: AIFeature) {
+        let date = now()
+        guard serverUsed > quota.used(feature, at: date, calendar: calendar) else { return }
+        var counts: [AIFeature: Int] = [:]
+        for other in AIFeature.allCases {
+            counts[other] = quota.used(other, at: date, calendar: calendar)
+        }
+        counts[feature] = serverUsed
+        quota = UsageQuota(period: UsagePeriod(containing: date, calendar: calendar), counts: counts)
+        persist()
     }
 
     // MARK: Persistence

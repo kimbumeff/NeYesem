@@ -1,0 +1,66 @@
+import XCTest
+
+/// Paywall A/B layouts, opened from Profil → Premium. Under `-uiTesting` StoreKit is off
+/// (`SubscriptionStore(isEnabled: false)`), so the plan area shows "Satın alma bu sürümde kapalı."
+/// and no purchase can happen; the layout is forced with `-paywallVariant a|b`.
+final class PaywallUITests: XCTestCase {
+    private static let titleA = "Dolabını fotoğrafla doldur"
+    private static let titleB = "lezzete dönüşsün"
+
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+    }
+
+    func test01_variantAShowsCalmLayout() {
+        let app = nyLaunchApp(arguments: ["-paywallVariant", "a"])
+        openPaywall(in: app)
+
+        // Titles are checked by text: identifiers inside the sheet may be shadowed by "paywall_view".
+        XCTAssertTrue(app.nyElement(labelContaining: Self.titleA).nyWait())
+        nySnapshot("paywall-a")
+        closePaywall(in: app, title: Self.titleA)
+    }
+
+    func test02_variantBShowsIllustratedLayoutWithAllFeatures() {
+        let app = nyLaunchApp(arguments: ["-paywallVariant", "b"])
+        openPaywall(in: app)
+
+        XCTAssertTrue(app.nyElement(labelContaining: Self.titleB).nyWait())
+        XCTAssertTrue(app.nyElement(labelContaining: "Satın alma bu sürümde kapalı").nyWait())
+        nySnapshot("paywall-b")
+
+        let dishAnalysis = app.nyElement(labelContaining: "Tabağının fotoğrafını çek")
+        app.nyScrollTo(dishAnalysis)
+        XCTAssertTrue(dishAnalysis.exists, "Variant B lists every Premium AI feature")
+        nySnapshot("paywall-b-ozellikler")
+
+        let terms = app.nyElement(labelContaining: "Kullanım Koşulları")
+        app.nyScrollTo(terms)
+        XCTAssertTrue(terms.exists, "Terms of Use link must be on the paywall")
+        XCTAssertTrue(app.nyElement(labelContaining: "Gizlilik Politikası").exists, "Privacy Policy link must be on the paywall")
+        app.nyScrollTo(app.nyElement(labelContaining: Self.titleB), towardsBottom: false)
+        closePaywall(in: app, title: Self.titleB)
+    }
+
+    // MARK: - Helpers
+
+    private func openPaywall(in app: XCUIApplication) {
+        app.buttons["Profil ve tercihler"].nyTapWhenHittable(timeout: UITestTimeout.long)
+        XCTAssertTrue(app.navigationBars["Profil"].nyWait())
+        let upgrade = app.buttons["premium_upgrade"]
+        XCTAssertTrue(app.nyScrollTo(upgrade), "Premium upgrade card should be reachable in Profil")
+        upgrade.tap()
+    }
+
+    /// Taps "Kapat" (by identifier; the Profil sheet has its own "Kapat", so no label fallback),
+    /// else swipes the sheet down, and checks the paywall is gone.
+    private func closePaywall(in app: XCUIApplication, title: String) {
+        let close = app.buttons["paywall_close"]
+        if close.nyWait(timeout: UITestTimeout.short) {
+            close.nyTapWhenHittable()
+        } else {
+            app.nyElement(labelContaining: title).swipeDown(velocity: .fast)
+        }
+        XCTAssertTrue(app.nyElement(labelContaining: title).nyWaitForDisappearance())
+    }
+}

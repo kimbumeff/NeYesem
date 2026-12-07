@@ -1,0 +1,74 @@
+{
+  "sourceLanguage": "tr",
+  "strings": {
+    "CFBundleDisplayName": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne Yesem?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne Yesem?"
+          }
+        }
+      }
+    },
+    "NSCameraUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We use the camera to recognize the groceries in your pantry, barcodes, store receipts and your plate. Photos are sent only for analysis and are never stored."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolabındaki ürünleri, barkodları, market fişlerini ve tabağını tanıyabilmemiz için kamerayı kullanıyoruz. Fotoğraflar sadece analiz için gönderilir, saklanmaz."
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We use the microphone to hear what you say when adding items by voice. Recordings are never stored."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesle ürün eklerken söylediklerini duyabilmek için mikrofonu kullanıyoruz. Kayıt saklanmaz."
+          }
+        }
+      }
+    },
+    "NSSpeechRecognitionUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We use speech recognition to turn phrases like “two kilos of tomatoes” into text and add them to your pantry. On supported devices, this happens right on your phone."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“İki kilo domates” gibi söylediklerini yazıya çevirip dolabına eklemek için konuşma tanımayı kullanıyoruz. Destekleyen cihazlarda bu işlem telefonunda yapılır."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

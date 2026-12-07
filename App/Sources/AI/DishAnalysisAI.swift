@@ -99,7 +99,7 @@ extension MockAIService: DishAnalysisAI {
 
 extension AIClient {
     func analyzeDish(jpeg: Data) async throws(AIServiceError) -> DishAnalysis {
-        try checkAccess(.dishAnalysis)
+        try await checkAccess(.dishAnalysis)
         guard let analyzer = service as? any DishAnalysisAI else { throw .notConfigured }
         let analysis: DishAnalysis
         do {

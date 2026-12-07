@@ -7,7 +7,7 @@ import SwiftUI
 /// section empty instead of crashing (Core tests guarantee the bundled files decode).
 @MainActor
 enum KnowledgeContent {
-    nonisolated private static let logger =Logger(subsystem: "com.neyesem.app", category: "Knowledge")
+    nonisolated private static let logger = Logger(subsystem: "com.neyesem.app", category: "Knowledge")
 
     static let techniques: [TechniqueGuide] = {
         do {

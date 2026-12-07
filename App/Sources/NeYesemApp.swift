@@ -27,6 +27,7 @@ struct NeYesemApp: App {
                 .environment(services.library)
                 .environment(services.mealPlans)
                 .environment(services.watchSync)
+                .environment(services.network)
                 .tint(Color.tomato)
                 .task { services.account.start() }
                 .task { await services.subscriptions.start() }
@@ -56,6 +57,7 @@ final class AppServices {
     let library: RecipeLibrary
     let mealPlans: MealPlanStore
     let watchSync: WatchSyncService
+    let network: NetworkMonitor
 
     init() {
         let isUITesting = ProcessInfo.processInfo.arguments.contains("-uiTesting")
@@ -74,6 +76,8 @@ final class AppServices {
         mealPlans = MealPlanStore.makeDefault()
         watchSync = WatchSyncService()
         watchSync.start(store: store)
+        network = NetworkMonitor()
+        network.start()
         account = AccountService(isAvailable: firebaseReady)
         subscriptions = SubscriptionStore(isEnabled: !isUITesting)
         usage = isUITesting
@@ -155,6 +159,7 @@ struct RootView: View {
     @Environment(ReminderScheduler.self) private var reminders
     @Environment(HouseholdService.self) private var household
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(NetworkMonitor.self) private var network
     @State private var selection: AppTab = .home
     @State private var recipeMode: DiscoveryMode = .canCookNow
     @State private var isAddSheetPresented = false
@@ -204,6 +209,8 @@ struct RootView: View {
             AddItemSheet()
         }
         .widgetSnapshotSync()
+        .offlineBanner()
+        .onChange(of: network.reconnectCount) { retryCloudIfNeeded() }
         .firstPantryFillCelebration(itemCount: store.inventory.count)
         .onOpenURL { url in
             guard let link = DeepLinkRouter.link(from: url) else { return }

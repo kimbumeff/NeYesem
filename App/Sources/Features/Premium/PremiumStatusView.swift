@@ -42,7 +42,7 @@ struct PremiumStatusView: View {
             // Presentations hang off the header: modifiers on a Section would be copied to every row.
             Text("Premium")
                 .sheet(isPresented: $isPaywallPresented) {
-                    PaywallView()
+                    PaywallView(source: "profile")
                 }
                 .manageSubscriptionsSheet(isPresented: $isManagingSubscription)
                 .onChange(of: isManagingSubscription) { _, isPresented in
@@ -131,7 +131,7 @@ private struct PremiumUpgradeCard: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Premium'a geç")
                         .font(.headline)
-                    Text(isComingSoon ? "Çok yakında · ayrıntılara göz at" : "Sınırsız AI Şef ve fotoğraf tarama")
+                    Text(isComingSoon ? "Çok yakında · ayrıntılara göz at" : "AI Şef, tarama, haftalık menü ve dahası")
                         .font(.subheadline)
                         .opacity(0.9)
                         .fixedSize(horizontal: false, vertical: true)

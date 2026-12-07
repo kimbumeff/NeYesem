@@ -108,7 +108,7 @@ extension AIClient {
     /// only, suitable meals, no repeats, locks kept, allergy-safe); any problem throws, and the
     /// caller keeps the deterministic plan.
     func refineMealPlan(_ plan: MealPlan, planner: MealPlanner) async throws(AIServiceError) -> MealPlan {
-        try checkAccess(.mealPlan)
+        try await checkAccess(.mealPlan)
         guard let provider = service as? MealPlanAI else { throw .notConfigured }
         guard !plan.isEmpty else { throw .nothingFound }
         let request = planner.aiRequest(for: plan)

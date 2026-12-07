@@ -64,9 +64,15 @@ public struct RecipeMatcher: Sendable {
     }
 
     public func rank(_ recipes: [Recipe], inventory: [InventoryItem]) -> [RecipeMatch] {
-        let names = Self.ownedNames(inventory)
-        return recipes
-            .map { match($0, ownedNames: names) }
+        // One lookup for the whole catalog: the pantry does not change during a ranking, so each
+        // distinct ingredient name is normalized and checked against the pantry only once.
+        var lookup = RecipeMatchLookup(ownedNames: Self.ownedNames(inventory), freeNames: freeNames)
+        var matches: [RecipeMatch] = []
+        matches.reserveCapacity(recipes.count)
+        for recipe in recipes {
+            matches.append(lookup.match(recipe))
+        }
+        return matches
             .sorted { lhs, rhs in
                 if lhs.missingCount != rhs.missingCount { return lhs.missingCount < rhs.missingCount }
                 if lhs.score != rhs.score { return lhs.score > rhs.score }
@@ -75,24 +81,65 @@ public struct RecipeMatcher: Sendable {
     }
 
     func match(_ recipe: Recipe, ownedNames: Set<String>) -> RecipeMatch {
-        let free = freeNames
-        let required = recipe.ingredients.filter {
-            !$0.isOptional && !free.contains(TextNormalizer.normalizeIngredient($0.name))
-        }
-        let isOwned: (RecipeIngredient) -> Bool = { ingredient in
-            ingredient.acceptedNames.contains {
-                IngredientMatcher.isSatisfied(TextNormalizer.normalizeIngredient($0), byAnyOf: ownedNames)
-            }
-        }
-        return RecipeMatch(
-            recipe: recipe,
-            owned: required.filter(isOwned),
-            missing: required.filter { !isOwned($0) }
-        )
+        var lookup = RecipeMatchLookup(ownedNames: ownedNames, freeNames: freeNames)
+        return lookup.match(recipe)
     }
 
     static func ownedNames(_ inventory: [InventoryItem]) -> Set<String> {
         Set(inventory.map { TextNormalizer.normalizeIngredient($0.normalizedName) })
+    }
+}
+
+/// Memo for one matching pass of `RecipeMatcher` (a fixed pantry). Recipes share most ingredient
+/// names ("soğan", "zeytinyağı"), so normalizing a name and testing it against every pantry name
+/// happens once per distinct name instead of once per recipe line. Results are identical to the
+/// unmemoized rule: required = not optional and not always available; owned = any accepted name
+/// is satisfied by the pantry; both lists keep the recipe's ingredient order.
+struct RecipeMatchLookup {
+    let ownedNames: Set<String>
+    let freeNames: Set<String>
+    private var normalizedByRaw: [String: String] = [:]
+    private var satisfiedByName: [String: Bool] = [:]
+
+    init(ownedNames: Set<String>, freeNames: Set<String>) {
+        self.ownedNames = ownedNames
+        self.freeNames = freeNames
+    }
+
+    mutating func match(_ recipe: Recipe) -> RecipeMatch {
+        var owned: [RecipeIngredient] = []
+        var missing: [RecipeIngredient] = []
+        for ingredient in recipe.ingredients {
+            if ingredient.isOptional { continue }
+            if freeNames.contains(normalized(ingredient.name)) { continue }
+            if isOwned(ingredient) {
+                owned.append(ingredient)
+            } else {
+                missing.append(ingredient)
+            }
+        }
+        return RecipeMatch(recipe: recipe, owned: owned, missing: missing)
+    }
+
+    private mutating func isOwned(_ ingredient: RecipeIngredient) -> Bool {
+        for name in ingredient.acceptedNames {
+            if isSatisfied(normalized(name)) { return true }
+        }
+        return false
+    }
+
+    private mutating func normalized(_ raw: String) -> String {
+        if let cached = normalizedByRaw[raw] { return cached }
+        let value = TextNormalizer.normalizeIngredient(raw)
+        normalizedByRaw[raw] = value
+        return value
+    }
+
+    private mutating func isSatisfied(_ name: String) -> Bool {
+        if let cached = satisfiedByName[name] { return cached }
+        let value = IngredientMatcher.isSatisfied(name, byAnyOf: ownedNames)
+        satisfiedByName[name] = value
+        return value
     }
 }
 
@@ -350,11 +397,13 @@ public struct RecipeFilter: Equatable, Sendable {
             if let category, recipe.category != category { return false }
             if let time, !time.accepts(recipe.cookingTimeMinutes) { return false }
             if !tags.isSubset(of: Set(recipe.dietaryTags)) { return false }
+            // Cheap text search before the allergy scan: while typing, most recipes are rejected
+            // here and never reach `AllergyGuard` (same result, the checks are a pure conjunction).
+            if !query.isEmpty, !Self.matchesSearch(recipe, query: query) { return false }
             if excludeAllergens, !AllergyGuard.isSafe(recipe, for: preferences) { return false }
             if excludeDisliked, AllergyGuard.containsDisliked(recipe, disliked: preferences.dislikedIngredients) {
                 return false
             }
-            if !query.isEmpty, !Self.matchesSearch(recipe, query: query) { return false }
             return true
         }
     }

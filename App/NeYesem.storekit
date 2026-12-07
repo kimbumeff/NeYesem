@@ -43,7 +43,12 @@
           "familyShareable" : false,
           "groupNumber" : 1,
           "internalID" : "5A1C0D03",
-          "introductoryOffer" : null,
+          "introductoryOffer" : {
+            "internalID" : "5A1C0D04",
+            "numberOfPeriods" : 1,
+            "paymentMode" : "free",
+            "subscriptionPeriod" : "P1W"
+          },
           "localizations" : [
             {
               "description" : "AI fotoğraf tarama ve AI Şef, bir yıl boyunca",

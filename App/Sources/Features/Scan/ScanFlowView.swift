@@ -68,7 +68,7 @@ struct ScanFlowView: View {
             ScanCameraPicker { image in addPhotos([image]) }
                 .ignoresSafeArea()
         }
-        .sheet(isPresented: $showPaywall) { PaywallView() }
+        .sheet(isPresented: $showPaywall) { PaywallView(source: "scan") }
         .navigationDestination(isPresented: $showReview) {
             ScanReviewView(items: scannedItems, source: mode, onDone: onDone)
         }

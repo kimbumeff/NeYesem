@@ -147,7 +147,7 @@ extension MockAIService: ChefChatAI {
 extension AIClient {
     /// Gated like every AI feature; one reply counts as one `chefChat` use.
     func chefChatReply(history: [ChefChatMessage], context: ChefChatContext) async throws(AIServiceError) -> String {
-        try checkAccess(.chefChat)
+        try await checkAccess(.chefChat)
         guard let chat = service as? any ChefChatAI else { throw .notConfigured }
         let reply: String
         do {

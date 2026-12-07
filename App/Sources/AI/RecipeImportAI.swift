@@ -104,7 +104,7 @@ extension AIClient {
     /// Quota, sign-in and provider errors are mapped like the other AI calls. Allergens are not
     /// filtered here: the user brings their own recipe, so the preview warns instead of hiding it.
     func importRecipe(fromText text: String, sourceURL: URL?) async throws(AIServiceError) -> Recipe {
-        try checkAccess(.recipeImport)
+        try await checkAccess(.recipeImport)
         guard let importer = service as? any RecipeImportAI else { throw .notConfigured }
         let recipe: Recipe
         do {

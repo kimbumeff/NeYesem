@@ -78,7 +78,7 @@ struct DishAnalysisView: View {
         DishCameraPicker { image in setPhoto(image, data: image.jpegData(compressionQuality: 0.9)) }
             .ignoresSafeArea()
         }
-        .sheet(isPresented: $showsPaywall) { PaywallView() }
+        .sheet(isPresented: $showsPaywall) { PaywallView(source: "dish_analysis") }
     }
 
     // MARK: Photo

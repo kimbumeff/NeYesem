@@ -55,6 +55,8 @@ protocol AIUsageGate: AnyObject {
     func recordUse(_ feature: AIFeature)
     /// Remaining free uses this period, or `nil` when unlimited (premium).
     func remainingUses(_ feature: AIFeature) -> Int?
+    /// Reserves the use on the server for signed-in users; false = monthly limit reached.
+    func reserve(_ feature: AIFeature) async -> Bool
 }
 
 /// What the UI talks to: applies the usage gate and the deterministic allergy check,
@@ -77,7 +79,7 @@ final class AIClient {
     func remainingUses(_ feature: AIFeature) -> Int? { gate.remainingUses(feature) }
 
     func scan(images: [Data]) async throws(AIServiceError) -> [ScannedItem] {
-        try checkAccess(.photoScan)
+        try await checkAccess(.photoScan)
         let items: [ScannedItem]
         do {
             items = try await service.scan(images: images)
@@ -93,7 +95,7 @@ final class AIClient {
 
     /// Allergy safety is never left to the model: the recipe is checked here before display.
     func chefRecipe(for request: ChefRequest) async throws(AIServiceError) -> Recipe {
-        try checkAccess(.chef)
+        try await checkAccess(.chef)
         let recipe: Recipe
         do {
             recipe = try await service.chefRecipe(for: request)
@@ -108,9 +110,10 @@ final class AIClient {
         return recipe
     }
 
-    func checkAccess(_ feature: AIFeature) throws(AIServiceError) {
+    func checkAccess(_ feature: AIFeature) async throws(AIServiceError) {
         guard service.isAvailable else { throw .notConfigured }
         guard isSignedIn() else { throw .signInRequired }
         guard gate.canUse(feature) else { throw .quotaExceeded(feature) }
+        guard await gate.reserve(feature) else { throw .quotaExceeded(feature) }
     }
 }
