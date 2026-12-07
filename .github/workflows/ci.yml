@@ -11,6 +11,8 @@ on:
       - "docs/**"
       - "site/**"
       - "**/*.md"
+      - ".claude/**"
+      - ".mcp.json"
   workflow_dispatch:
 
 concurrency:
