@@ -319,7 +319,12 @@ public enum CategoryGuesser {
         (.atistirmalik, ["cips", "kraker", "bisküvi", "kuruyemiş", "ceviz", "badem", "fındık", "leblebi"]),
         (.icecek, ["su", "maden suyu", "meyve suyu", "çay", "kahve", "gazoz", "kola"]),
         (.temelMalzemeler, ["tuz", "şeker", "un", "sıvı yağ", "zeytinyağı", "sirke", "salça", "domates salçası", "biber salçası", "karabiber", "pul biber", "kimyon", "nane", "kekik", "maya", "soya sosu"]),
-        (.sebzeMeyve, ["domates", "biber", "soğan", "sarımsak", "patates", "havuç", "salatalık", "patlıcan", "kabak", "ıspanak", "marul", "maydanoz", "dereotu", "limon", "elma", "muz", "portakal", "mantar", "brokoli", "lahana", "pırasa", "taze fasulye", "roka", "avokado", "çilek", "nar", "kereviz", "turp", "mısır"])
+        (.sebzeMeyve, ["domates", "biber", "soğan", "sarımsak", "patates", "havuç", "salatalık", "patlıcan", "kabak", "ıspanak", "marul", "maydanoz", "dereotu", "limon", "elma", "muz", "portakal", "mantar", "brokoli", "lahana", "pırasa", "taze fasulye", "roka", "avokado", "çilek", "nar", "kereviz", "turp", "mısır",
+                       "karnabahar", "pırasa", "pancar", "enginar", "bamya", "bakla", "bal kabağı", "tatlı patates",
+                       "kuşkonmaz", "zencefil", "fesleğen", "biberiye", "semizotu", "pazı", "tere", "armut",
+                       "ayva", "kiraz", "vişne", "kayısı", "şeftali", "nektarin", "erik", "incir", "karpuz",
+                       "kavun", "mandalina", "greyfurt", "kivi", "ananas", "mango", "hurma", "dut",
+                       "yaban mersini", "ahududu", "böğürtlen", "misket limonu", "kestane", "üzüm"])
     ]
 
     public static func guess(_ name: String) -> FoodCategory {

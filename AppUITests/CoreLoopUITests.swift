@@ -120,6 +120,31 @@ final class CoreLoopUITests: XCTestCase {
         snapshot("11-profil")
     }
 
+    func test07_producePickerFillsName() {
+        app.tabBars.buttons["Ekle"].tap()
+        let manual = app.buttons["add_manual"]
+        XCTAssertTrue(manual.waitForExistence(timeout: 5))
+        manual.tap()
+
+        let pick = app.buttons["produce_sivri-biber"]
+        XCTAssertTrue(pick.waitForExistence(timeout: 5), "Add sheet should offer illustrated fruit and vegetables")
+        snapshot("12-meyve-sebze")
+        pick.tap()
+
+        let name = app.textFields["item_name"]
+        XCTAssertEqual(name.value as? String, "Sivri biber")
+        app.buttons["item_save"].tap()
+
+        app.tabBars.buttons["Dolabım"].tap()
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        search.typeText("Sivri")
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Sivri biber'")).firstMatch
+            .waitForExistence(timeout: 5))
+        snapshot("13-dolabim-gorselli")
+    }
+
     // MARK: - Screenshots
 
     private func snapshot(_ name: String) {

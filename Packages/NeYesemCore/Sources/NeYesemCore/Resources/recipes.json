@@ -1742,5 +1742,3021 @@
         "instruction": "Soğuk servis et."
       }
     ]
+  },
+  {
+    "id": "yayla-corbasi",
+    "title": "Yayla Çorbası",
+    "summary": "Pirinç ve yoğurtla pişen, naneli tereyağıyla tamamlanan ekşimsi çorba.",
+    "category": "corba",
+    "cookingTimeMinutes": 35,
+    "difficulty": "medium",
+    "servings": 4,
+    "dietaryTags": [
+      "vejetaryen",
+      "ekonomik"
+    ],
+    "ingredients": [
+      {
+        "name": "yoğurt",
+        "quantity": 1.5,
+        "unit": "su_bardagi"
+      },
+      {
+        "name": "pirinç",
+        "quantity": 0.5,
+        "unit": "cay_bardagi"
+      },
+      {
+        "name": "yumurta",
+        "quantity": 1,
+        "unit": "adet",
+        "note": "sadece sarısı"
+      },
+      {
+        "name": "un",
+        "quantity": 1,
+        "unit": "yemek_kasigi"
+      },
+      {
+        "name": "su",
+        "quantity": 6,
+        "unit": "su_bardagi"
+      },
+      {
+        "name": "tereyağı",
+        "quantity": 1,
+        "unit": "yemek_kasigi",
+        "alternatives": [
+          "sıvı yağ"
+        ]
+      },
+      {
+        "name": "nane",
+        "quantity": 1,
+        "unit": "yemek_kasigi",
+        "note": "kuru"
+      },
+      {
+        "name": "tuz",
+        "quantity": 1,
+        "unit": "cay_kasigi"
+      }
+    ],
+    "steps": [
+      {
+        "instruction": "Yıkadığın pirinci 5 su bardağı suyla yumuşayana kadar haşla.",
+        "timerSeconds": 900
+      },
+      {
+        "instruction": "Ayrı bir kapta yoğurt, yumurta sarısı ve unu çırp; kalan suyu ekleyip pürüzsüz yap."
+      },
+      {
+        "instruction": "Bu karışıma pirinç suyundan birkaç kepçe ekleyerek ılıt, sonra sürekli karıştırarak tencereye dök."
+      },
+      {
+        "instruction": "Kaynayana kadar karıştırmayı bırakmadan pişir, tuzunu ekle.",
+        "timerSeconds": 300
+      },
+      {
+        "instruction": "Tereyağını erit, naneyi ekleyip birkaç saniye kızdır ve çorbanın üzerine gezdir."
+      }
+    ]
+  },
+  {
+    "id": "tavuk-suyu-corbasi",
+    "title": "Şehriyeli Tavuk Suyu Çorbası",
+    "summary": "Haşlanmış tavuk ve tel şehriyeyle hazırlanan, limonla servis edilen hafif çorba.",
+    "category": "corba",
+    "cookingTimeMinutes": 50,
+    "difficulty": "easy",
+    "servings": 4,
+    "dietaryTags": [],
+    "ingredients": [
+      {
+        "name": "tavuk göğsü",
+        "quantity": 300,
+        "unit": "gram",
+        "alternatives": [
+          "tavuk"
+        ]
+      },
+      {
+        "name": "şehriye",
+        "quantity": 0.5,
+        "unit": "cay_bardagi",
+        "note": "tel şehriye"
+      },
+      {
+        "name": "havuç",
+        "quantity": 1,
+        "unit": "adet"
+      },
+      {
+        "name": "tereyağı",
+        "quantity": 1,
+        "unit": "yemek_kasigi",
+        "alternatives": [
+          "sıvı yağ"
+        ]
+      },
+      {
+        "name": "su",
+        "quantity": 7,
+        "unit": "su_bardagi"
+      },
+      {
+        "name": "tuz",
+        "quantity": 1,
+        "unit": "cay_kasigi"
+      },
+      {
+        "name": "karabiber",
+        "quantity": 1,
+        "unit": "tutam"
+      },
+      {
+        "name": "limon",
+        "quantity": 1,
+        "unit": "adet",
+        "note": "servis için",
+        "optional": true
+      }
+    ],
+    "steps": [
+      {
+        "instruction": "Tavuğu suyla birlikte tencereye al, köpüğünü alarak haşla.",
+        "timerSeconds": 1800
+      },
+      {
+        "instruction": "Tavuğu çıkar, didikle; suyunu tencerede bırak."
+      },
+      {
+        "instruction": "Rendelenmiş havucu tereyağında 2 dakika çevir, tavuk suyuna ekle.",
+        "timerSeconds": 120
+      },
+      {
+        "instruction": "Şehriyeyi ve didiklenmiş tavuğu ekle, şehriye yumuşayana kadar pişir.",
+        "timerSeconds": 600
+      },
+      {
+        "instruction": "Tuz ve karabiberle tatlandır, isteğe göre limonla servis et."
+      }
+    ]
+  },
+  {
+    "id": "eristeli-yesil-mercimek-corbasi",
+    "title": "Erişteli Yeşil Mercimek Çorbası",
+    "summary": "Yeşil mercimek ve erişteyle pişen, naneli sosla tatlanan doyurucu çorba.",
+    "category": "corba",
+    "cookingTimeMinutes": 50,
+    "difficulty": "easy",
+    "servings": 5,
+    "dietaryTags": [
+      "vejetaryen",
+      "ekonomik",
+      "saglikli"
+    ],
+    "ingredients": [
+      {
+        "name": "yeşil mercimek",
+        "quantity": 1,
+        "unit": "su_bardagi"
+      },
+      {
+        "name": "erişte",
+        "quantity": 0.5,
+        "unit": "su_bardagi"
+      },
+      {
+        "name": "soğan",
+        "quantity": 1,
+        "unit": "adet"
+      },
+      {
+        "name": "domates salçası",
+        "quantity": 1,
+        "unit": "yemek_kasigi"
+      },
+      {
+        "name": "sıvı yağ",
+        "quantity": 3,
+        "unit": "yemek_kasigi",
+        "alternatives": [
+          "zeytinyağı"
+        ]
+      },
+      {
+        "name": "su",
+        "quantity": 7,
+        "unit": "su_bardagi"
+      },
+      {
+        "name": "nane",
+        "quantity": 1,
+        "unit": "tatli_kasigi",
+        "note": "kuru"
+      },
+      {
+        "name": "pul biber",
+        "quantity": 1,
+        "unit": "tatli_kasigi"
+      },
+      {
+        "name": "tuz",
+        "quantity": 1,
+        "unit": "cay_kasigi"
+      }
+    ],
+    "steps": [
+      {
+        "instruction": "Mercimeği yıkayıp 5 su bardağı suyla yarı yumuşayana kadar haşla.",
+        "timerSeconds": 1500
+      },
+      {
+        "instruction": "Ayrı tavada soğanı yağda kavur, salçayı ekleyip kokusu çıkana kadar çevir.",
+        "timerSeconds": 300
+      },
+      {
+        "instruction": "Soğanlı harcı, erişteyi ve kalan suyu mercimeğe ekle; erişte pişene kadar kaynat.",
+        "timerSeconds": 720
+      },
+      {
+        "instruction": "Tuzunu ayarla. Bir kaşık yağda nane ve pul biberi kızdırıp üzerine dök."
+      }
+    ]
+  },
+  {
+    "id": "sebze-corbasi",
+    "title": "Sebze Çorbası",
+    "summary": "Patates, havuç ve kabakla hazırlanan, blenderdan geçirilmiş hafif çorba.",
+    "category": "corba",
+    "cookingTimeMinutes": 40,
+    "difficulty": "easy",
+    "servings": 4,
+    "dietaryTags": [
+      "vegan",
+      "vejetaryen",
+      "ekonomik",
+      "saglikli"
+    ],
+    "ingredients": [
+      {
+        "name": "patates",
+        "quantity": 2,
+        "unit": "adet"
+      },
+      {
+        "name": "havuç",
+        "quantity": 2,
+        "unit": "adet"
+      },
+      {
+        "name": "kabak",
+        "quantity": 1,
+        "unit": "adet"
+      },
+      {
+        "name": "soğan",
+        "quantity": 1,
+        "unit": "adet"
+      },
+      {
+        "name": "domates salçası",
+        "quantity": 1,
+        "unit": "tatli_kasigi"
+      },
+      {
+        "name": "zeytinyağı",
+        "quantity": 2,
+        "unit": "yemek_kasigi",
+        "alternatives": [
+          "sıvı yağ"
+        ]
+      },
+      {
+        "name": "su",
+        "quantity": 6,
+        "unit": "su_bardagi"
+      },
+      {
+        "name": "tuz",
+        "quantity": 1,
+        "unit": "cay_kasigi"
+      },
+      {
+        "name": "karabiber",
+        "quantity": 1,
+        "unit": "tutam"
+      },
+      {
+        "name": "maydanoz",
+        "optional": true
+      }
+    ],
+    "steps": [
+      {
+        "instruction": "Soğanı yağda pembeleşene kadar kavur, salçayı ekleyip çevir.",
+        "timerSeconds": 240
+      },
+      {
+        "instruction": "Küp doğradığın patates, havuç ve kabağı ekleyip 2-3 dakika kavur.",
+        "timerSeconds": 180
+      },
+      {
+        "instruction": "Sıcak suyu ekle, sebzeler yumuşayana kadar kısık ateşte pişir.",
+        "timerSeconds": 1500
+      },
+      {
+        "instruction": "Blenderdan geçir, tuz ve karabiberle tatlandır. İstersen maydanozla servis et."
+      }
+    ]
+  },
+  {
+    "id": "karniyarik",
+    "title": "Karnıyarık",
+    "summary": "Kızarmış patlıcanların içine kıymalı harç doldurulup fırınlandığı klasik ev yemeği.",
+    "category": "ana_yemek",
+    "cookingTimeMinutes": 70,
+    "difficulty": "medium",
+    "servings": 4,
+    "dietaryTags": [],
+    "ingredients": [
+      {
+        "name": "patlıcan",
+        "quantity": 6,
+        "unit": "adet",
+        "note": "orta boy"
+      },
+      {
+        "name": "kıyma",
+        "quantity": 300,
+        "unit": "gram"
+      },
+      {
+        "name": "soğan",
+        "quantity": 1,
+        "unit": "adet"
+      },
+      {
+        "name": "domates",
+        "quantity": 2,
+        "unit": "adet"
+      },
+      {
+        "name": "sivri biber",
+        "quantity": 4,
+        "unit": "adet",
+        "alternatives": [
+          "biber"
+        ]
+      },
+      {
+        "name": "sarımsak",
+        "quantity": 2,
+        "unit": "dis"
+      },
+      {
+        "name": "domates salçası",
+        "quantity": 1,
+        "unit": "yemek_kasigi"
+      },
+      {
+        "name": "sıvı yağ",
+        "quantity": 1,
+        "unit": "su_bardagi",
+        "note": "kızartmak için",
+        "alternatives": [
+          "zeytinyağı"
+        ]
+      },
+      {
+        "name": "su",
+        "quantity": 1,
+        "unit": "su_bardagi"
+      },
+      {
+        "name": "tuz",
+        "quantity": 1,
+        "unit": "cay_kasigi"
+      },
+      {
+        "name": "karabiber",
+        "quantity": 1,
+        "unit": "cay_kasigi"
+      },
+      {
+        "name": "maydanoz",
+        "optional": true
+      }
+    ],
+    "steps": [
+      {
+        "instruction": "Patlıcanları alacalı soy, tuzlu suda 20 dakika beklet ve kurula.",
+        "timerSeconds": 1200
+      },
+      {
+        "instruction": "Patlıcanları kızgın yağda her yanı kızarana kadar kızart, kâğıt havluya al.",
+        "timerSeconds": 600
+      },
+      {
+        "instruction": "Soğan ve sarımsağı kavur, kıymayı ekleyip suyunu çekene kadar pişir; doğranmış domatesin yarısını, tuz ve karabiberi ekle.",
+        "timerSeconds": 600
+      },
+      {
+        "instruction": "Patlıcanları tepsiye diz, ortalarını yarıp harcı doldur; üzerine domates dilimi ve biber koy."
+      },
+      {
+        "instruction": "Salçayı suyla açıp tepsiye dök, 180 derece fırında pişir.",
+        "timerSeconds": 1500
+      }
+    ]
+  },
+  {
+    "id": "patlican-musakka",
+    "title": "Patlıcan Musakka",
+    "summary": "Kızarmış patlıcan ve kıymalı harcın salçalı sosla birlikte piştiği tencere yemeği.",
+    "category": "ana_yemek",
+    "cookingTimeMinutes": 60,
+    "difficulty": "medium",
+    "servings": 4,
+    "dietaryTags": [],
+    "ingredients": [
+      {
+        "name": "patlıcan",
+        "quantity": 5,
+        "unit": "adet"
+      },
+      {
+        "name": "kıyma",
+        "quantity": 300,
+        "unit": "gram"
+      },
+      {
+        "name": "soğan",
+        "quantity": 1,
+        "unit": "adet"
+      },
+      {
+        "name": "domates",
+        "quantity": 2,
+        "unit": "adet"
+      },
+      {
+        "name": "sivri biber",
+        "quantity": 3,
+        "unit": "adet",
+        "alternatives": [
+          "biber"
+        ]
+      },
+      {
+        "name": "domates salçası",
+        "quantity": 1,
+        "unit": "yemek_kasigi"
+      },
+      {
+        "name": "sıvı yağ",
+        "quantity": 1,
+        "unit": "su_bardagi",
+        "note": "kızartmak için",
+        "alternatives": [
+          "zeytinyağı"
+        ]
+      },
+      {
+        "name": "su",
+        "quantity": 1,
+        "unit": "su_bardagi"
+      },
+      {
+        "name": "tuz",
+        "quantity": 1,
+        "unit": "cay_kasigi"
+      },
+      {
+        "name": "karabiber",
+        "quantity": 1,
+        "unit": "cay_kasigi"
+      }
+    ],
+    "steps": [
+      {
+        "instruction": "Patlıcanları alacalı soyup küp doğra, tuzlu suda beklet ve kurula.",
+        "timerSeconds": 900
+      },
+      {
+        "instruction": "Patlıcanları kızart, fazla yağını kâğıt havluyla al.",
+        "timerSeconds": 600
+      },
+      {
+        "instruction": "Soğanı kavur, kıymayı ekleyip pişir; salça, doğranmış biber ve domatesi ekle.",
+        "timerSeconds": 600
+      },
+      {
+        "instruction": "Patlıcanları harca kat, suyu ekleyip kısık ateşte kapağı kapalı pişir.",
+        "timerSeconds": 1200
+      },
+      {
+        "instruction": "Tuz ve karabiberle tatlandırıp pilavla servis et."
+      }
+    ]
+  },
+  {
+    "id": "izmir-kofte",
+    "title": "İzmir Köfte",
+    "summary": "Fırında patates ve biberle domatesli sosta pişen köfte.",
+    "category": "ana_yemek",
+    "cookingTimeMinutes": 60,
+    "difficulty": "medium",
+    "servings": 4,
+    "dietaryTags": [],
+    "ingredients": [
+      {
+        "name": "kıyma",
+        "quantity": 500,
+        "unit": "gram"
+      },
+      {
+        "name": "ekmek",
+        "note": "2 dilim bayat ekmek içi",
+        "alternatives": [
+          "galeta unu"
+        ]
+      },
+      {
+        "name": "soğan",
+        "quantity": 1,
+        "unit": "adet"
+      },
+      {
+        "name": "sarımsak",
+        "quantity": 2,
+        "unit": "dis"
+      },
+      {
+        "name": "kimyon",
+        "quantity": 1,
+        "unit": "cay_kasigi"
+      },
+      {
+        "name": "patates",
+        "quantity": 3,
+        "unit": "adet"
+      },
+      {
+        "name": "sivri biber",
+        "quantity": 4,
+        "unit": "adet",
+        "alternatives": [
+          "biber"
+        ]
+      },
+      {
+        "name": "domates",
+        "quantity": 2,
+        "unit": "adet"
+      },
+      {
+        "name": "domates salçası",
+        "quantity": 1,
+        "unit": "yemek_kasigi"
+      },
+      {
+        "name": "sıvı yağ",
+        "quantity": 4,
+        "unit": "yemek_kasigi",
+        "alternatives": [
+          "zeytinyağı"
+        ]
+      },
+      {
+        "name": "su",
+        "quantity": 1.5,
+        "unit": "su_bardagi"
+      },
+      {
+        "name": "tuz",
+        "quantity": 1,
+        "unit": "tatli_kasigi"
+      },
+      {
+        "name": "karabiber",
+        "quantity": 1,
+        "unit": "cay_kasigi"
+      }
+    ],
+    "steps": [
+      {
+        "instruction": "Kıymayı rendelenmiş soğan, sarımsak, ıslatılıp sıkılmış ekmek, kimyon, tuz ve karabiberle yoğur."
+      },
+      {
+        "instruction": "Harçtan uzun köfteler yap; tavada iki yüzünü hafifçe mühürle.",
+        "timerSeconds": 360
+      },
+      {
+        "instruction": "Patatesleri elma dilim doğrayıp yağda hafifçe kızart.",
+        "timerSeconds": 480
+      },
+      {
+        "instruction": "Köfte, patates, biber ve domates dilimlerini tepsiye sırayla diz."
+      },
+      {
+        "instruction": "Salçayı suyla aç, tepsiye dök ve 200 derece fırında pişir.",
+        "timerSeconds": 1800
+      }
+    ]
+  },
+  {
+    "id": "kadinbudu-kofte",
+    "title": "Kadınbudu Köfte",
+    "summary": "Pirinçli kıyma harcının una ve yumurtaya bulanıp kızartıldığı yumuşacık köfte.",
+    "category": "ana_yemek",
+    "cookingTimeMinutes": 50,
+    "difficulty": "medium",
+    "servings": 4,
+    "dietaryTags": [],
+    "ingredients": [
+      {
+        "name": "kıyma",
+        "quantity": 500,
+        "unit": "gram"
+      },
+      {
+        "name": "pirinç",
+        "quantity": 0.5,
+        "unit": "su_bardagi"
+      },
+      {
+        "name": "soğan",
+        "quantity": 1,
+        "unit": "adet"
+      },
+      {
+        "name": "yumurta",
+        "quantity": 3,
+        "unit": "adet"
+      },
+      {
+        "name": "un",
+        "quantity": 0.5,
+        "unit": "su_bardagi"
+      },
+      {
+        "name": "kimyon",
+        "quantity": 1,
+        "unit": "cay_kasigi"
+      },
+      {
+        "name": "tuz",
+        "quantity": 1,
+        "unit": "tatli_kasigi"
+      },
+      {
+        "name": "karabiber",
+        "quantity": 1,
+        "unit": "cay_kasigi"
+      },
+      {
+        "name": "sıvı yağ",
+        "quantity": 1,
+        "unit": "su_bardagi",
+        "note": "kızartmak için"
+      }
+    ],
+    "steps": [
+      {
+        "instruction": "Pirinci yumuşayana kadar haşla, süzüp ılımaya bırak.",
+        "timerSeconds": 900
+      },
+      {
+        "instruction": "Kıymanın yarısını rendelenmiş soğanla tavada suyunu çekene kadar pişir, soğut.",
+        "timerSeconds": 480
+      },
+      {
+        "instruction": "Pişmiş kıyma, çiğ kıyma, pirinç, 1 yumurta ve baharatları yoğur; yassı oval köfteler yap."
+      },
+      {
+        "instruction": "Köfteleri una bula, çırpılmış yumurtaya batır ve kızgın yağda iki yüzünü kızart.",
+        "timerSeconds": 600
+      },
+      {
+        "instruction": "Kâğıt havluya alıp sıcak servis et."
+      }
+    ]
+  },
+  {
+    "id": "etli-sogan-dolmasi",
+    "title": "Etli Soğan Dolması",
+    "summary": "Haşlanmış soğan katmanlarına kıymalı pirinç harcı sarılıp pişirilen dolma.",
+    "category": "ana_yemek",
+    "cookingTimeMinutes": 75,
+    "difficulty": "hard",
+    "servings": 5,
+    "dietaryTags": [],
+    "ingredients": [
+      {
+        "name": "soğan",
+        "quantity": 6,
+        "unit": "adet",
+        "note": "iri kuru soğan"
+      },
+      {
+        "name": "kıyma",
+        "quantity": 250,
+        "unit": "gram"
+      },
+      {
+        "name": "pirinç",
+        "quantity": 1,
+        "unit": "su_bardagi"
+      },
+      {
+        "name": "domates salçası",
+        "quantity": 1,
+        "unit": "yemek_kasigi"
+      },
+      {
+        "name": "biber salçası",
+        "quantity": 1,
+        "unit": "yemek_kasigi",
+        "alternatives": [
+          "domates salçası"
+        ]
+      },
+      {
+        "name": "nane",
+        "quantity": 1,
+        "unit": "yemek_kasigi",
+        "note": "kuru"
+      },
+      {
+        "name": "pul biber",
+        "quantity": 1,
+        "unit": "tatli_kasigi"
+      },
+      {
+        "name": "karabiber",
+        "quantity": 1,
+        "unit": "cay_kasigi"
+      },
+      {
+        "name": "tuz",
+        "quantity": 1,
+        "unit": "tatli_kasigi"
+      },
+      {
+        "name": "sıvı yağ",
+        "quantity": 4,
+        "unit": "yemek_kasigi",
+        "alternatives": [
+          "zeytinyağı"
+        ]
+      },
+      {
+        "name": "su",
+        "quantity": 2,
+        "unit": "su_bardagi"
+      },
+      {
+        "name": "nar ekşisi",
+        "quantity": 2,
+        "unit": "yemek_kasigi",
+        "optional": true
+      }
+    ],
+    "steps": [
+      {
+        "instruction": "Soğanların başını ve kökünü kes, bir yanından ortasına kadar çizip kaynar suda haşla.",
+        "timerSeconds": 480
+      },
+      {
+        "instruction": "Yumuşayan katmanları tek tek ayır."
+      },
+      {
+        "instruction": "Kıyma, yıkanmış pirinç, salçalar, baharatlar ve yağın yarısını yoğurarak iç harcı hazırla."
+      },
+      {
+        "instruction": "Her katmana biraz harç koyup sar, dolmaları tencereye sıkıca diz."
+      },
+      {
+        "instruction": "Kalan yağı, suyu ve varsa nar ekşisini ekle; kapağı kapalı kısık ateşte pişir.",
+        "timerSeconds": 2700
+      }
+    ]
+  },
+  {
+    "id": "orman-kebabi",
+    "title": "Orman Kebabı",
+    "summary": "Kuşbaşı etin bezelye, havuç ve patatesle tencerede yavaşça piştiği yemek.",
+    "category": "ana_yemek",
+    "cookingTimeMinutes": 90,
+    "difficulty": "medium",
+    "servings": 4,
+    "dietaryTags": [],
+    "ingredients": [
+      {
+        "name": "kuşbaşı",
+        "quantity": 500,
+        "unit": "gram"
+      },
+      {
+        "name": "bezelye",
+        "quantity": 1,
+        "unit": "su_bardagi"
+      },
+      {
+        "name": "havuç",
+        "quantity": 2,
+        "unit": "adet"
+      },
+      {
+        "name": "patates",
+        "quantity": 2,
+        "unit": "adet"
+      },
+      {
+        "name": "soğan",
+        "quantity": 1,
+        "unit": "adet"
+      },
+      {
+        "name": "domates",
+        "quantity": 1,
+        "unit": "adet"
+      },
+      {
+        "name": "domates salçası",
+        "quantity": 1,
+        "unit": "yemek_kasigi"
+      },
+      {
+        "name": "sıvı yağ",
+        "quantity": 2,
+        "unit": "yemek_kasigi",
+        "alternatives": [
+          "zeytinyağı"
+        ]
+      },
+      {
+        "name": "kekik",
+        "quantity": 1,
+        "unit": "cay_kasigi"
+      },
+      {
+        "name": "tuz",
+        "quantity": 1,
+        "unit": "tatli_kasigi"
+      },
+      {
+        "name": "karabiber",
+        "quantity": 1,
+        "unit": "cay_kasigi"
+      },
+      {
+        "name": "su",
+        "quantity": 3,
+        "unit": "su_bardagi"
+      }
+    ],
+    "steps": [
+      {
+        "instruction": "Eti yağda suyunu salıp tekrar çekene kadar kavur.",
+        "timerSeconds": 600
+      },
+      {
+        "instruction": "Doğranmış soğanı ekleyip pembeleşene kadar kavur, ardından salçayı ekle.",
+        "timerSeconds": 300
+      },
+      {
+        "instruction": "Sıcak suyu ekle, et yumuşayana kadar kapağı kapalı pişir.",
+        "timerSeconds": 2700
+      },
+      {
+        "instruction": "Küp doğranmış havuç, patates, domates ve bezelyeyi ekle; sebzeler pişene kadar devam et.",
+        "timerSeconds": 1500
+      },
+      {
+        "instruction": "Tuz, karabiber ve kekikle tatlandırıp servis et."
+      }
+    ]
+  },
+  {
+    "id": "firinda-patatesli-tavuk",
+    "title": "Fırında Patatesli Tavuk",
+    "summary": "Baharatlı sosa bulanmış tavuk but ve patateslerin aynı tepside piştiği kolay yemek.",
+    "category": "ana_yemek",
+    "cookingTimeMinutes": 60,
+    "difficulty": "easy",
+    "servings": 4,
+    "dietaryTags": [],
+    "ingredients": [
+      {
+        "name": "tavuk but",
+        "quantity": 4,
+        "unit": "adet",
+        "alternatives": [
+          "tavuk"
+        ]
+      },
+      {
+        "name": "patates",
+        "quantity": 4,
+        "unit": "adet"
+      },
+      {
+        "name": "soğan",
+        "quantity": 1,
+        "unit": "adet"
+      },
+      {
+        "name": "biber",
+        "quantity": 2,
+        "unit": "adet",
+        "alternatives": [
+          "sivri biber"
+        ]
+      },
+      {
+        "name": "domates salçası",
+        "quantity": 1,
+        "unit": "yemek_kasigi"
+      },
+      {
+        "name": "sıvı yağ",
+        "quantity": 4,
+        "unit": "yemek_kasigi",
+        "alternatives": [
+          "zeytinyağı"
+        ]
+      },
+      {
+        "name": "sarımsak",
+        "quantity": 2,
+        "unit": "dis"
+      },
+      {
+        "name": "kekik",
+        "quantity": 1,
+        "unit": "tatli_kasigi"
+      },
+      {
+        "name": "pul biber",
+        "quantity": 1,
+        "unit": "tatli_kasigi"
+      },
+      {
+        "name": "tuz",
+        "quantity": 1,
+        "unit": "tatli_kasigi"
+      },
+      {
+        "name": "karabiber",
+        "quantity": 1,
+        "unit": "cay_kasigi"
+      },
+      {
+        "name": "su",
+        "quantity": 0.5,
+        "unit": "su_bardagi"
+      }
+    ],
+    "steps": [
+      {
+        "instruction": "Salça, yağ, ezilmiş sarımsak, kekik, pul biber, tuz, karabiber ve suyu karıştırarak sos hazırla."
+      },
+      {
+        "instruction": "Tavukları sosun yarısıyla ovup 15 dakika dinlendir.",
+        "timerSeconds": 900
+      },
+      {
+        "instruction": "Elma dilim patates, iri doğranmış soğan ve biberi kalan sosla harmanla, tepsiye yay."
+      },
+      {
+        "instruction": "Tavukları üzerine yerleştir, 200 derece fırında üzeri kızarana kadar pişir.",
+        "timerSeconds": 2700
+      }
+    ]
+  },
+  {
+    "id": "ev-koftesi",
+    "title": "Ev Köftesi",
+    "summary": "Tavada pişen, kimyonlu ve maydanozlu klasik kıyma köftesi.",
+    "category": "ana_yemek",
+    "cookingTimeMinutes": 30,
+    "difficulty": "easy",
+    "servings": 4,
+    "dietaryTags": [],
+    "ingredients": [
+      {
+        "name": "kıyma",
+        "quantity": 500,
+        "unit": "gram"
+      },
+      {
+        "name": "soğan",
+        "quantity": 1,
+        "unit": "adet"
+      },
+      {
+        "name": "ekmek",
+        "note": "2 dilim bayat ekmek içi",
+        "alternatives": [
+          "galeta unu"
+        ]
+      },
+      {
+        "name": "maydanoz",
+        "quantity": 0.5,
+        "unit": "demet"
+      },
+      {
+        "name": "kimyon",
+        "quantity": 1,
+        "unit": "cay_kasigi"
+      },
+      {
+        "name": "tuz",
+        "quantity": 1,
+        "unit": "tatli_kasigi"
+      },
+      {
+        "name": "karabiber",
+        "quantity": 1,
+        "unit": "cay_kasigi"
+      },
+      {
+        "name": "sıvı yağ",
+        "quantity": 2,
+        "unit": "yemek_kasigi",
+        "alternatives": [
+          "zeytinyağı"
+        ]
+      }
+    ],
+    "steps": [
+      {
+        "instruction": "Soğanı rendeleyip suyunu sık; ekmeği ıslatıp sık."
+      },
+      {
+        "instruction": "Kıyma, soğan, ekmek, ince kıyılmış maydanoz ve baharatları iyice yoğur.",
+        "timerSeconds": 300
+      },
+      {
+        "instruction": "Harcı buzdolabında dinlendir.",
+        "timerSeconds": 900
+      },
+      {
+        "instruction": "Köfteleri şekillendir, az yağlı tavada her yüzünü 3-4 dakika pişir.",
+        "timerSeconds": 480
+      }
+    ]
+  },
+  {
+    "id": "turlu",
+    "title": "Türlü",
+    "summary": "Patlıcan, kabak, patates ve biberin domatesle birlikte piştiği bol sebzeli yemek.",
+    "category": "ana_yemek",
+    "cookingTimeMinutes": 60,
+    "difficulty": "easy",
+    "servings": 5,
+    "dietaryTags": [
+      "vegan",
+      "vejetaryen",
+      "saglikli"
+    ],
+    "ingredients": [
+      {
+        "name": "patlıcan",
+        "quantity": 2,
+        "unit": "adet"
+      },
+      {
+        "name": "kabak",
+        "quantity": 2,
+        "unit": "adet"
+      },
+      {
+        "name": "patates",
+        "quantity": 2,
+        "unit": "adet"
+      },
+      {
+        "name": "biber",
+        "quantity": 2,
+        "unit": "adet",
+        "alternatives": [
+          "sivri biber"
+        ]
+      },
+      {
+        "name": "domates",
+        "quantity": 3,
+        "unit": "adet"
+      },
+      {
+        "name": "soğan",
+        "quantity": 1,
+        "unit": "adet"
+      },
+      {
+        "name": "sarımsak",
+        "quantity": 2,
+        "unit": "dis"
+      },
+      {
+        "name": "domates salçası",
+        "quantity": 1,
+        "unit": "yemek_kasigi"
+      },
+      {
+        "name": "zeytinyağı",
+        "quantity": 4,
+        "unit": "yemek_kasigi",
+        "alternatives": [
+          "sıvı yağ"
+        ]
+      },
+      {
+        "name": "su",
+        "quantity": 1,
+        "unit": "su_bardagi"
+      },
+      {
+        "name": "tuz",
+        "quantity": 1,
+        "unit": "tatli_kasigi"
+      },
+      {
+        "name": "karabiber",
+        "quantity": 1,
+        "unit": "cay_kasigi"
+      }
+    ],
+    "steps": [
+      {
+        "instruction": "Patlıcanları küp doğrayıp tuzlu suda beklet, süzüp kurula.",
+        "timerSeconds": 900
+      },
+      {
+        "instruction": "Soğan ve sarımsağı zeytinyağında kavur, salçayı ekleyip çevir.",
+        "timerSeconds": 300
+      },
+      {
+        "instruction": "Patates, patlıcan, kabak, biber ve rendelenmiş domatesi katlar halinde ekle."
+      },
+      {
+        "instruction": "Suyu, tuzu ve karabiberi ekleyip kapağı kapalı kısık ateşte sebzeler yumuşayana kadar pişir.",
+        "timerSeconds": 2100
+      }
+    ]
+  },
+  {
+    "id": "zeytinyagli-pirasa",
+    "title": "Zeytinyağlı Pırasa",
+    "summary": "Havuç ve az pirinçle pişen, soğuk servis edilen limonlu pırasa.",
+    "category": "ana_yemek",
+    "cookingTimeMinutes": 45,
+    "difficulty": "easy",
+    "servings": 4,
+    "dietaryTags": [
+      "vegan",
+      "vejetaryen",
+      "saglikli",
+      "ekonomik"
+    ],
+    "ingredients": [
+      {
+        "name": "pırasa",
+        "quantity": 1,
+        "unit": "kilogram"
+      },
+      {
+        "name": "havuç",
+        "quantity": 2,
+        "unit": "adet"
+      },
+      {
+        "name": "soğan",
+        "quantity": 1,
+        "unit": "adet"
+      },
+      {
+        "name": "pirinç",
+        "quantity": 2,
+        "unit": "yemek_kasigi"
+      },
+      {
+        "name": "zeytinyağı",
+        "quantity": 0.5,
+        "unit": "cay_bardagi",
+        "alternatives": [
+          "sıvı yağ"
+        ]
+      },
+      {
+        "name": "şeker",
+        "quantity": 1,
+        "unit": "cay_kasigi"
+      },
+      {
+        "name": "tuz",
+        "quantity": 1,
+        "unit": "tatli_kasigi"
+      },
+      {
+        "name": "su",
+        "quantity": 1.5,
+        "unit": "su_bardagi"
+      },
+      {
+        "name": "limon",
+        "quantity": 1,
+        "unit": "adet",
+        "optional": true
+      }
+    ],
+    "steps": [
+      {
+        "instruction": "Pırasaları yıkayıp 2 cm kalınlığında doğra, havucu halka halka kes."
+      },
+      {
+        "instruction": "Soğanı zeytinyağında yumuşayana kadar kavur.",
+        "timerSeconds": 240
+      },
+      {
+        "instruction": "Havucu ekleyip 2-3 dakika çevir, ardından pırasa ve yıkanmış pirinci ekle.",
+        "timerSeconds": 180
+      },
+      {
+        "instruction": "Su, tuz ve şekeri ekleyip kapağı kapalı kısık ateşte pişir.",
+        "timerSeconds": 1800
+      },
+      {
+        "instruction": "Ilıyınca limon sıkıp soğuk servis et."
+      }
+    ]
+  },
+  {
+    "id": "zeytinyagli-biber-dolmasi",
+    "title": "Zeytinyağlı Biber Dolması",
+    "summary": "Naneli ve domatesli pirinç harcıyla doldurulan, soğuk yenen biber dolması.",
+    "category": "ana_yemek",
+    "cookingTimeMinutes": 70,
+    "difficulty": "medium",
+    "servings": 5,
+    "dietaryTags": [
+      "vegan",
+      "vejetaryen",
+      "ekonomik"
+    ],
+    "ingredients": [
+      {
+        "name": "biber",
+        "quantity": 10,
+        "unit": "adet",
+        "note": "dolmalık"
+      },
+      {
+        "name": "pirinç",
+        "quantity": 1.5,
+        "unit": "su_bardagi"
+      },
+      {
+        "name": "soğan",
+        "quantity": 3,
+        "unit": "adet"
+      },
+      {
+        "name": "domates",
+        "quantity": 2,
+        "unit": "adet"
+      },
+      {
+        "name": "domates salçası",
+        "quantity": 1,
+        "unit": "yemek_kasigi"
+      },
+      {
+        "name": "zeytinyağı",
+        "quantity": 0.5,
+        "unit": "su_bardagi",
+        "alternatives": [
+          "sıvı yağ"
+        ]
+      },
+      {
+        "name": "nane",
+        "quantity": 1,
+        "unit": "yemek_kasigi",
+        "note": "kuru"
+      },
+      {
+        "name": "maydanoz",
+        "quantity": 0.5,
+        "unit": "demet"
+      },
+      {
+        "name": "şeker",
+        "quantity": 1,
+        "unit": "tatli_kasigi"
+      },
+      {
+        "name": "tuz",
+        "quantity": 1,
+        "unit": "tatli_kasigi"
+      },
+      {
+        "name": "karabiber",
+        "quantity": 1,
+        "unit": "cay_kasigi"
+      },
+      {
+        "name": "su",
+        "quantity": 2,
+        "unit": "su_bardagi"
+      },
+      {
+        "name": "limon",
+        "quantity": 1,
+        "unit": "adet",
+        "optional": true
+      }
+    ],
+    "steps": [
+      {
+        "instruction": "Soğanları zeytinyağında pembeleşene kadar kavur, salçayı ekle.",
+        "timerSeconds": 360
+      },
+      {
+        "instruction": "Yıkanmış pirinci ekleyip şeffaflaşana kadar çevir.",
+        "timerSeconds": 240
+      },
+      {
+        "instruction": "Bir domatesi rendeleyip ekle; nane, maydanoz, şeker, tuz ve karabiberi katıp harcı ılıt."
+      },
+      {
+        "instruction": "Biberlerin sapını çıkarıp harçla doldur, ağızlarını domates dilimiyle kapat ve tencereye diz."
+      },
+      {
+        "instruction": "Suyu ekle, kapağı kapalı kısık ateşte pirinç pişene kadar pişir.",
+        "timerSeconds": 2400
+      },
+      {
+        "instruction": "Ilıyınca limonla soğuk servis et."
+      }
+    ]
+  },
+  {
+    "id": "bezelye-yemegi",
+    "title": "Zeytinyağlı Bezelye",
+    "summary": "Havuç ve patatesle pişen, dereotuyla tatlanan bezelye yemeği.",
+    "category": "ana_yemek",
+    "cookingTimeMinutes": 40,
+    "difficulty": "easy",
+    "servings": 4,
+    "dietaryTags": [
+      "vegan",
+      "vejetaryen",
+      "saglikli",
+      "ekonomik"
+    ],
+    "ingredients": [
+      {
+        "name": "bezelye",
+        "quantity": 500,
+        "unit": "gram",
+        "note": "taze ya da dondurulmuş"
+      },
+      {
+        "name": "havuç",
+        "quantity": 1,
+        "unit": "adet"
+      },
+      {
+        "name": "patates",
+        "quantity": 2,
+        "unit": "adet"
+      },
+      {
+        "name": "soğan",
+        "quantity": 1,
+        "unit": "adet"
+      },
+      {
+        "name": "domates salçası",
+        "quantity": 1,
+        "unit": "yemek_kasigi"
+      },
+      {
+        "name": "zeytinyağı",
+        "quantity": 4,
+        "unit": "yemek_kasigi",
+        "alternatives": [
+          "sıvı yağ"
+        ]
+      },
+      {
+        "name": "şeker",
+        "quantity": 1,
+        "unit": "cay_kasigi"
+      },
+      {
+        "name": "tuz",
+        "quantity": 1,
+        "unit": "tatli_kasigi"
+      },
+      {
+        "name": "su",
+        "quantity": 1.5,
+        "unit": "su_bardagi"
+      },
+      {
+        "name": "dereotu",
+        "optional": true
+      }
+    ],
+    "steps": [
+      {
+        "instruction": "Soğanı zeytinyağında kavur, salçayı ekleyip kokusu çıkana kadar çevir.",
+        "timerSeconds": 300
+      },
+      {
+        "instruction": "Küp doğranmış havuç ve patatesi ekleyip birkaç dakika kavur.",
+        "timerSeconds": 180
+      },
+      {
+        "instruction": "Bezelye, su, şeker ve tuzu ekle; kapağı kapalı kısık ateşte sebzeler yumuşayana kadar pişir.",
+        "timerSeconds": 1500
+      },
+      {
+        "instruction": "İstersen kıyılmış dereotuyla servis et."
+      }
+    ]
+  },
+  {
+    "id": "firin-makarna",
+    "title": "Fırın Makarna",
+    "summary": "Beşamel soslu, üzeri kaşarla kızaran fırında makarna.",
+    "category": "makarna",
+    "cookingTimeMinutes": 50,
+    "difficulty": "medium",
+    "servings": 6,
+    "dietaryTags": [
+      "vejetaryen"
+    ],
+    "ingredients": [
+      {
+        "name": "makarna",
+        "quantity": 500,
+        "unit": "gram"
+      },
+      {
+        "name": "süt",
+        "quantity": 4,
+        "unit": "su_bardagi"
+      },
+      {
+        "name": "un",
+        "quantity": 3,
+        "unit": "yemek_kasigi"
+      },
+      {
+        "name": "tereyağı",
+        "quantity": 2,
+        "unit": "yemek_kasigi"
+      },
+      {
+        "name": "yumurta",
+        "quantity": 2,
+        "unit": "adet"
+      },
+      {
+        "name": "kaşar peyniri",
+        "quantity": 150,
+        "unit": "gram",
+        "alternatives": [
+          "beyaz peynir"
+        ]
+      },
+      {
+        "name": "tuz",
+        "quantity": 1,
+        "unit": "tatli_kasigi"
+      },
+      {
+        "name": "karabiber",
+        "quantity": 1,
+        "unit": "tutam"
+      }
+    ],
+    "steps": [
+      {
+        "instruction": "Makarnayı tuzlu suda diri kalacak şekilde haşlayıp süz.",
+        "timerSeconds": 480
+      },
+      {
+        "instruction": "Tereyağında unu kokusu çıkana kadar kavur, sütü azar azar ekleyip koyulaşana kadar karıştır.",
+        "timerSeconds": 420
+      },
+      {
+        "instruction": "Sos ılıyınca çırpılmış yumurtaları, tuzu ve karabiberi ekle; makarnayla karıştır."
+      },
+      {
+        "instruction": "Yağlanmış tepsiye yay, üzerine rendelenmiş kaşar serp."
+      },
+      {
+        "instruction": "180 derece fırında üzeri kızarana kadar pişir.",
+        "timerSeconds": 1800
+      }
+    ]
+  },
+  {
+    "id": "tavuklu-pilav",
+    "title": "Tavuklu Nohutlu Pilav",
+    "summary": "Tavuk suyuyla pişen tereyağlı pirinç pilavının üzerine didiklenmiş tavuk eklenen sokak lezzeti.",
+    "category": "ana_yemek",
+    "cookingTimeMinutes": 75,
+    "difficulty": "easy",
+    "servings": 4,
+    "dietaryTags": [],
+    "ingredients": [
+      {
+        "name": "tavuk göğsü",
+        "quantity": 400,
+        "unit": "gram",
+        "alternatives": [
+          "tavuk"
+        ]
+      },
+      {
+        "name": "pirinç",
+        "quantity": 2,
+        "unit": "su_bardagi"
+      },
+      {
+        "name": "tereyağı",
+        "quantity": 2,
+        "unit": "yemek_kasigi",
+        "alternatives": [
+          "sıvı yağ"
+        ]
+      },
+      {
+        "name": "nohut",
+        "quantity": 1,
+        "unit": "su_bardagi",
+        "note": "haşlanmış",
+        "optional": true
+      },
+      {
+        "name": "su",
+        "quantity": 6,
+        "unit": "su_bardagi"
+      },
+      {
+        "name": "tuz",
+        "quantity": 1,
+        "unit": "tatli_kasigi"
+      },
+      {
+        "name": "karabiber",
+        "quantity": 1,
+        "unit": "cay_kasigi"
+      }
+    ],
+    "steps": [
+      {
+        "instruction": "Tavuğu suyla haşla, suyunu ayır ve tavuğu didikle.",
+        "timerSeconds": 1800
+      },
+      {
+        "instruction": "Pirinci ılık tuzlu suda beklettikten sonra süz.",
+        "timerSeconds": 900
+      },
+      {
+        "instruction": "Tereyağında pirinci 2-3 dakika kavur, 3 su bardağı sıcak tavuk suyu ve tuzu ekle.",
+        "timerSeconds": 180
+      },
+      {
+        "instruction": "Nohutu ekleyip kapağı kapalı kısık ateşte suyunu çekene kadar pişir.",
+        "timerSeconds": 900
+      },
+      {
+        "instruction": "10 dakika demlendir, üzerine tavuk ve karabiber ekleyerek servis et.",
+        "timerSeconds": 600
+      }
+    ]
+  },
+  {
+    "id": "mercimekli-bulgur-pilavi",
+    "title": "Yeşil Mercimekli Bulgur Pilavı",
+    "summary": "Yeşil mercimek ve bulgurun salçalı soğanla piştiği doyurucu pilav.",
+    "category": "ana_yemek",
+    "cookingTimeMinutes": 45,
+    "difficulty": "easy",
+    "servings": 4,
+    "dietaryTags": [
+      "vegan",
+      "vejetaryen",
+      "ekonomik",
+      "saglikli"
+    ],
+    "ingredients": [
+      {
+        "name": "bulgur",
+        "quantity": 1.5,
+        "unit": "su_bardagi",
+        "note": "pilavlık"
+      },
+      {
+        "name": "yeşil mercimek",
+        "quantity": 0.5,
+        "unit": "su_bardagi"
+      },
+      {
+        "name": "soğan",
+        "quantity": 1,
+        "unit": "adet"
+      },
+      {
+        "name": "domates salçası",
+        "quantity": 1,
+        "unit": "yemek_kasigi"
+      },
+      {
+        "name": "sıvı yağ",
+        "quantity": 3,
+        "unit": "yemek_kasigi",
+        "alternatives": [
+          "zeytinyağı"
+        ]
+      },
+      {
+        "name": "su",
+        "quantity": 3,
+        "unit": "su_bardagi"
+      },
+      {
+        "name": "tuz",
+        "quantity": 1,
+        "unit": "tatli_kasigi"
+      },
+      {
+        "name": "pul biber",
+        "quantity": 1,
+        "unit": "cay_kasigi",
+        "optional": true
+      }
+    ],
+    "steps": [
+      {
+        "instruction": "Mercimeği yarı yumuşayana kadar haşla ve süz.",
+        "timerSeconds": 900
+      },
+      {
+        "instruction": "Soğanı yağda kavur, salçayı ekleyip çevir.",
+        "timerSeconds": 300
+      },
+      {
+        "instruction": "Bulgur ve mercimeği ekleyip 2 dakika kavur; sıcak su ve tuzu ekle.",
+        "timerSeconds": 120
+      },
+      {
+        "instruction": "Kapağı kapalı kısık ateşte suyunu çekene kadar pişir, sonra demlendir.",
+        "timerSeconds": 900
+      }
+    ]
+  },
+  {
+    "id": "pisi",
+    "title": "Pişi",
+    "summary": "Tavada kızartılan, kabarık ve yumuşacık mayalı kahvaltı hamuru.",
+    "category": "kahvalti",
+    "cookingTimeMinutes": 70,
+    "difficulty": "easy",
+    "servings": 6,
+    "dietaryTags": [
+      "vegan",
+      "vejetaryen",
+      "ekonomik"
+    ],
+    "ingredients": [
+      {
+        "name": "un",
+        "quantity": 4,
+        "unit": "su_bardagi"
+      },
+      {
+        "name": "maya",
+        "quantity": 1,
+        "unit": "paket",
+        "note": "kuru maya, 10 g"
+      },
+      {
+        "name": "su",
+        "quantity": 1.5,
+        "unit": "su_bardagi",
+        "note": "ılık"
+      },
+      {
+        "name": "şeker",
+        "quantity": 1,
+        "unit": "tatli_kasigi"
+      },
+      {
+        "name": "tuz",
+        "quantity": 1,
+        "unit": "tatli_kasigi"
+      },
+      {
+        "name": "sıvı yağ",
+        "quantity": 2,
+        "unit": "su_bardagi",
+        "note": "kızartmak için"
+      }
+    ],
+    "steps": [
+      {
+        "instruction": "Ilık suya maya ve şekeri ekleyip 5 dakika beklet.",
+        "timerSeconds": 300
+      },
+      {
+        "instruction": "Unu ve tuzu ekleyip ele yapışmayan yumuşak bir hamur yoğur."
+      },
+      {
+        "instruction": "Üzerini örtüp ılık yerde iki katına çıkana kadar mayalandır.",
+        "timerSeconds": 2700
+      },
+      {
+        "instruction": "Yağlanmış elle bezeler kopar, açıp ortasını del ve kızgın yağda iki yüzünü kızart.",
+        "timerSeconds": 600
+      }
+    ]
+  },
+  {
+    "id": "mayali-pogaca",
+    "title": "Peynirli Mayalı Poğaça",
+    "summary": "Beyaz peynirli iç harcıyla pamuk gibi kabaran fırın poğaçası.",
+    "category": "atistirmalik",
+    "cookingTimeMinutes": 90,
+    "difficulty": "medium",
+    "servings": 12,
+    "dietaryTags": [
+      "vejetaryen"
+    ],
+    "ingredients": [
+      {
+        "name": "un",
+        "quantity": 5,
+        "unit": "su_bardagi"
+      },
+      {
+        "name": "süt",
+        "quantity": 1,
+        "unit": "su_bardagi",
+        "note": "ılık"
+      },
+      {
+        "name": "sıvı yağ",
+        "quantity": 0.5,
+        "unit": "su_bardagi"
+      },
+      {
+        "name": "maya",
+        "quantity": 1,
+        "unit": "paket",
+        "note": "kuru maya, 10 g"
+      },
+      {
+        "name": "şeker",
+        "quantity": 1,
+        "unit": "yemek_kasigi"
+      },
+      {
+        "name": "tuz",
+        "quantity": 1,
+        "unit": "tatli_kasigi"
+      },
+      {
+        "name": "yumurta",
+        "quantity": 1,
+        "unit": "adet"
+      },
+      {
+        "name": "beyaz peynir",
+        "quantity": 200,
+        "unit": "gram"
+      },
+      {
+        "name": "maydanoz",
+        "optional": true
+      }
+    ],
+    "steps": [
+      {
+        "instruction": "Ilık süt, yağ, şeker ve mayayı karıştırıp 5 dakika beklet.",
+        "timerSeconds": 300
+      },
+      {
+        "instruction": "Yumurtanın beyazını, tuzu ve unu ekleyerek yumuşak hamur yoğur."
+      },
+      {
+        "instruction": "Hamuru örtüp mayalandır.",
+        "timerSeconds": 2400
+      },
+      {
+        "instruction": "Bezeleri aç, ezilmiş peynir ve maydanoz koyup kapat; tepsiye diz."
+      },
+      {
+        "instruction": "Üzerine yumurta sarısı sür, 180 derece fırında kızarana kadar pişir.",
+        "timerSeconds": 1500
+      }
+    ]
+  },
+  {
+    "id": "gozleme",
+    "title": "Peynirli Ispanaklı Gözleme",
+    "summary": "İnce açılan hamura peynir ve ıspanak konup sacda ya da tavada pişirilen gözleme.",
+    "category": "kahvalti",
+    "cookingTimeMinutes": 45,
+    "difficulty": "medium",
+    "servings": 4,
+    "dietaryTags": [
+      "vejetaryen"
+    ],
+    "ingredients": [
+      {
+        "name": "un",
+        "quantity": 3,
+        "unit": "su_bardagi"
+      },
+      {
+        "name": "su",
+        "quantity": 1,
+        "unit": "su_bardagi"
+      },
+      {
+        "name": "tuz",
+        "quantity": 1,
+        "unit": "tatli_kasigi"
+      },
+      {
+        "name": "beyaz peynir",
+        "quantity": 200,
+        "unit": "gram"
+      },
+      {
+        "name": "ıspanak",
+        "quantity": 200,
+        "unit": "gram",
+        "optional": true
+      },
+      {
+        "name": "tereyağı",
+        "quantity": 2,
+        "unit": "yemek_kasigi",
+        "note": "üzerine sürmek için",
+        "alternatives": [
+          "sıvı yağ"
+        ]
+      }
+    ],
+    "steps": [
+      {
+        "instruction": "Un, su ve tuzla yumuşak bir hamur yoğur, 15 dakika dinlendir.",
+        "timerSeconds": 900
+      },
+      {
+        "instruction": "Ispanağı ince kıyıp ezilmiş peynirle karıştır."
+      },
+      {
+        "instruction": "Hamuru 4 beze yap, her birini oklavayla incecik aç."
+      },
+      {
+        "instruction": "Yarısına harcı yay, katlayıp kenarlarını bastır."
+      },
+      {
+        "instruction": "Kızgın tavada iki yüzünü pişir, sıcakken tereyağı sür.",
+        "timerSeconds": 360
+      }
+    ]
+  },
+  {
+    "id": "sigara-boregi",
+    "title": "Sigara Böreği",
+    "summary": "Yufkaya beyaz peynirli harç sarılıp kızartılan çıtır börek.",
+    "category": "atistirmalik",
+    "cookingTimeMinutes": 30,
+    "difficulty": "easy",
+    "servings": 4,
+    "dietaryTags": [
+      "vejetaryen"
+    ],
+    "ingredients": [
+      {
+        "name": "yufka",
+        "quantity": 2,
+        "unit": "adet"
+      },
+      {
+        "name": "beyaz peynir",
+        "quantity": 200,
+        "unit": "gram",
+        "alternatives": [
+          "lor"
+        ]
+      },
+      {
+        "name": "maydanoz",
+        "quantity": 0.5,
+        "unit": "demet"
+      },
+      {
+        "name": "sıvı yağ",
+        "quantity": 1.5,
+        "unit": "su_bardagi",
+        "note": "kızartmak için"
+      },
+      {
+        "name": "su",
+        "quantity": 0.5,
+        "unit": "cay_bardagi"
+      }
+    ],
+    "steps": [
+      {
+        "instruction": "Peyniri ezip ince kıyılmış maydanozla karıştır."
+      },
+      {
+        "instruction": "Yufkaları 8'er üçgen dilime kes."
+      },
+      {
+        "instruction": "Geniş kenara harç koy, yanları içe katlayıp rulo sar; ucunu suyla yapıştır."
+      },
+      {
+        "instruction": "Kızgın yağda altın rengi olana kadar kızart, kâğıt havluya al.",
+        "timerSeconds": 360
+      }
+    ]
+  },
+  {
+    "id": "mercimek-koftesi",
+    "title": "Mercimek Köftesi",
+    "summary": "Kırmızı mercimek ve ince bulgurla yoğrulan, marulla servis edilen vegan köfte.",
+    "category": "atistirmalik",
+    "cookingTimeMinutes": 50,
+    "difficulty": "easy",
+    "servings": 6,
+    "dietaryTags": [
+      "vegan",
+      "vejetaryen",
+      "ekonomik",
+      "saglikli"
+    ],
+    "ingredients": [
+      {
+        "name": "kırmızı mercimek",
+        "quantity": 1,
+        "unit": "su_bardagi"
+      },
+      {
+        "name": "bulgur",
+        "quantity": 1.5,
+        "unit": "su_bardagi",
+        "note": "ince köftelik"
+      },
+      {
+        "name": "su",
+        "quantity": 3,
+        "unit": "su_bardagi"
+      },
+      {
+        "name": "soğan",
+        "quantity": 1,
+        "unit": "adet"
+      },
+      {
+        "name": "zeytinyağı",
+        "quantity": 0.5,
+        "unit": "cay_bardagi",
+        "alternatives": [
+          "sıvı yağ"
+        ]
+      },
+      {
+        "name": "domates salçası",
+        "quantity": 1,
+        "unit": "yemek_kasigi"
+      },
+      {
+        "name": "biber salçası",
+        "quantity": 1,
+        "unit": "yemek_kasigi",
+        "alternatives": [
+          "domates salçası"
+        ]
+      },
+      {
+        "name": "taze soğan",
+        "quantity": 4,
+        "unit": "adet"
+      },
+      {
+        "name": "maydanoz",
+        "quantity": 0.5,
+        "unit": "demet"
+      },
+      {
+        "name": "kimyon",
+        "quantity": 1,
+        "unit": "tatli_kasigi"
+      },
+      {
+        "name": "pul biber",
+        "quantity": 1,
+        "unit": "tatli_kasigi"
+      },
+      {
+        "name": "tuz",
+        "quantity": 1,
+        "unit": "tatli_kasigi"
+      },
+      {
+        "name": "marul",
+        "quantity": 1,
+        "unit": "adet",
+        "optional": true
+      },
+      {
+        "name": "limon",
+        "quantity": 1,
+        "unit": "adet",
+        "optional": true
+      }
+    ],
+    "steps": [
+      {
+        "instruction": "Mercimeği suyla dağılana kadar haşla.",
+        "timerSeconds": 1200
+      },
+      {
+        "instruction": "Ocağı kapat, bulguru ekleyip karıştır ve kapağı kapalı demlendir.",
+        "timerSeconds": 900
+      },
+      {
+        "instruction": "Soğanı zeytinyağında kavur, salçaları ekleyip çevir.",
+        "timerSeconds": 300
+      },
+      {
+        "instruction": "Soğanlı harcı, baharatları, ince kıyılmış taze soğan ve maydanozu ekleyip yoğur."
+      },
+      {
+        "instruction": "Avuç içinde şekil ver, marul yapraklarıyla ve limonla servis et."
+      }
+    ]
+  },
+  {
+    "id": "patates-salatasi",
+    "title": "Patates Salatası",
+    "summary": "Haşlanmış patatesin yeşilliklerle ve limonlu zeytinyağıyla harmanlandığı salata.",
+    "category": "salata",
+    "cookingTimeMinutes": 30,
+    "difficulty": "easy",
+    "servings": 4,
+    "dietaryTags": [
+      "vegan",
+      "vejetaryen",
+      "ekonomik"
+    ],
+    "ingredients": [
+      {
+        "name": "patates",
+        "quantity": 4,
+        "unit": "adet"
+      },
+      {
+        "name": "taze soğan",
+        "quantity": 3,
+        "unit": "adet",
+        "alternatives": [
+          "soğan"
+        ]
+      },
+      {
+        "name": "maydanoz",
+        "quantity": 0.5,
+        "unit": "demet"
+      },
+      {
+        "name": "zeytinyağı",
+        "quantity": 3,
+        "unit": "yemek_kasigi"
+      },
+      {
+        "name": "limon",
+        "quantity": 1,
+        "unit": "adet",
+        "alternatives": [
+          "sirke"
+        ]
+      },
+      {
+        "name": "tuz",
+        "quantity": 1,
+        "unit": "tatli_kasigi"
+      },
+      {
+        "name": "pul biber",
+        "quantity": 1,
+        "unit": "cay_kasigi"
+      },
+      {
+        "name": "dereotu",
+        "optional": true
+      }
+    ],
+    "steps": [
+      {
+        "instruction": "Patatesleri kabuklu olarak yumuşayana kadar haşla.",
+        "timerSeconds": 1200
+      },
+      {
+        "instruction": "Ilıyınca soyup küp doğra."
+      },
+      {
+        "instruction": "Taze soğan, maydanoz ve varsa dereotunu ince kıy, patatese ekle."
+      },
+      {
+        "instruction": "Zeytinyağı, limon suyu, tuz ve pul biberle harmanlayıp servis et."
+      }
+    ]
+  },
+  {
+    "id": "haydari",
+    "title": "Haydari",
+    "summary": "Süzme yoğurdun sarımsak, dereotu ve naneli tereyağıyla buluştuğu meze.",
+    "category": "atistirmalik",
+    "cookingTimeMinutes": 10,
+    "difficulty": "easy",
+    "servings": 4,
+    "dietaryTags": [
+      "vejetaryen"
+    ],
+    "ingredients": [
+      {
+        "name": "süzme yoğurt",
+        "quantity": 2,
+        "unit": "su_bardagi",
+        "alternatives": [
+          "labne"
+        ]
+      },
+      {
+        "name": "sarımsak",
+        "quantity": 2,
+        "unit": "dis"
+      },
+      {
+        "name": "dereotu",
+        "quantity": 0.5,
+        "unit": "demet"
+      },
+      {
+        "name": "nane",
+        "quantity": 1,
+        "unit": "tatli_kasigi",
+        "note": "kuru"
+      },
+      {
+        "name": "zeytinyağı",
+        "quantity": 2,
+        "unit": "yemek_kasigi",
+        "alternatives": [
+          "tereyağı"
+        ]
+      },
+      {
+        "name": "tuz",
+        "quantity": 1,
+        "unit": "tutam"
+      },
+      {
+        "name": "beyaz peynir",
+        "quantity": 50,
+        "unit": "gram",
+        "optional": true
+      }
+    ],
+    "steps": [
+      {
+        "instruction": "Süzme yoğurdu ezilmiş sarımsak, ince kıyılmış dereotu ve tuzla karıştır."
+      },
+      {
+        "instruction": "İstersen ufaladığın beyaz peyniri ekle."
+      },
+      {
+        "instruction": "Zeytinyağını ısıtıp naneyi birkaç saniye kızdır, mezenin üzerine gezdir."
+      }
+    ]
+  },
+  {
+    "id": "patlican-salatasi",
+    "title": "Közlenmiş Patlıcan Salatası",
+    "summary": "Közlenmiş patlıcanın domates, biber ve sarımsakla hazırlandığı zeytinyağlı salata.",
+    "category": "salata",
+    "cookingTimeMinutes": 35,
+    "difficulty": "easy",
+    "servings": 4,
+    "dietaryTags": [
+      "vegan",
+      "vejetaryen",
+      "saglikli"
+    ],
+    "ingredients": [
+      {
+        "name": "patlıcan",
+        "quantity": 3,
+        "unit": "adet"
+      },
+      {
+        "name": "sivri biber",
+        "quantity": 2,
+        "unit": "adet",
+        "alternatives": [
+          "biber"
+        ]
+      },
+      {
+        "name": "domates",
+        "quantity": 1,
+        "unit": "adet"
+      },
+      {
+        "name": "sarımsak",
+        "quantity": 1,
+        "unit": "dis"
+      },
+      {
+        "name": "maydanoz",
+        "quantity": 0.5,
+        "unit": "demet"
+      },
+      {
+        "name": "zeytinyağı",
+        "quantity": 3,
+        "unit": "yemek_kasigi"
+      },
+      {
+        "name": "limon",
+        "quantity": 0.5,
+        "unit": "adet",
+        "alternatives": [
+          "sirke"
+        ]
+      },
+      {
+        "name": "tuz",
+        "quantity": 1,
+        "unit": "cay_kasigi"
+      }
+    ],
+    "steps": [
+      {
+        "instruction": "Patlıcanları ve biberleri ocakta ya da fırında kabukları kararana kadar közle.",
+        "timerSeconds": 1200
+      },
+      {
+        "instruction": "Kabuklarını soyup bıçakla kıy."
+      },
+      {
+        "instruction": "Küp doğranmış domates, ezilmiş sarımsak ve kıyılmış maydanozu ekle."
+      },
+      {
+        "instruction": "Zeytinyağı, limon ve tuzla karıştırıp servis et."
+      }
+    ]
+  },
+  {
+    "id": "piyaz",
+    "title": "Piyaz",
+    "summary": "Haşlanmış kuru fasulyenin soğan, maydanoz ve sirkeli sosla buluştuğu salata.",
+    "category": "salata",
+    "cookingTimeMinutes": 15,
+    "difficulty": "easy",
+    "servings": 4,
+    "dietaryTags": [
+      "vegan",
+      "vejetaryen",
+      "ekonomik",
+      "saglikli"
+    ],
+    "ingredients": [
+      {
+        "name": "kuru fasulye",
+        "quantity": 2,
+        "unit": "su_bardagi",
+        "note": "haşlanmış"
+      },
+      {
+        "name": "soğan",
+        "quantity": 1,
+        "unit": "adet"
+      },
+      {
+        "name": "maydanoz",
+        "quantity": 0.5,
+        "unit": "demet"
+      },
+      {
+        "name": "domates",
+        "quantity": 1,
+        "unit": "adet"
+      },
+      {
+        "name": "sirke",
+        "quantity": 2,
+        "unit": "yemek_kasigi",
+        "alternatives": [
+          "limon"
+        ]
+      },
+      {
+        "name": "zeytinyağı",
+        "quantity": 3,
+        "unit": "yemek_kasigi"
+      },
+      {
+        "name": "pul biber",
+        "quantity": 1,
+        "unit": "cay_kasigi"
+      },
+      {
+        "name": "tuz",
+        "quantity": 1,
+        "unit": "cay_kasigi"
+      }
+    ],
+    "steps": [
+      {
+        "instruction": "Soğanı piyazlık doğra, tuzla ovup yıka ve süz."
+      },
+      {
+        "instruction": "Haşlanmış fasulyeyi soğan, küp domates ve kıyılmış maydanozla karıştır."
+      },
+      {
+        "instruction": "Sirke, zeytinyağı, tuz ve pul biberi çırpıp salataya dök."
+      },
+      {
+        "instruction": "Buzdolabında biraz dinlendirip servis et.",
+        "timerSeconds": 600
+      }
+    ]
+  },
+  {
+    "id": "kabak-mucver",
+    "title": "Kabak Mücver",
+    "summary": "Rendelenmiş kabak, peynir ve dereotuyla hazırlanan tavada kızarmış mücver.",
+    "category": "atistirmalik",
+    "cookingTimeMinutes": 30,
+    "difficulty": "easy",
+    "servings": 4,
+    "dietaryTags": [
+      "vejetaryen"
+    ],
+    "ingredients": [
+      {
+        "name": "kabak",
+        "quantity": 3,
+        "unit": "adet"
+      },
+      {
+        "name": "yumurta",
+        "quantity": 2,
+        "unit": "adet"
+      },
+      {
+        "name": "un",
+        "quantity": 5,
+        "unit": "yemek_kasigi"
+      },
+      {
+        "name": "beyaz peynir",
+        "quantity": 100,
+        "unit": "gram"
+      },
+      {
+        "name": "taze soğan",
+        "quantity": 3,
+        "unit": "adet",
+        "alternatives": [
+          "soğan"
+        ]
+      },
+      {
+        "name": "dereotu",
+        "quantity": 0.5,
+        "unit": "demet"
+      },
+      {
+        "name": "tuz",
+        "quantity": 1,
+        "unit": "cay_kasigi"
+      },
+      {
+        "name": "karabiber",
+        "quantity": 1,
+        "unit": "tutam"
+      },
+      {
+        "name": "sıvı yağ",
+        "quantity": 0.5,
+        "unit": "su_bardagi",
+        "note": "kızartmak için"
+      }
+    ],
+    "steps": [
+      {
+        "instruction": "Kabakları rendele, tuzlayıp 10 dakika beklet ve suyunu iyice sık.",
+        "timerSeconds": 600
+      },
+      {
+        "instruction": "Yumurta, un, ufalanmış peynir, kıyılmış taze soğan, dereotu ve karabiberi ekleyip karıştır."
+      },
+      {
+        "instruction": "Kızgın yağa kaşıkla dök, iki yüzünü kızarana kadar pişir.",
+        "timerSeconds": 480
+      },
+      {
+        "instruction": "Kâğıt havluya alıp yoğurtla servis edebilirsin."
+      }
+    ]
+  },
+  {
+    "id": "revani",
+    "title": "Revani",
+    "summary": "İrmikli kek hamurunun fırından çıkınca limonlu şerbetle ıslatıldığı tatlı.",
+    "category": "tatli",
+    "cookingTimeMinutes": 60,
+    "difficulty": "easy",
+    "servings": 12,
+    "dietaryTags": [
+      "vejetaryen"
+    ],
+    "ingredients": [
+      {
+        "name": "yumurta",
+        "quantity": 3,
+        "unit": "adet"
+      },
+      {
+        "name": "şeker",
+        "quantity": 3,
+        "unit": "su_bardagi",
+        "note": "1 bardak hamura, 2 bardak şerbete"
+      },
+      {
+        "name": "yoğurt",
+        "quantity": 1,
+        "unit": "su_bardagi"
+      },
+      {
+        "name": "sıvı yağ",
+        "quantity": 0.5,
+        "unit": "su_bardagi"
+      },
+      {
+        "name": "irmik",
+        "quantity": 1,
+        "unit": "su_bardagi"
+      },
+      {
+        "name": "un",
+        "quantity": 1,
+        "unit": "su_bardagi"
+      },
+      {
+        "name": "kabartma tozu",
+        "quantity": 1,
+        "unit": "paket"
+      },
+      {
+        "name": "vanilya",
+        "quantity": 1,
+        "unit": "paket"
+      },
+      {
+        "name": "su",
+        "quantity": 3,
+        "unit": "su_bardagi"
+      },
+      {
+        "name": "limon",
+        "quantity": 0.5,
+        "unit": "adet"
+      }
+    ],
+    "steps": [
+      {
+        "instruction": "Su, 2 bardak şeker ve limon dilimleriyle şerbeti kaynatıp soğumaya bırak.",
+        "timerSeconds": 600
+      },
+      {
+        "instruction": "Yumurta ve 1 bardak şekeri köpürene kadar çırp; yoğurt ve yağı ekle."
+      },
+      {
+        "instruction": "İrmik, un, kabartma tozu ve vanilyayı ekleyip karıştır, yağlanmış tepsiye dök."
+      },
+      {
+        "instruction": "175 derece fırında pişir.",
+        "timerSeconds": 1800
+      },
+      {
+        "instruction": "Sıcak revaniyi dilimle, soğuk şerbeti üzerine dök ve çekmesini bekle."
+      }
+    ]
+  },
+  {
+    "id": "magnolia",
+    "title": "Magnolia",
+    "summary": "Bisküvi, hafif muhallebi ve muz katlarıyla hazırlanan kup tatlısı.",
+    "category": "tatli",
+    "cookingTimeMinutes": 30,
+    "difficulty": "easy",
+    "servings": 6,
+    "dietaryTags": [
+      "vejetaryen"
+    ],
+    "ingredients": [
+      {
+        "name": "süt",
+        "quantity": 4,
+        "unit": "su_bardagi"
+      },
+      {
+        "name": "un",
+        "quantity": 3,
+        "unit": "yemek_kasigi"
+      },
+      {
+        "name": "şeker",
+        "quantity": 1,
+        "unit": "su_bardagi"
+      },
+      {
+        "name": "yumurta",
+        "quantity": 1,
+        "unit": "adet"
+      },
+      {
+        "name": "tereyağı",
+        "quantity": 1,
+        "unit": "yemek_kasigi"
+      },
+      {
+        "name": "vanilya",
+        "quantity": 1,
+        "unit": "paket"
+      },
+      {
+        "name": "bisküvi",
+        "quantity": 1,
+        "unit": "paket"
+      },
+      {
+        "name": "muz",
+        "quantity": 2,
+        "unit": "adet",
+        "alternatives": [
+          "çilek"
+        ]
+      },
+      {
+        "name": "krema",
+        "quantity": 200,
+        "unit": "mililitre",
+        "optional": true
+      }
+    ],
+    "steps": [
+      {
+        "instruction": "Süt, un, şeker ve yumurtayı tencerede çırpıp sürekli karıştırarak koyulaşana kadar pişir.",
+        "timerSeconds": 720
+      },
+      {
+        "instruction": "Ocaktan alıp tereyağı ve vanilyayı ekle, mikserle çırparak ılıt."
+      },
+      {
+        "instruction": "İstersen soğuyan muhallebiye çırpılmış kremayı katıp hafifleştir."
+      },
+      {
+        "instruction": "Kuplara sırayla ufalanmış bisküvi, muhallebi ve muz dilimleri koy."
+      },
+      {
+        "instruction": "Buzdolabında en az 2 saat dinlendirip servis et."
+      }
+    ]
+  },
+  {
+    "id": "un-helvasi",
+    "title": "Un Helvası",
+    "summary": "Tereyağında kavrulan unun sütlü şerbetle buluştuğu geleneksel helva.",
+    "category": "tatli",
+    "cookingTimeMinutes": 45,
+    "difficulty": "medium",
+    "servings": 6,
+    "dietaryTags": [
+      "vejetaryen",
+      "ekonomik"
+    ],
+    "ingredients": [
+      {
+        "name": "un",
+        "quantity": 2,
+        "unit": "su_bardagi"
+      },
+      {
+        "name": "tereyağı",
+        "quantity": 125,
+        "unit": "gram"
+      },
+      {
+        "name": "şeker",
+        "quantity": 1.5,
+        "unit": "su_bardagi"
+      },
+      {
+        "name": "süt",
+        "quantity": 1,
+        "unit": "su_bardagi"
+      },
+      {
+        "name": "su",
+        "quantity": 1,
+        "unit": "su_bardagi"
+      },
+      {
+        "name": "ceviz",
+        "optional": true,
+        "alternatives": [
+          "fındık"
+        ]
+      }
+    ],
+    "steps": [
+      {
+        "instruction": "Süt, su ve şekeri şeker eriyene kadar ısıt, kenara al.",
+        "timerSeconds": 300
+      },
+      {
+        "instruction": "Tereyağını erit, unu ekleyip kısık ateşte rengi dönene kadar sürekli karıştırarak kavur.",
+        "timerSeconds": 1500
+      },
+      {
+        "instruction": "Ocağı kıs, sütlü şerbeti dikkatlice ekleyip suyunu çekene kadar karıştır.",
+        "timerSeconds": 180
+      },
+      {
+        "instruction": "Kapağı kapalı 10 dakika demlendir, kaşıkla şekil verip istersen cevizle servis et.",
+        "timerSeconds": 600
+      }
+    ]
+  },
+  {
+    "id": "irmik-tatlisi",
+    "title": "Kakao Soslu İrmik Tatlısı",
+    "summary": "Sütlü irmik muhallebisinin üzerine kakaolu sos dökülen pratik tatlı.",
+    "category": "tatli",
+    "cookingTimeMinutes": 30,
+    "difficulty": "easy",
+    "servings": 6,
+    "dietaryTags": [
+      "vejetaryen"
+    ],
+    "ingredients": [
+      {
+        "name": "süt",
+        "quantity": 5,
+        "unit": "su_bardagi",
+        "note": "4 bardak tatlıya, 1 bardak sosa"
+      },
+      {
+        "name": "irmik",
+        "quantity": 0.5,
+        "unit": "su_bardagi"
+      },
+      {
+        "name": "şeker",
+        "quantity": 1,
+        "unit": "su_bardagi"
+      },
+      {
+        "name": "tereyağı",
+        "quantity": 1,
+        "unit": "yemek_kasigi"
+      },
+      {
+        "name": "vanilya",
+        "quantity": 1,
+        "unit": "paket"
+      },
+      {
+        "name": "kakao",
+        "quantity": 2,
+        "unit": "yemek_kasigi"
+      },
+      {
+        "name": "un",
+        "quantity": 1,
+        "unit": "yemek_kasigi"
+      }
+    ],
+    "steps": [
+      {
+        "instruction": "4 bardak süt ve 3/4 bardak şekeri ısıt, irmiği azar azar ekleyip koyulaşana kadar karıştır.",
+        "timerSeconds": 600
+      },
+      {
+        "instruction": "Tereyağı ve vanilyayı ekleyip ıslatılmış kalıba dök, soğut."
+      },
+      {
+        "instruction": "Kalan süt, şeker, kakao ve unu çırpıp koyulaşana kadar pişirerek sos yap.",
+        "timerSeconds": 300
+      },
+      {
+        "instruction": "Kalıptan çıkardığın tatlının üzerine sosu dök, soğuk servis et."
+      }
+    ]
+  },
+  {
+    "id": "sade-kek",
+    "title": "Sade Kek",
+    "summary": "Evdeki temel malzemelerle hazırlanan yumuşacık vanilyalı kek.",
+    "category": "tatli",
+    "cookingTimeMinutes": 50,
+    "difficulty": "easy",
+    "servings": 8,
+    "dietaryTags": [
+      "vejetaryen",
+      "ekonomik"
+    ],
+    "ingredients": [
+      {
+        "name": "yumurta",
+        "quantity": 3,
+        "unit": "adet"
+      },
+      {
+        "name": "şeker",
+        "quantity": 1,
+        "unit": "su_bardagi"
+      },
+      {
+        "name": "süt",
+        "quantity": 1,
+        "unit": "su_bardagi"
+      },
+      {
+        "name": "sıvı yağ",
+        "quantity": 0.5,
+        "unit": "su_bardagi",
+        "alternatives": [
+          "tereyağı"
+        ]
+      },
+      {
+        "name": "un",
+        "quantity": 2.5,
+        "unit": "su_bardagi"
+      },
+      {
+        "name": "kabartma tozu",
+        "quantity": 1,
+        "unit": "paket"
+      },
+      {
+        "name": "vanilya",
+        "quantity": 1,
+        "unit": "paket"
+      }
+    ],
+    "steps": [
+      {
+        "instruction": "Fırını 170 dereceye ısıt, kalıbı yağlayıp unla."
+      },
+      {
+        "instruction": "Yumurta ve şekeri rengi açılana kadar çırp.",
+        "timerSeconds": 300
+      },
+      {
+        "instruction": "Süt ve yağı ekle; elenmiş un, kabartma tozu ve vanilyayı katıp karıştır."
+      },
+      {
+        "instruction": "Kalıba dök, kürdan temiz çıkana kadar pişir.",
+        "timerSeconds": 2400
+      }
+    ]
+  },
+  {
+    "id": "muhallebi",
+    "title": "Muhallebi",
+    "summary": "Süt, un ve pirinç unuyla pişen, pürüzsüz klasik sütlü tatlı.",
+    "category": "tatli",
+    "cookingTimeMinutes": 30,
+    "difficulty": "easy",
+    "servings": 6,
+    "dietaryTags": [
+      "vejetaryen"
+    ],
+    "ingredients": [
+      {
+        "name": "süt",
+        "quantity": 1,
+        "unit": "litre"
+      },
+      {
+        "name": "şeker",
+        "quantity": 1,
+        "unit": "su_bardagi"
+      },
+      {
+        "name": "un",
+        "quantity": 2,
+        "unit": "yemek_kasigi"
+      },
+      {
+        "name": "pirinç unu",
+        "quantity": 2,
+        "unit": "yemek_kasigi"
+      },
+      {
+        "name": "vanilya",
+        "quantity": 1,
+        "unit": "paket"
+      },
+      {
+        "name": "tereyağı",
+        "quantity": 1,
+        "unit": "tatli_kasigi",
+        "optional": true
+      }
+    ],
+    "steps": [
+      {
+        "instruction": "Süt, şeker, un ve pirinç ununu soğukken tencerede pürüzsüz olana kadar çırp."
+      },
+      {
+        "instruction": "Orta ateşte sürekli karıştırarak kaynayıp koyulaşana kadar pişir.",
+        "timerSeconds": 900
+      },
+      {
+        "instruction": "Ocaktan alıp vanilya ve tereyağını ekle, 2 dakika daha çırp."
+      },
+      {
+        "instruction": "Kaselere paylaştır, soğuyunca buzdolabında dinlendirip servis et."
+      }
+    ]
+  },
+  {
+    "id": "cilbir",
+    "title": "Çılbır",
+    "summary": "Sarımsaklı yoğurt üzerine poşe yumurta ve pul biberli tereyağı.",
+    "category": "kahvalti",
+    "cookingTimeMinutes": 15,
+    "difficulty": "medium",
+    "servings": 2,
+    "dietaryTags": [
+      "vejetaryen"
+    ],
+    "ingredients": [
+      {
+        "name": "yumurta",
+        "quantity": 4,
+        "unit": "adet"
+      },
+      {
+        "name": "yoğurt",
+        "quantity": 1.5,
+        "unit": "su_bardagi",
+        "alternatives": [
+          "süzme yoğurt"
+        ]
+      },
+      {
+        "name": "sarımsak",
+        "quantity": 1,
+        "unit": "dis"
+      },
+      {
+        "name": "tereyağı",
+        "quantity": 1,
+        "unit": "yemek_kasigi"
+      },
+      {
+        "name": "pul biber",
+        "quantity": 1,
+        "unit": "tatli_kasigi"
+      },
+      {
+        "name": "sirke",
+        "quantity": 1,
+        "unit": "yemek_kasigi"
+      },
+      {
+        "name": "tuz",
+        "quantity": 1,
+        "unit": "tutam"
+      },
+      {
+        "name": "su",
+        "quantity": 4,
+        "unit": "su_bardagi"
+      }
+    ],
+    "steps": [
+      {
+        "instruction": "Yoğurdu ezilmiş sarımsak ve tuzla karıştırıp servis tabağına yay."
+      },
+      {
+        "instruction": "Suyu sirkeyle kaynat, ocağı kısıp suyu çevirerek yumurtaları tek tek kır."
+      },
+      {
+        "instruction": "Her yumurtayı beyazı pişene kadar haşla ve kevgirle yoğurdun üzerine al.",
+        "timerSeconds": 180
+      },
+      {
+        "instruction": "Tereyağını erit, pul biberi ekleyip köpürt ve yumurtaların üzerine gezdir."
+      }
+    ]
+  },
+  {
+    "id": "patatesli-yumurta",
+    "title": "Patatesli Yumurta",
+    "summary": "Tavada kızaran küp patateslerin üzerine yumurta kırılarak yapılan doyurucu kahvaltılık.",
+    "category": "kahvalti",
+    "cookingTimeMinutes": 25,
+    "difficulty": "easy",
+    "servings": 2,
+    "dietaryTags": [
+      "vejetaryen",
+      "ekonomik"
+    ],
+    "ingredients": [
+      {
+        "name": "patates",
+        "quantity": 2,
+        "unit": "adet"
+      },
+      {
+        "name": "yumurta",
+        "quantity": 3,
+        "unit": "adet"
+      },
+      {
+        "name": "soğan",
+        "quantity": 1,
+        "unit": "adet",
+        "optional": true
+      },
+      {
+        "name": "sıvı yağ",
+        "quantity": 3,
+        "unit": "yemek_kasigi",
+        "alternatives": [
+          "zeytinyağı",
+          "tereyağı"
+        ]
+      },
+      {
+        "name": "tuz",
+        "quantity": 1,
+        "unit": "cay_kasigi"
+      },
+      {
+        "name": "karabiber",
+        "quantity": 1,
+        "unit": "tutam"
+      },
+      {
+        "name": "pul biber",
+        "optional": true
+      }
+    ],
+    "steps": [
+      {
+        "instruction": "Patatesleri küçük küp doğra.",
+        "timerSeconds": 180
+      },
+      {
+        "instruction": "Yağda, istersen doğranmış soğanla birlikte, kapağı kapalı yumuşayıp kızarana kadar pişir.",
+        "timerSeconds": 900
+      },
+      {
+        "instruction": "Yumurtaları üzerine kır, tuz ve karabiber serp."
+      },
+      {
+        "instruction": "Yumurtalar istediğin kıvama gelene kadar pişir, pul biberle servis et.",
+        "timerSeconds": 180
+      }
+    ]
   }
 ]

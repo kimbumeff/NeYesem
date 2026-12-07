@@ -23,7 +23,7 @@ struct ProfileView: View {
                 } header: {
                     Text("Alerjilerim")
                 } footer: {
-                    Text("Seçtiğin alerjenleri içeren tarifler gösterilmez. Bu kontrol malzeme listesine göre yapılır; etiketleri yine de kontrol et.")
+                    Text("Seçtiğin alerjenleri içeren tarifler gösterilmez. Bu kontrol malzeme listesine göre yapılır; etiketleri yine de kontrol et. Alerji seçimin sağlık bilgisi sayılabilir; yalnızca tarifleri filtrelemek için kullanılır, giriş yaptıysan hesabınla eşitlenir ve istediğin an kaldırabilirsin. Seçim yaparak bu kullanıma açık rıza vermiş olursun.")
                 }
 
                 Section {
@@ -62,6 +62,12 @@ struct ProfileView: View {
 
                 Section("Hakkında") {
                     LabeledContent("Sürüm", value: Bundle.main.appVersion)
+                    Link(destination: PremiumConfig.privacyURL) {
+                        Label("Gizlilik Politikası", systemImage: "hand.raised")
+                    }
+                    Link(destination: PremiumConfig.termsURL) {
+                        Label("Kullanım Koşulları", systemImage: "doc.text")
+                    }
                 }
             }
             .paperBackground()

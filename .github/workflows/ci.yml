@@ -131,6 +131,35 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             2>&1 | tee ci-out/ios-dark.log | grep -E "Test Case .* (failed|passed)|\*\* TEST" || true
           gzip -f ci-out/ios-dark.log
+      - name: App Store screenshots (6.9-inch)
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          xcrun simctl ui "$SIM_ID" appearance light || true
+          BIG_ID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          data = json.load(sys.stdin)["devices"]
+          ios = sorted((k for k in data if "iOS" in k), key=lambda k: [int(x) for x in k.split("iOS-")[-1].split("-")])
+          for runtime in reversed(ios):
+              big = [d for d in data[runtime] if d["name"].startswith("iPhone") and "Pro Max" in d["name"]]
+              if big:
+                  print(sorted(big, key=lambda d: d["name"])[-1]["udid"]); break
+          ')
+          if [ -z "$BIG_ID" ]; then echo "No Pro Max simulator"; exit 0; fi
+          xcrun simctl list devices available | grep "$BIG_ID"
+          mkdir -p ci-out/screenshots-store
+          export TEST_RUNNER_SCREENSHOT_DIR="$PWD/ci-out/screenshots-store"
+          xcodebuild test-without-building \
+            -project NeYesem.xcodeproj \
+            -scheme NeYesem \
+            -destination "id=$BIG_ID" \
+            -resultBundlePath build/ResultsStore.xcresult \
+            -clonedSourcePackagesDirPath SourcePackages \
+            -skipPackagePluginValidation \
+            -skipMacroValidation \
+            CODE_SIGNING_ALLOWED=NO \
+            2>&1 | tee ci-out/ios-store.log | grep -E "Test Case .* (failed|passed)|\*\* TEST" || true
+          gzip -f ci-out/ios-store.log
       - name: Collect diagnostics
         if: always()
         run: |

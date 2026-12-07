@@ -107,6 +107,11 @@ struct CategoryGuesserTests {
         ("makarna", .kuruGida),
         ("ton balığı", .balikDeniz),
         ("tuz", .temelMalzemeler),
+        ("kayısı", .sebzeMeyve),
+        ("bal kabağı", .sebzeMeyve),
+        ("karnabahar", .sebzeMeyve),
+        ("bal", .kahvaltilik),
+        ("tereyağı", .sutUrunleri),
         ("zzz bilinmeyen", .diger)
     ]))
     func guesses(name: String, expected: FoodCategory) {

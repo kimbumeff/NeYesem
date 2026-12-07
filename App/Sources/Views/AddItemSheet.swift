@@ -96,6 +96,10 @@ struct ItemEditorView: View {
         !quantityText.trimmingCharacters(in: .whitespaces).isEmpty && parsedQuantity == nil
     }
 
+    private var trimmedName: String {
+        name.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
     private var canSave: Bool {
         !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !quantityIsInvalid
     }
@@ -103,14 +107,31 @@ struct ItemEditorView: View {
     var body: some View {
         Form {
             Section {
-                TextField("Ör. Süt, 2L süt, 6 yumurta", text: $name)
-                    .focused($nameFocused)
-                    .autocorrectionDisabled()
-                    .submitLabel(.done)
-                    .accessibilityIdentifier("item_name")
-                    .onChange(of: name) { applyNameHints() }
+                HStack(spacing: 12) {
+                    if !trimmedName.isEmpty {
+                        IngredientThumbnail(
+                            normalizedName: TextNormalizer.normalizeIngredient(trimmedName),
+                            category: category,
+                            size: 36
+                        )
+                    }
+                    TextField("Ör. Süt, 2L süt, 6 yumurta", text: $name)
+                        .focused($nameFocused)
+                        .autocorrectionDisabled()
+                        .submitLabel(.done)
+                        .accessibilityIdentifier("item_name")
+                        .onChange(of: name) { applyNameHints() }
+                }
             } header: {
                 Text("Ürün")
+            }
+            if !isEditing && trimmedName.isEmpty {
+                Section("Meyve ve sebze") {
+                    ProducePicker { picked in
+                        name = picked
+                        nameFocused = false
+                    }
+                }
             }
             Section {
                 TextField("Bilmiyorsan boş bırak", text: $quantityText)

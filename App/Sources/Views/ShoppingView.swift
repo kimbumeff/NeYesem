@@ -95,6 +95,12 @@ struct ShoppingView: View {
                     .foregroundStyle(item.isChecked ? Color.olive : Color.inkSoft)
                     .font(.system(size: 22))
                     .contentTransition(.symbolEffect(.replace))
+                IngredientThumbnail(
+                    normalizedName: item.normalizedName,
+                    category: CategoryGuesser.guess(item.normalizedName),
+                    size: 32
+                )
+                .opacity(item.isChecked ? 0.5 : 1)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(item.displayName)
                         .foregroundStyle(item.isChecked ? Color.inkSoft : Color.ink)
