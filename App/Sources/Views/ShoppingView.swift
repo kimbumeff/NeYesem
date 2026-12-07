@@ -68,6 +68,7 @@ struct ShoppingView: View {
 
     private func row(_ item: ShoppingItem) -> some View {
         Button {
+            isInputFocused = false
             let wasPending = !item.isChecked
             store.toggleShopping(item)
             if wasPending { justPurchased = item.toggled() }

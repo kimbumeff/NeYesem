@@ -70,10 +70,19 @@ final class KitchenStore {
         RecipeFilter().apply(rankedMatches, preferences: preferences).filter { $0.tier == .canCookNow }
     }
 
-    /// Items that have been waiting longest in the pantry ("Bunları Bitirelim").
+    /// Perishable items waiting longest in the pantry ("Bunları Bitirelim").
+    /// Staples like salt or pasta are excluded — they are not at risk of going to waste.
     var waitingItems: [InventoryItem] {
-        inventory.sorted { $0.createdAt < $1.createdAt }.prefix(6).map { $0 }
+        inventory
+            .filter { Self.perishableCategories.contains($0.category) }
+            .sorted { $0.createdAt < $1.createdAt }
+            .prefix(6)
+            .map { $0 }
     }
+
+    static let perishableCategories: Set<FoodCategory> = [
+        .sebzeMeyve, .sutUrunleri, .etTavuk, .balikDeniz, .kahvaltilik, .firin
+    ]
 
     func daysInPantry(_ item: InventoryItem) -> Int {
         Calendar.current.dateComponents([.day], from: item.createdAt, to: now()).day ?? 0
