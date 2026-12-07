@@ -112,6 +112,25 @@ jobs:
             -skipMacroValidation \
             CODE_SIGNING_ALLOWED=NO \
             2>&1 | tee ci-out/ios-full.log
+      - name: Dark mode screenshots
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          mkdir -p ci-out/screenshots-dark
+          xcrun simctl boot "$SIM_ID" 2>/dev/null || true
+          xcrun simctl ui "$SIM_ID" appearance dark
+          export TEST_RUNNER_SCREENSHOT_DIR="$PWD/ci-out/screenshots-dark"
+          xcodebuild test-without-building \
+            -project NeYesem.xcodeproj \
+            -scheme NeYesem \
+            -destination "id=$SIM_ID" \
+            -resultBundlePath build/ResultsDark.xcresult \
+            -clonedSourcePackagesDirPath SourcePackages \
+            -skipPackagePluginValidation \
+            -skipMacroValidation \
+            CODE_SIGNING_ALLOWED=NO \
+            2>&1 | tee ci-out/ios-dark.log | grep -E "Test Case .* (failed|passed)|\*\* TEST" || true
+          gzip -f ci-out/ios-dark.log
       - name: Collect diagnostics
         if: always()
         run: |
