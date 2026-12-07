@@ -11,14 +11,13 @@ struct EmptyStateView: View {
     var action: (() -> Void)?
 
     var body: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: 10) {
             Image(systemName: symbol)
-                .font(.system(size: 30, weight: .semibold))
-                .foregroundStyle(Color.tomato)
-                .frame(width: 76, height: 76)
-                .background(Color.tomato.opacity(0.12), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .font(.system(size: 34, weight: .regular))
+                .foregroundStyle(Color.inkSoft)
+                .padding(.bottom, 6)
             Text(title)
-                .font(.display(22))
+                .font(.title3.weight(.semibold))
                 .foregroundStyle(Color.ink)
             Text(message)
                 .font(.subheadline)
@@ -28,17 +27,17 @@ struct EmptyStateView: View {
             if let actionTitle, let action {
                 Button(actionTitle, action: action)
                     .buttonStyle(PrimaryButtonStyle())
-                    .frame(maxWidth: 240)
-                    .padding(.top, 4)
+                    .frame(maxWidth: 260)
+                    .padding(.top, 10)
             }
         }
-        .padding(.vertical, 32)
-        .padding(.horizontal, 24)
+        .padding(.vertical, 36)
+        .padding(.horizontal, 28)
         .frame(maxWidth: .infinity)
     }
 }
 
-/// Small uppercase heading used above content blocks.
+/// Section title above content blocks, with an optional trailing note.
 struct SectionHeading: View {
     let title: String
     var trailing: String?
@@ -46,12 +45,12 @@ struct SectionHeading: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
             Text(title)
-                .font(.display(20))
+                .font(.title3.weight(.semibold))
                 .foregroundStyle(Color.ink)
             Spacer()
             if let trailing {
                 Text(trailing)
-                    .font(.footnote)
+                    .font(.subheadline)
                     .foregroundStyle(Color.inkSoft)
             }
         }
@@ -62,22 +61,19 @@ struct SectionHeading: View {
     }
 }
 
-/// "Hepsi dolabında" in olive, or what is missing in tomato.
+/// "Hepsi dolabında" in green, or what is missing in the accent colour.
 struct AvailabilityBadge: View {
     let match: RecipeMatch
 
     var body: some View {
-        HStack(spacing: 4) {
-            Image(systemName: match.missing.isEmpty ? "checkmark.circle.fill" : "cart.badge.plus")
-                .font(.caption2.weight(.bold))
-            Text(text)
-                .font(.system(.caption, design: .rounded, weight: .bold))
-                .lineLimit(1)
+        Label {
+            Text(text).lineLimit(1)
+        } icon: {
+            Image(systemName: match.missing.isEmpty ? "checkmark.circle.fill" : "circle.dashed")
         }
+        .font(.footnote.weight(.medium))
         .foregroundStyle(color)
-        .padding(.horizontal, 9)
-        .padding(.vertical, 4)
-        .background(color.opacity(0.12), in: Capsule())
+        .labelStyle(.titleAndIcon)
     }
 
     private var color: Color { match.missing.isEmpty ? .olive : .tomato }
@@ -94,16 +90,17 @@ struct RecipeRow: View {
     var body: some View {
         HStack(spacing: 14) {
             RecipeThumbnail(recipe: match.recipe)
-            VStack(alignment: .leading, spacing: 5) {
+            VStack(alignment: .leading, spacing: 3) {
                 Text(match.recipe.title)
-                    .font(.display(18))
+                    .font(.body.weight(.semibold))
                     .foregroundStyle(Color.ink)
                 RecipeMeta(recipe: match.recipe)
                 AvailabilityBadge(match: match)
+                    .padding(.top, 2)
             }
             Spacer(minLength: 0)
         }
-        .padding(.vertical, 6)
+        .padding(.vertical, 8)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
@@ -115,35 +112,26 @@ struct RecipeMeta: View {
 
     var body: some View {
         Text("\(recipe.cookingTimeMinutes) dk · \(recipe.difficulty.displayName) · \(recipe.category.displayName)")
-            .font(.footnote)
+            .font(.subheadline)
             .monospacedDigit()
             .foregroundStyle(Color.inkSoft)
             .lineLimit(1)
     }
 }
 
-/// Vibrant block in the recipe's category colour with the category's food symbol.
+/// Small category icon: tinted symbol on a soft square (Settings / Reminders style).
 struct RecipeThumbnail: View {
     let recipe: Recipe
-    var size: CGFloat = 60
+    var size: CGFloat = 44
 
     var body: some View {
-        RoundedRectangle(cornerRadius: Theme.tileRadius, style: .continuous)
-            .fill(recipe.category.tint)
+        RoundedRectangle(cornerRadius: size * 0.26, style: .continuous)
+            .fill(recipe.category.tint.opacity(0.14))
             .frame(width: size, height: size)
             .overlay {
                 Image(systemName: recipe.category.symbolName)
-                    .font(.system(size: size * 0.42, weight: .semibold))
-                    .foregroundStyle(.white)
-            }
-            .overlay(alignment: .topTrailing) {
-                if recipe.isAiGenerated {
-                    Circle()
-                        .fill(Color.amber)
-                        .frame(width: size * 0.2, height: size * 0.2)
-                        .overlay(Circle().strokeBorder(.white, lineWidth: 2))
-                        .offset(x: 3, y: -3)
-                }
+                    .font(.system(size: size * 0.44, weight: .medium))
+                    .foregroundStyle(recipe.category.tint)
             }
             .accessibilityHidden(true)
     }
@@ -154,11 +142,11 @@ struct TagChip: View {
 
     var body: some View {
         Text(text)
-            .font(.system(.caption, design: .rounded, weight: .bold))
+            .font(.footnote.weight(.medium))
             .foregroundStyle(Color.olive)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 6)
-            .background(Color.olive.opacity(0.14), in: Capsule())
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .background(Color.olive.opacity(0.1), in: Capsule())
     }
 }
 
@@ -166,7 +154,7 @@ extension RecipeCategory {
     var symbolName: String {
         switch self {
         case .kahvalti: return "sun.horizon.fill"
-        case .corba: return "takeoutbag.and.cup.and.straw.fill"
+        case .corba: return "mug.fill"
         case .anaYemek: return "fork.knife"
         case .salata: return "leaf.fill"
         case .makarna: return "frying.pan.fill"

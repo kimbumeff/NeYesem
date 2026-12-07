@@ -63,7 +63,7 @@ struct CookingModeView: View {
                     .foregroundStyle(Color.tomato)
                 ScrollView {
                     Text(step.instruction)
-                        .font(.display(32))
+                        .font(.display(32, weight: .semibold))
                         .lineSpacing(4)
                         .foregroundStyle(Color.ink)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -97,7 +97,7 @@ struct CookingModeView: View {
         let isRunning = timerTask != nil
         return HStack(spacing: 16) {
             Text(String(format: "%02d:%02d", seconds / 60, seconds % 60))
-                .font(.system(.largeTitle, design: .rounded, weight: .semibold))
+                .font(.system(.largeTitle, weight: .semibold))
                 .monospacedDigit()
                 .foregroundStyle(Color.ink)
                 .contentTransition(.numericText(countsDown: true))

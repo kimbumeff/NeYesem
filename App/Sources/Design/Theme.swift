@@ -2,35 +2,32 @@ import NeYesemCore
 import SwiftUI
 import UIKit
 
-// "Taze mutfak" visual language (UI/UX Pro Max: Recipe & Cooking App → Claymorphism + Vibrant &
-// Block-based, warm food tones). Cream background, white "clay" cards with soft double shadows,
-// a paprika accent for actions, a fresh herb green for "you have it", amber for highlights, and
-// SF Rounded type. Every text colour is measured at ≥ 4.5:1 on its surface in light and dark.
-// Full rationale: docs/DESIGN.md.
+// Native, restrained visual language: SF Pro, warm-neutral grouped backgrounds, white cards
+// without heavy shadows, one paprika accent used sparingly, green for "you have it", and small
+// tinted category icons (Settings/Reminders style). Every text colour is ≥ 4.5:1 on its surface.
+// Rationale: docs/DESIGN.md.
 
 extension Color {
-    /// Screen background: warm cream.
-    static let paper = Color(light: 0xFFF7EC, dark: 0x15110E)
-    /// Raised "clay" surfaces: cards, list rows.
-    static let card = Color(light: 0xFFFFFF, dark: 0x221C18)
-    /// Quiet filled surfaces inside cards (inputs, chips, stat tiles).
-    static let well = Color(light: 0xFBEFE0, dark: 0x2C2520)
-    /// Primary text. 16:1 on paper.
-    static let ink = Color(light: 0x231A15, dark: 0xF8EFE5)
-    /// Secondary text. ≥ 6:1 on paper and card.
-    static let inkSoft = Color(light: 0x6A5D53, dark: 0xB8AB9F)
-    /// Hairlines between surfaces.
-    static let rule = Color(light: 0xF0E2D0, dark: 0x352D27)
-    /// Brand accent (paprika): actions and "missing". Name kept for the existing call sites.
-    static let tomato = Color(light: 0xC2410C, dark: 0xFF7A45)
+    /// Screen background (grouped background, warm neutral).
+    static let paper = Color(light: 0xF5F4F1, dark: 0x111110)
+    /// Cards and list rows.
+    static let card = Color(light: 0xFFFFFF, dark: 0x1C1C1A)
+    /// Quiet filled surfaces inside cards (inputs, chips, segmented tracks).
+    static let well = Color(light: 0xEFEDE8, dark: 0x262523)
+    /// Primary text.
+    static let ink = Color(light: 0x1C1B19, dark: 0xF4F2EE)
+    /// Secondary text.
+    static let inkSoft = Color(light: 0x6B6761, dark: 0xA19D96)
+    /// Hairlines.
+    static let rule = Color(light: 0xE5E2DC, dark: 0x2E2D2A)
+    /// The one accent (paprika): primary actions and "missing". Name kept for existing call sites.
+    static let tomato = Color(light: 0xBF3F28, dark: 0xFF6A4A)
     /// Text and icons placed on `tomato`.
-    static let onTomato = Color(light: 0xFFFFFF, dark: 0x15110E)
-    /// Fresh herb green: "in your pantry", success.
-    static let olive = Color(light: 0x2E7D4F, dark: 0x5FC28C)
-    /// Warm highlight for badges and small accents.
-    static let amber = Color(light: 0xB45309, dark: 0xF5A524)
-    /// Soft shadow colour for clay surfaces.
-    static let shadow = Color(light: 0x7A3E12, dark: 0x000000)
+    static let onTomato = Color(light: 0xFFFFFF, dark: 0x111110)
+    /// "In your pantry", success.
+    static let olive = Color(light: 0x2D7A4E, dark: 0x5BC38A)
+    /// Small highlights (AI label, waiting days).
+    static let amber = Color(light: 0xA65C0A, dark: 0xF0A43A)
 
     init(light: UInt32, dark: UInt32) {
         self.init(uiColor: UIColor { traits in
@@ -51,26 +48,26 @@ extension UIColor {
 }
 
 extension RecipeCategory {
-    /// Vibrant, food-like block colours. White icons on them stay ≥ 3:1 (graphics contrast).
+    /// Muted, food-like tones for the small category icons (symbol on a 14 % tint).
     var tint: Color {
         switch self {
-        case .kahvalti: return Color(light: 0xD97706, dark: 0xB86305)
-        case .corba: return Color(light: 0xC2410C, dark: 0xA8380A)
-        case .anaYemek: return Color(light: 0x9A3412, dark: 0x8A2F10)
-        case .salata: return Color(light: 0x15803D, dark: 0x13703A)
-        case .makarna: return Color(light: 0xA16207, dark: 0x8E5606)
-        case .atistirmalik: return Color(light: 0x7C3AED, dark: 0x6D32D2)
-        case .tatli: return Color(light: 0xDB2777, dark: 0xBE2167)
-        case .icecek: return Color(light: 0x0E7490, dark: 0x0C6680)
+        case .kahvalti: return Color(light: 0xB7791F, dark: 0xE0A54A)
+        case .corba: return Color(light: 0xC2502E, dark: 0xF0805E)
+        case .anaYemek: return Color(light: 0x9C4A2F, dark: 0xD98262)
+        case .salata: return Color(light: 0x3B8250, dark: 0x6CC48A)
+        case .makarna: return Color(light: 0xA87418, dark: 0xD9A64A)
+        case .atistirmalik: return Color(light: 0x6F55B5, dark: 0xA690E6)
+        case .tatli: return Color(light: 0xB84870, dark: 0xE786A8)
+        case .icecek: return Color(light: 0x2A7D96, dark: 0x6BBCD6)
         }
     }
 }
 
 extension Font {
-    /// Friendly rounded display type (SF Rounded). The point size picks the closest text style,
-    /// so titles grow with the user's Dynamic Type setting.
+    /// Titles in SF Pro. The point size picks the closest text style, so titles follow
+    /// Dynamic Type.
     static func display(_ size: CGFloat, weight: Font.Weight = .bold) -> Font {
-        .system(textStyle(for: size), design: .rounded, weight: weight)
+        .system(textStyle(for: size), design: .default, weight: weight)
     }
 
     private static func textStyle(for size: CGFloat) -> Font.TextStyle {
@@ -86,28 +83,22 @@ extension Font {
     }
 
     /// Small label used above sections.
-    static let eyebrow = Font.system(.footnote, design: .rounded, weight: .bold)
+    static let eyebrow = Font.system(.footnote, weight: .semibold)
 }
 
 enum Theme {
-    /// Clay cards: generous rounding.
-    static let cornerRadius: CGFloat = 24
-    /// Inner tiles and thumbnails (cornerRadius minus the usual 8–12 pt padding).
-    static let tileRadius: CGFloat = 16
-    static let buttonRadius: CGFloat = 18
+    static let cornerRadius: CGFloat = 16
+    static let tileRadius: CGFloat = 10
+    static let buttonRadius: CGFloat = 14
 
-    /// Rounded navigation titles, applied once at launch. Bar backgrounds stay system-provided
-    /// (transparent over cream, Liquid Glass on iOS 26) so the platform look is preserved.
+    /// Navigation bars stay fully system-provided (Liquid Glass on iOS 26); only colours are set.
     @MainActor
     static func applyAppearance() {
         let ink = UIColor(Color.ink)
-        let largeFont = UIFont.systemFont(ofSize: 34, weight: .heavy).withDesign(.rounded)
-        let inlineFont = UIFont.systemFont(ofSize: 17, weight: .bold).withDesign(.rounded)
-
         let navigation = UINavigationBarAppearance()
         navigation.configureWithDefaultBackground()
-        navigation.largeTitleTextAttributes = [.font: largeFont, .foregroundColor: ink]
-        navigation.titleTextAttributes = [.font: inlineFont, .foregroundColor: ink]
+        navigation.largeTitleTextAttributes = [.foregroundColor: ink]
+        navigation.titleTextAttributes = [.foregroundColor: ink]
         UINavigationBar.appearance().standardAppearance = navigation
         UINavigationBar.appearance().compactAppearance = navigation
 
@@ -119,86 +110,63 @@ enum Theme {
     }
 }
 
-extension UIFont {
-    func withDesign(_ design: UIFontDescriptor.SystemDesign) -> UIFont {
-        guard let descriptor = fontDescriptor.withDesign(design) else { return self }
-        return UIFont(descriptor: descriptor, size: pointSize)
-    }
-}
-
 // MARK: - Surfaces
 
 extension View {
-    /// Cream background for scrolling screens and lists.
+    /// Grouped background for scrolling screens and lists.
     func paperBackground() -> some View {
         scrollContentBackground(.hidden)
             .background(Color.paper.ignoresSafeArea())
     }
 
-    /// Raised "clay" card: white fill, hairline, and a soft double shadow (ambient + contact).
+    /// Plain card: white fill, continuous corners, a hairline in dark mode only.
     func cardSurface(radius: CGFloat = Theme.cornerRadius) -> some View {
         background(Color.card, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: radius, style: .continuous)
-                    .strokeBorder(Color.rule, lineWidth: 1)
+                    .strokeBorder(Color.rule.opacity(0.6), lineWidth: 0.5)
             )
-            .clayShadow()
-    }
-
-    /// Soft two-layer shadow used by cards and primary buttons.
-    func clayShadow() -> some View {
-        shadow(color: Color.shadow.opacity(0.07), radius: 14, x: 0, y: 8)
-            .shadow(color: Color.shadow.opacity(0.05), radius: 2, x: 0, y: 1)
     }
 }
 
 // MARK: - Buttons
 
-/// Full-width primary action: paprika by default, with a tactile press.
+/// Full-width primary action: paprika by default.
 struct PrimaryButtonStyle: ButtonStyle {
     var color: Color = .tomato
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(.headline, design: .rounded, weight: .bold))
-            .foregroundStyle(foreground)
-            .frame(maxWidth: .infinity, minHeight: 54)
+            .font(.headline)
+            .foregroundStyle(color == .tomato ? Color.onTomato : Color.paper)
+            .frame(maxWidth: .infinity, minHeight: 50)
             .background(color, in: RoundedRectangle(cornerRadius: Theme.buttonRadius, style: .continuous))
-            .opacity(isEnabled ? (configuration.isPressed ? 0.9 : 1) : 0.4)
-            .clayShadow()
-            .scaleEffect(configuration.isPressed ? 0.97 : 1)
-            .animation(.easeOut(duration: 0.18), value: configuration.isPressed)
+            .opacity(isEnabled ? (configuration.isPressed ? 0.85 : 1) : 0.4)
+            .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
     }
-
-    /// Paprika keeps its dedicated "on" colour; ink, green and others use the paper colour.
-    private var foreground: Color { color == .tomato ? .onTomato : .paper }
 }
 
-/// Outlined secondary action.
+/// Quiet secondary action on a filled well.
 struct SecondaryButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(.headline, design: .rounded, weight: .semibold))
-            .foregroundStyle(Color.ink.opacity(isEnabled ? 1 : 0.35))
-            .frame(maxWidth: .infinity, minHeight: 54)
-            .background(Color.card, in: RoundedRectangle(cornerRadius: Theme.buttonRadius, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: Theme.buttonRadius, style: .continuous)
-                    .strokeBorder(Color.rule, lineWidth: 1.5)
-            )
-            .scaleEffect(configuration.isPressed ? 0.97 : 1)
-            .animation(.easeOut(duration: 0.18), value: configuration.isPressed)
+            .font(.headline)
+            .foregroundStyle(Color.tomato.opacity(isEnabled ? 1 : 0.4))
+            .frame(maxWidth: .infinity, minHeight: 50)
+            .background(Color.tomato.opacity(configuration.isPressed ? 0.16 : 0.1),
+                        in: RoundedRectangle(cornerRadius: Theme.buttonRadius, style: .continuous))
+            .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
     }
 }
 
-/// Cards that navigate: slight press feedback instead of the default highlight.
+/// Cards that navigate: subtle dim on press, no bounce.
 struct PressableCardStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .scaleEffect(configuration.isPressed ? 0.97 : 1)
-            .animation(.easeOut(duration: 0.18), value: configuration.isPressed)
+            .opacity(configuration.isPressed ? 0.7 : 1)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
     }
 }

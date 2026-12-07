@@ -87,85 +87,63 @@ struct RecipeDetailView: View {
         .padding(.horizontal, 20)
         .padding(.top, 12)
         .padding(.bottom, 8)
-        .background(Color.paper.opacity(0.96).ignoresSafeArea())
+        .background(.bar)
         .accessibilityIdentifier("start_cooking")
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            hero
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 10) {
+                RecipeThumbnail(recipe: recipe, size: 32)
+                Text(recipe.category.displayName)
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(Color.inkSoft)
+                if recipe.isAiGenerated {
+                    Text("· AI tarifi")
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(Color.amber)
+                }
+            }
             Text(recipe.title)
-                .font(.display(30, weight: .heavy))
+                .font(.largeTitle.weight(.bold))
                 .foregroundStyle(Color.ink)
                 .fixedSize(horizontal: false, vertical: true)
             Text(recipe.summary)
                 .font(.body)
                 .foregroundStyle(Color.inkSoft)
                 .fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: 10) {
-                stat("\(recipe.cookingTimeMinutes)", "dakika", "clock.fill")
-                stat("\(recipe.servings)", "kişilik", "person.2.fill")
-                stat(recipe.difficulty.displayName, "zorluk", "flame.fill")
+            HStack(spacing: 0) {
+                stat("\(recipe.cookingTimeMinutes) dk", "Süre")
+                Divider().frame(height: 34).overlay(Color.rule)
+                stat("\(recipe.servings) kişi", "Porsiyon")
+                Divider().frame(height: 34).overlay(Color.rule)
+                stat(recipe.difficulty.displayName, "Zorluk")
             }
-            if !recipe.dietaryTags.isEmpty || recipe.isAiGenerated {
+            .padding(.vertical, 12)
+            .cardSurface()
+            .padding(.top, 4)
+            if !recipe.dietaryTags.isEmpty {
                 HStack(spacing: 8) {
                     ForEach(recipe.dietaryTags, id: \.self) { TagChip(text: $0.displayName) }
-                    if recipe.isAiGenerated {
-                        Label("AI tarafından oluşturuldu", systemImage: "wand.and.stars")
-                            .font(.system(.caption, design: .rounded, weight: .bold))
-                            .foregroundStyle(Color.amber)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 6)
-                            .background(Color.amber.opacity(0.14), in: Capsule())
-                    }
                 }
             }
         }
-        .padding(.top, 8)
+        .padding(.top, 4)
     }
 
-    /// Vibrant category block: the dish's "cover" until real photos exist.
-    private var hero: some View {
-        RoundedRectangle(cornerRadius: Theme.cornerRadius, style: .continuous)
-            .fill(recipe.category.tint)
-            .frame(height: 168)
-            .overlay {
-                Image(systemName: recipe.category.symbolName)
-                    .font(.system(size: 84, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.92))
-                    .accessibilityHidden(true)
-            }
-            .overlay(alignment: .topLeading) {
-                Text(recipe.category.displayName)
-                    .font(.system(.footnote, design: .rounded, weight: .bold))
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
-                    .background(Color.black.opacity(0.32), in: Capsule())
-                    .padding(14)
-            }
-            .clayShadow()
-    }
-
-    private func stat(_ value: String, _ label: String, _ symbol: String) -> some View {
-        VStack(spacing: 4) {
-            Image(systemName: symbol)
-                .font(.footnote.weight(.bold))
-                .foregroundStyle(Color.tomato)
-                .accessibilityHidden(true)
+    private func stat(_ value: String, _ label: String) -> some View {
+        VStack(spacing: 3) {
+            Text(label)
+                .font(.caption)
+                .foregroundStyle(Color.inkSoft)
             Text(value)
-                .font(.display(20, weight: .heavy))
+                .font(.headline)
                 .monospacedDigit()
                 .foregroundStyle(Color.ink)
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
-            Text(label)
-                .font(.system(.caption, design: .rounded, weight: .medium))
-                .foregroundStyle(Color.inkSoft)
+                .minimumScaleFactor(0.8)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 12)
-        .cardSurface(radius: Theme.tileRadius + 2)
         .accessibilityElement(children: .combine)
     }
 
@@ -231,10 +209,12 @@ struct RecipeDetailView: View {
                 ForEach(Array(recipe.steps.enumerated()), id: \.offset) { index, step in
                     HStack(alignment: .firstTextBaseline, spacing: 14) {
                         Text("\(index + 1)")
-                            .font(.display(22, weight: .bold))
+                            .font(.subheadline.weight(.semibold))
                             .monospacedDigit()
                             .foregroundStyle(Color.tomato)
-                            .frame(width: 24, alignment: .leading)
+                            .frame(width: 28, height: 28)
+                            .background(Color.tomato.opacity(0.1), in: Circle())
+                            .alignmentGuide(.firstTextBaseline) { $0[.firstTextBaseline] }
                         VStack(alignment: .leading, spacing: 6) {
                             Text(step.instruction)
                                 .foregroundStyle(Color.ink)

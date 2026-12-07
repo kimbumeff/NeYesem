@@ -1,29 +1,23 @@
-# Ne Yesem? — Tasarım sistemi "Taze mutfak" (v1.1)
+# Ne Yesem? — Tasarım sistemi (v1.2, "Sade iOS")
 
-Kaynak: UI/UX Pro Max (`--design-system "food recipe cooking pantry app warm"` + `--domain product/color/style`, `--stack swiftui`).
-Ürün tipi eşleşmesi: **Recipe & Cooking App → Claymorphism + Vibrant & Block-based**, renk odağı "warm food tones (terracotta / sage / cream)".
+v1.1'deki "Taze mutfak" (yuvarlak font, büyük renkli bloklar) çocuksu bulundu. v1.2, Apple'ın kendi uygulamaları ve
+iyi yapılmış tarif uygulamaları çizgisinde, sistemle uyumlu ve sakin bir dil kullanır.
 
-## Uyarlama kararları
-- **Font:** Skill Varela Round + Nunito Sans öneriyor. Font dosyası indirmemek ve Dynamic Type'ı bozmamak için aynı karakterdeki (yuvarlak, samimi) **SF Rounded** kullanıldı (`Font.display`, `.eyebrow`).
-- **Claymorphism hafifletildi:** kalın 3–4 px kenarlık yerine 1 px çizgi + iki katmanlı yumuşak gölge (`.clayShadow()`), büyük köşe yarıçapları (kart 24, karo 16, buton 18). Erişilebilirlik riski düşük tutuldu.
-- **Vibrant blocks:** tarifler için fotoğraf yokken kategori rengi blok + SF Symbol (emoji yok).
-- iOS 26 Liquid Glass sistem çubukları korunur; sadece başlık fontu ve tint değişir.
+## İlkeler
+- **Tipografi:** SF Pro, sistem metin stilleri (Dynamic Type). Başlıklar bold/semibold; süs font yok.
+- **Renk:** sıcak-nötr gruplanmış zemin, beyaz kartlar, gölge yok (sadece ince çizgi). Tek vurgu rengi (paprika) yalnız
+  birincil aksiyon ve "eksik" için; yeşil yalnız "dolabında var" için.
+- **İkonlar:** kategori başına küçük, %14 tonlu kare içinde renkli SF Symbol (Ayarlar/Hatırlatıcılar tarzı). Büyük renkli blok yok.
+- **Yerleşim:** iOS gruplanmış liste düzeni, 16 pt kenar boşluğu, 16 pt köşe yarıçapı, alt aksiyon çubuğu `.bar` malzemesi.
+- **Hareket:** basışta hafif opaklık; zıplama/ölçek efekti yok.
 
-## Renkler (açık / koyu) ve ölçülen kontrast
-| Token | Açık | Koyu | Kullanım | Kontrast (zemin) |
-|---|---|---|---|---|
-| paper | #FFF7EC | #15110E | ekran zemini | — |
-| card | #FFFFFF | #221C18 | kartlar | — |
-| ink | #231A15 | #F8EFE5 | ana metin | 16:1 |
-| inkSoft | #6A5D53 | #B8AB9F | ikincil metin | 6.0 / 8.4 |
-| tomato (paprika) | #C2410C | #FF7A45 | aksiyon, eksik | 4.9 / 7.3 |
-| onTomato | #FFFFFF | #15110E | paprika üstü metin | 5.2 / 7.3 |
-| olive (taze yeşil) | #2E7D4F | #5FC28C | "dolabında var" | 4.8 / 8.6 |
-| amber | #B45309 | #F5A524 | vurgu, AI etiketi | 4.7 / 9.2 |
-
-Kategori blokları üzerinde yalnız beyaz ikon (≥ 3:1, grafik kontrastı); kategori adı koyu yarı saydam hap içinde.
-
-## Kurallar
-- Ham hex yalnızca `Theme.swift` içinde; ekranlar token kullanır.
-- Dokunma alanı ≥ 44 pt, basma efekti 0.97 ölçek / 180 ms.
-- Metinler Dynamic Type ile büyür; sayılar `monospacedDigit`.
+## Renkler (açık / koyu), metin kontrastı zemine göre
+| Token | Açık | Koyu | Kontrast |
+|---|---|---|---|
+| paper | #F5F4F1 | #111110 | — |
+| card | #FFFFFF | #1C1C1A | — |
+| ink | #1C1B19 | #F4F2EE | 15.6 / 16.9 |
+| inkSoft | #6B6761 | #A19D96 | 5.1 / 7.0 |
+| tomato (vurgu) | #BF3F28 | #FF6A4A | ≥ 4.6 / 6.7 |
+| olive (var) | #2D7A4E | #5BC38A | 4.8 / 8.7 |
+| amber | #A65C0A | #F0A43A | 4.6 / 9.1 |
