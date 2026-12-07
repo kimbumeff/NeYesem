@@ -13,11 +13,10 @@ struct EmptyStateView: View {
     var body: some View {
         VStack(spacing: 14) {
             Image(systemName: symbol)
-                .font(.system(size: 30, weight: .regular))
-                .foregroundStyle(Color.inkSoft)
-                .frame(width: 64, height: 64)
-                .background(Color.card, in: Circle())
-                .overlay(Circle().strokeBorder(Color.rule))
+                .font(.system(size: 30, weight: .semibold))
+                .foregroundStyle(Color.tomato)
+                .frame(width: 76, height: 76)
+                .background(Color.tomato.opacity(0.12), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
             Text(title)
                 .font(.display(22))
                 .foregroundStyle(Color.ink)
@@ -46,10 +45,9 @@ struct SectionHeading: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(title.uppercased(with: Locale(identifier: "tr_TR")))
-                .font(.eyebrow)
-                .tracking(0.6)
-                .foregroundStyle(Color.inkSoft)
+            Text(title)
+                .font(.display(20))
+                .foregroundStyle(Color.ink)
             Spacer()
             if let trailing {
                 Text(trailing)
@@ -69,15 +67,17 @@ struct AvailabilityBadge: View {
     let match: RecipeMatch
 
     var body: some View {
-        HStack(spacing: 5) {
-            Circle()
-                .fill(color)
-                .frame(width: 6, height: 6)
+        HStack(spacing: 4) {
+            Image(systemName: match.missing.isEmpty ? "checkmark.circle.fill" : "cart.badge.plus")
+                .font(.caption2.weight(.bold))
             Text(text)
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(color)
+                .font(.system(.caption, design: .rounded, weight: .bold))
                 .lineLimit(1)
         }
+        .foregroundStyle(color)
+        .padding(.horizontal, 9)
+        .padding(.vertical, 4)
+        .background(color.opacity(0.12), in: Capsule())
     }
 
     private var color: Color { match.missing.isEmpty ? .olive : .tomato }
@@ -122,25 +122,30 @@ struct RecipeMeta: View {
     }
 }
 
-/// Typographic tile in the recipe's category colour: the first letter, set in serif.
+/// Vibrant block in the recipe's category colour with the category's food symbol.
 struct RecipeThumbnail: View {
     let recipe: Recipe
-    var size: CGFloat = 56
+    var size: CGFloat = 60
 
     var body: some View {
         RoundedRectangle(cornerRadius: Theme.tileRadius, style: .continuous)
             .fill(recipe.category.tint)
             .frame(width: size, height: size)
             .overlay {
-                Text(monogram)
-                    .font(.display(size * 0.5, weight: .bold))
-                    .foregroundStyle(Color(light: 0xFFF8EC, dark: 0xFFF8EC))
+                Image(systemName: recipe.category.symbolName)
+                    .font(.system(size: size * 0.42, weight: .semibold))
+                    .foregroundStyle(.white)
+            }
+            .overlay(alignment: .topTrailing) {
+                if recipe.isAiGenerated {
+                    Circle()
+                        .fill(Color.amber)
+                        .frame(width: size * 0.2, height: size * 0.2)
+                        .overlay(Circle().strokeBorder(.white, lineWidth: 2))
+                        .offset(x: 3, y: -3)
+                }
             }
             .accessibilityHidden(true)
-    }
-
-    private var monogram: String {
-        recipe.title.first.map { String($0) } ?? "•"
     }
 }
 
@@ -149,11 +154,11 @@ struct TagChip: View {
 
     var body: some View {
         Text(text)
-            .font(.caption.weight(.semibold))
+            .font(.system(.caption, design: .rounded, weight: .bold))
             .foregroundStyle(Color.olive)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 5)
-            .background(Color.olive.opacity(0.12), in: Capsule())
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .background(Color.olive.opacity(0.14), in: Capsule())
     }
 }
 

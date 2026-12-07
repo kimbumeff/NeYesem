@@ -48,10 +48,10 @@ struct HomeView: View {
     private var greeting: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(Locale(identifier: "tr_TR"))))
-                .font(.subheadline)
-                .foregroundStyle(Color.inkSoft)
+                .font(.system(.subheadline, design: .rounded, weight: .semibold))
+                .foregroundStyle(Color.amber)
             Text("Bugün ne pişirelim?")
-                .font(.display(26))
+                .font(.display(30, weight: .heavy))
                 .foregroundStyle(Color.ink)
         }
     }
@@ -62,26 +62,39 @@ struct HomeView: View {
         return Button(action: onShowRecipes) {
             HStack(alignment: .center, spacing: 16) {
                 Text("\(count)")
-                    .font(.system(size: 56, weight: .bold, design: .serif))
+                    .font(.system(size: 60, weight: .heavy, design: .rounded))
                     .monospacedDigit()
-                    .foregroundStyle(Color.paper)
+                    .foregroundStyle(Color.onTomato)
+                    .frame(minWidth: 72)
+                    .padding(.vertical, 6)
+                    .background(Color.onTomato.opacity(0.14), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                 VStack(alignment: .leading, spacing: 4) {
                     Text(count == 0 ? "Şu an hazır tarif yok" : "tarif şimdi hazır")
-                        .font(.display(20))
-                        .foregroundStyle(Color.paper)
+                        .font(.display(20, weight: .heavy))
+                        .foregroundStyle(Color.onTomato)
                     Text(count == 0 ? "Bir malzemeyle yapabileceklerine bak" : "Hepsi dolabındakilerle yapılıyor")
-                        .font(.footnote)
-                        .foregroundStyle(Color.paper.opacity(0.72))
+                        .font(.system(.footnote, design: .rounded, weight: .medium))
+                        .foregroundStyle(Color.onTomato.opacity(0.9))
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "arrow.right")
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(Color.paper)
-                    .frame(width: 40, height: 40)
-                    .background(Color.paper.opacity(0.14), in: Circle())
+                    .font(.system(size: 17, weight: .bold))
+                    .foregroundStyle(Color.tomato)
+                    .frame(width: 44, height: 44)
+                    .background(Color.onTomato, in: Circle())
             }
-            .padding(20)
-            .background(Color.ink, in: RoundedRectangle(cornerRadius: Theme.cornerRadius, style: .continuous))
+            .padding(18)
+            .background(alignment: .bottomTrailing) {
+                Image(systemName: "frying.pan.fill")
+                    .font(.system(size: 120, weight: .bold))
+                    .foregroundStyle(Color.onTomato.opacity(0.08))
+                    .rotationEffect(.degrees(-18))
+                    .offset(x: 30, y: 30)
+                    .accessibilityHidden(true)
+            }
+            .background(Color.tomato)
+            .clipShape(RoundedRectangle(cornerRadius: Theme.cornerRadius, style: .continuous))
+            .clayShadow()
         }
         .buttonStyle(PressableCardStyle())
         .accessibilityIdentifier("home_cta")
@@ -122,8 +135,10 @@ struct HomeView: View {
                         }
                     }
                     .padding(.horizontal, 20)
+                    .padding(.vertical, 10)
                 }
                 .padding(.horizontal, -20)
+                .padding(.vertical, -10)
             }
         }
     }
@@ -144,8 +159,10 @@ struct HomeView: View {
                         }
                     }
                     .padding(.horizontal, 20)
+                    .padding(.vertical, 10)
                 }
                 .padding(.horizontal, -20)
+                .padding(.vertical, -10)
             }
         }
     }
@@ -207,12 +224,13 @@ struct RecipeCard: View {
             ZStack(alignment: .bottomLeading) {
                 Rectangle()
                     .fill(match.recipe.category.tint)
-                Text(match.recipe.title.prefix(1))
-                    .font(.system(size: 64, weight: .bold, design: .serif))
-                    .foregroundStyle(Color.white.opacity(0.22))
-                    .offset(x: 92, y: 18)
+                Image(systemName: match.recipe.category.symbolName)
+                    .font(.system(size: 54, weight: .semibold))
+                    .foregroundStyle(Color.white.opacity(0.9))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .offset(x: 28, y: -6)
                     .accessibilityHidden(true)
-                Text(match.recipe.category.displayName.uppercased(with: Locale(identifier: "tr_TR")))
+                Text(match.recipe.category.displayName)
                     .font(.eyebrow)
                     .foregroundStyle(Color.white)
                     .padding(.horizontal, 8)
@@ -220,11 +238,11 @@ struct RecipeCard: View {
                     .background(Color.black.opacity(0.38), in: Capsule())
                     .padding(10)
             }
-            .frame(height: 96)
+            .frame(height: 104)
             .clipped()
             VStack(alignment: .leading, spacing: 6) {
                 Text(match.recipe.title)
-                    .font(.display(17))
+                    .font(.display(17, weight: .bold))
                     .foregroundStyle(Color.ink)
                     .lineLimit(2, reservesSpace: true)
                 Text("\(match.recipe.cookingTimeMinutes) dk · \(match.recipe.difficulty.displayName)")
@@ -234,10 +252,11 @@ struct RecipeCard: View {
             }
             .padding(12)
         }
-        .frame(width: 164)
+        .frame(width: 168)
         .background(Color.card)
         .clipShape(RoundedRectangle(cornerRadius: Theme.cornerRadius, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: Theme.cornerRadius, style: .continuous).strokeBorder(Color.rule))
+        .clayShadow()
         .accessibilityElement(children: .combine)
     }
 }

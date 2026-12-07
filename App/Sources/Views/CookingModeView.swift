@@ -135,7 +135,7 @@ struct CookingModeView: View {
             } label: {
                 Label(isLast ? "Afiyet olsun!" : "İleri", systemImage: isLast ? "checkmark" : "chevron.right")
             }
-            .buttonStyle(PrimaryButtonStyle(color: isLast ? .olive : .ink))
+            .buttonStyle(PrimaryButtonStyle(color: isLast ? .olive : .tomato))
             .accessibilityIdentifier("cooking_next")
         }
     }
