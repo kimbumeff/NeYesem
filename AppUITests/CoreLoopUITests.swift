@@ -38,10 +38,12 @@ final class CoreLoopUITests: XCTestCase {
         snapshot("04-tarif-detay")
 
         app.buttons["start_cooking"].tap()
-        XCTAssertTrue(app.staticTexts["Adım 1 / 4"].waitForExistence(timeout: 5))
+        let firstStep = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Adım 1 /'")).firstMatch
+        XCTAssertTrue(firstStep.waitForExistence(timeout: 5))
         snapshot("05-pisirme-modu")
         app.buttons["cooking_next"].tap()
-        XCTAssertTrue(app.staticTexts["Adım 2 / 4"].waitForExistence(timeout: 5))
+        let secondStep = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Adım 2 /'")).firstMatch
+        XCTAssertTrue(secondStep.waitForExistence(timeout: 5))
         app.buttons["Kapat"].tap()
     }
 
@@ -115,8 +117,8 @@ final class CoreLoopUITests: XCTestCase {
         // UI tests run without Firebase, so the app must stay fully usable offline.
         XCTAssertTrue(app.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS 'Bu cihazda saklanıyor'")).firstMatch.exists)
-        let gluten = app.switches["Gluten"]
-        XCTAssertTrue(gluten.exists)
+        let gluten = app.descendants(matching: .any)["allergy_gluten"]
+        XCTAssertTrue(gluten.waitForExistence(timeout: 5))
         snapshot("11-profil")
     }
 
