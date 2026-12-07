@@ -13,7 +13,7 @@ extension Color {
     /// Primary text and the main dark surface.
     static let ink = Color(light: 0x2B241F, dark: 0xF3EBDF)
     /// Secondary text.
-    static let inkSoft = Color(light: 0x7A6D61, dark: 0xA89A8B)
+    static let inkSoft = Color(light: 0x6B5F54, dark: 0xA89A8B)
     /// Hairlines between surfaces.
     static let rule = Color(light: 0xE4DACB, dark: 0x3A332D)
     /// Actions and "missing".
@@ -56,13 +56,26 @@ extension RecipeCategory {
 }
 
 extension Font {
-    /// Editorial serif for titles (New York on iOS).
+    /// Editorial serif for titles (New York on iOS). The point size picks the closest text style,
+    /// so titles grow with the user's Dynamic Type setting.
     static func display(_ size: CGFloat, weight: Font.Weight = .semibold) -> Font {
-        .system(size: size, weight: weight, design: .serif)
+        .system(textStyle(for: size), design: .serif, weight: weight)
+    }
+
+    private static func textStyle(for size: CGFloat) -> Font.TextStyle {
+        switch size {
+        case 32...: return .largeTitle
+        case 26..<32: return .title
+        case 21..<26: return .title2
+        case 19..<21: return .title3
+        case 16..<19: return .headline
+        case 14..<16: return .subheadline
+        default: return .footnote
+        }
     }
 
     /// Small uppercase label used above sections.
-    static let eyebrow = Font.system(size: 12, weight: .semibold).width(.expanded)
+    static let eyebrow = Font.system(.caption, weight: .semibold).width(.expanded)
 }
 
 enum Theme {
@@ -126,7 +139,7 @@ struct PrimaryButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 17, weight: .semibold))
+            .font(.headline)
             .foregroundStyle(Color.paper)
             .frame(maxWidth: .infinity, minHeight: 52)
             .background(color, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
@@ -142,7 +155,7 @@ struct SecondaryButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 17, weight: .semibold))
+            .font(.headline)
             .foregroundStyle(Color.ink.opacity(isEnabled ? 1 : 0.35))
             .frame(maxWidth: .infinity, minHeight: 52)
             .background(Color.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))

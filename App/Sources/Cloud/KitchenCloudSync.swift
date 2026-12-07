@@ -6,6 +6,7 @@ enum CloudUpdate: Sendable {
     case inventory([InventoryItem])
     case shopping([ShoppingItem])
     case preferences(UserPreferences)
+    case savedRecipes([SavedRecipe])
 }
 
 /// Cloud copy of one user's kitchen. The store stays the single source of truth for the UI;

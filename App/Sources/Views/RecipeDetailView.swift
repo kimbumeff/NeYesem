@@ -6,6 +6,8 @@ struct RecipeDetailView: View {
     let recipe: Recipe
     @State private var isCooking = false
     @State private var addedMessage: String?
+    @State private var isConfirmingRemoval = false
+    @Environment(\.dismiss) private var dismiss
 
     private var match: RecipeMatch { store.match(for: recipe) }
     private var allergenConflicts: Set<Allergen> {
@@ -26,6 +28,41 @@ struct RecipeDetailView: View {
         .paperBackground()
         .navigationTitle(recipe.title)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    store.toggleFavorite(recipe)
+                } label: {
+                    Image(systemName: store.isFavorite(recipe) ? "heart.fill" : "heart")
+                        .foregroundStyle(store.isFavorite(recipe) ? Color.tomato : Color.ink)
+                        .contentTransition(.symbolEffect(.replace))
+                        .frame(width: 44, height: 44)
+                }
+                .accessibilityLabel(store.isFavorite(recipe) ? "Favorilerden çıkar" : "Favorilere ekle")
+                .accessibilityIdentifier("favorite_toggle")
+            }
+            if store.isSaved(recipe) {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        Button("Kayıtlı tariflerimden sil", role: .destructive) {
+                            isConfirmingRemoval = true
+                        }
+                    } label: {
+                        Image(systemName: "ellipsis")
+                            .foregroundStyle(Color.ink)
+                            .frame(width: 44, height: 44)
+                    }
+                    .accessibilityLabel("Diğer seçenekler")
+                }
+            }
+        }
+        .confirmationDialog("Bu tarif silinsin mi?", isPresented: $isConfirmingRemoval, titleVisibility: .visible) {
+            Button("Sil", role: .destructive) {
+                store.removeSavedRecipe(recipe)
+                dismiss()
+            }
+            Button("Vazgeç", role: .cancel) {}
+        }
         .safeAreaInset(edge: .bottom) {
             if !recipe.steps.isEmpty { startCookingButton }
         }
@@ -85,7 +122,7 @@ struct RecipeDetailView: View {
                 HStack(spacing: 8) {
                     ForEach(recipe.dietaryTags, id: \.self) { TagChip(text: $0.displayName) }
                     if recipe.isAiGenerated {
-                        Text("AI tarifi")
+                        Text("AI tarafından oluşturuldu")
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(Color.inkSoft)
                     }
@@ -110,16 +147,31 @@ struct RecipeDetailView: View {
     }
 
     private var allergenWarning: some View {
-        Label(
-            "Alerjen listendekileri içeriyor: "
-                + allergenConflicts.map(\.displayName).sorted().joined(separator: ", "),
-            systemImage: "exclamationmark.triangle.fill"
-        )
-        .font(.subheadline.weight(.semibold))
+        let substitutions = AllergyGuard.substitutions(in: recipe, avoiding: store.preferences.allergies)
+        return VStack(alignment: .leading, spacing: 8) {
+            Label(
+                "Alerjen listendekileri içeriyor: "
+                    + allergenConflicts.map(\.displayName).sorted().joined(separator: ", "),
+                systemImage: "exclamationmark.triangle.fill"
+            )
+            .font(.subheadline.weight(.semibold))
+            ForEach(substitutions, id: \.self) { item in
+                Text(substitutionText(item))
+                    .font(.subheadline)
+            }
+        }
         .foregroundStyle(Color.tomato)
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.tomato.opacity(0.1), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+
+    private func substitutionText(_ item: AllergenSubstitution) -> String {
+        let name = TextNormalizer.capitalizedTurkish(item.ingredient)
+        if let alternative = item.alternative {
+            return "\(name) yerine \(alternative) kullanabilirsin."
+        }
+        return "\(name) isteğe bağlı; koymadan yapabilirsin."
     }
 
     private var ingredientsSection: some View {

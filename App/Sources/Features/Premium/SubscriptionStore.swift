@@ -1,0 +1,227 @@
+import Foundation
+import Observation
+import os
+import StoreKit
+
+/// App Store configuration for Premium. Product ids live only here; prices always come from
+/// StoreKit (`Product.displayPrice`), never from code.
+enum PremiumConfig {
+    static let monthlyProductID = "com.neyesem.premium.monthly"
+    static let yearlyProductID = "com.neyesem.premium.yearly"
+    /// Display order on the paywall.
+    static let productIDs: [String] = [yearlyProductID, monthlyProductID]
+    /// Subscription group reference name in App Store Connect / NeYesem.storekit.
+    static let subscriptionGroupName = "Ne Yesem Premium"
+
+    /// Apple's standard EULA. Replace if a custom EULA is added in App Store Connect.
+    static let termsURL = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
+    /// Placeholder: point at the published privacy policy before release.
+    static let privacyURL = URL(string: "https://neyesem.app/gizlilik")!
+}
+
+/// Premium state from StoreKit 2. Entitlement = a verified (JWS checked by StoreKit), unrevoked,
+/// unexpired transaction for one of `PremiumConfig.productIDs` in `Transaction.currentEntitlements`.
+@MainActor
+@Observable
+final class SubscriptionStore {
+    enum ProductsState: Equatable {
+        case idle
+        case loading
+        case loaded
+        /// Products could not be fetched (offline, not configured in App Store Connect, …).
+        case failed
+    }
+
+    /// `false` in UI tests and previews: no StoreKit calls, never premium.
+    let isEnabled: Bool
+    /// Premium products in `PremiumConfig.productIDs` order.
+    private(set) var products: [Product] = []
+    private(set) var productsState: ProductsState = .idle
+    private(set) var isPremium = false
+    /// The product that currently grants premium.
+    private(set) var activeProductID: String?
+    /// End of the current paid period (renews unless cancelled).
+    private(set) var currentPeriodEnd: Date?
+    private(set) var isPurchasing = false
+    private(set) var isRestoring = false
+    /// Turkish, user-facing result of the last purchase/restore; the UI clears it.
+    var message: String?
+
+    @ObservationIgnored private var updatesTask: Task<Void, Never>?
+    @ObservationIgnored private var hasStarted = false
+    @ObservationIgnored private let logger = Logger(subsystem: "com.neyesem.app", category: "Subscription")
+
+    init(isEnabled: Bool) {
+        self.isEnabled = isEnabled
+        if isEnabled {
+            // Start immediately so renewals, refunds and Ask to Buy approvals are never missed.
+            updatesTask = listenForTransactionUpdates()
+        }
+    }
+
+    var activeProduct: Product? {
+        products.first { $0.id == activeProductID }
+    }
+
+    /// Call once at launch (e.g. `.task { await subscriptions.start() }`). Safe to call again.
+    func start() async {
+        guard isEnabled, !hasStarted else { return }
+        hasStarted = true
+        await refreshEntitlements()
+        await loadProducts()
+    }
+
+    func loadProducts() async {
+        guard isEnabled, productsState != .loading else { return }
+        productsState = .loading
+        do {
+            let fetched = try await Product.products(for: PremiumConfig.productIDs)
+            let ordered = PremiumConfig.productIDs.compactMap { id in
+                fetched.first { $0.id == id && $0.type == .autoRenewable }
+            }
+            products = ordered
+            productsState = ordered.isEmpty ? .failed : .loaded
+            if ordered.isEmpty {
+                logger.error("No premium products returned for ids: \(PremiumConfig.productIDs.joined(separator: ","), privacy: .public)")
+            }
+        } catch {
+            logger.error("Loading products failed: \(error.localizedDescription, privacy: .public)")
+            productsState = .failed
+        }
+    }
+
+    /// Returns `true` when the purchase unlocked premium right away.
+    @discardableResult
+    func purchase(_ product: Product) async -> Bool {
+        guard isEnabled, !isPurchasing else { return false }
+        isPurchasing = true
+        defer { isPurchasing = false }
+
+        let result: Product.PurchaseResult
+        do {
+            result = try await product.purchase()
+        } catch {
+            logger.error("Purchase failed for \(product.id, privacy: .public): \(error.localizedDescription, privacy: .public)")
+            message = purchaseErrorMessage(error)
+            return false
+        }
+
+        switch result {
+        case let .success(verification):
+            return await handlePurchased(verification)
+        case .pending:
+            logger.info("Purchase pending for \(product.id, privacy: .public)")
+            message = "Satın alman onay bekliyor. Onaylandığında Premium kendiliğinden açılacak."
+            return false
+        case .userCancelled:
+            return false
+        @unknown default:
+            logger.error("Unknown purchase result for \(product.id, privacy: .public)")
+            message = "Satın alma tamamlanamadı. Lütfen biraz sonra tekrar dene."
+            return false
+        }
+    }
+
+    /// "Satın alımları geri yükle": syncs with the App Store (may ask for the Apple ID password).
+    func restorePurchases() async {
+        guard isEnabled, !isRestoring else { return }
+        isRestoring = true
+        defer { isRestoring = false }
+        do {
+            try await AppStore.sync()
+        } catch {
+            if let storeError = error as? StoreKitError, case .userCancelled = storeError { return }
+            logger.error("AppStore.sync failed: \(error.localizedDescription, privacy: .public)")
+            message = "Satın alımlar şu anda geri yüklenemedi. İnternet bağlantını kontrol edip tekrar dene."
+            return
+        }
+        await refreshEntitlements()
+        message = isPremium
+            ? "Premium aboneliğin geri yüklendi."
+            : "Bu Apple hesabında etkin bir Premium abonelik bulamadık."
+    }
+
+    /// Recomputes `isPremium` from the verified current entitlements.
+    func refreshEntitlements() async {
+        guard isEnabled else { return }
+        var activeID: String?
+        var periodEnd: Date?
+        for await verification in Transaction.currentEntitlements {
+            guard case let .verified(transaction) = verification else {
+                logUnverified(verification)
+                continue
+            }
+            guard grantsPremium(transaction) else { continue }
+            if activeID == nil || (transaction.expirationDate ?? .distantPast) > (periodEnd ?? .distantPast) {
+                activeID = transaction.productID
+                periodEnd = transaction.expirationDate
+            }
+        }
+        activeProductID = activeID
+        currentPeriodEnd = periodEnd
+        isPremium = activeID != nil
+    }
+
+    // MARK: - Private
+
+    private func listenForTransactionUpdates() -> Task<Void, Never> {
+        Task { [weak self] in
+            for await verification in Transaction.updates {
+                guard let self else { return }
+                await self.handleUpdate(verification)
+            }
+        }
+    }
+
+    private func handleUpdate(_ verification: VerificationResult<Transaction>) async {
+        guard case let .verified(transaction) = verification else {
+            logUnverified(verification)
+            return
+        }
+        // Finish after the entitlement is reflected; renewals, refunds and approved
+        // Ask to Buy purchases all arrive here.
+        await refreshEntitlements()
+        await transaction.finish()
+        logger.info("Transaction update handled for \(transaction.productID, privacy: .public)")
+    }
+
+    private func handlePurchased(_ verification: VerificationResult<Transaction>) async -> Bool {
+        switch verification {
+        case let .verified(transaction):
+            await refreshEntitlements()
+            await transaction.finish()
+            if !isPremium {
+                logger.error("Verified purchase did not grant premium: \(transaction.productID, privacy: .public)")
+                message = "Satın alma alındı ama Premium henüz açılmadı. Biraz sonra \"Satın alımları geri yükle\"yi dene."
+            }
+            return isPremium
+        case .unverified:
+            logUnverified(verification)
+            message = "Satın alma doğrulanamadı, bu yüzden Premium açılmadı. Ücret alındıysa \"Satın alımları geri yükle\"yi dene."
+            return false
+        }
+    }
+
+    private func grantsPremium(_ transaction: Transaction) -> Bool {
+        guard PremiumConfig.productIDs.contains(transaction.productID) else { return false }
+        guard transaction.revocationDate == nil, !transaction.isUpgraded else { return false }
+        if let expiration = transaction.expirationDate, expiration <= Date() { return false }
+        return true
+    }
+
+    private func logUnverified(_ verification: VerificationResult<Transaction>) {
+        if case let .unverified(transaction, error) = verification {
+            logger.error("Unverified transaction for \(transaction.productID, privacy: .public): \(error.localizedDescription, privacy: .public)")
+        }
+    }
+
+    private func purchaseErrorMessage(_ error: Error) -> String {
+        if let storeError = error as? StoreKitError, case .networkError = storeError {
+            return "İnternet bağlantısı yok gibi görünüyor. Bağlantını kontrol edip tekrar dene."
+        }
+        if let purchaseError = error as? Product.PurchaseError, case .purchaseNotAllowed = purchaseError {
+            return "Bu cihazda satın alma kapalı. Ekran Süresi ayarlarındaki kısıtlamaları kontrol edebilirsin."
+        }
+        return "Satın alma tamamlanamadı. Lütfen biraz sonra tekrar dene."
+    }
+}

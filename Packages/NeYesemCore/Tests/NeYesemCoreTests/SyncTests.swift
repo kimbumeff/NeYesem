@@ -93,6 +93,23 @@ struct SnapshotMergerTests {
         #expect(merged2.shopping == [newerLocal])
     }
 
+    @Test("A record deleted on another device does not come back after the next sync")
+    func deletedElsewhereStaysDeleted() {
+        let lastSync = t0.addingTimeInterval(100)
+        let deletedElsewhere = pantry("süt", updated: t0)
+        let addedOffline = pantry("yumurta", updated: t0.addingTimeInterval(200))
+        let local = KitchenSnapshot(inventory: [deletedElsewhere, addedOffline], shopping: [], preferences: .empty)
+        let merged = SnapshotMerger.merge(local: local, remote: .empty, lastSync: lastSync)
+        #expect(merged.inventory == [addedOffline])
+    }
+
+    @Test("Without a previous sync every local record is kept")
+    func firstSyncKeepsAll() {
+        let local = KitchenSnapshot(inventory: [pantry("süt")], shopping: [list("ekmek")], preferences: .empty)
+        let merged = SnapshotMerger.merge(local: local, remote: .empty, lastSync: nil)
+        #expect(merged == local)
+    }
+
     @Test("Allergies from either device are never dropped")
     func allergiesUnion() {
         let local = KitchenSnapshot(inventory: [], shopping: [], preferences: UserPreferences(allergies: [.gluten], dislikedIngredients: ["patlıcan"]))
@@ -125,5 +142,53 @@ struct ShoppingItemCompatibilityTests {
         #expect(toggled.isChecked)
         #expect(toggled.updatedAt == later)
         #expect(toggled.createdAt == t0)
+    }
+}
+
+@Suite("v0.2 → v1 compatibility")
+struct SnapshotCompatibilityTests {
+    @Test("A v0.2 snapshot without savedRecipes or favorites still decodes")
+    func decodesOldSnapshot() throws {
+        let json = """
+        {"inventory":[],"shopping":[],"preferences":{"allergies":["gluten"],"dislikedIngredients":[],"defaultServings":3}}
+        """
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        let snapshot = try decoder.decode(KitchenSnapshot.self, from: Data(json.utf8))
+        #expect(snapshot.savedRecipes.isEmpty)
+        #expect(snapshot.preferences.allergies == [.gluten])
+        #expect(snapshot.preferences.defaultServings == 3)
+        #expect(snapshot.preferences.favoriteRecipeIds.isEmpty)
+    }
+
+    @Test("Favorites from both devices are kept on first sign-in")
+    func favoritesUnion() {
+        let local = KitchenSnapshot.empty.with(preferences: UserPreferences(favoriteRecipeIds: ["menemen"]))
+        let remote = KitchenSnapshot.empty.with(preferences: UserPreferences(allergies: [.sut], favoriteRecipeIds: ["kisir"]))
+        let merged = SnapshotMerger.merge(local: local, remote: remote).preferences
+        #expect(merged.favoriteRecipeIds == ["kisir", "menemen"])
+        #expect(merged.allergies == [.sut])
+    }
+
+    @Test("Saved AI recipes sync like other records")
+    func savedRecipesDiff() {
+        let recipe = Recipe(
+            id: "ai-1", title: "Omlet", summary: "", category: .kahvalti, cookingTimeMinutes: 10,
+            difficulty: .easy, servings: 1, ingredients: [RecipeIngredient(name: "yumurta")],
+            steps: [RecipeStep(instruction: "Pişir")], isAiGenerated: true
+        )
+        let saved = SavedRecipe(recipe: recipe, createdAt: t0)
+        let changes = KitchenChanges.between(.empty, KitchenSnapshot.empty.with(savedRecipes: [saved]))
+        #expect(changes.savedRecipes.upserts == [saved])
+        #expect(!changes.isEmpty)
+    }
+
+    @Test("Preference edits keep unrelated fields")
+    func withKeepsFields() {
+        let prefs = UserPreferences(allergies: [.gluten], dislikedIngredients: ["bamya"], defaultServings: 4, favoriteRecipeIds: ["menemen"])
+        let updated = prefs.with(allergies: [])
+        #expect(updated.favoriteRecipeIds == ["menemen"])
+        #expect(updated.dislikedIngredients == ["bamya"])
+        #expect(updated.defaultServings == 4)
     }
 }

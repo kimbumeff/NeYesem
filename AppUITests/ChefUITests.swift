@@ -1,0 +1,69 @@
+import XCTest
+
+/// AI Şef with the mock service: generate → review → save → find it in Tarifler.
+final class ChefUITests: XCTestCase {
+    private var app: XCUIApplication!
+
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+        app = XCUIApplication()
+        app.launchArguments = ["-uiTesting"]
+        app.launch()
+    }
+
+    func test30_chefGeneratesAndSavesRecipe() {
+        app.tabBars.buttons["Tarifler"].tap()
+        XCTAssertTrue(app.navigationBars["Tarifler"].waitForExistence(timeout: 10))
+
+        let openChef = app.buttons["open_chef"]
+        XCTAssertTrue(openChef.waitForExistence(timeout: 5))
+        openChef.tap()
+
+        let generate = app.buttons["chef_generate"]
+        XCTAssertTrue(generate.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Bugün sana ne pişireyim?"].exists)
+        XCTAssertTrue(generate.isEnabled, "Recent perishables from the seeded pantry should be preselected")
+        snapshot("30-ai-sef")
+        generate.tap()
+
+        let title = app.staticTexts["Fırında Sebzeli Omlet"].firstMatch
+        XCTAssertTrue(title.waitForExistence(timeout: 15), "Mock chef should return Fırında Sebzeli Omlet")
+        XCTAssertTrue(app.descendants(matching: .any)["chef_ai_banner"].waitForExistence(timeout: 5))
+        snapshot("31-ai-sef-sonuc")
+
+        let save = app.buttons["chef_save"]
+        XCTAssertTrue(save.waitForExistence(timeout: 5))
+        save.tap()
+        let savedState = expectation(for: NSPredicate(format: "label CONTAINS 'Kaydedildi'"), evaluatedWith: save)
+        wait(for: [savedState], timeout: 5)
+
+        let close = app.buttons["chef_close"].firstMatch
+        XCTAssertTrue(close.waitForExistence(timeout: 5))
+        close.tap()
+        XCTAssertTrue(app.navigationBars["Tarifler"].waitForExistence(timeout: 5))
+
+        app.segmentedControls.buttons["Tüm Tarifler"].tap()
+        // The list is lazy; search instead of relying on the row being on screen.
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        search.typeText("Sebzeli Omlet")
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Fırında Sebzeli Omlet'")).firstMatch
+            .waitForExistence(timeout: 5), "Saved AI recipe should be listed under Tüm Tarifler")
+    }
+
+    // MARK: - Screenshots
+
+    private func snapshot(_ name: String) {
+        let screenshot = XCUIScreen.main.screenshot()
+        let attachment = XCTAttachment(screenshot: screenshot)
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+
+        guard let dir = ProcessInfo.processInfo.environment["SCREENSHOT_DIR"], !dir.isEmpty else { return }
+        let url = URL(fileURLWithPath: dir).appendingPathComponent("\(name).png")
+        try? FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
+        try? screenshot.pngRepresentation.write(to: url)
+    }
+}

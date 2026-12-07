@@ -92,7 +92,7 @@ struct ShoppingView: View {
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: item.isChecked ? "checkmark.circle.fill" : "circle")
-                    .foregroundStyle(item.isChecked ? Color.olive : Color.inkSoft.opacity(0.6))
+                    .foregroundStyle(item.isChecked ? Color.olive : Color.inkSoft)
                     .font(.system(size: 22))
                     .contentTransition(.symbolEffect(.replace))
                 VStack(alignment: .leading, spacing: 2) {

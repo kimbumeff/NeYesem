@@ -11,6 +11,8 @@ struct ProfileView: View {
             Form {
                 AccountSection()
 
+                PremiumStatusView()
+
                 Section {
                     ForEach(Allergen.allCases, id: \.self) { allergen in
                         Toggle(allergen.displayName, isOn: Binding(
@@ -41,6 +43,21 @@ struct ProfileView: View {
                     Text("Sevmediğim malzemeler")
                 } footer: {
                     Text("Tarifler ekranındaki filtreden \"Sevmediklerimi çıkar\" seçeneğiyle gizleyebilirsin.")
+                }
+
+                Section {
+                    NavigationLink {
+                        HouseholdView()
+                    } label: {
+                        Label("Evim", systemImage: "house")
+                    }
+                    .accessibilityIdentifier("profile_household")
+                    NavigationLink {
+                        ReminderSettingsView()
+                    } label: {
+                        Label("Bildirimler", systemImage: "bell")
+                    }
+                    .accessibilityIdentifier("profile_reminders")
                 }
 
                 Section("Hakkında") {

@@ -1,0 +1,100 @@
+import Foundation
+
+// Shared contract for the AI features. The Gemini adapter lives in the app target;
+// everything here is pure and tested on Linux.
+
+/// AI features that count against usage limits.
+public enum AIFeature: String, CaseIterable, Codable, Sendable {
+    case photoScan
+    case chef
+}
+
+/// A product the vision model believes is visible. Never written to the pantry directly:
+/// the user reviews, edits and confirms first (AI_SPEC §8).
+public struct ScannedItem: Identifiable, Equatable, Sendable {
+    public let id: UUID
+    /// Canonical ingredient name (normalized), e.g. "süt".
+    public let normalizedName: String
+    public let displayName: String
+    /// `nil` unless explicitly readable on the package — never invented.
+    public let quantity: Double?
+    public let unit: MeasureUnit?
+    public let brand: String?
+    public let category: FoodCategory
+    /// 0...1, internal only; used to pre-deselect doubtful items.
+    public let confidence: Double
+
+    public init(
+        id: UUID = UUID(),
+        normalizedName: String,
+        displayName: String,
+        quantity: Double?,
+        unit: MeasureUnit?,
+        brand: String?,
+        category: FoodCategory,
+        confidence: Double
+    ) {
+        self.id = id
+        self.normalizedName = normalizedName
+        self.displayName = displayName
+        self.quantity = quantity
+        self.unit = quantity == nil ? nil : unit
+        self.brand = brand
+        self.category = category
+        self.confidence = min(max(confidence, 0), 1)
+    }
+}
+
+/// What the user asks the AI Chef for. Only the context the model needs (AI_SPEC §10).
+public struct ChefRequest: Equatable, Sendable {
+    /// Normalized names of pantry items the user wants to cook with.
+    public let ingredients: [String]
+    /// Free text from the user, e.g. "hafif bir akşam yemeği". Trimmed and length-limited.
+    public let note: String
+    public let maxMinutes: Int?
+    public let servings: Int
+    public let dietaryTags: Set<DietaryTag>
+    public let allergies: Set<Allergen>
+    public let dislikedIngredients: [String]
+    /// When true the recipe may only use `ingredients` plus basic staples.
+    public let onlyWhatIHave: Bool
+
+    public static let maxNoteLength = 300
+
+    public init(
+        ingredients: [String],
+        note: String = "",
+        maxMinutes: Int? = nil,
+        servings: Int = 2,
+        dietaryTags: Set<DietaryTag> = [],
+        allergies: Set<Allergen> = [],
+        dislikedIngredients: [String] = [],
+        onlyWhatIHave: Bool = false
+    ) {
+        self.ingredients = ingredients
+        self.note = String(note.trimmingCharacters(in: .whitespacesAndNewlines).prefix(Self.maxNoteLength))
+        self.maxMinutes = maxMinutes
+        self.servings = min(max(servings, 1), 12)
+        self.dietaryTags = dietaryTags
+        self.allergies = allergies
+        self.dislikedIngredients = dislikedIngredients
+        self.onlyWhatIHave = onlyWhatIHave
+    }
+}
+
+/// An AI recipe the user chose to keep. Synced like pantry items.
+public struct SavedRecipe: Identifiable, Codable, Hashable, Sendable {
+    public let id: UUID
+    public let recipe: Recipe
+    public let createdAt: Date
+    public let updatedAt: Date
+
+    public init(id: UUID = UUID(), recipe: Recipe, createdAt: Date, updatedAt: Date? = nil) {
+        self.id = id
+        self.recipe = recipe
+        self.createdAt = createdAt
+        self.updatedAt = updatedAt ?? createdAt
+    }
+}
+
+extension SavedRecipe: SyncRecord {}

@@ -5,6 +5,7 @@ import SwiftUI
 struct AccountSection: View {
     @Environment(KitchenStore.self) private var store
     @Environment(AccountService.self) private var account
+    @Environment(HouseholdService.self) private var household
     @Environment(\.colorScheme) private var colorScheme
     @State private var isConfirmingSignOut = false
     @State private var isConfirmingDeletion = false
@@ -79,7 +80,7 @@ struct AccountSection: View {
         }
         if store.syncStatus == .failed {
             Button("Senkronu yeniden dene") {
-                Task { await CloudSession.userChanged(from: nil, to: user.uid, store: store) }
+                Task { await CloudSession.reconnect(store: store, account: account, household: household) }
             }
         }
         Button("Çıkış yap") { isConfirmingSignOut = true }
@@ -117,6 +118,7 @@ struct AccountSection: View {
 private struct DeleteAccountSheet: View {
     @Environment(KitchenStore.self) private var store
     @Environment(AccountService.self) private var account
+    @Environment(HouseholdService.self) private var household
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
 
@@ -163,13 +165,17 @@ private struct DeleteAccountSheet: View {
         let deleted = await account.deleteAccount(with: result) {
             // Stop syncing first so no pending write re-creates documents while they are deleted.
             store.disconnectCloud(clearingLocalData: false)
+            // Leave (or close) the household first; throws if the owner still has members.
+            try await household.prepareForAccountDeletion()
             try await FirestoreKitchenSync(uid: uid).deleteAll()
         }
         if deleted {
+            // "Kalıcı olarak silinir" includes this device's copy.
+            store.clearLocalData()
             dismiss()
         } else if store.syncStatus == .off, account.signedInUID == uid {
             // Deletion failed after sync was stopped: resume syncing the still-existing account.
-            await CloudSession.userChanged(from: nil, to: uid, store: store)
+            await CloudSession.reconnect(store: store, account: account, household: household)
         }
     }
 }

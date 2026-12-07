@@ -437,12 +437,50 @@ public struct UserPreferences: Codable, Hashable, Sendable {
     public let allergies: Set<Allergen>
     public let dislikedIngredients: [String]
     public let defaultServings: Int
+    /// Recipe ids (catalog or saved AI recipes) the user starred.
+    public let favoriteRecipeIds: [String]
 
-    public init(allergies: Set<Allergen> = [], dislikedIngredients: [String] = [], defaultServings: Int = 2) {
+    public init(
+        allergies: Set<Allergen> = [],
+        dislikedIngredients: [String] = [],
+        defaultServings: Int = 2,
+        favoriteRecipeIds: [String] = []
+    ) {
         self.allergies = allergies
         self.dislikedIngredients = dislikedIngredients
         self.defaultServings = defaultServings
+        self.favoriteRecipeIds = favoriteRecipeIds
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case allergies, dislikedIngredients, defaultServings, favoriteRecipeIds
+    }
+
+    /// Tolerates data written by older versions (missing keys fall back to defaults).
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            allergies: try c.decodeIfPresent(Set<Allergen>.self, forKey: .allergies) ?? [],
+            dislikedIngredients: try c.decodeIfPresent([String].self, forKey: .dislikedIngredients) ?? [],
+            defaultServings: try c.decodeIfPresent(Int.self, forKey: .defaultServings) ?? 2,
+            favoriteRecipeIds: try c.decodeIfPresent([String].self, forKey: .favoriteRecipeIds) ?? []
+        )
     }
 
     public static let empty = UserPreferences()
+
+    /// Returns a copy with only the given fields changed.
+    public func with(
+        allergies: Set<Allergen>? = nil,
+        dislikedIngredients: [String]? = nil,
+        defaultServings: Int? = nil,
+        favoriteRecipeIds: [String]? = nil
+    ) -> UserPreferences {
+        UserPreferences(
+            allergies: allergies ?? self.allergies,
+            dislikedIngredients: dislikedIngredients ?? self.dislikedIngredients,
+            defaultServings: defaultServings ?? self.defaultServings,
+            favoriteRecipeIds: favoriteRecipeIds ?? self.favoriteRecipeIds
+        )
+    }
 }

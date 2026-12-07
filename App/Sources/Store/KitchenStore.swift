@@ -12,6 +12,7 @@ final class KitchenStore {
     private(set) var inventory: [InventoryItem] = []
     private(set) var shopping: [ShoppingItem] = []
     private(set) var preferences: UserPreferences = .empty
+    private(set) var savedRecipes: [SavedRecipe] = []
     private(set) var recipes: [Recipe] = []
     private(set) var syncStatus: SyncStatus = .off
     /// Human-readable problem to show in UI; never a raw error.
@@ -21,18 +22,24 @@ final class KitchenStore {
     private let matcher = RecipeMatcher()
     private let now: () -> Date
     private let logger = Logger(subsystem: "com.neyesem.app", category: "KitchenStore")
+    private let defaults: UserDefaults
     private var cloud: (any KitchenCloudSync)?
+    /// Identifies the cloud copy we are attached to (user or household), for the last-sync marker.
+    private var cloudKey: String?
+    /// True once this device's data has been merged into a cloud copy in this session.
+    private var hasMergedWithCloud = false
     /// Bumped on every connect/disconnect so a slow, outdated connect attempt cannot win.
     private var cloudGeneration = 0
 
-    init(persistence: any KitchenPersistence, now: @escaping () -> Date = Date.init) {
+    init(persistence: any KitchenPersistence, defaults: UserDefaults = .standard, now: @escaping () -> Date = Date.init) {
         self.persistence = persistence
+        self.defaults = defaults
         self.now = now
         load()
     }
 
     var snapshot: KitchenSnapshot {
-        KitchenSnapshot(inventory: inventory, shopping: shopping, preferences: preferences)
+        KitchenSnapshot(inventory: inventory, shopping: shopping, preferences: preferences, savedRecipes: savedRecipes)
     }
 
     // MARK: Loading and saving
@@ -49,6 +56,7 @@ final class KitchenStore {
         } catch {
             logger.error("Kitchen load failed: \(String(describing: error), privacy: .public)")
             userMessage = "Kayıtlı verilerin okunamadı. Yeni eklediklerin güvenle kaydedilecek."
+            rerank()
         }
     }
 
@@ -56,6 +64,8 @@ final class KitchenStore {
         inventory = snapshot.inventory
         shopping = snapshot.shopping
         preferences = snapshot.preferences
+        savedRecipes = snapshot.savedRecipes
+        rerank()
     }
 
     private func persistLocally() {
@@ -71,12 +81,14 @@ final class KitchenStore {
     private func commit(
         inventory newInventory: [InventoryItem]? = nil,
         shopping newShopping: [ShoppingItem]? = nil,
-        preferences newPreferences: UserPreferences? = nil
+        preferences newPreferences: UserPreferences? = nil,
+        savedRecipes newSavedRecipes: [SavedRecipe]? = nil
     ) {
-        let next = KitchenSnapshot(
-            inventory: newInventory ?? inventory,
-            shopping: newShopping ?? shopping,
-            preferences: newPreferences ?? preferences
+        let next = snapshot.with(
+            inventory: newInventory,
+            shopping: newShopping,
+            preferences: newPreferences,
+            savedRecipes: newSavedRecipes
         )
         let changes = KitchenChanges.between(snapshot, next)
         guard !changes.isEmpty else { return }
@@ -85,6 +97,7 @@ final class KitchenStore {
         guard let cloud else { return }
         do {
             try cloud.push(changes)
+            markSynced()
         } catch {
             cloudFailed(error)
         }
@@ -94,18 +107,24 @@ final class KitchenStore {
 
     /// Signs this device into the user's cloud copy: merges device and cloud data, uploads what the
     /// cloud is missing, then follows live changes from other devices.
-    func connectCloud(_ newCloud: any KitchenCloudSync) async {
+    /// - Parameter key: stable id of the cloud copy ("user:<uid>" or "household:<id>"). Records this
+    ///   device already synced with that copy but which are gone from it were deleted elsewhere.
+    func connectCloud(_ newCloud: any KitchenCloudSync, key: String) async {
         stopCloud()
         let generation = cloudGeneration
         syncStatus = .connecting
         do {
             let remote = try await newCloud.fetch()
             guard generation == cloudGeneration else { return }
-            let merged = SnapshotMerger.merge(local: snapshot, remote: remote)
+            let lastSync = defaults.object(forKey: Self.lastSyncKey(key)) as? Date
+            let merged = SnapshotMerger.merge(local: snapshot, remote: remote, lastSync: lastSync)
             try newCloud.push(KitchenChanges.between(remote, merged))
             replaceState(with: merged)
             persistLocally()
             cloud = newCloud
+            cloudKey = key
+            hasMergedWithCloud = true
+            markSynced()
             newCloud.startListening(
                 onUpdate: { [weak self] update in self?.applyRemote(update, generation: generation) },
                 onError: { [weak self] error in self?.cloudFailed(error) }
@@ -123,29 +142,59 @@ final class KitchenStore {
     /// keeps it in the cloud, and the next person signing in on this device must not inherit it.
     /// If the device never finished syncing, its data is kept: it may not exist in the cloud yet.
     func disconnectCloud(clearingLocalData: Bool) {
-        let wasSynced = syncStatus == .on
+        let wasMerged = hasMergedWithCloud
         stopCloud()
         syncStatus = .off
-        if clearingLocalData, wasSynced {
-            replaceState(with: .empty)
-            persistLocally()
+        if clearingLocalData, wasMerged {
+            clearLocalData()
         }
     }
+
+    /// Drops this device's kitchen before attaching to a different one (joining or leaving a
+    /// household without moving the pantry). Personal preferences stay.
+    func discardLocalKitchen() {
+        stopCloud()
+        syncStatus = .off
+        replaceState(with: KitchenSnapshot(inventory: [], shopping: [], preferences: preferences, savedRecipes: []))
+        persistLocally()
+    }
+
+    /// Removes everything stored on this device (after sign-out or account deletion).
+    func clearLocalData() {
+        hasMergedWithCloud = false
+        replaceState(with: .empty)
+        persistLocally()
+    }
+
+    /// Reconnect after a failed start (offline launch, expired session) when the app becomes active.
+    var needsCloudRetry: Bool { syncStatus == .failed || (syncStatus == .off && cloud == nil && hasMergedWithCloud) }
 
     private func stopCloud() {
         cloudGeneration += 1
         cloud?.stopListening()
         cloud = nil
+        cloudKey = nil
     }
+
+    private func markSynced() {
+        guard let cloudKey else { return }
+        defaults.set(now(), forKey: Self.lastSyncKey(cloudKey))
+    }
+
+    private static func lastSyncKey(_ key: String) -> String { "kitchen.lastSync.\(key)" }
 
     private func applyRemote(_ update: CloudUpdate, generation: Int) {
         guard generation == cloudGeneration else { return }
+        // Firestore returns documents by id; keep the order the user added things in.
         switch update {
-        case let .inventory(items): inventory = items
-        case let .shopping(items): shopping = items
+        case let .inventory(items): inventory = items.sorted { $0.createdAt < $1.createdAt }
+        case let .shopping(items): shopping = items.sorted { $0.createdAt < $1.createdAt }
         case let .preferences(value): preferences = value
+        case let .savedRecipes(items): savedRecipes = items.sorted { $0.createdAt < $1.createdAt }
         }
+        rerank()
         persistLocally()
+        markSynced()
     }
 
     private func cloudFailed(_ error: Error) {
@@ -155,17 +204,26 @@ final class KitchenStore {
 
     // MARK: Recipes
 
-    var rankedMatches: [RecipeMatch] {
-        matcher.rank(recipes, inventory: inventory)
+    /// Catalog recipes plus the user's saved AI recipes.
+    var allRecipes: [Recipe] {
+        recipes + savedRecipes.map(\.recipe)
+    }
+
+    /// Cached: recomputed only when pantry, recipes or preferences change, not on every render.
+    private(set) var rankedMatches: [RecipeMatch] = []
+    /// `rankedMatches` without recipes that conflict with the user's allergies or dislikes.
+    private(set) var safeMatches: [RecipeMatch] = []
+    /// Safe recipes the user can cook right now.
+    private(set) var cookableNow: [RecipeMatch] = []
+
+    private func rerank() {
+        rankedMatches = matcher.rank(allRecipes, inventory: inventory)
+        safeMatches = RecipeFilter().apply(rankedMatches, preferences: preferences)
+        cookableNow = safeMatches.filter { $0.tier == .canCookNow }
     }
 
     func match(for recipe: Recipe) -> RecipeMatch {
         matcher.match(recipe, inventory: inventory)
-    }
-
-    /// Safe recipes the user can cook right now (respects allergies).
-    var cookableNow: [RecipeMatch] {
-        RecipeFilter().apply(rankedMatches, preferences: preferences).filter { $0.tier == .canCookNow }
     }
 
     /// Perishable items waiting longest in the pantry ("Bunları Bitirelim").
@@ -262,29 +320,76 @@ final class KitchenStore {
     func setAllergy(_ allergen: Allergen, enabled: Bool) {
         var allergies = preferences.allergies
         if enabled { allergies.insert(allergen) } else { allergies.remove(allergen) }
-        commit(preferences: UserPreferences(
-            allergies: allergies,
-            dislikedIngredients: preferences.dislikedIngredients,
-            defaultServings: preferences.defaultServings
-        ))
+        commit(preferences: preferences.with(allergies: allergies))
     }
 
     func addDisliked(_ name: String) {
         let normalized = TextNormalizer.normalizeIngredient(name)
         guard !normalized.isEmpty, !preferences.dislikedIngredients.contains(normalized) else { return }
-        commit(preferences: UserPreferences(
-            allergies: preferences.allergies,
-            dislikedIngredients: preferences.dislikedIngredients + [normalized],
-            defaultServings: preferences.defaultServings
-        ))
+        commit(preferences: preferences.with(dislikedIngredients: preferences.dislikedIngredients + [normalized]))
     }
 
     func removeDisliked(_ name: String) {
-        commit(preferences: UserPreferences(
-            allergies: preferences.allergies,
-            dislikedIngredients: preferences.dislikedIngredients.filter { $0 != name },
-            defaultServings: preferences.defaultServings
-        ))
+        commit(preferences: preferences.with(dislikedIngredients: preferences.dislikedIngredients.filter { $0 != name }))
+    }
+
+    func setDefaultServings(_ servings: Int) {
+        commit(preferences: preferences.with(defaultServings: min(max(servings, 1), 12)))
+    }
+
+    // MARK: Favorites
+
+    func isFavorite(_ recipe: Recipe) -> Bool {
+        preferences.favoriteRecipeIds.contains(recipe.id)
+    }
+
+    func toggleFavorite(_ recipe: Recipe) {
+        let ids = preferences.favoriteRecipeIds
+        let updated = ids.contains(recipe.id) ? ids.filter { $0 != recipe.id } : ids + [recipe.id]
+        commit(preferences: preferences.with(favoriteRecipeIds: updated))
+    }
+
+    var favoriteMatches: [RecipeMatch] {
+        safeMatches.filter { preferences.favoriteRecipeIds.contains($0.recipe.id) }
+    }
+
+    // MARK: AI results
+
+    /// Adds items the user confirmed on the scan review screen. Never called with unreviewed AI output.
+    func addScannedItems(_ items: [ScannedItem]) {
+        let date = now()
+        let newInventory = items.reduce(inventory) { current, scanned in
+            let item = InventoryItem(
+                normalizedName: TextNormalizer.normalizeIngredient(scanned.normalizedName),
+                displayName: TextNormalizer.capitalizedTurkish(scanned.displayName),
+                quantity: scanned.quantity,
+                unit: scanned.quantity == nil ? nil : scanned.unit,
+                category: scanned.category,
+                brand: scanned.brand,
+                source: .photoScan,
+                createdAt: date,
+                updatedAt: date
+            )
+            return InventoryMerger.adding(item, to: current, at: date)
+        }
+        commit(inventory: newInventory)
+    }
+
+    func isSaved(_ recipe: Recipe) -> Bool {
+        savedRecipes.contains { $0.recipe.id == recipe.id }
+    }
+
+    /// Keeps an AI Chef recipe so it shows up in Tarifler and can be cooked again.
+    func saveAIRecipe(_ recipe: Recipe) {
+        guard !isSaved(recipe) else { return }
+        commit(savedRecipes: savedRecipes + [SavedRecipe(recipe: recipe, createdAt: now())])
+    }
+
+    func removeSavedRecipe(_ recipe: Recipe) {
+        commit(
+            preferences: preferences.with(favoriteRecipeIds: preferences.favoriteRecipeIds.filter { $0 != recipe.id }),
+            savedRecipes: savedRecipes.filter { $0.recipe.id != recipe.id }
+        )
     }
 }
 

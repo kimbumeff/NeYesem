@@ -25,33 +25,41 @@ enum DiscoveryMode: String, CaseIterable, Identifiable {
 
 struct RecipeBrowserView: View {
     @Environment(KitchenStore.self) private var store
-    @State private var mode: DiscoveryMode = .canCookNow
+    @State private var isChefPresented = false
+    /// Owned by RootView so the Home CTA can open the right view.
+    @Binding var mode: DiscoveryMode
     @State private var searchText = ""
+    /// `searchText` after a short pause, so filtering does not run on every keystroke.
+    @State private var appliedSearch = ""
     @State private var category: RecipeCategory?
     @State private var time: TimeFilter?
     @State private var tags: Set<DietaryTag> = []
     @State private var excludeDisliked = false
+    @State private var onlyFavorites = false
 
     private var filter: RecipeFilter {
         RecipeFilter(
             category: category,
             time: time,
             tags: tags,
-            searchText: searchText,
+            searchText: appliedSearch,
             excludeAllergens: true,
             excludeDisliked: excludeDisliked
         )
     }
 
     private var results: [RecipeMatch] {
-        filter.apply(store.rankedMatches, preferences: store.preferences).filter(mode.includes)
+        filter.apply(store.rankedMatches, preferences: store.preferences)
+            .filter(mode.includes)
+            .filter { !onlyFavorites || store.isFavorite($0.recipe) }
     }
 
     private var hasActiveFilters: Bool {
-        category != nil || time != nil || !tags.isEmpty || excludeDisliked
+        category != nil || time != nil || !tags.isEmpty || excludeDisliked || onlyFavorites
     }
 
     var body: some View {
+        let results = self.results
         NavigationStack {
             List {
                 Section {
@@ -85,7 +93,29 @@ struct RecipeBrowserView: View {
             .paperBackground()
             .navigationTitle("Tarifler")
             .searchable(text: $searchText, prompt: "Tarif veya malzeme ara")
-            .toolbar { filterMenu }
+            .task(id: searchText) {
+                if !searchText.isEmpty {
+                    try? await Task.sleep(for: .milliseconds(250))
+                    guard !Task.isCancelled else { return }
+                }
+                appliedSearch = searchText
+            }
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        isChefPresented = true
+                    } label: {
+                        Label("AI Şef", systemImage: "frying.pan")
+                            .labelStyle(.titleAndIcon)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(Color.tomato)
+                    }
+                    .accessibilityIdentifier("open_chef")
+                    .accessibilityHint("Dolabındakilerle sana özel bir tarif oluşturur")
+                }
+                filterMenu
+            }
+            .sheet(isPresented: $isChefPresented) { ChefView() }
             .navigationDestination(for: Recipe.self) { RecipeDetailView(recipe: $0) }
         }
     }
@@ -132,6 +162,7 @@ struct RecipeBrowserView: View {
                         Toggle(tag.displayName, isOn: binding(for: tag))
                     }
                     Toggle("Sevmediklerimi çıkar", isOn: $excludeDisliked)
+                    Toggle("Sadece favorilerim", isOn: $onlyFavorites)
                 }
                 if hasActiveFilters {
                     Button("Filtreleri temizle", role: .destructive, action: clearFilters)
@@ -162,5 +193,6 @@ struct RecipeBrowserView: View {
         time = nil
         tags = []
         excludeDisliked = false
+        onlyFavorites = false
     }
 }

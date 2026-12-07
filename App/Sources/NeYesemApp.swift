@@ -1,9 +1,9 @@
+import NeYesemCore
 import SwiftUI
 
 @main
 struct NeYesemApp: App {
-    @State private var store = KitchenStore.makeDefault()
-    @State private var account = AccountService(isAvailable: AccountService.configureFirebaseIfPossible())
+    @State private var services = AppServices()
 
     init() {
         Theme.applyAppearance()
@@ -12,24 +12,100 @@ struct NeYesemApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
-                .environment(store)
-                .environment(account)
-                .task { account.start() }
-                .onChange(of: account.signedInUID) { oldUID, newUID in
-                    Task { await CloudSession.userChanged(from: oldUID, to: newUID, store: store) }
+                .environment(services.store)
+                .environment(services.account)
+                .environment(services.ai)
+                .environment(services.subscriptions)
+                .environment(services.reminders)
+                .environment(services.household)
+                .tint(Color.tomato)
+                .task { services.account.start() }
+                .task { await services.subscriptions.start() }
+                .onChange(of: services.account.signedInUID) { oldUID, newUID in
+                    CloudSession.userChanged(from: oldUID, to: newUID, services: services)
                 }
         }
     }
 }
 
-/// Connects the store to the signed-in user's cloud copy, or detaches it on sign-out.
+/// Builds every long-lived service once, in the right order (Firebase before anything that uses it).
+@MainActor
+final class AppServices {
+    let store: KitchenStore
+    let account: AccountService
+    let subscriptions: SubscriptionStore
+    let usage: UsageTracker
+    let ai: AIClient
+    let reminders: ReminderScheduler
+    let household: HouseholdService
+
+    init() {
+        let isUITesting = ProcessInfo.processInfo.arguments.contains("-uiTesting")
+        let firebaseReady = AccountService.configureFirebaseIfPossible()
+        store = KitchenStore.makeDefault()
+        account = AccountService(isAvailable: firebaseReady)
+        subscriptions = SubscriptionStore(isEnabled: !isUITesting)
+        usage = isUITesting
+            ? UsageTracker.makeForUITesting(subscriptions: subscriptions)
+            : UsageTracker(subscriptions: subscriptions)
+        reminders = ReminderScheduler.makeDefault()
+        household = HouseholdService(isAvailable: firebaseReady)
+
+        let service: any AIService
+        if isUITesting {
+            service = MockAIService()
+        } else if firebaseReady {
+            let config = AIModelConfig(useRemoteConfig: true)
+            config.start()
+            service = GeminiAIService(config: config)
+        } else {
+            service = UnavailableAIService()
+        }
+        let accountService = self.account
+        ai = AIClient(service: service, gate: usage, isSignedIn: { isUITesting || accountService.signedInUID != nil })
+    }
+}
+
+/// Decides which cloud kitchen the store follows. Sign-in only starts the household lookup;
+/// the store connects once `HouseholdService.kitchenOwner` is known (personal or shared kitchen).
 @MainActor
 enum CloudSession {
-    static func userChanged(from oldUID: String?, to newUID: String?, store: KitchenStore) async {
+    static func userChanged(from oldUID: String?, to newUID: String?, services: AppServices) {
         if let newUID {
-            await store.connectCloud(FirestoreKitchenSync(uid: newUID))
+            services.household.start(uid: newUID)
         } else {
-            store.disconnectCloud(clearingLocalData: oldUID != nil)
+            services.household.stop()
+            services.store.disconnectCloud(clearingLocalData: oldUID != nil)
+        }
+    }
+
+    /// Attaches the store to `owner`'s kitchen, first dropping the device copy if it belongs elsewhere.
+    static func connect(
+        to owner: KitchenOwner,
+        uid: String,
+        store: KitchenStore,
+        household: HouseholdService
+    ) async {
+        if household.shouldDiscardLocalKitchen(for: owner) {
+            store.discardLocalKitchen()
+        }
+        await store.connectCloud(FirestoreKitchenSync(uid: uid, owner: owner), key: key(for: owner))
+    }
+
+    /// Retry after a failure, using the kitchen the household lookup resolved.
+    static func reconnect(store: KitchenStore, account: AccountService, household: HouseholdService) async {
+        guard let uid = account.signedInUID else { return }
+        guard let owner = household.kitchenOwner else {
+            household.retry()
+            return
+        }
+        await store.connectCloud(FirestoreKitchenSync(uid: uid, owner: owner), key: key(for: owner))
+    }
+
+    private static func key(for owner: KitchenOwner) -> String {
+        switch owner {
+        case let .user(uid): return "user:\(uid)"
+        case let .household(id): return "household:\(id)"
         }
     }
 }
@@ -40,7 +116,12 @@ enum AppTab: Hashable {
 
 struct RootView: View {
     @Environment(KitchenStore.self) private var store
+    @Environment(AccountService.self) private var account
+    @Environment(ReminderScheduler.self) private var reminders
+    @Environment(HouseholdService.self) private var household
+    @Environment(\.scenePhase) private var scenePhase
     @State private var selection: AppTab = .home
+    @State private var recipeMode: DiscoveryMode = .canCookNow
     @State private var isAddSheetPresented = false
 
     /// The middle "+" tab opens a sheet instead of switching tabs.
@@ -59,11 +140,15 @@ struct RootView: View {
 
     var body: some View {
         TabView(selection: tabSelection) {
-            HomeView(onAddTapped: { isAddSheetPresented = true }, onShowRecipes: { selection = .recipes })
+            HomeView(onAddTapped: { isAddSheetPresented = true }, onShowRecipes: {
+                // With nothing ready, "one ingredient away" is the useful view.
+                recipeMode = store.cookableNow.isEmpty ? .oneMissing : .canCookNow
+                selection = .recipes
+            })
                 .tabItem { Label("Ana Sayfa", systemImage: "house.fill") }
                 .tag(AppTab.home)
 
-            RecipeBrowserView()
+            RecipeBrowserView(mode: $recipeMode)
                 .tabItem { Label("Tarifler", systemImage: "book.fill") }
                 .tag(AppTab.recipes)
 
@@ -88,5 +173,30 @@ struct RootView: View {
             actions: { Button("Tamam", role: .cancel) {} },
             message: { Text(store.userMessage ?? "") }
         )
+        .task { refreshReminders() }
+        .onChange(of: household.kitchenOwner) { _, owner in
+            // nil = not resolved yet (or signed out): never guess which kitchen to merge into.
+            guard let owner, let uid = account.signedInUID else { return }
+            Task { await CloudSession.connect(to: owner, uid: uid, store: store, household: household) }
+        }
+        .onChange(of: store.inventory) { refreshReminders() }
+        .onChange(of: store.shopping) { refreshReminders() }
+        .onChange(of: store.preferences) { refreshReminders() }
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .active else { return }
+            refreshReminders()
+            Task { await reminders.appBecameActive() }
+            retryCloudIfNeeded()
+        }
+    }
+
+    private func refreshReminders() {
+        reminders.refresh(inventory: store.inventory, shopping: store.shopping, cookableNow: store.cookableNow)
+    }
+
+    /// An offline launch leaves sync failed; try again whenever the user comes back to the app.
+    private func retryCloudIfNeeded() {
+        guard store.syncStatus == .failed, account.signedInUID != nil else { return }
+        Task { await CloudSession.reconnect(store: store, account: account, household: household) }
     }
 }

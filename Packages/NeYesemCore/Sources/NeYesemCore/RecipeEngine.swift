@@ -47,12 +47,16 @@ public struct RecipeMatch: Identifiable, Hashable, Sendable {
 }
 
 /// Deterministic, presence-based recipe matching. No AI call involved.
+/// Pantry names satisfy recipe names through `IngredientMatcher` (exact name, or a generic/specific
+/// variety of it: pantry "mercimek" cooks "kırmızı mercimek", pantry "tavuk göğsü" cooks "tavuk").
 public struct RecipeMatcher: Sendable {
-    /// Ingredients every kitchen is assumed to have.
+    /// Ingredients every kitchen is assumed to have (water and salt by default).
     public let alwaysAvailable: Set<String>
+    private let freeNames: Set<String>
 
-    public init(alwaysAvailable: Set<String> = ["su"]) {
+    public init(alwaysAvailable: Set<String> = ["su", "tuz"]) {
         self.alwaysAvailable = alwaysAvailable
+        self.freeNames = Set(alwaysAvailable.map(TextNormalizer.normalizeIngredient))
     }
 
     public func match(_ recipe: Recipe, inventory: [InventoryItem]) -> RecipeMatch {
@@ -66,16 +70,19 @@ public struct RecipeMatcher: Sendable {
             .sorted { lhs, rhs in
                 if lhs.missingCount != rhs.missingCount { return lhs.missingCount < rhs.missingCount }
                 if lhs.score != rhs.score { return lhs.score > rhs.score }
-                return lhs.recipe.title < rhs.recipe.title
+                return TurkishCollation.areInIncreasingOrder(lhs.recipe.title, rhs.recipe.title)
             }
     }
 
     func match(_ recipe: Recipe, ownedNames: Set<String>) -> RecipeMatch {
+        let free = freeNames
         let required = recipe.ingredients.filter {
-            !$0.isOptional && !alwaysAvailable.contains(TextNormalizer.normalizeIngredient($0.name))
+            !$0.isOptional && !free.contains(TextNormalizer.normalizeIngredient($0.name))
         }
         let isOwned: (RecipeIngredient) -> Bool = { ingredient in
-            ingredient.acceptedNames.contains { ownedNames.contains(TextNormalizer.normalizeIngredient($0)) }
+            ingredient.acceptedNames.contains {
+                IngredientMatcher.isSatisfied(TextNormalizer.normalizeIngredient($0), byAnyOf: ownedNames)
+            }
         }
         return RecipeMatch(
             recipe: recipe,
@@ -91,40 +98,164 @@ public struct RecipeMatcher: Sendable {
 
 // MARK: - Allergy & dislikes (deterministic, never delegated to AI)
 
+/// One ingredient a user with allergies should swap or skip.
+public struct AllergenSubstitution: Hashable, Sendable {
+    /// The recipe's ingredient name that contains an avoided allergen.
+    public let ingredient: String
+    /// A safe substitute listed by the recipe; `nil` when the ingredient is optional and can be left out.
+    public let alternative: String?
+    /// The avoided allergens found in `ingredient`.
+    public let allergens: Set<Allergen>
+
+    public init(ingredient: String, alternative: String?, allergens: Set<Allergen>) {
+        self.ingredient = ingredient
+        self.alternative = alternative
+        self.allergens = allergens
+    }
+}
+
 public enum AllergyGuard {
+    /// Stems matched word by word: every word but the last must equal a name token exactly, the
+    /// last word matches as a token prefix ("süt" → "sütlü", "balığ" → "balığı"). Words of two
+    /// letters or fewer ("un") only match exactly.
     static let keywords: [Allergen: [String]] = [
-        .gluten: ["un", "buğday unu", "tam buğday unu", "ekmek", "makarna", "bulgur", "irmik", "yufka", "şehriye", "lavaş", "galeta unu",
-                  "erişte", "kuskus", "bisküvi", "arpa", "pide", "simit", "tortilla", "mantı", "kadayıf", "çavdar"],
-        .sut: ["süt", "yoğurt", "peynir", "peyniri", "kaşar", "lor", "tereyağı", "krema", "kaymak", "labne",
-               "ayran", "beşamel", "süzme yoğurt"],
+        .gluten: ["un", "buğday", "buğday unu", "tam buğday unu", "ekmek", "ekmeğ", "makarna", "bulgur", "irmik",
+                  "yufka", "şehriye", "lavaş", "galeta", "galeta unu", "erişte", "kuskus", "bisküvi", "pide",
+                  "simit", "simid", "tortilla", "mantı", "kadayıf", "çavdar", "yulaf", "kraker", "börek", "böreğ",
+                  "hamur", "milföy", "gofret", "spagetti", "penne", "lazanya"],
+        .sut: ["süt", "yoğurt", "yoğurd", "peynir", "kaşar", "tereyağ", "krema", "kaymak", "labne",
+               "ayran", "beşamel", "süzme yoğurt", "kefir", "mozzarella", "parmesan", "krem şanti"],
         .yumurta: ["yumurta", "mayonez"],
-        .kuruyemis: ["fındık", "ceviz", "badem", "fıstık", "antep fıstığı", "kaju", "çam fıstığı"],
-        .balik: ["balık", "balığı", "somon", "hamsi", "levrek", "çipura", "uskumru", "sardalya"],
-        .kabuklu: ["karides", "midye", "yengeç", "ıstakoz", "kalamar"],
-        .soya: ["soya", "soya sosu", "tofu"],
-        .susam: ["susam", "tahin"]
+        .kuruyemis: ["fındık", "fındığ", "ceviz", "badem", "fıstık", "fıstığ", "antep fıstığı", "kaju",
+                     "çam fıstığı", "kuruyemiş", "pekan"],
+        .balik: ["balık", "balığ", "somon", "hamsi", "levrek", "çipura", "uskumru", "sardalya", "sardalye",
+                 "alabalık", "alabalığ", "palamut", "lüfer", "ançüez", "mezgit", "istavrit", "orkinos"],
+        .kabuklu: ["karides", "midye", "yengeç", "yengec", "ıstakoz", "kalamar", "ahtapot", "istiridye", "kerevit"],
+        .soya: ["soya", "soya sosu", "tofu", "edamame"],
+        .susam: ["susam", "tahin", "simit", "simid"]
     ]
 
-    /// Allergens present in any ingredient or its substitutes.
+    /// Whole-token-only keywords whose stems would over-match as prefixes
+    /// ("kek" vs "kekik", "arpa" vs "arpacık", "bira" vs "biraz").
+    static let exactKeywords: [Allergen: [String]] = [
+        .gluten: ["unu", "unlu", "unun", "arpa", "arpası", "kek", "keki", "bira", "birası"],
+        .sut: ["lor"]
+    ]
+
+    /// Phrases that look like an allergen keyword but are not that allergen ("pirinç unu" is gluten-free).
+    static let exemptions: [Allergen: [String]] = [
+        .gluten: ["pirinç unu", "mısır unu", "nohut unu", "badem unu", "patates unu", "karabuğday unu",
+                  "hindistan cevizi unu"],
+        .sut: ["hindistan cevizi sütü", "badem sütü", "soya sütü", "yulaf sütü", "pirinç sütü", "fındık sütü",
+               "hindistan cevizi kreması"]
+    ]
+
+    /// A name containing one of these words is explicitly free of the allergen ("glutensiz makarna").
+    static let freeFromMarkers: [Allergen: [String]] = [
+        .gluten: ["glutensiz"],
+        .sut: ["sütsüz"],
+        .yumurta: ["yumurtasız"]
+    ]
+
+    /// STRICT: allergens present in any ingredient, optional ones and substitutes included.
+    /// Use this for safety checks of AI-generated recipes and for warnings on the detail screen.
     public static func allergens(in recipe: Recipe) -> Set<Allergen> {
-        let names = recipe.ingredients.flatMap(\.acceptedNames).map(TextNormalizer.normalizeIngredient)
-        var found: Set<Allergen> = []
-        for (allergen, words) in keywords {
-            if names.contains(where: { name in words.contains { TextNormalizer.containsWord(name, $0) } }) {
-                found.insert(allergen)
-            }
+        recipe.ingredients.flatMap(\.acceptedNames).reduce(into: Set<Allergen>()) { found, name in
+            found.formUnion(allergens(inIngredientNamed: name))
         }
-        return found
     }
 
+    /// Allergens detected in a single ingredient name (Turkish suffixes, brands and punctuation tolerated).
+    public static func allergens(inIngredientNamed name: String) -> Set<Allergen> {
+        let raw = TextNormalizer.strippingPunctuation(TextNormalizer.normalize(name))
+        let rawTokens = raw.split(separator: " ").map(String.init)
+        // The canonical form may drop words ("glutensiz makarna" → "makarna"), so free-from
+        // markers are read from the raw name and apply to both variants.
+        let variants = [raw, TextNormalizer.normalizeIngredient(name)]
+        return Set(Allergen.allCases.filter { allergen in
+            let markers = freeFromMarkers[allergen] ?? []
+            if rawTokens.contains(where: { markers.contains($0) }) { return false }
+            return variants.contains { AllergenMatcher.contains(allergen, in: $0) }
+        })
+    }
+
+    /// LENIENT display rule: safe when every required ingredient has at least one accepted name
+    /// (main name or a listed alternative) free of `allergies`. Optional ingredients are ignored.
+    public static func isSafe(_ recipe: Recipe, for allergies: Set<Allergen>) -> Bool {
+        guard !allergies.isEmpty else { return true }
+        return recipe.ingredients.allSatisfy { ingredient in
+            ingredient.isOptional
+                || ingredient.acceptedNames.contains { allergens(inIngredientNamed: $0).isDisjoint(with: allergies) }
+        }
+    }
+
+    /// Same lenient rule as `isSafe(_:for:)` with the user's allergies.
     public static func isSafe(_ recipe: Recipe, for preferences: UserPreferences) -> Bool {
-        allergens(in: recipe).isDisjoint(with: preferences.allergies)
+        isSafe(recipe, for: preferences.allergies)
+    }
+
+    /// Ingredients to swap (or skip, when optional) so a lenient-safe recipe is cooked safely.
+    /// Required ingredients without a safe alternative are not listed (the recipe is unsafe then).
+    public static func substitutions(in recipe: Recipe, avoiding allergies: Set<Allergen>) -> [AllergenSubstitution] {
+        guard !allergies.isEmpty else { return [] }
+        return recipe.ingredients.compactMap { ingredient -> AllergenSubstitution? in
+            let conflicts = allergens(inIngredientNamed: ingredient.name).intersection(allergies)
+            guard !conflicts.isEmpty else { return nil }
+            let safe = ingredient.alternatives.first { allergens(inIngredientNamed: $0).isDisjoint(with: allergies) }
+            if let safe {
+                return AllergenSubstitution(ingredient: ingredient.name, alternative: safe, allergens: conflicts)
+            }
+            if ingredient.isOptional {
+                return AllergenSubstitution(ingredient: ingredient.name, alternative: nil, allergens: conflicts)
+            }
+            return nil
+        }
     }
 
     public static func containsDisliked(_ recipe: Recipe, disliked: [String]) -> Bool {
         let dislikedNames = disliked.map(TextNormalizer.normalizeIngredient).filter { !$0.isEmpty }
         let names = recipe.ingredients.map { TextNormalizer.normalizeIngredient($0.name) }
         return names.contains { name in dislikedNames.contains { TextNormalizer.containsWord(name, $0) } }
+    }
+}
+
+/// Token-based keyword matching for `AllergyGuard`.
+enum AllergenMatcher {
+    /// Keywords this short only match whole tokens.
+    static let shortKeywordLength = 2
+
+    static func contains(_ allergen: Allergen, in name: String) -> Bool {
+        let tokens = removingExemptions(for: allergen, from: name).split(separator: " ").map(String.init)
+        guard !tokens.isEmpty else { return false }
+        let markers = AllergyGuard.freeFromMarkers[allergen] ?? []
+        if tokens.contains(where: { markers.contains($0) }) { return false }
+        let stems = AllergyGuard.keywords[allergen] ?? []
+        let exact = AllergyGuard.exactKeywords[allergen] ?? []
+        return stems.contains { matches($0, tokens: tokens, prefixLast: true) }
+            || exact.contains { matches($0, tokens: tokens, prefixLast: false) }
+    }
+
+    static func removingExemptions(for allergen: Allergen, from name: String) -> String {
+        let phrases = AllergyGuard.exemptions[allergen] ?? []
+        return phrases.reduce(" \(name) ") { padded, phrase in
+            padded.replacingOccurrences(of: " \(phrase) ", with: " ")
+        }
+    }
+
+    /// Consecutive-token match; the keyword's last word may be a prefix of its token.
+    static func matches(_ keyword: String, tokens: [String], prefixLast: Bool) -> Bool {
+        let words = keyword.split(separator: " ").map(String.init)
+        guard let last = words.last, words.count <= tokens.count else { return false }
+        let usePrefix = prefixLast && last.count > shortKeywordLength
+        for start in 0...(tokens.count - words.count) {
+            let isHit = words.enumerated().allSatisfy { offset, word in
+                let token = tokens[start + offset]
+                if offset == words.count - 1, usePrefix { return token.hasPrefix(word) }
+                return token == word
+            }
+            if isHit { return true }
+        }
+        return false
     }
 }
 
@@ -138,7 +269,7 @@ public enum TimeFilter: String, CaseIterable, Sendable {
         case .upTo10: return "10 dk"
         case .upTo20: return "20 dk"
         case .upTo30: return "30 dk"
-        case .fortyFivePlus: return "45+ dk"
+        case .fortyFivePlus: return "30+ dk"
         }
     }
 
@@ -147,7 +278,9 @@ public enum TimeFilter: String, CaseIterable, Sendable {
         case .upTo10: return minutes <= 10
         case .upTo20: return minutes <= 20
         case .upTo30: return minutes <= 30
-        case .fortyFivePlus: return minutes >= 45
+        // Buckets are contiguous: every duration fits at least one filter (31–44 used to fit none).
+        // The case name is kept for source/persistence compatibility.
+        case .fortyFivePlus: return minutes > 30
         }
     }
 }
@@ -176,8 +309,11 @@ public struct RecipeFilter: Equatable, Sendable {
         self.excludeDisliked = excludeDisliked
     }
 
+    /// Allergy filtering uses `AllergyGuard.isSafe` (lenient display rule): a recipe stays visible
+    /// when every required ingredient has a safe accepted name. The detail screen should still warn
+    /// with the strict `AllergyGuard.allergens(in:)` and show `AllergyGuard.substitutions(in:avoiding:)`.
     public func apply(_ matches: [RecipeMatch], preferences: UserPreferences) -> [RecipeMatch] {
-        let query = TextNormalizer.normalize(searchText)
+        let query = TextSearch.fold(searchText)
         return matches.filter { match in
             let recipe = match.recipe
             if let category, recipe.category != category { return false }
@@ -192,9 +328,10 @@ public struct RecipeFilter: Equatable, Sendable {
         }
     }
 
+    /// Diacritic- and case-insensitive ("cig kofte" finds "Çiğ Köfte").
     static func matchesSearch(_ recipe: Recipe, query: String) -> Bool {
-        TextNormalizer.normalize(recipe.title).contains(query)
-            || recipe.ingredients.contains { TextNormalizer.normalize($0.name).contains(query) }
+        TextSearch.matches(recipe.title, query: query)
+            || recipe.ingredients.contains { TextSearch.matches($0.name, query: query) }
     }
 }
 
@@ -202,16 +339,29 @@ public struct RecipeFilter: Equatable, Sendable {
 
 public enum InventoryMerger {
     /// Adds `newItem` to `items`, merging with an existing entry of the same product when it is safe.
-    /// Never mutates the input. Never invents quantities: if either side is unknown the result is unknown.
+    /// Never mutates the input and never invents quantities:
+    /// - both quantities known → summed (units converted to the existing unit),
+    /// - only one side known → that known quantity and its unit are kept,
+    /// - both unknown → unknown.
+    /// A merge is a restock, so `createdAt` (used for "how long has this been waiting") and
+    /// `updatedAt` both become `date`. The existing id, name, category and source are kept.
     public static func adding(_ newItem: InventoryItem, to items: [InventoryItem], at date: Date) -> [InventoryItem] {
         guard let index = items.firstIndex(where: { canMerge($0, newItem) }) else {
             return items + [newItem]
         }
         let existing = items[index]
-        let merged = existing.updating(
-            quantity: mergedQuantity(existing, newItem),
-            unit: (existing.quantity == nil || newItem.quantity == nil) ? nil : existing.unit,
-            at: date
+        let amount = mergedAmount(existing, newItem)
+        let merged = InventoryItem(
+            id: existing.id,
+            normalizedName: existing.normalizedName,
+            displayName: existing.displayName,
+            quantity: amount.quantity,
+            unit: amount.unit,
+            category: existing.category,
+            brand: existing.brand ?? newItem.brand,
+            source: existing.source,
+            createdAt: date,
+            updatedAt: date
         )
         var result = items
         result[index] = merged
@@ -226,10 +376,27 @@ public enum InventoryMerger {
     }
 
     static func mergedQuantity(_ existing: InventoryItem, _ new: InventoryItem) -> Double? {
-        guard let a = existing.quantity, let b = new.quantity else { return nil }
-        guard let from = new.unit, let to = existing.unit else { return a + b }
-        guard let converted = convert(b, from: from, to: to) else { return nil }
-        return a + converted
+        mergedAmount(existing, new).quantity
+    }
+
+    static func mergedAmount(_ existing: InventoryItem, _ new: InventoryItem) -> (quantity: Double?, unit: MeasureUnit?) {
+        switch (existing.quantity, new.quantity) {
+        case (nil, nil):
+            return (nil, nil)
+        case let (known?, nil):
+            return (known, existing.unit)
+        case let (nil, known?):
+            return (known, new.unit)
+        case let (a?, b?):
+            guard let from = new.unit, let to = existing.unit else { return (cleaned(a + b), existing.unit) }
+            guard let converted = convert(b, from: from, to: to) else { return (a, existing.unit) }
+            return (cleaned(a + converted), to)
+        }
+    }
+
+    /// Removes binary floating-point noise (0.7 + 0.3 = 0.9999999999999999 → 1).
+    static func cleaned(_ value: Double) -> Double {
+        (value * 1_000_000).rounded() / 1_000_000
     }
 
     /// Converts between metric siblings; nil when units are incompatible.

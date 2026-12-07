@@ -47,6 +47,8 @@ final class AccountService {
         guard !ProcessInfo.processInfo.arguments.contains("-uiTesting"),
               Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil else { return false }
         if FirebaseApp.app() == nil {
+            // App Check must be installed before Firebase is configured.
+            AppCheckSetup.install()
             FirebaseApp.configure()
         }
         return true
@@ -106,6 +108,9 @@ final class AccountService {
             }
             try await user.delete()
             return true
+        } catch let error as HouseholdError {
+            errorMessage = error.message
+            return false
         } catch {
             report(error, "Hesap silinemedi. İnternet bağlantını kontrol edip tekrar dene.")
             return false

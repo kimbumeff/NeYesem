@@ -1,14 +1,27 @@
 rules_version = '2';
 
-// Ne Yesem v0.2: every user owns exactly their own subtree. Nothing else is readable or writable.
+// Ne Yesem: every user owns exactly their own subtree; households are shared by their members.
 //   users/{uid}/inventory/{itemId}
 //   users/{uid}/shopping/{itemId}
-//   users/{uid}/settings/preferences
+//   users/{uid}/recipes/{savedRecipeId}
+//   users/{uid}/settings/preferences          always personal (allergies are per person)
+//   users/{uid}/settings/household            { householdId } pointer the app reads at launch
+//   households/{hid}                          { name, ownerId, inviteCode, createdAt }
+//   households/{hid}/members/{uid}            { uid, displayName?, role, joinedAt, inviteCode }
+//   households/{hid}/inventory|shopping|recipes/{id}   same shapes as the personal kitchen
+//   invites/{code}                            { householdId, createdBy, createdAt, expiresAt }
+//
+// No Cloud Functions (Spark plan): multi-document operations are batched writes whose
+// consistency is checked here with getAfter/existsAfter.
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    function signedIn() {
+      return request.auth != null;
+    }
+
     function isOwner(uid) {
-      return request.auth != null && request.auth.uid == uid;
+      return signedIn() && request.auth.uid == uid;
     }
 
     function shortString(value) {
@@ -30,28 +43,205 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
-    match /users/{uid}/inventory/{itemId} {
-      allow read, delete: if isOwner(uid);
-      allow create, update: if isOwner(uid) && validItem(itemId)
+    function validInventoryItem(itemId) {
+      return validItem(itemId)
         && request.resource.data.keys().hasOnly(['id', 'normalizedName', 'displayName', 'quantity', 'unit',
              'category', 'brand', 'source', 'createdAt', 'updatedAt']);
     }
 
-    match /users/{uid}/shopping/{itemId} {
-      allow read, delete: if isOwner(uid);
-      allow create, update: if isOwner(uid) && validItem(itemId)
+    function validShoppingItem(itemId) {
+      return validItem(itemId)
         && request.resource.data.isChecked is bool
         && request.resource.data.keys().hasOnly(['id', 'normalizedName', 'displayName', 'quantity', 'unit',
              'isChecked', 'source', 'recipeTitle', 'createdAt', 'updatedAt']);
     }
 
+    function validSavedRecipe(recipeId) {
+      let data = request.resource.data;
+      return data.id == recipeId
+        && data.keys().hasOnly(['id', 'recipe', 'createdAt', 'updatedAt'])
+        && data.recipe is map
+        && shortString(data.recipe.title)
+        && data.recipe.ingredients is list && data.recipe.ingredients.size() <= 60
+        && data.recipe.steps is list && data.recipe.steps.size() <= 40
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // MARK: Personal kitchen
+
+    match /users/{uid}/inventory/{itemId} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && validInventoryItem(itemId);
+    }
+
+    match /users/{uid}/shopping/{itemId} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && validShoppingItem(itemId);
+    }
+
+    match /users/{uid}/recipes/{recipeId} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && validSavedRecipe(recipeId);
+    }
+
     match /users/{uid}/settings/preferences {
       allow read, delete: if isOwner(uid);
       allow create, update: if isOwner(uid)
-        && request.resource.data.keys().hasOnly(['allergies', 'dislikedIngredients', 'defaultServings'])
+        && request.resource.data.keys().hasOnly(['allergies', 'dislikedIngredients', 'defaultServings', 'favoriteRecipeIds'])
+        && (!('favoriteRecipeIds' in request.resource.data)
+            || (request.resource.data.favoriteRecipeIds is list && request.resource.data.favoriteRecipeIds.size() <= 500))
         && request.resource.data.allergies is list && request.resource.data.allergies.size() <= 20
         && request.resource.data.dislikedIngredients is list && request.resource.data.dislikedIngredients.size() <= 200
         && request.resource.data.defaultServings is int;
+    }
+
+    // MARK: Household pointer (one household per user)
+
+    function householdPath(hid) {
+      return /databases/$(database)/documents/households/$(hid);
+    }
+
+    function memberPath(hid, uid) {
+      return /databases/$(database)/documents/households/$(hid)/members/$(uid);
+    }
+
+    function pointerPath(uid) {
+      return /databases/$(database)/documents/users/$(uid)/settings/household;
+    }
+
+    // The pointer may only name a household the user is a member of once the write lands.
+    // Moving to another household requires having left the previous one (same batch is fine).
+    match /users/{uid}/settings/household {
+      allow read, delete: if isOwner(uid);
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['householdId'])
+        && shortString(request.resource.data.householdId)
+        && existsAfter(memberPath(request.resource.data.householdId, uid));
+      allow update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['householdId'])
+        && shortString(request.resource.data.householdId)
+        && existsAfter(memberPath(request.resource.data.householdId, uid))
+        && (request.resource.data.householdId == resource.data.householdId
+            || !existsAfter(memberPath(resource.data.householdId, uid)));
+    }
+
+    // MARK: Households
+
+    function isMember(hid) {
+      return signedIn() && exists(memberPath(hid, request.auth.uid));
+    }
+
+    function isHouseholdOwner(hid) {
+      return signedIn() && get(householdPath(hid)).data.ownerId == request.auth.uid;
+    }
+
+    function validInviteCode(code) {
+      return code is string && code.matches('^[A-HJ-NP-Z2-9]{8}$');
+    }
+
+    function validHouseholdName(name) {
+      return name is string && name.size() > 0 && name.size() <= 60;
+    }
+
+    function validOwnerJoin(hid) {
+      let household = getAfter(householdPath(hid)).data;
+      return request.resource.data.role == 'owner'
+        && household.ownerId == request.auth.uid
+        && household.inviteCode == request.resource.data.inviteCode;
+    }
+
+    function validMemberJoin(hid) {
+      let code = request.resource.data.inviteCode;
+      let invitePath = /databases/$(database)/documents/invites/$(code);
+      return request.resource.data.role == 'member'
+        && exists(invitePath)
+        && get(invitePath).data.householdId == hid
+        && get(invitePath).data.expiresAt > request.time
+        && get(householdPath(hid)).data.inviteCode == code;
+    }
+
+    match /households/{hid} {
+      allow get: if isMember(hid);
+      allow list: if false;
+      // Created together with the owner's member doc, the invite and the owner's pointer.
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['name', 'ownerId', 'inviteCode', 'createdAt'])
+        && request.resource.data.ownerId == request.auth.uid
+        && validHouseholdName(request.resource.data.name)
+        && validInviteCode(request.resource.data.inviteCode)
+        && request.resource.data.createdAt == request.time
+        && existsAfter(/databases/$(database)/documents/invites/$(request.resource.data.inviteCode));
+      // Only the name and the invite code change; a new code must have its invite in the same batch.
+      allow update: if isOwner(resource.data.ownerId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'inviteCode'])
+        && validHouseholdName(request.resource.data.name)
+        && validInviteCode(request.resource.data.inviteCode)
+        && (request.resource.data.inviteCode == resource.data.inviteCode
+            || existsAfter(/databases/$(database)/documents/invites/$(request.resource.data.inviteCode)));
+      // The app only deletes a household its owner is alone in (rules cannot count members).
+      allow delete: if isOwner(resource.data.ownerId);
+
+      match /members/{memberId} {
+        allow read: if isMember(hid);
+        allow update: if false;
+
+        // Owner: joins their own new household in the creating batch.
+        // Member: joins with the household's current, unexpired invite code, and points their
+        // pointer at this household in the same batch.
+        allow create: if isOwner(memberId)
+          && request.resource.data.keys().hasOnly(['uid', 'displayName', 'role', 'joinedAt', 'inviteCode'])
+          && request.resource.data.uid == memberId
+          && (!('displayName' in request.resource.data)
+              || (request.resource.data.displayName is string && request.resource.data.displayName.size() <= 60))
+          && request.resource.data.joinedAt == request.time
+          && validInviteCode(request.resource.data.inviteCode)
+          && getAfter(pointerPath(memberId)).data.householdId == hid
+          && (validOwnerJoin(hid) || validMemberJoin(hid));
+
+        // Members leave themselves; the owner removes others. The owner's own membership only goes
+        // away together with the household.
+        allow delete: if signedIn() && (
+          (request.auth.uid == memberId && resource.data.role == 'member')
+          || (request.auth.uid == memberId && resource.data.role == 'owner' && !existsAfter(householdPath(hid)))
+          || (request.auth.uid != memberId && isHouseholdOwner(hid))
+        );
+      }
+
+      match /inventory/{itemId} {
+        allow read, delete: if isMember(hid);
+        allow create, update: if isMember(hid) && validInventoryItem(itemId);
+      }
+
+      match /shopping/{itemId} {
+        allow read, delete: if isMember(hid);
+        allow create, update: if isMember(hid) && validShoppingItem(itemId);
+      }
+
+      match /recipes/{recipeId} {
+        allow read, delete: if isMember(hid);
+        allow create, update: if isMember(hid) && validSavedRecipe(recipeId);
+      }
+    }
+
+    // MARK: Invites
+
+    // Anyone signed in may look up a code they were given, but nobody can enumerate codes.
+    match /invites/{code} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow update: if false;
+      allow create: if signedIn()
+        && validInviteCode(code)
+        && request.resource.data.keys().hasOnly(['householdId', 'createdBy', 'createdAt', 'expiresAt'])
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.expiresAt is timestamp
+        && request.resource.data.expiresAt > request.time
+        && request.resource.data.expiresAt <= request.time + duration.value(8, 'd')
+        && getAfter(householdPath(request.resource.data.householdId)).data.ownerId == request.auth.uid
+        && getAfter(householdPath(request.resource.data.householdId)).data.inviteCode == code;
+      allow delete: if isHouseholdOwner(resource.data.householdId);
     }
   }
 }

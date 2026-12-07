@@ -31,12 +31,14 @@ struct AddItemSheet: View {
                     .disabled(store.purchasedItems.isEmpty)
                 }
                 Section {
-                    option("Fotoğrafla Tara", "Yakında", "camera")
-                        .foregroundStyle(.secondary)
-                    option("Birden Fazla Fotoğraf Seç", "Yakında", "photo.on.rectangle")
-                        .foregroundStyle(.secondary)
+                    NavigationLink {
+                        ScanFlowView { dismiss() }
+                    } label: {
+                        option("Fotoğrafla Tara", "Dolabın, tezgâhın ya da fişin; 5 fotoğrafa kadar", "camera")
+                    }
+                    .accessibilityIdentifier("add_scan")
                 } footer: {
-                    Text("AI ile fotoğraftan ürün tanıma bir sonraki sürümde geliyor. Sonuçlar her zaman önce senin onayına sunulacak.")
+                    Text("Bulunan ürünler dolabına eklenmeden önce sana gösterilir; düzeltip onaylarsın.")
                 }
             }
             .paperBackground()

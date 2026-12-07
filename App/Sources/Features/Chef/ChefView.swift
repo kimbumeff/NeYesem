@@ -1,0 +1,517 @@
+import NeYesemCore
+import SwiftUI
+
+/// "AI Şef": the user picks pantry items and constraints, the AI writes a recipe.
+/// Presented as a sheet; owns its own NavigationStack. Allergies and dislikes come from
+/// preferences and are always sent — the user cannot switch them off here.
+struct ChefView: View {
+    @Environment(AIClient.self) private var ai
+    @Environment(KitchenStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var selectedIds: Set<UUID> = []
+    @State private var onlyWhatIHave = false
+    @State private var time: ChefTimeOption = .any
+    @State private var servings = 2
+    @State private var dietTags: Set<DietaryTag> = []
+    @State private var note = ""
+    @State private var showsAllIngredients = false
+    @State private var didPrepare = false
+
+    @State private var phase: ChefPhase = .idle
+    @State private var generationTask: Task<Void, Never>?
+    @State private var lastRequest: ChefRequest?
+    @State private var result: Recipe?
+    @State private var showsPaywall = false
+
+    private static let preselectLimit = 8
+    private static let collapsedChipLimit = 18
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 26) {
+                    header
+                    ingredientsSection
+                    constraintsSection
+                    dietSection
+                    noteSection
+                    if hasPreferenceNotes { preferencesNotice }
+                }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 24)
+                .disabled(isLoading)
+                .opacity(isLoading ? 0.5 : 1)
+            }
+            .paperBackground()
+            .scrollDismissesKeyboard(.interactively)
+            .navigationTitle("AI Şef")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("Kapat") { close() }
+                        .foregroundStyle(Color.ink)
+                        .accessibilityIdentifier("chef_close")
+                }
+            }
+            .safeAreaInset(edge: .bottom) { bottomPanel }
+            .navigationDestination(item: $result) { recipe in
+                ChefResultView(recipe: recipe, onRetry: retry, onClose: close)
+            }
+        }
+        .onAppear(perform: prepareOnce)
+        .onDisappear { generationTask?.cancel() }
+        .sheet(isPresented: $showsPaywall) { PaywallView() }
+    }
+
+    // MARK: Sections
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Bugün sana ne pişireyim?")
+                .font(.display(30, weight: .bold))
+                .foregroundStyle(Color.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            Text("Malzemeleri seç, gerisini birlikte düşünelim.")
+                .font(.subheadline)
+                .foregroundStyle(Color.inkSoft)
+        }
+        .padding(.top, 8)
+    }
+
+    @ViewBuilder
+    private var ingredientsSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SectionHeading(
+                title: "Malzemeler",
+                trailing: selectedIds.isEmpty ? nil : "\(selectedNames.count) seçili"
+            )
+            if pantryItems.isEmpty {
+                Text("Dolabın şu an boş. Ne istediğini aşağıdaki nota yazabilirsin.")
+                    .font(.subheadline)
+                    .foregroundStyle(Color.inkSoft)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                ChefFlowLayout(spacing: 8) {
+                    ForEach(visiblePantryItems) { item in
+                        ChefChip(title: item.displayName, isSelected: selectedIds.contains(item.id)) {
+                            toggle(item)
+                        }
+                    }
+                }
+                if pantryItems.count > Self.collapsedChipLimit {
+                    Button(showsAllIngredients ? "Daha az göster" : "Tümünü göster (\(pantryItems.count))") {
+                        withAnimation(.easeOut(duration: 0.2)) { showsAllIngredients.toggle() }
+                    }
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Color.tomato)
+                }
+            }
+            Toggle(isOn: $onlyWhatIHave) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Sadece dolabımdakilerle")
+                        .foregroundStyle(Color.ink)
+                    Text(onlyWhatIHave
+                         ? "Tuz, su gibi temel şeyler dışında eksik malzeme önermez."
+                         : "Gerekirse birkaç eksik malzeme önerebilir.")
+                        .font(.caption)
+                        .foregroundStyle(Color.inkSoft)
+                }
+            }
+            .tint(Color.olive)
+            .padding(14)
+            .cardSurface(radius: 14)
+            .accessibilityIdentifier("chef_only_what_i_have")
+        }
+    }
+
+    private var constraintsSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SectionHeading(title: "Süre")
+            ChefFlowLayout(spacing: 8) {
+                ForEach(ChefTimeOption.allCases) { option in
+                    ChefChip(title: option.title, isSelected: time == option) { time = option }
+                }
+            }
+            SectionHeading(title: "Kaç kişilik")
+                .padding(.top, 6)
+            Stepper(value: $servings, in: 1...12) {
+                Text("\(servings) kişilik")
+                    .font(.display(18))
+                    .monospacedDigit()
+                    .foregroundStyle(Color.ink)
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .cardSurface(radius: 14)
+            .accessibilityIdentifier("chef_servings")
+        }
+    }
+
+    private var dietSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SectionHeading(title: "Tercihler")
+            ChefFlowLayout(spacing: 8) {
+                ForEach(DietaryTag.allCases, id: \.self) { tag in
+                    ChefChip(title: tag.displayName, isSelected: dietTags.contains(tag)) {
+                        if dietTags.contains(tag) { dietTags.remove(tag) } else { dietTags.insert(tag) }
+                    }
+                }
+            }
+        }
+    }
+
+    private var noteSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SectionHeading(title: "Not", trailing: "\(note.count)/\(ChefRequest.maxNoteLength)")
+            TextField("Örn. hafif bir akşam yemeği olsun", text: $note, axis: .vertical)
+                .lineLimit(2...5)
+                .foregroundStyle(Color.ink)
+                .padding(14)
+                .cardSurface(radius: 14)
+                .accessibilityIdentifier("chef_note")
+                .onChange(of: note) { _, newValue in
+                    if newValue.count > ChefRequest.maxNoteLength {
+                        note = String(newValue.prefix(ChefRequest.maxNoteLength))
+                    }
+                }
+        }
+    }
+
+    private var preferencesNotice: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if !allergyNames.isEmpty {
+                Label("Alerjilerin dikkate alınacak: \(allergyNames)", systemImage: "exclamationmark.shield")
+            }
+            if !dislikedNames.isEmpty {
+                Label("Sevmediklerin kullanılmayacak: \(dislikedNames)", systemImage: "hand.thumbsdown")
+            }
+        }
+        .font(.footnote)
+        .foregroundStyle(Color.inkSoft)
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("chef_preferences_notice")
+    }
+
+    // MARK: Bottom panel
+
+    @ViewBuilder
+    private var bottomPanel: some View {
+        VStack(spacing: 10) {
+            switch phase {
+            case .loading:
+                loadingCard
+            case let .failed(error):
+                errorCard(error)
+                generateButton
+            case .idle:
+                generateButton
+            }
+            Text(remainingText)
+                .font(.footnote)
+                .monospacedDigit()
+                .foregroundStyle(Color.inkSoft)
+                .accessibilityIdentifier("chef_remaining")
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 12)
+        .padding(.bottom, 8)
+        .background(Color.paper.opacity(0.96).ignoresSafeArea())
+    }
+
+    private var generateButton: some View {
+        Button {
+            startGeneration(makeRequest())
+        } label: {
+            Label("Tarif oluştur", systemImage: "frying.pan")
+        }
+        .buttonStyle(PrimaryButtonStyle(color: .tomato))
+        .disabled(!canGenerate)
+        .opacity(canGenerate ? 1 : 0.45)
+        .accessibilityIdentifier("chef_generate")
+    }
+
+    private var loadingCard: some View {
+        VStack(spacing: 12) {
+            HStack(spacing: 12) {
+                ProgressView()
+                    .tint(Color.ink)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Dolabına bakıp tarifini yazıyorum…")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Color.ink)
+                    Text("Bu birkaç saniye sürebilir.")
+                        .font(.caption)
+                        .foregroundStyle(Color.inkSoft)
+                }
+                Spacer(minLength: 0)
+            }
+            .accessibilityElement(children: .combine)
+            Button("Vazgeç", action: cancelGeneration)
+                .buttonStyle(SecondaryButtonStyle())
+                .accessibilityIdentifier("chef_cancel")
+        }
+        .padding(16)
+        .cardSurface()
+    }
+
+    private func errorCard(_ error: AIServiceError) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Label(error.message, systemImage: "exclamationmark.triangle.fill")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Color.tomato)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("chef_error")
+            if case .quotaExceeded = error {
+                Button("Planlara göz at") { showsPaywall = true }
+                    .buttonStyle(SecondaryButtonStyle())
+            } else if let lastRequest {
+                Button("Tekrar dene") { startGeneration(lastRequest) }
+                    .buttonStyle(SecondaryButtonStyle())
+                    .accessibilityIdentifier("chef_retry")
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.tomato.opacity(0.1), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+
+    // MARK: Derived state
+
+    private var isLoading: Bool {
+        if case .loading = phase { return true }
+        return false
+    }
+
+    /// Newest first, so what was just bought is easy to reach.
+    private var pantryItems: [InventoryItem] {
+        store.inventory.sorted { $0.createdAt > $1.createdAt }
+    }
+
+    private var visiblePantryItems: [InventoryItem] {
+        guard !showsAllIngredients, pantryItems.count > Self.collapsedChipLimit else { return pantryItems }
+        let head = Array(pantryItems.prefix(Self.collapsedChipLimit))
+        // Keep selected chips visible even when the list is collapsed.
+        let hiddenSelected = pantryItems.dropFirst(Self.collapsedChipLimit).filter { selectedIds.contains($0.id) }
+        return head + hiddenSelected
+    }
+
+    /// Normalized names of selected pantry items, newest first, without duplicates.
+    private var selectedNames: [String] {
+        pantryItems
+            .filter { selectedIds.contains($0.id) }
+            .map(\.normalizedName)
+            .reduce(into: [String]()) { names, name in
+                if !names.contains(name) { names.append(name) }
+            }
+    }
+
+    private var trimmedNote: String {
+        note.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private var canGenerate: Bool {
+        !isLoading && (!selectedNames.isEmpty || !trimmedNote.isEmpty)
+    }
+
+    private var allergyNames: String {
+        store.preferences.allergies.map(\.displayName).sorted().joined(separator: ", ")
+    }
+
+    private var dislikedNames: String {
+        store.preferences.dislikedIngredients.map(TextNormalizer.capitalizedTurkish).joined(separator: ", ")
+    }
+
+    private var hasPreferenceNotes: Bool {
+        !allergyNames.isEmpty || !dislikedNames.isEmpty
+    }
+
+    private var remainingText: String {
+        guard let remaining = ai.remainingUses(.chef) else { return "Sınırsız tarif hakkın var." }
+        if remaining <= 0 { return "Bu ayki ücretsiz tarif hakkın doldu." }
+        return "Bu ay \(remaining) ücretsiz tarif hakkın kaldı."
+    }
+
+    // MARK: Actions
+
+    private func prepareOnce() {
+        guard !didPrepare else { return }
+        didPrepare = true
+        servings = min(max(store.preferences.defaultServings, 1), 12)
+        let recentPerishables = store.inventory
+            .filter { KitchenStore.perishableCategories.contains($0.category) }
+            .sorted { $0.createdAt > $1.createdAt }
+            .prefix(Self.preselectLimit)
+        selectedIds = Set(recentPerishables.map(\.id))
+    }
+
+    private func toggle(_ item: InventoryItem) {
+        if selectedIds.contains(item.id) {
+            selectedIds.remove(item.id)
+        } else {
+            selectedIds.insert(item.id)
+        }
+    }
+
+    private func makeRequest() -> ChefRequest {
+        ChefRequest(
+            ingredients: selectedNames,
+            note: trimmedNote,
+            maxMinutes: time.minutes,
+            servings: servings,
+            dietaryTags: dietTags,
+            allergies: store.preferences.allergies,
+            dislikedIngredients: store.preferences.dislikedIngredients,
+            onlyWhatIHave: onlyWhatIHave
+        )
+    }
+
+    private func startGeneration(_ request: ChefRequest) {
+        generationTask?.cancel()
+        lastRequest = request
+        phase = .loading
+        generationTask = Task { await generate(request) }
+    }
+
+    private func generate(_ request: ChefRequest) async {
+        do {
+            let recipe = try await ai.chefRecipe(for: request)
+            guard !Task.isCancelled else { return }
+            phase = .idle
+            result = recipe
+        } catch {
+            guard !Task.isCancelled else { return }
+            let aiError = (error as? AIServiceError) ?? .unavailable
+            phase = .failed(aiError)
+            if case .quotaExceeded = aiError { showsPaywall = true }
+        }
+    }
+
+    private func cancelGeneration() {
+        generationTask?.cancel()
+        generationTask = nil
+        phase = .idle
+    }
+
+    /// From the result screen: go back to the form and ask again with the same request.
+    private func retry() {
+        result = nil
+        if let lastRequest { startGeneration(lastRequest) }
+    }
+
+    private func close() {
+        generationTask?.cancel()
+        dismiss()
+    }
+}
+
+// MARK: - Supporting types
+
+private enum ChefPhase {
+    case idle
+    case loading
+    case failed(AIServiceError)
+}
+
+private enum ChefTimeOption: CaseIterable, Identifiable {
+    case fifteen, thirty, fortyFive, any
+
+    var id: Self { self }
+
+    var minutes: Int? {
+        switch self {
+        case .fifteen: return 15
+        case .thirty: return 30
+        case .fortyFive: return 45
+        case .any: return nil
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .fifteen: return "15 dk"
+        case .thirty: return "30 dk"
+        case .fortyFive: return "45 dk"
+        case .any: return "Fark etmez"
+        }
+    }
+}
+
+/// Toggleable capsule: ink when selected, card with a hairline otherwise.
+private struct ChefChip: View {
+    let title: String
+    let isSelected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 5) {
+                if isSelected {
+                    Image(systemName: "checkmark")
+                        .font(.caption.weight(.bold))
+                }
+                Text(title)
+                    .font(.subheadline.weight(.semibold))
+                    .lineLimit(1)
+            }
+            .foregroundStyle(isSelected ? Color.paper : Color.ink)
+            .padding(.horizontal, 14)
+            .frame(minHeight: 40)
+            .background(isSelected ? Color.ink : Color.card, in: Capsule())
+            .overlay(Capsule().strokeBorder(isSelected ? Color.clear : Color.rule, lineWidth: 1))
+            .contentShape(Capsule())
+        }
+        .buttonStyle(PressableCardStyle())
+        .accessibilityLabel(title)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .animation(.easeOut(duration: 0.15), value: isSelected)
+    }
+}
+
+/// Lays chips out left to right and wraps onto new lines.
+private struct ChefFlowLayout: Layout {
+    var spacing: CGFloat = 8
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let maxWidth = proposal.width ?? .infinity
+        return arrange(subviews: subviews, maxWidth: maxWidth).size
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let arrangement = arrange(subviews: subviews, maxWidth: bounds.width)
+        for (index, subview) in subviews.enumerated() {
+            let origin = arrangement.origins[index]
+            subview.place(
+                at: CGPoint(x: bounds.minX + origin.x, y: bounds.minY + origin.y),
+                proposal: ProposedViewSize(arrangement.sizes[index])
+            )
+        }
+    }
+
+    private func arrange(subviews: Subviews, maxWidth: CGFloat) -> (origins: [CGPoint], sizes: [CGSize], size: CGSize) {
+        var origins: [CGPoint] = []
+        var sizes: [CGSize] = []
+        var x: CGFloat = 0
+        var y: CGFloat = 0
+        var rowHeight: CGFloat = 0
+        var usedWidth: CGFloat = 0
+
+        for subview in subviews {
+            let ideal = subview.sizeThatFits(.unspecified)
+            let size = CGSize(width: min(ideal.width, maxWidth), height: ideal.height)
+            if x > 0, x + size.width > maxWidth {
+                x = 0
+                y += rowHeight + spacing
+                rowHeight = 0
+            }
+            origins.append(CGPoint(x: x, y: y))
+            sizes.append(size)
+            x += size.width + spacing
+            rowHeight = max(rowHeight, size.height)
+            usedWidth = max(usedWidth, x - spacing)
+        }
+        return (origins, sizes, CGSize(width: usedWidth, height: y + rowHeight))
+    }
+}

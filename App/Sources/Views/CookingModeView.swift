@@ -1,3 +1,4 @@
+import AudioToolbox
 import NeYesemCore
 import SwiftUI
 import UIKit
@@ -9,12 +10,51 @@ struct CookingModeView: View {
     @State private var index = 0
     @State private var remainingSeconds: Int?
     @State private var timerTask: Task<Void, Never>?
+    /// Wall-clock end of the running timer, so time spent in the background still counts.
+    @State private var timerEnd: Date?
+    @State private var timerFinished = false
 
-    private var step: RecipeStep { recipe.steps[index] }
-    private var isLast: Bool { index == recipe.steps.count - 1 }
+    /// `nil` only for a recipe without steps (never crash on bad AI or remote data).
+    private var step: RecipeStep? { recipe.steps.indices.contains(index) ? recipe.steps[index] : nil }
+    private var isLast: Bool { index >= recipe.steps.count - 1 }
 
     var body: some View {
         NavigationStack {
+            Group {
+                if let step {
+                    stepContent(step)
+                } else {
+                    EmptyStateView(
+                        symbol: "list.bullet.rectangle",
+                        title: "Bu tarifin adımları yok",
+                        message: "Malzemelere bakarak kendi yöntemini izleyebilirsin."
+                    )
+                }
+            }
+            .background(Color.paper.ignoresSafeArea())
+            .navigationTitle(recipe.title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("Kapat") { dismiss() }
+                        .foregroundStyle(Color.ink)
+                }
+            }
+        }
+        .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
+        .onDisappear {
+            UIApplication.shared.isIdleTimerDisabled = false
+            stopTimer()
+        }
+        .onChange(of: index) {
+            stopTimer()
+            remainingSeconds = nil
+            timerFinished = false
+        }
+        .sensoryFeedback(.success, trigger: timerFinished) { _, finished in finished }
+    }
+
+    private func stepContent(_ step: RecipeStep) -> some View {
             VStack(alignment: .leading, spacing: 24) {
                 progress
                 Text("Adım \(index + 1) / \(recipe.steps.count)")
@@ -36,26 +76,7 @@ struct CookingModeView: View {
                 navigationButtons
             }
             .padding(20)
-            .background(Color.paper.ignoresSafeArea())
             .animation(.easeOut(duration: 0.2), value: index)
-            .navigationTitle(recipe.title)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("Kapat") { dismiss() }
-                        .foregroundStyle(Color.ink)
-                }
-            }
-        }
-        .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
-        .onDisappear {
-            UIApplication.shared.isIdleTimerDisabled = false
-            stopTimer()
-        }
-        .onChange(of: index) {
-            stopTimer()
-            remainingSeconds = nil
-        }
     }
 
     /// One segment per step, filled up to the current one.
@@ -76,14 +97,14 @@ struct CookingModeView: View {
         let isRunning = timerTask != nil
         return HStack(spacing: 16) {
             Text(String(format: "%02d:%02d", seconds / 60, seconds % 60))
-                .font(.system(size: 44, weight: .semibold, design: .rounded))
+                .font(.system(.largeTitle, design: .rounded, weight: .semibold))
                 .monospacedDigit()
                 .foregroundStyle(Color.ink)
                 .contentTransition(.numericText(countsDown: true))
                 .accessibilityLabel("\(seconds / 60) dakika \(seconds % 60) saniye")
             Spacer()
             Button {
-                isRunning ? stopTimer() : startTimer(from: seconds)
+                isRunning ? stopTimer() : startTimer(from: seconds > 0 ? seconds : total)
             } label: {
                 Label(isRunning ? "Durdur" : "Başlat", systemImage: isRunning ? "pause.fill" : "play.fill")
                     .font(.system(size: 16, weight: .semibold))
@@ -120,20 +141,32 @@ struct CookingModeView: View {
     }
 
     private func startTimer(from seconds: Int) {
+        guard seconds > 0 else { return }
+        timerTask?.cancel()
+        timerFinished = false
         remainingSeconds = seconds
+        let end = Date.now.addingTimeInterval(TimeInterval(seconds))
+        timerEnd = end
         timerTask = Task { @MainActor in
-            while let remaining = remainingSeconds, remaining > 0 {
-                try? await Task.sleep(for: .seconds(1))
-                if Task.isCancelled { return }
-                withAnimation { remainingSeconds = remaining - 1 }
+            while !Task.isCancelled {
+                let left = max(0, Int(end.timeIntervalSinceNow.rounded(.up)))
+                withAnimation { remainingSeconds = left }
+                if left == 0 { break }
+                try? await Task.sleep(for: .milliseconds(250))
             }
+            guard !Task.isCancelled else { return }
             timerTask = nil
+            timerEnd = nil
+            remainingSeconds = nil
+            timerFinished = true
+            AudioServicesPlaySystemSound(SystemSoundID(1005))
         }
     }
 
+    /// Pauses: keeps the remaining time so "Başlat" resumes from it.
     private func stopTimer() {
         timerTask?.cancel()
         timerTask = nil
-        if remainingSeconds == 0 { remainingSeconds = nil }
+        timerEnd = nil
     }
 }

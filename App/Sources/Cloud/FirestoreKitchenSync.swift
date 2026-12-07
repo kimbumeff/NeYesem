@@ -3,10 +3,17 @@ import Foundation
 import NeYesemCore
 import os
 
+/// Whose kitchen is synced: the user's own, or the household they belong to.
+enum KitchenOwner: Equatable, Sendable {
+    case user(uid: String)
+    case household(id: String)
+}
+
 /// Firestore layout (see firebase/firestore.rules):
-///   users/{uid}/inventory/{itemId}
-///   users/{uid}/shopping/{itemId}
-///   users/{uid}/settings/preferences
+///   {kitchen}/inventory/{itemId}      kitchen = users/{uid} or households/{householdId}
+///   {kitchen}/shopping/{itemId}
+///   {kitchen}/recipes/{savedRecipeId}
+///   users/{uid}/settings/preferences   always personal (allergies are per person)
 @MainActor
 final class FirestoreKitchenSync: KitchenCloudSync {
     /// Firestore allows 500 writes per batch; stay below it.
@@ -15,16 +22,22 @@ final class FirestoreKitchenSync: KitchenCloudSync {
 
     private let db: Firestore
     private let userRef: DocumentReference
+    private let kitchenRef: DocumentReference
     private var listeners: [ListenerRegistration] = []
     private var onError: (@MainActor (Error) -> Void)?
 
-    init(uid: String, db: Firestore = Firestore.firestore()) {
+    init(uid: String, owner: KitchenOwner? = nil, db: Firestore = Firestore.firestore()) {
         self.db = db
         self.userRef = db.collection("users").document(uid)
+        switch owner ?? .user(uid: uid) {
+        case let .user(ownerUID): kitchenRef = db.collection("users").document(ownerUID)
+        case let .household(id): kitchenRef = db.collection("households").document(id)
+        }
     }
 
-    private var inventoryRef: CollectionReference { userRef.collection("inventory") }
-    private var shoppingRef: CollectionReference { userRef.collection("shopping") }
+    private var inventoryRef: CollectionReference { kitchenRef.collection("inventory") }
+    private var shoppingRef: CollectionReference { kitchenRef.collection("shopping") }
+    private var recipesRef: CollectionReference { kitchenRef.collection("recipes") }
     private var preferencesRef: DocumentReference { userRef.collection("settings").document("preferences") }
 
     // MARK: Read
@@ -34,11 +47,13 @@ final class FirestoreKitchenSync: KitchenCloudSync {
         // the user's real cloud data (allergies included). Offline, this throws and we retry later.
         let inventory = try await inventoryRef.getDocuments(source: .server)
         let shopping = try await shoppingRef.getDocuments(source: .server)
+        let recipes = try await recipesRef.getDocuments(source: .server)
         let preferences = try await preferencesRef.getDocument(source: .server)
         return KitchenSnapshot(
             inventory: Self.decodeAll(inventory, as: InventoryItem.self),
             shopping: Self.decodeAll(shopping, as: ShoppingItem.self),
-            preferences: Self.decodePreferences(preferences) ?? .empty
+            preferences: Self.decodePreferences(preferences) ?? .empty,
+            savedRecipes: Self.decodeAll(recipes, as: SavedRecipe.self)
         )
     }
 
@@ -55,6 +70,10 @@ final class FirestoreKitchenSync: KitchenCloudSync {
             },
             shoppingRef.addSnapshotListener { snapshot, error in
                 let update = snapshot.map { CloudUpdate.shopping(Self.decodeAll($0, as: ShoppingItem.self)) }
+                Self.deliver(update, error, onUpdate, onError)
+            },
+            recipesRef.addSnapshotListener { snapshot, error in
+                let update = snapshot.map { CloudUpdate.savedRecipes(Self.decodeAll($0, as: SavedRecipe.self)) }
                 Self.deliver(update, error, onUpdate, onError)
             },
             preferencesRef.addSnapshotListener { snapshot, error in
@@ -96,6 +115,15 @@ final class FirestoreKitchenSync: KitchenCloudSync {
             let ref = shoppingRef.document(id.uuidString)
             writes.append { $0.deleteDocument(ref) }
         }
+        for item in changes.savedRecipes.upserts {
+            let data = try encoder.encode(item)
+            let ref = recipesRef.document(item.id.uuidString)
+            writes.append { $0.setData(data, forDocument: ref) }
+        }
+        for id in changes.savedRecipes.deletions {
+            let ref = recipesRef.document(id.uuidString)
+            writes.append { $0.deleteDocument(ref) }
+        }
         if let preferences = changes.preferences {
             let data = try encoder.encode(preferences)
             let ref = preferencesRef
@@ -116,9 +144,13 @@ final class FirestoreKitchenSync: KitchenCloudSync {
         }
     }
 
+    /// Deletes the personal kitchen and preferences. Household data is left to the household
+    /// (leaving it is handled by the household service).
     func deleteAll() async throws {
         stopListening()
-        for collection in [inventoryRef, shoppingRef] {
+        let personal = userRef
+        let collections = ["inventory", "shopping", "recipes"].map { personal.collection($0) }
+        for collection in collections {
             let documents = try await collection.getDocuments(source: .server).documents
             for chunk in documents.chunked(into: Self.batchLimit) {
                 let batch = db.batch()

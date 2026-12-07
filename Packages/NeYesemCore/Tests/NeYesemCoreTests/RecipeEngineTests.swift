@@ -56,7 +56,7 @@ struct RecipeMatcherTests {
         let inventory = [item("yumurta"), item("domates"), item("sivri biber"), item("zeytinyağı"), item("tuz")]
         let match = matcher.match(menemen, inventory: inventory)
         #expect(match.missing.isEmpty)
-        #expect(match.ownedCount == 5)
+        #expect(match.ownedCount == 4) // tuz is always available (not counted)
         #expect(match.tier == .canCookNow)
         #expect(match.score == 1)
     }
@@ -95,7 +95,7 @@ struct RecipeMatcherTests {
     func naturalLanguage() {
         let inventory = [item("yumurta"), item("domates"), item("tereyağı"), item("tuz")]
         let match = matcher.match(menemen, inventory: inventory)
-        #expect(match.summaryText == "4 malzemen var · 1 malzeme eksik")
+        #expect(match.summaryText == "3 malzemen var · 1 malzeme eksik") // tuz is always available
         let full = matcher.match(menemen, inventory: inventory + [item("biber")])
         #expect(full.summaryText == "Tüm malzemeler dolabında")
     }

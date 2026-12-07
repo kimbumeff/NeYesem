@@ -17,6 +17,7 @@ struct HomeView: View {
                     } else {
                         cookNowCard
                         cookNowSection
+                        favoritesSection
                         waitingSection
                     }
                     suggestedSection
@@ -61,7 +62,7 @@ struct HomeView: View {
         return Button(action: onShowRecipes) {
             HStack(alignment: .center, spacing: 16) {
                 Text("\(count)")
-                    .font(.display(56, weight: .bold))
+                    .font(.system(size: 56, weight: .bold, design: .serif))
                     .monospacedDigit()
                     .foregroundStyle(Color.paper)
                 VStack(alignment: .leading, spacing: 4) {
@@ -128,6 +129,28 @@ struct HomeView: View {
     }
 
     @ViewBuilder
+    private var favoritesSection: some View {
+        let favorites = store.favoriteMatches
+        if !favorites.isEmpty {
+            VStack(alignment: .leading, spacing: 12) {
+                SectionHeading(title: "Favorilerin")
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 12) {
+                        ForEach(favorites.prefix(10)) { match in
+                            NavigationLink(value: match.recipe) {
+                                RecipeCard(match: match)
+                            }
+                            .buttonStyle(PressableCardStyle())
+                        }
+                    }
+                    .padding(.horizontal, 20)
+                }
+                .padding(.horizontal, -20)
+            }
+        }
+    }
+
+    @ViewBuilder
     private var waitingSection: some View {
         let waiting = store.waitingItems.filter { store.daysInPantry($0) >= 3 }
         if !waiting.isEmpty {
@@ -160,7 +183,7 @@ struct HomeView: View {
         VStack(alignment: .leading, spacing: 12) {
             SectionHeading(title: "Sana uygun tarifler")
             VStack(spacing: 0) {
-                ForEach(Array(store.rankedMatches.prefix(5).enumerated()), id: \.element.id) { index, match in
+                ForEach(Array(store.safeMatches.prefix(5).enumerated()), id: \.element.id) { index, match in
                     if index > 0 { Divider().overlay(Color.rule).padding(.leading, 86) }
                     NavigationLink(value: match.recipe) {
                         RecipeRow(match: match)
@@ -185,13 +208,17 @@ struct RecipeCard: View {
                 Rectangle()
                     .fill(match.recipe.category.tint)
                 Text(match.recipe.title.prefix(1))
-                    .font(.display(64, weight: .bold))
+                    .font(.system(size: 64, weight: .bold, design: .serif))
                     .foregroundStyle(Color.white.opacity(0.22))
                     .offset(x: 92, y: 18)
+                    .accessibilityHidden(true)
                 Text(match.recipe.category.displayName.uppercased(with: Locale(identifier: "tr_TR")))
                     .font(.eyebrow)
-                    .foregroundStyle(Color.white.opacity(0.9))
-                    .padding(12)
+                    .foregroundStyle(Color.white)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(Color.black.opacity(0.38), in: Capsule())
+                    .padding(10)
             }
             .frame(height: 96)
             .clipped()

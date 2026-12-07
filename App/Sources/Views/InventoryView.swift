@@ -14,14 +14,16 @@ struct InventoryView: View {
     }
 
     private var grouped: [CategoryGroup] {
-        let query = TextNormalizer.normalize(searchText)
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
         let visible = query.isEmpty
             ? store.inventory
-            : store.inventory.filter { $0.normalizedName.contains(query) }
+            : store.inventory.filter {
+                TextSearch.matches($0.displayName, query: query) || TextSearch.matches($0.normalizedName, query: query)
+            }
         let byCategory = Dictionary(grouping: visible, by: \.category)
         return FoodCategory.allCases.compactMap { category in
             guard let items = byCategory[category], !items.isEmpty else { return nil }
-            return CategoryGroup(category: category, items: items.sorted { $0.displayName < $1.displayName })
+            return CategoryGroup(category: category, items: items.sorted { TurkishCollation.areInIncreasingOrder($0.displayName, $1.displayName) })
         }
     }
 
@@ -106,7 +108,7 @@ struct InventoryRow: View {
             Text(item.quantityText ?? "Miktar belirtilmedi")
                 .font(.subheadline)
                 .monospacedDigit()
-                .foregroundStyle(item.quantityText == nil ? Color.inkSoft.opacity(0.6) : Color.inkSoft)
+                .foregroundStyle(item.quantityText == nil ? Color.inkSoft : Color.inkSoft)
         }
         .padding(.vertical, 4)
         .contentShape(Rectangle())
