@@ -48,7 +48,8 @@ footer{text-align:center;color:var(--soft);font-size:13px}
 <ul>
 <li>Uygulamayı <strong>hesap açmadan</strong> kullanabilirsin. Bu durumda dolabın, alışveriş listen, kayıtlı tariflerin ve tercihlerin <strong>yalnızca cihazında</strong> saklanır.</li>
 <li><strong>Apple ile giriş</strong> yaparsan bu veriler, cihazlar arasında eşitlenmesi için Google Firebase üzerinde saklanır.</li>
-<li><strong>Fotoğrafla Tara</strong> ve <strong>AI Şef</strong> özellikleri, istek içeriğini (fotoğraflar veya malzeme ve tercih bilgileri) işlenmesi için Google'ın Gemini yapay zeka modeline gönderir. Bu özellikler için giriş yapmış olman gerekir.</li>
+<li>Yapay zeka özellikleri (<strong>Fotoğrafla Tara</strong>, <strong>fiş tarama</strong>, <strong>tabak analizi</strong>, <strong>AI Şef</strong>, <strong>Şefe sor</strong>, haftalık menüde ve tarif içe aktarmada AI desteği) istek içeriğini (fotoğraflar, metinler veya malzeme ve tercih bilgileri) işlenmesi için Firebase AI Logic üzerinden Google'ın Gemini yapay zeka modeline gönderir. Bu özellikler için giriş yapmış olman gerekir.</li>
+<li><strong>Barkodla ekleme</strong> yalnızca barkod numarasını Open Food Facts ürün veritabanına sorar; <strong>sesle ekleme</strong> Apple'ın konuşma tanımasını (destekleyen cihazlarda telefonunda) kullanır; <strong>bağlantıdan tarif içe aktarma</strong> sayfayı doğrudan cihazından o siteden indirir. Ses kayıtlarını saklamayız.</li>
 <li>Reklam göstermiyoruz, seni uygulamalar ve siteler arasında <strong>izlemiyoruz</strong> (tracking), reklam SDK'sı kullanmıyoruz, verilerini satmıyoruz. Uygulamayı iyileştirmek için kimliğinle ilişkilendirilmeyen çökme raporları ve kullanım istatistikleri topluyoruz; bunu <strong>Profil → "Anonim kullanım verileri ve çökme raporları"</strong> ayarından kapatabilirsin.</li>
 <li>Hesabını ve buluttaki verilerini uygulamanın içinden <strong>Profil → Hesabı sil</strong> ile kalıcı olarak silebilirsin.</li>
 </ul>
@@ -77,6 +78,16 @@ footer{text-align:center;color:var(--soft);font-size:13px}
 <td>Hatırlatma ayarları, aylık ücretsiz AI kullanım sayacı</td>
 <td>Cihazın</td>
 <td>Yalnızca sayılar ve ayarlar; kimliğinle ilişkili değildir.</td>
+</tr>
+<tr>
+<td>Pişirme günlüğü ("Pişirdiklerim"), tarif defteri (koleksiyonlar, notlar, kendi ve içe aktardığın tarifler), haftalık menü, tabak analizi geçmişi ve küçük resimleri, barkod hafızası (okuttuğun barkodlar için ürün adları)</td>
+<td>Cihazın</td>
+<td><strong>Giriş yapsan da yalnızca bu cihazda</strong> kalır; buluta eşitlenmez.</td>
+</tr>
+<tr>
+<td>Widget ve Canlı Etkinlik verileri (tarif önerileri, bozulmak üzere olan ürünler, alışveriş listesi, çalışan pişirme zamanlayıcıları)</td>
+<td>Cihazın (uygulama ile widget'ların paylaştığı App Group alanı)</td>
+<td>Ana ekran widget'larının ve kilit ekranının gösterebilmesi için; bir sunucuya gönderilmez.</td>
 </tr>
 </tbody>
 </table></div>
@@ -125,10 +136,15 @@ footer{text-align:center;color:var(--soft);font-size:13px}
 <ul>
 <li><strong>Fotoğrafla Tara:</strong> Seçtiğin veya çektiğin en fazla 5 fotoğraf, cihazında küçültülüp (uzun kenar en fazla 1600 piksel, JPEG) Google Gemini modeline gönderilir. Model fotoğraflardaki gıda ürünlerini listeler; sonuçları sen onaylamadan dolabına hiçbir şey eklenmez. <strong>Fotoğrafları biz kendi sunucularımızda saklamayız</strong> ve fotoğraflar Firestore'a yüklenmez.</li>
 <li><strong>AI Şef:</strong> Dolabındaki malzeme adları (en fazla 60), alerjilerin, sevmediğin malzemeler, beslenme tercihlerin, süre ve porsiyon seçimin ve yazdığın isteğe bağlı not Gemini modeline gönderilir. <strong>Adın, e-postan veya kullanıcı kimliğin isteğin metnine eklenmez.</strong></li>
+<li><strong>Fiş tarama:</strong> Market fişinin fotoğrafları, Fotoğrafla Tara ile aynı şekilde cihazında küçültülüp Firebase AI Logic üzerinden Gemini modeline gönderilir; okunan ürünler sen onaylamadan dolabına eklenmez. <strong>Fotoğrafları biz kendi sunucularımızda saklamayız</strong> ve fotoğraflar Firestore'a yüklenmez.</li>
+<li><strong>Tabak analizi:</strong> Çektiğin veya seçtiğin bir yemek fotoğrafı aynı şekilde cihazında küçültülüp Gemini modeline gönderilir; yemeğin adı, porsiyonu ve tahmini besin değerleri döner. Fotoğrafı biz sunucularımızda saklamayız; sonuç ve küçük bir önizleme resmi yalnızca cihazındaki geçmişte tutulur. Tahminler tıbbi veya diyet tavsiyesi değildir.</li>
+<li><strong>Şefe sor (sohbet):</strong> Yazdığın mesaj ve sohbetin son birkaç mesajı; dolabındaki malzeme adları, alerjilerin, sevmediğin malzemeler ve beslenme tercihlerinle birlikte Gemini modeline gönderilir. Adın, e-postan veya kullanıcı kimliğin eklenmez.</li>
+<li><strong>Haftalık Menü (AI ile düzenleme):</strong> Bu seçeneği kullandığında yalnızca aday tarif kimlikleri, kısa tarif bilgileri ve menü için yaptığın seçimler gönderilir; kişisel bilgi eklenmez. Menü cihazında saklanır.</li>
+<li><strong>Tarif içe aktarma (AI desteği):</strong> Yapıştırdığın tarif metni ya da bağlantısını verdiğin sayfada okunabilir tarif verisi bulunamazsa, sayfanın metni ve adresi tarif biçimine çevrilmesi için Gemini modeline gönderilir (bkz. 3.10).</li>
 <li>Lütfen taramak için çektiğin fotoğraflarda yüz, adres, kart bilgisi gibi gıda dışı kişisel bilgiler bulunmamasına dikkat et (ör. fişleri tararken).</li>
 </ul>
 <h3>3.4. Bildirimler</h3>
-<p>Hatırlatmalar (ör. "Bunları bitirelim", akşam yemeği, alışveriş listesi) <strong>cihazında yerel bildirim</strong> olarak hazırlanır. Bildirim içerikleri bir sunucuya gönderilmez; uzaktan anlık bildirim (push) kullanmıyoruz. Bildirimler yalnızca sen bir hatırlatmayı açtığında ve izin verdiğinde gelir.</p>
+<p>Hatırlatmalar (ör. "Bunları bitirelim", son kullanma tarihi yaklaşan ürünler, akşam yemeği, alışveriş listesi), isteğe bağlı öneri bildirimleri (ör. akşam yemeği saatinde dolabına göre bir tarif önerisi, hafta sonu menü planlama hatırlatması) ve pişirme zamanlayıcıları <strong>cihazında yerel bildirim</strong> olarak hazırlanır. Çalışan bir pişirme zamanlayıcısı kilit ekranında Canlı Etkinlik olarak da gösterilebilir; bu da cihazında güncellenir. Bildirim içerikleri bir sunucuya gönderilmez; uzaktan anlık bildirim (push) kullanmıyoruz. Bildirimler yalnızca sen açtığında ve izin verdiğinde gelir.</p>
 <h3>3.5. Abonelik ve ödemeler</h3>
 <p>Premium abonelik satın alımları tamamen <strong>Apple (App Store)</strong> üzerinden yapılır. Ödeme bilgilerini görmeyiz ve saklamayız. Uygulama yalnızca abonelik durumunu Apple'ın StoreKit altyapısı ile cihazında doğrular; satın alma bilgisini kendi sunucularımıza göndermez.</p>
 <h3>3.6. Çökme raporları ve kullanım istatistikleri</h3>
@@ -140,7 +156,23 @@ footer{text-align:center;color:var(--soft);font-size:13px}
 <li>Bunu istediğin zaman <strong>Profil → "Anonim kullanım verileri ve çökme raporları"</strong> ayarından kapatabilirsin. Kapattığında kullanım istatistikleri hemen durur; çökme raporları en geç uygulamanın bir sonraki açılışında durur ve gönderilmemiş raporlar silinir.</li>
 </ul>
 <h3>3.7. İşlemediğimiz veriler</h3>
-<p>Konum, rehber, sağlık uygulaması verileri, reklam kimliği (IDFA), tarama geçmişi gibi verileri toplamıyoruz. Kamera yalnızca sen tarama için fotoğraf çektiğinde kullanılır; fotoğraf kitaplığına yalnızca sistem seçicisiyle senin seçtiğin fotoğraflar için erişilir.</p>
+<p>Konum, rehber, sağlık uygulaması verileri, reklam kimliği (IDFA), tarama geçmişi gibi verileri toplamıyoruz. Kamera yalnızca sen fotoğraf, fiş veya tabak taraması ya da barkod okuma için kullandığında açılır; fotoğraf kitaplığına yalnızca sistem seçicisiyle senin seçtiğin fotoğraflar için erişilir. Mikrofon yalnızca sesle ekleme sırasında açıktır.</p>
+<h3>3.8. Barkodla ekleme (Open Food Facts)</h3>
+<p>Bir ürünün barkodunu okuttuğunda barkod cihazında okunur; kamera görüntüsü hiçbir yere gönderilmez. Ürün bilgisini bulmak için <strong>yalnızca barkod numarası</strong>, kimliğini içermeyen genel bir uygulama tanıtıcısıyla (User-Agent: "NeYesem/1.0 (iOS)") Open Food Facts'in herkese açık ürün veritabanına sorulur. Adın, hesabın, konumun veya dolabının içeriği gönderilmez. Bağlantının doğası gereği IP adresin Open Food Facts tarafından teknik olarak görülebilir; bu, Open Food Facts'in kendi gizlilik politikasına tabidir. Bulunan veya senin tanıttığın ürün adları, sonraki okutmalar için yalnızca cihazında hatırlanır.</p>
+<h3>3.9. Sesle ekleme (konuşma tanıma)</h3>
+<p>"İki kilo domates" gibi söylediklerin Apple'ın konuşma tanıma hizmetiyle yazıya çevrilir. Destekleyen cihazlarda bu işlem <strong>tamamen cihazında</strong> yapılır; desteklemeyen cihazlarda ses, Apple'ın koşulları ve gizlilik politikası kapsamında Apple'ın sunucularında işlenebilir. <strong>Ses kayıtları bize veya bizim adımıza çalışan bir hizmet sağlayıcıya gönderilmez ve uygulama tarafından saklanmaz.</strong> Ortaya çıkan metin cihazında ürünlere ayrılır; eklemeden önce listeyi görürsün. Mikrofon ve konuşma tanıma izinleri yalnızca bu özelliği kullandığında istenir.</p>
+<h3>3.10. Bağlantıdan tarif içe aktarma</h3>
+<p>Bir tarif sayfasının bağlantısını yapıştırdığında sayfa, <strong>doğrudan cihazından o siteye</strong> yapılan bir istekle indirilir (yalnızca https; çerez gönderilmez ve kaydedilmez; genel bir tarayıcı tanıtıcısı kullanılır). Bu istek bizim sunucularımızdan geçmez. Ziyaret ettiğin site, sıradan bir web ziyaretinde olduğu gibi IP adresini ve isteğin teknik bilgilerini görebilir ve bunları kendi gizlilik politikasına göre işler. Sayfada okunabilir tarif verisi varsa tarif cihazında çıkarılır; yoksa sayfanın metni ve adresi Gemini'ye gönderilir (bkz. 3.3). Kaydettiğin tarif tarif defterinde, cihazında saklanır.</p>
+<h3>3.11. Widget'lar, kilit ekranı ve eşleştirilmiş Apple Watch</h3>
+<ul>
+<li>Ana ekran widget'larının gösterdiği tarif önerileri, bozulmak üzere olan ürünler ve alışveriş listen, iOS'un uygulama ile widget'ları arasında paylaşılan ortak alanına (App Group) <strong>yalnızca cihazında</strong> yazılır. Widget'tan işaretlediğin ürünler de bu alan üzerinden uygulamaya iletilir. Bu veriler bir sunucuya gönderilmez.</li>
+<li>Ne Yesem?'in Apple Watch uygulamasını kullanırsan alışveriş listen ve çalışan pişirme zamanlayıcıların, Apple'ın WatchConnectivity altyapısıyla doğrudan eşleştirilmiş saatine aktarılır; saatte işaretlediklerin telefona geri gelir. Bu aktarım bizim sunucularımızdan geçmez.</li>
+</ul>
+<h3>3.12. Paylaşım ve değerlendirme isteği</h3>
+<ul>
+<li>Tarif paylaşım kartları cihazında oluşturulur ve yalnızca sen iOS paylaşım ekranından gönderdiğinde, seçtiğin uygulama veya kişiyle paylaşılır.</li>
+<li>Uygulama zaman zaman Apple'ın sistem değerlendirme penceresini gösterebilir (gösterim sıklığını Apple sınırlar). Verdiğin puan ve yorum doğrudan Apple'a iletilir ve App Store kurallarına tabidir; uygulama bu pencerede ne yaptığını öğrenmez.</li>
+</ul>
 <h2>4. İşleme amaçları ve hukuki sebepler (KVKK md. 4, 5 ve 6)</h2>
 <div class="table-wrap"><table>
 <thead>
@@ -172,9 +204,24 @@ footer{text-align:center;color:var(--soft);font-size:13px}
 <td>Açık rıza (md. 6/2); bilgiyi girmek isteğe bağlıdır ve istediğin zaman silebilirsin</td>
 </tr>
 <tr>
-<td>Fotoğraftan ürün tanıma ve AI tarif üretimi</td>
-<td>Fotoğraflar, malzeme ve tercih bilgileri, not</td>
+<td>Fotoğraftan ve fişten ürün tanıma, tabak analizi, AI tarif üretimi, Şefe sor, AI ile menü düzenleme ve tarif içe aktarma</td>
+<td>Fotoğraflar, malzeme ve tercih bilgileri, not, sohbet mesajları, içe aktarılan metin ve sayfa adresi</td>
 <td>Sözleşmenin ifası (md. 5/2-c); alerjiler için açık rıza</td>
+</tr>
+<tr>
+<td>Barkoddan ürün bilgisi bulma</td>
+<td>Barkod numarası; bağlantı gereği IP adresi</td>
+<td>Sözleşmenin ifası (md. 5/2-c)</td>
+</tr>
+<tr>
+<td>Sesle ürün ekleme</td>
+<td>Ses (Apple tarafından yazıya çevrilir), ortaya çıkan metin</td>
+<td>Sözleşmenin ifası (md. 5/2-c)</td>
+</tr>
+<tr>
+<td>Bağlantıdan tarif içe aktarma</td>
+<td>Yapıştırdığın bağlantı; bağlantı gereği IP adresi</td>
+<td>Sözleşmenin ifası (md. 5/2-c)</td>
 </tr>
 <tr>
 <td>Kötüye kullanımın ve yetkisiz erişimin önlenmesi (App Check, kullanım sınırları)</td>
@@ -212,12 +259,22 @@ footer{text-align:center;color:var(--soft);font-size:13px}
 </tr>
 <tr>
 <td><strong>Google (Firebase AI Logic, Gemini Developer API)</strong></td>
-<td>Fotoğraftan ürün tanıma ve AI Şef tarif üretimi</td>
-<td>Tarama fotoğrafları; malzeme, alerji, tercih bilgileri ve not</td>
+<td>Fotoğraftan ve fişten ürün tanıma, tabak analizi, AI Şef, Şefe sor, AI ile menü düzenleme, tarif içe aktarmada AI desteği</td>
+<td>Tarama, fiş ve tabak fotoğrafları; malzeme, alerji, tercih bilgileri, not, sohbet mesajları; içe aktarmada sayfa metni ve adresi</td>
+</tr>
+<tr>
+<td><strong>Open Food Facts</strong> (Fransa merkezli, kâr amacı gütmeyen açık ürün veritabanı)</td>
+<td>Barkoddan ürün bilgisi bulma</td>
+<td>Yalnızca barkod numarası; bağlantı gereği IP adresi (Open Food Facts'in gizlilik politikasına tabidir)</td>
+</tr>
+<tr>
+<td><strong>Tarif bağlantısını yapıştırdığın web siteleri</strong></td>
+<td>Sayfanın indirilmesi</td>
+<td>İstek doğrudan cihazından gider; site, IP adresini ve isteğin teknik bilgilerini görür (sitenin kendi politikasına tabidir)</td>
 </tr>
 <tr>
 <td><strong>Apple Inc.</strong></td>
-<td>Apple ile giriş, App Store abonelikleri, App Attest/DeviceCheck</td>
+<td>Apple ile giriş, App Store abonelikleri, App Attest/DeviceCheck, konuşma tanıma (cihazda yapılamadığında), değerlendirme penceresi</td>
 <td>Apple'ın kendi hizmetleri kapsamında işlediği veriler (Apple'ın gizlilik politikasına tabidir)</td>
 </tr>
 <tr>
@@ -227,7 +284,7 @@ footer{text-align:center;color:var(--soft);font-size:13px}
 </tr>
 </tbody>
 </table></div>
-<p><strong>Yurt dışına aktarım (KVKK md. 9):</strong> Google ve Apple'ın sunucuları Türkiye dışında (ör. ABD ve Avrupa Birliği ülkelerinde) bulunabilir. Bu nedenle yukarıdaki veriler yurt dışına aktarılır. Aktarım, KVKK md. 9'da öngörülen güvencelere (Kişisel Verileri Koruma Kurumu'na bildirilen standart sözleşmeler veya bunun mümkün olmadığı hâllerde açık rızan) dayanılarak yapılır. [Geliştirici: kullanılan aktarım mekanizmasını ve Firestore veritabanı bölgesini burada belirt.]</p>
+<p><strong>Yurt dışına aktarım (KVKK md. 9):</strong> Google ve Apple'ın sunucuları Türkiye dışında (ör. ABD ve Avrupa Birliği ülkelerinde) bulunabilir; Open Food Facts'in sunucuları Avrupa Birliği'ndedir (Fransa); tarif içe aktardığın sitelerin sunucuları herhangi bir ülkede olabilir. Bu nedenle yukarıdaki veriler yurt dışına aktarılır. Aktarım, KVKK md. 9'da öngörülen güvencelere (Kişisel Verileri Koruma Kurumu'na bildirilen standart sözleşmeler veya bunun mümkün olmadığı hâllerde açık rızan) dayanılarak yapılır. [Geliştirici: kullanılan aktarım mekanizmasını ve Firestore veritabanı bölgesini burada belirt.]</p>
 <p><strong>Google'ın AI hizmetine ilişkin not:</strong> Gemini isteklerinin Google tarafından nasıl işlendiği ve saklandığı Google'ın Gemini API ve Firebase koşullarına tabidir. Ücretsiz kullanım katmanında Google, gönderilen içerikleri ve yanıtları hizmetlerini geliştirmek için kullanabilir ve bu içerikler insan incelemesine tabi tutulabilir. Bu yüzden tarama fotoğraflarında ve notlarında gizli veya hassas bilgi paylaşmamanı öneririz. [Geliştirici: ücretli katmana geçilirse bu paragrafı güncelle.]</p>
 <h2>6. Saklama süreleri</h2>
 <div class="table-wrap"><table>
@@ -259,8 +316,16 @@ footer{text-align:center;color:var(--soft);font-size:13px}
 <td>Biz saklamayız. Google'ın kendi koşullarındaki süreler geçerlidir.</td>
 </tr>
 <tr>
+<td>Barkod sorguları ve tarif sayfası istekleri</td>
+<td>Biz saklamayız. Open Food Facts'in ve ilgili sitenin kendi politikalarındaki süreler geçerlidir.</td>
+</tr>
+<tr>
+<td>Sesle eklemedeki ses</td>
+<td>Biz almayız ve saklamayız. Cihazda tanınamadığında Apple'ın koşulları geçerlidir.</td>
+</tr>
+<tr>
 <td>Çökme raporları ve kullanım istatistikleri</td>
-<td>Crashlytics çökme raporları 90 gün; Analytics olay verileri Google Analytics'te ayarlanan süre boyunca (en fazla 14 ay). [Geliştirici: Google Analytics veri saklama ayarını (2 veya 14 ay) burada belirt.]</td>
+<td>Crashlytics çökme raporları 90 gün; Analytics olay verileri Google Analytics'te ayarlanan süre boyunca (en fazla 14 ay).</td>
 </tr>
 <tr>
 <td>Altyapı sağlayıcılarının güvenlik ve sistem kayıtları</td>
@@ -320,7 +385,8 @@ E-posta: [iletişim e-postası]</p>
 <ul>
 <li>You can use the App <strong>without an account</strong>. In that case your pantry, shopping list, saved recipes and preferences are stored <strong>only on your device</strong>.</li>
 <li>If you <strong>Sign in with Apple</strong>, this data is stored on Google Firebase so it can sync across your devices.</li>
-<li><strong>Photo Scan</strong> and <strong>AI Chef</strong> send the request content (photos, or ingredient and preference information) to Google's Gemini AI model for processing. These features require you to be signed in.</li>
+<li>The AI features (<strong>Photo Scan</strong>, <strong>receipt scan</strong>, <strong>plate analysis</strong>, <strong>AI Chef</strong>, <strong>Ask the Chef</strong>, and AI help in the weekly menu and recipe import) send the request content (photos, text, or ingredient and preference information) via Firebase AI Logic to Google's Gemini AI model for processing. These features require you to be signed in.</li>
+<li><strong>Barcode add</strong> sends only the barcode number to the Open Food Facts product database; <strong>voice add</strong> uses Apple's speech recognition (on your phone where supported); <strong>recipe import from a link</strong> downloads the page directly from your device. We do not store voice recordings.</li>
 <li>We show no ads, do <strong>not track</strong> you across apps or websites, use no advertising SDKs, and do not sell your data. To improve the App we collect crash reports and usage statistics that are not linked to your identity; you can turn this off in <strong>Profile → "Anonymous usage data and crash reports"</strong>.</li>
 <li>You can permanently delete your account and cloud data in the App under <strong>Profile → Delete Account</strong> ("Hesabı sil").</li>
 </ul>
@@ -349,6 +415,16 @@ E-posta: [iletişim e-postası]</p>
 <td>Reminder settings, monthly free AI usage counter</td>
 <td>Your device</td>
 <td>Settings and counts only; not tied to your identity.</td>
+</tr>
+<tr>
+<td>Cooking log ("Pişirdiklerim"), recipe book (collections, notes, your own and imported recipes), weekly menu, plate analysis history and thumbnails, barcode memory (product names for barcodes you scanned)</td>
+<td>Your device</td>
+<td>Stays <strong>on this device only, even when you are signed in</strong>; not synced to the cloud.</td>
+</tr>
+<tr>
+<td>Widget and Live Activity data (recipe ideas, items about to expire, shopping list, running cooking timers)</td>
+<td>Your device (App Group storage shared by the App and its widgets)</td>
+<td>So Home Screen widgets and the Lock Screen can show them; not sent to any server.</td>
 </tr>
 </tbody>
 </table></div>
@@ -397,10 +473,15 @@ E-posta: [iletişim e-postası]</p>
 <ul>
 <li><strong>Photo Scan:</strong> Up to 5 photos you take or pick are downscaled on your device (long edge max 1600 px, JPEG) and sent to Google's Gemini model, which lists the food products it sees. Nothing is added to your pantry until you confirm the results. <strong>We do not store the photos on our own servers</strong> and photos are not uploaded to Firestore.</li>
 <li><strong>AI Chef:</strong> Your pantry ingredient names (up to 60), allergies, disliked ingredients, dietary preferences, time and servings choices and your optional note are sent to the Gemini model. <strong>Your name, email or user ID are not included in the request text.</strong></li>
+<li><strong>Receipt scan:</strong> Photos of your grocery receipt are downscaled on your device and sent via Firebase AI Logic to the Gemini model, just like Photo Scan; nothing is added to your pantry until you confirm. <strong>We do not store the photos on our own servers</strong> and they are not uploaded to Firestore.</li>
+<li><strong>Plate analysis:</strong> One meal photo you take or pick is downscaled on your device and sent to the Gemini model in the same way; it returns the dish name, portion and estimated nutrition. We do not store the photo on our servers; the result and a small thumbnail are kept only in the history on your device. Estimates are not medical or dietary advice.</li>
+<li><strong>Ask the Chef (chat):</strong> Your message and the last few messages of the conversation are sent to the Gemini model together with your pantry ingredient names, allergies, disliked ingredients and dietary preferences. Your name, email or user ID are not included.</li>
+<li><strong>Weekly menu (AI refinement):</strong> When you use it, only candidate recipe IDs, short recipe facts and the choices you made for the menu are sent; no personal information is included. The menu is stored on your device.</li>
+<li><strong>Recipe import (AI help):</strong> If no readable recipe data is found in the text you paste or on the page you link to, the page text and its address are sent to the Gemini model to be turned into a recipe (see 3.10).</li>
 <li>Please avoid capturing non-food personal information in scan photos (faces, addresses, card details, e.g. on receipts).</li>
 </ul>
 <h3>3.4. Notifications</h3>
-<p>Reminders are created as <strong>local notifications on your device</strong>. Their content is not sent to any server; we do not use remote push notifications. You only get reminders you switch on and allow.</p>
+<p>Reminders (e.g. "Bunları bitirelim", items nearing their expiry date, dinner, shopping list), optional suggestion notifications (e.g. a recipe idea from your pantry around dinner time, a weekend menu-planning reminder) and cooking timers are created as <strong>local notifications on your device</strong>. A running cooking timer may also appear on the Lock Screen as a Live Activity, which is updated on your device. Their content is not sent to any server; we do not use remote push notifications. You only get notifications you switch on and allow.</p>
 <h3>3.5. Subscriptions and payments</h3>
 <p>Premium subscriptions are purchased entirely through <strong>Apple (App Store)</strong>. We never see or store your payment details. The App verifies your subscription status on device with Apple's StoreKit and does not send purchase information to our servers.</p>
 <h3>3.6. Crash reports and usage statistics</h3>
@@ -412,7 +493,23 @@ E-posta: [iletişim e-postası]</p>
 <li>You can turn this off at any time in <strong>Profile → "Anonymous usage data and crash reports"</strong>. Usage statistics stop immediately; crash reporting stops at the latest on the next launch and unsent reports are deleted.</li>
 </ul>
 <h3>3.7. Data we do not collect</h3>
-<p>We do not collect location, contacts, Health app data, the advertising identifier (IDFA) or browsing history. The camera is used only when you take a photo to scan; photo library access is limited to the photos you choose in the system picker.</p>
+<p>We do not collect location, contacts, Health app data, the advertising identifier (IDFA) or browsing history. The camera is used only when you scan a photo, receipt or plate or read a barcode; photo library access is limited to the photos you choose in the system picker. The microphone is on only while you use voice add.</p>
+<h3>3.8. Barcode add (Open Food Facts)</h3>
+<p>When you scan a product barcode, the barcode is read on your device; the camera image is not sent anywhere. To find the product, <strong>only the barcode number</strong> is looked up in the public Open Food Facts product database, with a generic app identifier that contains nothing about you (User-Agent: "NeYesem/1.0 (iOS)"). Your name, account, location or pantry contents are not sent. By the nature of the connection, Open Food Facts can technically see your IP address, subject to its own privacy policy. Product names that are found, or that you enter, are remembered only on your device for later scans.</p>
+<h3>3.9. Voice add (speech recognition)</h3>
+<p>What you say (e.g. "two kilos of tomatoes") is transcribed by Apple's speech recognition. On supported devices this happens <strong>entirely on your device</strong>; on other devices the audio may be processed on Apple's servers under Apple's terms and privacy policy. <strong>Voice recordings are not sent to us or to any service provider acting for us, and the App does not store them.</strong> The resulting text is split into items on your device and you see the list before anything is added. Microphone and speech recognition permissions are requested only when you use this feature.</p>
+<h3>3.10. Recipe import from a link</h3>
+<p>When you paste a link to a recipe page, the page is downloaded by a request <strong>sent directly from your device to that website</strong> (https only; no cookies sent or stored; a generic browser identifier is used). The request does not pass through our servers. As with any ordinary web visit, the website can see your IP address and the technical details of the request and processes them under its own privacy policy. If the page contains readable recipe data, the recipe is extracted on your device; otherwise the page text and address are sent to Gemini (see 3.3). A recipe you save is kept in your recipe book on your device.</p>
+<h3>3.11. Widgets, Lock Screen and a paired Apple Watch</h3>
+<ul>
+<li>The recipe ideas, items about to expire and shopping list shown by Home Screen widgets are written <strong>only on your device</strong> to the storage area iOS shares between the App and its widgets (App Group). Items you tick off in a widget reach the App through the same area. This data is not sent to any server.</li>
+<li>If you use the Ne Yesem? Apple Watch app, your shopping list and running cooking timers are transferred directly to your paired watch via Apple's WatchConnectivity; items you tick off on the watch come back to the phone. This transfer does not pass through our servers.</li>
+</ul>
+<h3>3.12. Sharing and review prompt</h3>
+<ul>
+<li>Recipe share cards are created on your device and shared only when you send them from the iOS share sheet, with the app or person you choose.</li>
+<li>The App may occasionally show Apple's system rating prompt (Apple limits how often). Your rating and review go directly to Apple and are subject to App Store rules; the App does not learn what you do in that prompt.</li>
+</ul>
 <h2>4. Purposes and legal bases (KVKK Arts. 4, 5 and 6)</h2>
 <div class="table-wrap"><table>
 <thead>
@@ -444,9 +541,24 @@ E-posta: [iletişim e-postası]</p>
 <td>Explicit consent (Art. 6/2); optional and deletable at any time</td>
 </tr>
 <tr>
-<td>Photo product recognition and AI recipe generation</td>
-<td>Photos, ingredient and preference data, note</td>
+<td>Product recognition from photos and receipts, plate analysis, AI recipe generation, Ask the Chef, AI menu refinement and recipe import</td>
+<td>Photos, ingredient and preference data, note, chat messages, imported text and page address</td>
 <td>Performance of a contract (Art. 5/2-c); explicit consent for allergies</td>
+</tr>
+<tr>
+<td>Looking up product details from a barcode</td>
+<td>Barcode number; IP address by the nature of the connection</td>
+<td>Performance of a contract (Art. 5/2-c)</td>
+</tr>
+<tr>
+<td>Adding items by voice</td>
+<td>Audio (transcribed by Apple), resulting text</td>
+<td>Performance of a contract (Art. 5/2-c)</td>
+</tr>
+<tr>
+<td>Recipe import from a link</td>
+<td>The link you paste; IP address by the nature of the connection</td>
+<td>Performance of a contract (Art. 5/2-c)</td>
 </tr>
 <tr>
 <td>Abuse prevention (App Check, usage limits)</td>
@@ -484,12 +596,22 @@ E-posta: [iletişim e-postası]</p>
 </tr>
 <tr>
 <td><strong>Google (Firebase AI Logic, Gemini Developer API)</strong></td>
-<td>Photo product recognition and AI Chef</td>
-<td>Scan photos; ingredient, allergy and preference data and your note</td>
+<td>Product recognition from photos and receipts, plate analysis, AI Chef, Ask the Chef, AI menu refinement, AI help in recipe import</td>
+<td>Scan, receipt and plate photos; ingredient, allergy and preference data, your note, chat messages; for imports, the page text and address</td>
+</tr>
+<tr>
+<td><strong>Open Food Facts</strong> (non-profit open product database based in France)</td>
+<td>Product lookup by barcode</td>
+<td>Only the barcode number; IP address by the nature of the connection (subject to Open Food Facts' privacy policy)</td>
+</tr>
+<tr>
+<td><strong>Websites whose recipe link you paste</strong></td>
+<td>Downloading the page</td>
+<td>The request goes directly from your device; the website sees your IP address and the technical details of the request (subject to its own policy)</td>
 </tr>
 <tr>
 <td><strong>Apple Inc.</strong></td>
-<td>Sign in with Apple, App Store subscriptions, App Attest/DeviceCheck</td>
+<td>Sign in with Apple, App Store subscriptions, App Attest/DeviceCheck, speech recognition (when it cannot run on device), rating prompt</td>
 <td>Data Apple processes under its own services (subject to Apple's privacy policy)</td>
 </tr>
 <tr>
@@ -499,7 +621,7 @@ E-posta: [iletişim e-postası]</p>
 </tr>
 </tbody>
 </table></div>
-<p><strong>International transfers (KVKK Art. 9):</strong> Google's and Apple's servers may be located outside Turkey (e.g. in the United States and the European Union), so the data above is transferred abroad. Transfers rely on the safeguards in KVKK Art. 9 (standard contractual clauses notified to the Turkish Data Protection Authority or, where that is not possible, your explicit consent). [Developer: state the transfer mechanism used and the Firestore database region here.]</p>
+<p><strong>International transfers (KVKK Art. 9):</strong> Google's and Apple's servers may be located outside Turkey (e.g. in the United States and the European Union); Open Food Facts' servers are in the European Union (France); websites you import recipes from may be hosted in any country. The data above is therefore transferred abroad. Transfers rely on the safeguards in KVKK Art. 9 (standard contractual clauses notified to the Turkish Data Protection Authority or, where that is not possible, your explicit consent). [Developer: state the transfer mechanism used and the Firestore database region here.]</p>
 <p><strong>Note on Google's AI service:</strong> How Google processes and retains Gemini requests is governed by Google's Gemini API and Firebase terms. On the free (unpaid) tier, Google may use submitted content and responses to improve its services, and such content may be reviewed by humans. Please do not include confidential or sensitive information in scan photos or notes. [Developer: update this paragraph if you move to a paid tier.]</p>
 <h2>6. Retention</h2>
 <div class="table-wrap"><table>
@@ -531,8 +653,16 @@ E-posta: [iletişim e-postası]</p>
 <td>Not stored by us; Google's terms apply.</td>
 </tr>
 <tr>
+<td>Barcode lookups and recipe page requests</td>
+<td>Not stored by us; Open Food Facts' and the respective website's policies apply.</td>
+</tr>
+<tr>
+<td>Audio from voice add</td>
+<td>Not received or stored by us; Apple's terms apply when it cannot be recognized on device.</td>
+</tr>
+<tr>
 <td>Crash reports and usage statistics</td>
-<td>Crashlytics crash reports for 90 days; Analytics event data for the retention period set in Google Analytics (at most 14 months). [Developer: state the Google Analytics data retention setting (2 or 14 months) here.]</td>
+<td>Crashlytics crash reports for 90 days; Analytics event data for the retention period set in Google Analytics (at most 14 months).</td>
 </tr>
 <tr>
 <td>Infrastructure providers' security and system logs</td>
@@ -567,7 +697,7 @@ E-posta: [iletişim e-postası]</p>
 <p>[Geliştirici adı]
 Email: [iletişim e-postası]</p>
 </article>
-<footer>Ne Yesem? &middot; 7 Aralık 2026 / December 7, 2026</footer>
+<footer>Ne Yesem? &middot; 8 Aralık 2026 / December 8, 2026</footer>
 </main>
 </body>
 </html>

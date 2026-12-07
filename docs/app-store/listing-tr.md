@@ -22,44 +22,58 @@ Dolabını bilen mutfak asistanı
 
 Alternatif (24): "Mutfağını bilen uygulama"
 
-## Tanıtım metni (≤ 170) — 142 karakter
+## Tanıtım metni (≤ 170) — 145 karakter
 
 <!-- field:promo max:170 -->
-Elindekilerle hangi tarifleri yapabileceğini gör, eksikleri alışveriş listene ekle. Dolabını fotoğrafla tara, AI Şef'e sana özel tarif yazdır.
+Barkodu okut, fişi çek ya da söyle; dolabın saniyeler içinde güncel. Elindekilerle pişirebileceklerini gör, AI Şef'e sor, haftalık menünü planla.
 <!-- /field -->
 
-## Anahtar kelimeler (≤ 100, virgülle, boşluksuz) — 92 karakter / 100 bayt
+## Anahtar kelimeler (≤ 100, virgülle, boşluksuz) — 92 karakter / 99 bayt
 
 <!-- field:keywords max:100 -->
-tarif,yemek,buzdolabı,kiler,alışveriş,liste,yapay zeka,şef,akşam,israf,menü,malzeme,pişir,AI
+tarif,yemek,buzdolabı,kiler,alışveriş,liste,AI,şef,barkod,menü,israf,malzeme,fiş,kalori,plan
 <!-- /field -->
 
-Notlar: Uygulama adı ("ne", "yesem") ve alt başlıktaki kelimeler tekrar edilmedi; Apple bunları zaten indeksliyor. App Store Connect'in sınırı karakter bazlıdır; bayt olarak da tam 100'de; bayt bazlı bir uyarı alırsan "AI" çıkarılabilir.
+Notlar: Uygulama adı ("ne", "yesem") ve alt başlıktaki kelimeler ("dolabını", "bilen", "mutfak", "asistanı") tekrar edilmedi; Apple bunları zaten indeksliyor. Marka veya rakip adı yok, virgülden sonra boşluk yok, çok kelimeli anahtar kelime yok. App Store Connect'in sınırı karakter bazlıdır; bayt olarak da 100'ün altında tutuldu.
 
-## Açıklama (≤ 4000) — 2.652 karakter
+## Açıklama (≤ 4000) — 3.888 karakter
 
 <!-- field:description max:4000 -->
 Ne Yesem? mutfağını bilen uygulama. Dolabında ne olduğunu hatırlar, elindekilerle neler pişirebileceğini gösterir, eksikleri alışveriş listene ekler.
 
 "Akşama ne yapsak?" sorusuna dolabını açmadan cevap bul.
 
+DOLABINI SANİYELER İÇİNDE GÜNCELLE
+• Hızlı ekle: sık kullandıklarını tek seferde ekle.
+• Barkod: paketleri art arda okut.
+• Fiş: market fişinin fotoğrafını çek, aldıkların listelensin.
+• Sesle: "iki kilo domates, bir litre süt" de, gerisini biz yazalım.
+• Fotoğraf: dolabını ya da tezgâhını çek; 5 fotoğrafa kadar.
+• Hiçbir şey onayın olmadan dolabına girmez; eklemeden önce listeyi görürsün.
+
 DOLABIM
 • Evdeki ürünleri miktar ve kategorileriyle tek listede tut.
-• Ürünleri elle ekle ya da fotoğrafla tara.
-• Bir süredir bekleyen taze ürünleri gör, israfı azalt.
-
-FOTOĞRAFLA TARA
-• Dolabının, tezgâhının ya da market fişinin fotoğrafını çek; 5 fotoğrafa kadar.
-• Yapay zeka ürünleri tanır, sen kontrol edip onaylarsın. Onaylamadığın hiçbir şey dolabına eklenmez.
+• Son kullanma tarihi yaklaşanları zamanında gör, israfı azalt.
+• Pişirdiğin yemeği işaretle, kullandığın malzemeler dolabından düşsün.
 
 NE YESEM?
-• Elindeki malzemelerle hemen yapabileceğin tarifleri ve birkaç eksikle yapabileceklerini gör.
+• 305 tarif arasından elindekilerle hemen yapabileceklerini ve birkaç eksikle yapabileceklerini gör.
 • Eksik malzemeleri tek dokunuşla alışveriş listesine at.
-• Pişirme modunda adım adım ilerle, zamanlayıcıları kullan.
+• Pişirme modunda adım adım ilerle; zamanlayıcıları kilit ekranından da takip et.
 
-AI ŞEF
+AI ŞEF VE ŞEFE SOR
 • Süreyi, porsiyonu ve isteğini yaz; AI Şef dolabındakilerle sana özel bir tarif hazırlasın.
-• Alerjilerin ve sevmediğin malzemeler dikkate alınır. Alerjenlerini içeren bir tarif çıkarsa sana gösterilmez.
+• Mutfakta aklına takılanı sor; cevaplar dolabına ve tercihlerine göre gelsin.
+• 14 alerjen arasından seçtiklerin ve sevmediğin malzemeler dikkate alınır. Alerjenlerini içeren bir tarif çıkarsa sana gösterilmez. Yapay zeka hata yapabilir; etiketleri yine de kontrol et.
+
+HAFTALIK MENÜ VE TABAK ANALİZİ
+• Haftanın yemeklerini birkaç dokunuşla planla, eksikleri alışveriş listene ekle.
+• Yemeğinin fotoğrafını çek; adını, porsiyonunu ve tahmini besin değerlerini gör. Değerler tahminidir, tıbbi veya diyet tavsiyesi değildir.
+
+TARİF DEFTERİM
+• Favorilerini kaydet, kendi koleksiyonlarını oluştur, kendi tariflerini yaz.
+• Beğendiğin bir tarifin bağlantısını yapıştır, tarif defterine eklensin.
+• Mutfak rehberi: pişirme teknikleri, ölçü çevirici, malzeme ansiklopedisi.
 
 ALIŞVERİŞ LİSTESİ
 • Tariflerden gelen eksikler ve kendi eklediklerin tek listede.
@@ -70,31 +84,32 @@ EVİM: ORTAK MUTFAK
 • Dolap, alışveriş listesi ve kayıtlı tarifler herkeste aynı anda güncellenir.
 • Alerjilerin ve kişisel tercihlerin sende kalır, paylaşılmaz.
 
-HATIRLATMALAR
-• "Bunları bitirelim", akşam yemeği ve alışveriş hatırlatmaları. Sadece açtıkların gelir, hepsi cihazında hazırlanır.
+WIDGET'LAR VE HATIRLATMALAR
+• Ana ekranda bugün ne pişirebileceğini, bozulmak üzere olanları ve alışveriş listeni gör.
+• Son kullanma, akşam yemeği ve alışveriş hatırlatmaları. Sadece açtıkların gelir, hepsi cihazında hazırlanır.
 
 GİZLİLİĞİNE SAYGI
-• Hesap açmadan kullanabilirsin; o zaman her şey bu cihazda kalır.
+• Hesap açmadan kullanabilirsin; o zaman dolabın ve listelerin bu cihazda kalır.
 • Apple ile giriş yaparsan verilerin yedeklenir ve cihazların arasında eşitlenir.
 • Reklam yok, takip yok.
-• Hesabını ve buluttaki verilerini istediğin zaman uygulamanın içinden silebilirsin.
+• Hesabını ve bulut verilerini uygulamadan istediğin an silebilirsin.
 
 ÜCRETSİZ VE PREMIUM
-Ne Yesem? ücretsizdir. Ücretsiz planda her ay 5 fotoğraf tarama ve 5 AI Şef tarifi hakkın var. AI özelliklerini kullanmak için Apple ile giriş yapman ve internet bağlantın olması gerekir.
+Ne Yesem? ücretsizdir. Ücretsiz planda her ay 5 fotoğraf tarama, 5 fiş tarama, 5 AI Şef tarifi, 5 tabak analizi, 20 Şefe sor cevabı, 2 AI ile menü düzenleme ve 10 AI ile tarif içe aktarma hakkın var. AI özelliklerini kullanmak için Apple ile giriş yapman ve internet bağlantın olması gerekir.
 
-Premium ile AI fotoğraf tarama ve AI Şef'i ay boyunca dert etmeden kullanırsın (adil kullanım için her biri ayda 200 kullanımla sınırlı). Premium aylık veya yıllık, otomatik yenilenen bir aboneliktir. Ödeme, satın almayı onayladığında Apple hesabından alınır. Abonelik, dönem bitiminden en az 24 saat önce iptal edilmezse aynı süre ve fiyatla otomatik olarak yenilenir. Aboneliğini App Store'daki hesap ayarlarından yönetebilir veya iptal edebilirsin.
+Premium ile AI özelliklerini ay boyunca dert etmeden kullanırsın (adil kullanım sınırları geçerlidir). Premium aylık veya yıllık, otomatik yenilenen bir aboneliktir. Uygun kullanıcılar için yıllık planda ücretsiz deneme sunulabilir; deneme bitmeden en az 24 saat önce iptal edilmezse ücretli abonelik başlar. Ödeme, satın almayı onayladığında Apple hesabından alınır. Abonelik, dönem bitiminden en az 24 saat önce iptal edilmezse aynı süre ve fiyatla otomatik olarak yenilenir. Aboneliğini App Store'daki hesap ayarlarından yönetebilir veya iptal edebilirsin.
 
 Kullanım Koşulları: https://kimbumeff.github.io/NeYesem/kosullar.html
 Apple Standart EULA: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 Gizlilik Politikası: https://kimbumeff.github.io/NeYesem/gizlilik.html
 <!-- /field -->
 
-## Bu sürümdeki yenilikler (1.0) — 163 karakter
+## Bu sürümdeki yenilikler (1.0) — 302 karakter
 
 Not: İlk sürümde App Store Connect bu alanı göstermeyebilir/istemeyebilir; yine de hazır.
 
 <!-- field:whatsnew max:4000 -->
-Ne Yesem? yayında! Dolabını yönet, elindekilerle tarif bul, eksikleri alışveriş listene ekle. Fotoğrafla tara, AI Şef'e tarif yazdır, evdekilerle ortak mutfak kur.
+Ne Yesem? yayında! Dolabını barkod, fiş, sesle ya da fotoğrafla saniyeler içinde güncelle; elindekilerle tarif bul, eksikleri alışveriş listene ekle. AI Şef'e tarif yazdır ya da aklına takılanı sor, haftalık menünü planla, tabağını analiz et. Ana ekran widget'ları ve evdekilerle ortak mutfak da hazır.
 <!-- /field -->
 
 ## URL'ler
@@ -112,7 +127,7 @@ Site kaynakları `site/` klasöründe; `.github/workflows/pages.yml` `mvp`'ye pu
 
 Uygulamadaki `PremiumConfig` (`App/Sources/Features/Premium/SubscriptionStore.swift`) bu adresleri kullanır: `privacyURL`, `termsURL`, `supportURL`, `accountDeletionURL`, `websiteURL`, `appleEULAURL`. App Store Connect'e girilen adreslerle aynı olmalı ve gönderimden önce açılabiliyor olmalı (Pages kaynağı: Settings → Pages → Deploy from a branch → `gh-pages` / root).
 
-**Not (gizlilik etiketi):** Yayınlanan gizlilik politikası Firebase Crashlytics, Google Analytics for Firebase (uygulamadan kapatılabilir) ve e-posta ile girişi kapsar. Bu SDK'lar uygulamaya eklendiğinde aşağıdaki "App Privacy" tablosunda **Tanılama → Çökme Verileri / Performans Verileri** ve **Kullanım Verileri → Ürün Etkileşimi** "Evet, kullanıcıya bağlı değil, izleme yok, amaç: Analiz / Uygulama İşlevselliği" olarak güncellenmeli.
+**Not (gizlilik etiketi):** Yayınlanan gizlilik politikası Firebase Crashlytics ve Google Analytics for Firebase'i (uygulamadan kapatılabilir), barkod sorgularını (Open Food Facts), konuşma tanımayı (Apple), fiş ve tabak fotoğraflarının Gemini'ye gönderilmesini ve bağlantıdan tarif içe aktarmayı kapsar; aşağıdaki "App Privacy" tablosu bunlara göre güncellendi (8 Aralık 2026). Not: `site/gizlilik.html` ve `site/en/privacy.html` hâlâ "e-posta ile giriş"ten söz ediyor; kodda (`AccountService.swift`, `AccountSection.swift`) yalnızca Apple ile giriş var. E-posta ile giriş eklenmeyecekse o cümleler sadeleştirilebilir (fazladan bildirim zararsız, ama mağaza metni yalnızca Apple ile girişi anlatıyor).
 
 ## Kategori
 
@@ -125,7 +140,8 @@ Uygulamadaki `PremiumConfig` (`App/Sources/Features/Premium/SubscriptionStore.sw
 - Abonelik grubu: "Ne Yesem Premium"
   - `com.neyesem.premium.monthly` — Premium Aylık (P1M), yerel test fiyatı 49,99 TL
   - `com.neyesem.premium.yearly` — Premium Yıllık (P1Y), yerel test fiyatı 399,99 TL
-  - Tanıtım teklifi yok, Aile Paylaşımı kapalı (`NeYesem.storekit`). Gerçek fiyatlar App Store Connect'te belirlenir; uygulama fiyatı her zaman StoreKit'ten okur.
+  - Aile Paylaşımı kapalı (`NeYesem.storekit`). Gerçek fiyatlar App Store Connect'te belirlenir; uygulama fiyatı her zaman StoreKit'ten okur.
+  - **Ücretsiz deneme:** Yıllık planda 7 günlük ücretsiz deneme (tanıtım teklifi, "Free trial", yeni aboneler) planlanıyor, ama `NeYesem.storekit` içinde `introductoryOffer` şu an `null` ve `docs/app-store/subscriptions.md` yok. Bu yüzden mağaza metinleri denemeyi koşullu anlatıyor ("Uygun kullanıcılar için ... sunulabilir"). Teklif App Store Connect'te tanımlanınca açıklama aynı kalabilir; istersen "yıllık planda 7 gün ücretsiz" diye netleştir ve paywall'da deneme süresinin, ardından alınacak fiyatın ve iptal koşulunun açıkça yazdığını kontrol et (Guideline 3.1.2).
 - Her abonelik için App Store Connect'te inceleme ekran görüntüsü (paywall) ve açıklama eklenmeli; ilk sürümde abonelikler uygulama sürümüyle birlikte incelemeye gönderilmeli.
 
 ## Yaş derecelendirmesi anketi
@@ -139,7 +155,7 @@ Uygulamadaki `PremiumConfig` (`App/Sources/Features/Premium/SubscriptionStore.sw
 | Olgun/müstehcen temalar | Yok |
 | Korku/dehşet temaları | Yok |
 | Tıbbi veya tedavi bilgisi | Yok |
-| Sağlık veya sağlıklı yaşam konuları | Yok (alerjen filtresi tıbbi tavsiye değildir; uygulama "etiketleri yine de kontrol et" uyarısı gösterir) |
+| Sağlık veya sağlıklı yaşam konuları | Yok (alerjen filtresi tıbbi tavsiye değildir; uygulama "etiketleri yine de kontrol et" uyarısı gösterir). Tabak analizi tahmini kalori/besin değeri gösteriyor ve "tıbbi ya da diyet tavsiyesi değildir" uyarısı var; ihtiyatlı davranmak istersen "Seyrek/Hafif" seçilebilir (sonuç yine düşük yaş grubunda kalır). |
 | Alkol, tütün veya uyuşturucu kullanımı ya da atıfları | Yok (*) |
 | Simüle kumar | Yok |
 | Cinsellik veya çıplaklık | Yok |
@@ -155,7 +171,7 @@ Uygulamadaki `PremiumConfig` (`App/Sources/Features/Premium/SubscriptionStore.sw
 
 **Beklenen sonuç: 4+**
 
-(*) Gömülü 27 tarifte alkol yok. AI Şef'in nadiren yemekte şarap gibi bir malzeme önermesi teorik olarak mümkün; yemekte malzeme olarak geçmesi Apple'ın "alkol atfı" kategorisi için genelde yeterli görülmez, ama ihtiyatlı davranmak istersen "Seyrek/Hafif" seçilebilir (sonuç yine düşük yaş grubunda kalır).
+(*) Gömülü 305 tarifin hiçbirinde alkol malzeme olarak yok (8 Aralık 2026'da `recipes.json` tarandı); yalnızca bir meze tarifinin açıklamasında "rakı sofrasında meze" ifadesi geçiyor. AI Şef'in nadiren yemekte şarap gibi bir malzeme önermesi teorik olarak mümkün; yemekte malzeme olarak geçmesi Apple'ın "alkol atfı" kategorisi için genelde yeterli görülmez, ama ihtiyatlı davranmak istersen "Seyrek/Hafif" seçilebilir (sonuç yine düşük yaş grubunda kalır).
 
 ## App Privacy ("Gizlilik etiketi") cevapları
 
@@ -169,8 +185,8 @@ Kod incelemesine dayanır (`App/Sources/Cloud/*`, `App/Sources/AI/*`, `App/Sourc
 | İletişim Bilgileri → **Ad** | Evet | Evet | Hayır | Uygulama İşlevselliği | Apple ile giriş `fullName` kapsamı istiyor → Firebase Auth `displayName`; ayrıca ev üyeleri için girilen görünen ad (`households/{hid}/members/{uid}.displayName`) |
 | İletişim Bilgileri → **E-posta Adresi** | Evet | Evet | Hayır | Uygulama İşlevselliği | Apple ile giriş `email` kapsamı → Firebase Auth (gizli yönlendirme adresi olabilir) |
 | Sağlık ve Fitness → **Sağlık** | Evet (ihtiyatlı) | Evet | Hayır | Uygulama İşlevselliği | Alerjiler `users/{uid}/settings/preferences.allergies` içinde saklanıyor. Apple'ın "Sağlık" tanımı tıbbi bilgileri kapsıyor; gıda alerjisi buna girebilir. Bildirmek, bildirmemekten daha güvenli. |
-| Kullanıcı İçeriği → **Fotoğraflar veya Videolar** | Evet (ihtiyatlı) | Hayır (bkz. not) | Hayır | Uygulama İşlevselliği | Tarama fotoğrafları Gemini'ye gönderiliyor. Uygulama saklamıyor, ama Gemini ücretsiz katman koşullarında Google içeriği saklayıp hizmet geliştirmede kullanabildiği için "yalnızca gerçek zamanlı işleme" istisnasına güvenmek riskli. |
-| Kullanıcı İçeriği → **Diğer Kullanıcı İçeriği** | Evet | Evet | Hayır | Uygulama İşlevselliği | Dolap, alışveriş listesi, kayıtlı tarifler, sevmediğin malzemeler, favoriler, ev adı (Firestore); AI Şef notu ve malzeme listesi (Gemini) |
+| Kullanıcı İçeriği → **Fotoğraflar veya Videolar** | Evet (ihtiyatlı) | Hayır (bkz. not) | Hayır | Uygulama İşlevselliği | Dolap/tezgâh tarama, **market fişi** ve **tabak analizi** fotoğrafları cihazda küçültülüp Firebase AI Logic üzerinden Gemini'ye (veri işleyen) gönderiliyor (`ScanFlowView`, `ReceiptAI`, `DishAnalysisAI`). Uygulama/arka uç saklamıyor; tabak analizi sonucu ve küçük resmi yalnızca cihazda (`DishAnalysisHistory`). Ama Gemini ücretsiz katman koşullarında Google içeriği saklayıp hizmet geliştirmede kullanabildiği için "yalnızca gerçek zamanlı işleme" istisnasına güvenmek riskli. Barkod okuma kamera görüntüsü cihazdan çıkmaz. |
+| Kullanıcı İçeriği → **Diğer Kullanıcı İçeriği** | Evet | Evet | Hayır | Uygulama İşlevselliği | Dolap, alışveriş listesi, kayıtlı tarifler, sevmediğin malzemeler, favoriler, ev adı (Firestore); Gemini'ye giden metinler: AI Şef notu ve malzeme listesi, "Şefe sor" sohbet mesajları, haftalık menü isteği (tarif kimlikleri), tarif içe aktarmada AI yedeği devreye girerse yapıştırılan metin / sayfa metni ve kaynak URL. Ayrıca (ihtiyatlı) Open Food Facts'e giden barkod numarası: kimlik içermez, yanıt sonrası bizde saklanmaz; ayrı bir veri türü olarak bildirmek gerekmez, bu satır zaten "Evet". Pişirme günlüğü ("Pişirdiklerim"), tarif defteri/koleksiyonlar, haftalık menü, barkod hafızası ve widget verileri **yalnızca cihazda** → toplanmıyor. |
 | Tanımlayıcılar → **Kullanıcı Kimliği** | Evet | Evet | Hayır | Uygulama İşlevselliği | Firebase UID (Firestore yolları, ev üyeliği) |
 | Tanımlayıcılar → **Cihaz Kimliği** | Evet | Hayır | Hayır | Uygulama İşlevselliği, Analiz | Firebase Remote Config/Crashlytics, Firebase Installations kimliği (FID) kullanır; Firebase Analytics uygulama örneği kimliği (app instance ID) üretir; App Check, App Attest/DeviceCheck belirteçleri gönderir. IDFA yok. |
 | Satın Almalar → Satın Alma Geçmişi | Hayır | — | — | — | StoreKit 2 cihazda doğruluyor; geliştirici sunucusuna gönderilmiyor (Apple'ın IAP için topladığı veri bildirilmez) |
@@ -181,9 +197,13 @@ Kod incelemesine dayanır (`App/Sources/Cloud/*`, `App/Sources/AI/*`, `App/Sourc
 | Tanılama → **Çökme Verileri** | Evet | Hayır | Hayır | Uygulama İşlevselliği | Firebase Crashlytics: çökme raporları, yığın izleri, cihaz modeli/iOS sürümü, sabit olay adlarından oluşan iz kayıtları, yalnızca alan+kod içeren hata kayıtları. Kullanıcı kimliği atanmıyor. Kullanıcı Profil'den kapatabilir. |
 | Tanılama → **Performans Verileri** | Evet | Hayır | Hayır | Uygulama İşlevselliği, Analiz | Firebase Analytics/Crashlytics oturum süresi, uygulama açılışı gibi teknik ölçümler toplar |
 | Tanılama → Diğer Tanılama Verileri | Hayır | — | — | — | — |
-| Finansal Bilgi, Hassas Bilgi, Tarama/Arama Geçmişi, Ses, Oyun İçeriği | Hayır | — | — | — | — |
+| Kullanıcı İçeriği → **Ses Verileri** | Hayır | — | — | — | Sesle ekleme Apple'ın Speech çerçevesini kullanıyor (`SpeechTranscriber.swift`): destekleyen cihazlarda `requiresOnDeviceRecognition = true`, değilse ses Apple'ın sunucularında Apple'ın koşullarıyla işlenir. Ses ne bize ne de bizim adımıza çalışan bir işleyiciye (Google) gider, uygulama kaydı saklamaz; ortaya çıkan metin cihazda ayrıştırılır. Apple'ın platform hizmeti olarak işlemesi geliştiricinin "toplama"sı sayılmaz. |
+| Tarama Geçmişi (Browsing History) | Hayır | — | — | — | Bağlantıdan tarif içe aktarma sayfayı doğrudan cihazdan o siteye istekle indirir (`RecipePageFetcher`, çerezsiz, genel tarayıcı User-Agent'ı); URL bize gönderilmez. Yalnızca AI yedeği devreye girerse URL ve sayfa metni Gemini'ye gider (yukarıdaki "Diğer Kullanıcı İçeriği"). Kullanıcının bilinçli olarak yapıştırdığı tek bir tarif bağlantısı, Apple'ın "uygulama dışındaki web içeriğini görüntüleme geçmişi" tanımına girmez. |
+| Finansal Bilgi, Hassas Bilgi, Arama Geçmişi, Oyun İçeriği | Hayır | — | — | — | — |
 
 Not (Fotoğraflar, "bağlı mı?"): Firebase AI Logic istekleri App Check belirteciyle ve oturum açıkken Firebase Auth kimlik belirteciyle gönderilir; istek metnine ad/e-posta/UID eklenmez. Daha ihtiyatlı olmak istersen "Kullanıcıya bağlı: Evet" seç — bu, etiketi kötüleştirmez ama ret riskini sıfırlar.
+
+Not (cihaz içi özellikler, 8 Aralık 2026): Widget'lar ve kilit ekranı Canlı Etkinliği verileri App Group (`group.com.neyesem.app`) ortak alanında yalnızca cihazda tutulur; Canlı Etkinlik push olmadan (`pushType: nil`) yerelde güncellenir. Hatırlatmalar, etkileşim bildirimleri ve pişirme zamanlayıcıları yerel bildirimdir. Değerlendirme isteği Apple'ın `requestReview` sistem penceresidir. Bunların hiçbiri etikette ek veri türü gerektirmez. Apple Watch uygulaması şu an iOS uygulamasına gömülü değil (`project.yml`), etikette ve mağaza metninde yer almıyor.
 
 ### Ek: `PrivacyInfo.xcprivacy`
 
@@ -222,15 +242,15 @@ Uygulamanın gizlilik bildirimi artık `App/Resources/PrivacyInfo.xcprivacy` iç
 
 ## Doğrulama
 
-`python verify_listing.py docs/app-store/listing-tr.md` ile (betik aşağıda; virgülden sonra boşluk ve ad tekrarını da kontrol eder) her `field` bloğu ölçüldü:
+`python verify_listing.py docs/app-store/listing-tr.md` ile (betik aşağıda; virgülden sonra boşluk ve ad tekrarını da kontrol eder) her `field` bloğu ölçüldü (son ölçüm: 8 Aralık 2026):
 
 ```
 name           9 / 30    OK
 subtitle      30 / 30    OK
-promo        142 / 170   OK
-keywords      92 / 100   OK  (100 bytes UTF-8)
-description 2652 / 4000  OK
-whatsnew     163 / 4000  OK
+promo        145 / 170   OK
+keywords      92 / 100   OK  (99 bytes UTF-8)
+description 3888 / 4000  OK
+whatsnew     302 / 4000  OK
 ```
 
 ```python

@@ -33,7 +33,7 @@
 <main id="content" class="prose">
   <div class="narrow">
     <h1>Privacy Policy</h1>
-    <p class="meta">Effective date: December 7, 2026 · Last updated: December 7, 2026</p>
+    <p class="meta">Effective date: December 7, 2026 · Last updated: December 8, 2026</p>
 
     <p>This policy explains how personal data is processed when you use the <strong>Ne Yesem?</strong> iOS app (the "App") and this website. It serves as the information notice under Turkey's Personal Data Protection Law No. 6698 ("KVKK", Art. 10), the information required by the EU General Data Protection Regulation ("GDPR", Art. 13) and the App Store privacy requirements. If the Turkish version (<a href="../gizlilik.html" hreflang="tr" lang="tr">Gizlilik Politikası</a>) and this translation differ, the Turkish version prevails.</p>
 
@@ -66,8 +66,9 @@
     <h2 id="summary">2. Summary</h2>
     <ul>
       <li>You can use the App <strong>without an account</strong>. Your pantry, shopping list, saved recipes and preferences then stay <strong>only on your device</strong>.</li>
-      <li>If you <strong>Sign in with Apple</strong> or <strong>sign in with email</strong>, this data is stored on Google Firebase so it can sync across your devices.</li>
-      <li><strong>Photo Scan</strong> and <strong>AI Chef</strong> send the request content (photos, or ingredient and preference information) to Google's Gemini AI model. We do not store the photos.</li>
+      <li>If you <strong>Sign in with Apple</strong>, this data is stored on Google Firebase so it can sync across your devices.</li>
+      <li>The AI features (<strong>Photo Scan</strong>, <strong>receipt scan</strong>, <strong>plate analysis</strong>, <strong>AI Chef</strong>, <strong>Ask the Chef</strong>, and AI help in the weekly menu and recipe import) send the request content (photos, text, or ingredient and preference information) via Firebase AI Logic to Google's Gemini AI model. We do not store the photos.</li>
+      <li><strong>Barcode add</strong> sends only the barcode number to the Open Food Facts product database; <strong>voice add</strong> uses Apple's speech recognition (on your phone where supported); <strong>recipe import from a link</strong> downloads the page directly from your device. We do not store voice recordings.</li>
       <li>We collect <strong>crash reports</strong> (Firebase Crashlytics) and <strong>pseudonymous usage statistics</strong> (Google Analytics for Firebase) to keep the App stable and improve it. You can <strong>turn these off</strong> in <strong>Profile → "Anonymous usage data and crash reports"</strong>.</li>
       <li>We show no ads, do <strong>not track</strong> you across apps or websites (no tracking in the App Tracking Transparency sense), do not collect the advertising identifier (IDFA) and do <strong>not sell</strong> your data.</li>
       <li>You can <strong>permanently delete</strong> your account and cloud data from inside the App.</li>
@@ -82,6 +83,8 @@
         <tr><td>Pantry items, shopping list, saved recipes</td><td>Your device (encrypted with iOS file protection)</td><td>Entered by you or confirmed from a scan.</td></tr>
         <tr><td>Allergies, disliked ingredients, default servings, favorites</td><td>Your device</td><td>To personalize suggestions and hide recipes with your allergens.</td></tr>
         <tr><td>Reminder settings, monthly free AI usage counter</td><td>Your device</td><td>Settings and counts only.</td></tr>
+        <tr><td>Cooking log ("Pişirdiklerim"), recipe book (collections, notes, your own and imported recipes), weekly menu, plate analysis history and thumbnails, barcode memory (product names for barcodes you scanned)</td><td>Your device</td><td>Stays <strong>on this device only, even when you are signed in</strong>; not synced to the cloud.</td></tr>
+        <tr><td>Widget and Live Activity data (recipe ideas, items about to expire, shopping list, running cooking timers)</td><td>Your device (App Group storage shared by the App and its widgets)</td><td>So Home Screen widgets and the Lock Screen can show them; not sent to any server.</td></tr>
       </tbody>
     </table></div>
     <p>This data is not sent to us. Crash reports and usage statistics (see 3.5) are sent even without an account unless you turn them off.</p>
@@ -90,7 +93,7 @@
     <div class="table-scroll"><table>
       <thead><tr><th scope="col">Category</th><th scope="col">Content</th><th scope="col">Source</th></tr></thead>
       <tbody>
-        <tr><td>Identity and contact</td><td>Sign in with Apple: the name (if you share it) and email address Apple provides (may be a "Hide My Email" relay address). Email sign-in: your email address and password (the password is stored one-way hashed by Firebase Authentication; we cannot see it). In both cases: your Firebase user ID (UID).</td><td>Sign in with Apple, Firebase Authentication</td></tr>
+        <tr><td>Identity and contact</td><td>Sign in with Apple: the name (if you share it) and email address Apple provides (may be a "Hide My Email" relay address). Also your Firebase user ID (UID).</td><td>Sign in with Apple, Firebase Authentication</td></tr>
         <tr><td>Kitchen data</td><td>Pantry items (name, quantity, unit, category, brand, how added, timestamps, expiry date), shopping list, saved recipes</td><td>Your input</td></tr>
         <tr><td>Preferences</td><td>Allergies, disliked ingredients, dietary preferences, default servings, favorites</td><td>Your input</td></tr>
         <tr><td>Household (shared kitchen)</td><td>Household name, the display name you show to members, your role (owner/member), join date, invite code and its expiry</td><td>If you use the "Evim" (My Home) feature</td></tr>
@@ -106,12 +109,17 @@
     <ul>
       <li><strong>Photo Scan:</strong> Up to 5 photos you take or pick are downscaled on your device and sent via Firebase AI Logic to Google's Gemini model, which lists the food products it sees. Nothing is added to your pantry until you confirm. <strong>We do not store the photos</strong> and they are not uploaded to our cloud database.</li>
       <li><strong>AI Chef:</strong> Your pantry ingredient names, allergies, disliked ingredients, dietary preferences, time and servings choices and your optional note are sent to the Gemini model. <strong>Your name, email or user ID are not included in the request text.</strong></li>
+      <li><strong>Receipt scan:</strong> Photos of your grocery receipt are downscaled on your device and sent via Firebase AI Logic to the Gemini model, just like Photo Scan; nothing is added to your pantry until you confirm. <strong>We do not store the photos</strong> and they are not uploaded to our cloud database.</li>
+      <li><strong>Plate analysis:</strong> One meal photo you take or pick is downscaled on your device and sent to the Gemini model in the same way; it returns the dish name, portion and estimated nutrition. We do not store the photo; the result and a small thumbnail are kept only in the history on your device. Estimates are not medical or dietary advice.</li>
+      <li><strong>Ask the Chef (chat):</strong> Your message and the last few messages of the conversation are sent to the Gemini model together with your pantry ingredient names, allergies, disliked ingredients and dietary preferences. Your name, email or user ID are not included.</li>
+      <li><strong>Weekly menu (AI refinement):</strong> When you use it, only candidate recipe IDs, short recipe facts and the choices you made for the menu are sent; no personal information is included. The menu is stored on your device.</li>
+      <li><strong>Recipe import (AI help):</strong> If no readable recipe data is found in the text you paste or on the page you link to, the page text and its address are sent to the Gemini model to be turned into a recipe (see 3.10).</li>
       <li>Please avoid capturing non-food personal information in scan photos (faces, addresses, card details, e.g. on receipts).</li>
     </ul>
     <p>How Google processes and retains Gemini requests is governed by Google's Gemini API and Firebase terms. Depending on the service tier, Google may retain submitted content for a limited time for abuse monitoring; on the free tier content may be used to improve Google's services and may be reviewed by humans. Please do not include confidential or sensitive information in photos or notes.</p>
 
     <h3>3.4. Notifications</h3>
-    <p>Reminders (e.g. items nearing their expiry date, dinner, shopping list) are created as <strong>local notifications on your device</strong>; their content is not sent to any server.</p>
+    <p>Reminders (e.g. items nearing their expiry date, dinner, shopping list), optional suggestion notifications (e.g. a recipe idea from your pantry around dinner time, a weekend menu-planning reminder) and cooking timers are created as <strong>local notifications on your device</strong>. A running cooking timer may also appear on the Lock Screen as a Live Activity, which is updated on your device. Their content is not sent to any server; we do not use remote push notifications. You only get notifications you switch on and allow.</p>
 
     <h3>3.5. Crash reports and usage statistics</h3>
     <div class="table-scroll"><table>
@@ -127,7 +135,28 @@
     <p>Premium subscriptions are purchased entirely through <strong>Apple (App Store)</strong>. We never see or store your payment details. The App verifies your subscription status on device with Apple's StoreKit.</p>
 
     <h3>3.7. Data we do not collect</h3>
-    <p>We do not collect precise location, contacts, Health app data, the advertising identifier or browsing history. The camera is used only when you take a photo to scan; photo library access is limited to the photos you pick in the system picker.</p>
+    <p>We do not collect precise location, contacts, Health app data, the advertising identifier or browsing history. The camera is used only when you scan a photo, receipt or plate or read a barcode; photo library access is limited to the photos you pick in the system picker. The microphone is on only while you use voice add.</p>
+
+    <h3>3.8. Barcode add (Open Food Facts)</h3>
+    <p>When you scan a product barcode, the barcode is read on your device; the camera image is not sent anywhere. To find the product, <strong>only the barcode number</strong> is looked up in the public Open Food Facts product database, with a generic app identifier that contains nothing about you (User-Agent: "NeYesem/1.0 (iOS)"). Your name, account, location or pantry contents are not sent. By the nature of the connection, Open Food Facts can technically see your IP address, subject to its own privacy policy. Product names that are found, or that you enter, are remembered only on your device for later scans.</p>
+
+    <h3>3.9. Voice add (speech recognition)</h3>
+    <p>What you say (e.g. "two kilos of tomatoes") is transcribed by Apple's speech recognition. On supported devices this happens <strong>entirely on your device</strong>; on other devices the audio may be processed on Apple's servers under Apple's terms and privacy policy. <strong>Voice recordings are not sent to us or to any service provider acting for us, and the App does not store them.</strong> The resulting text is split into items on your device and you see the list before anything is added. Microphone and speech recognition permissions are requested only when you use this feature.</p>
+
+    <h3>3.10. Recipe import from a link</h3>
+    <p>When you paste a link to a recipe page, the page is downloaded by a request <strong>sent directly from your device to that website</strong> (https only; no cookies sent or stored; a generic browser identifier is used). The request does not pass through our servers. As with any ordinary web visit, the website can see your IP address and the technical details of the request and processes them under its own privacy policy. If the page contains readable recipe data, the recipe is extracted on your device; otherwise the page text and address are sent to Gemini (see 3.3). A recipe you save is kept in your recipe book on your device.</p>
+
+    <h3>3.11. Widgets, Lock Screen and a paired Apple Watch</h3>
+    <ul>
+      <li>The recipe ideas, items about to expire and shopping list shown by Home Screen widgets are written <strong>only on your device</strong> to the storage area iOS shares between the App and its widgets (App Group). Items you tick off in a widget reach the App through the same area. This data is not sent to any server.</li>
+      <li>If you use the Ne Yesem? Apple Watch app, your shopping list and running cooking timers are transferred directly to your paired watch via Apple's WatchConnectivity; items you tick off on the watch come back to the phone. This transfer does not pass through our servers.</li>
+    </ul>
+
+    <h3>3.12. Sharing and review prompt</h3>
+    <ul>
+      <li>Recipe share cards are created on your device and shared only when you send them from the iOS share sheet, with the app or person you choose.</li>
+      <li>The App may occasionally show Apple's system rating prompt (Apple limits how often). Your rating and review go directly to Apple and are subject to App Store rules; the App does not learn what you do in that prompt.</li>
+    </ul>
 
     <h2 id="purposes">4. Purposes and legal bases</h2>
     <div class="table-scroll"><table>
@@ -137,7 +166,10 @@
         <tr><td>Cloud backup and cross-device sync</td><td>Kitchen data, preferences</td><td>Art. 6(1)(b)</td><td>Art. 5/2-c</td></tr>
         <tr><td>Household (shared kitchen)</td><td>Household data, display name, shared kitchen data</td><td>Art. 6(1)(b)</td><td>Art. 5/2-c</td></tr>
         <tr><td>Hiding recipes with your allergens and passing them to AI Chef</td><td>Allergies (health data)</td><td>Art. 9(2)(a) explicit consent</td><td>Art. 6/2 explicit consent</td></tr>
-        <tr><td>Photo product recognition, AI recipe generation</td><td>Photos, ingredient and preference data, note</td><td>Art. 6(1)(b); Art. 9(2)(a) for allergies</td><td>Art. 5/2-c; explicit consent for allergies</td></tr>
+        <tr><td>Product recognition from photos and receipts, plate analysis, AI recipe generation, Ask the Chef, AI menu refinement and recipe import</td><td>Photos, ingredient and preference data, note, chat messages, imported text and page address</td><td>Art. 6(1)(b); Art. 9(2)(a) for allergies</td><td>Art. 5/2-c; explicit consent for allergies</td></tr>
+        <tr><td>Looking up product details from a barcode</td><td>Barcode number; IP address by the nature of the connection</td><td>Art. 6(1)(b)</td><td>Art. 5/2-c</td></tr>
+        <tr><td>Adding items by voice</td><td>Audio (transcribed by Apple), resulting text</td><td>Art. 6(1)(b)</td><td>Art. 5/2-c</td></tr>
+        <tr><td>Recipe import from a link</td><td>The link you paste; IP address by the nature of the connection</td><td>Art. 6(1)(b)</td><td>Art. 5/2-c</td></tr>
         <tr><td>Abuse prevention (App Check, usage limits), remote configuration (Remote Config)</td><td>Technical and security data</td><td>Art. 6(1)(f)</td><td>Art. 5/2-f</td></tr>
         <tr><td>Crash reports and usage statistics</td><td>See 3.5</td><td>Art. 6(1)(f) (you can object / switch off)</td><td>Art. 5/2-f (can be switched off)</td></tr>
         <tr><td>Legal obligations, handling requests</td><td>Relevant data</td><td>Art. 6(1)(c); 6(1)(f)</td><td>Art. 5/2-ç; 5/2-e</td></tr>
@@ -151,16 +183,18 @@
       <thead><tr><th scope="col">Provider</th><th scope="col">Service</th><th scope="col">Data</th></tr></thead>
       <tbody>
         <tr><td>Google LLC / Google Ireland Ltd. (Firebase)</td><td>Firebase Authentication, Cloud Firestore, App Check, Remote Config</td><td>Account, kitchen, preference, household and technical data</td></tr>
-        <tr><td>Google (Firebase AI Logic, Gemini API)</td><td>Photo product recognition, AI Chef</td><td>Scan photos; ingredient, allergy and preference data and your note</td></tr>
+        <tr><td>Google (Firebase AI Logic, Gemini API)</td><td>Product recognition from photos and receipts, plate analysis, AI Chef, Ask the Chef, AI menu refinement, AI help in recipe import</td><td>Scan, receipt and plate photos; ingredient, allergy and preference data, your note, chat messages; for imports, the page text and address</td></tr>
+        <tr><td>Open Food Facts (non-profit open product database based in France)</td><td>Product lookup by barcode</td><td>Only the barcode number; IP address by the nature of the connection (subject to Open Food Facts' privacy policy)</td></tr>
+        <tr><td>Websites whose recipe link you paste</td><td>Downloading the page</td><td>The request goes directly from your device; the website sees your IP address and the technical details of the request (subject to its own policy)</td></tr>
         <tr><td>Google (Firebase Crashlytics, Google Analytics for Firebase)</td><td>Crash reports, usage statistics</td><td>See 3.5</td></tr>
-        <tr><td>Apple Inc. / Apple Distribution International</td><td>Sign in with Apple, App Store subscriptions, App Attest/DeviceCheck</td><td>Data Apple processes under its own services (subject to Apple's privacy policy)</td></tr>
+        <tr><td>Apple Inc. / Apple Distribution International</td><td>Sign in with Apple, App Store subscriptions, App Attest/DeviceCheck, speech recognition (when it cannot run on device), rating prompt</td><td>Data Apple processes under its own services (subject to Apple's privacy policy)</td></tr>
         <tr><td>Household members</td><td>Shared kitchen</td><td>If you join a household, its shared pantry, shopping list and saved recipes, plus your display name, role and join date, are visible to the other members. Your allergies and personal preferences are <strong>not shared</strong>.</td></tr>
         <tr><td>Authorities</td><td>Legal requirements</td><td>Only where legally required and only as much as necessary</td></tr>
       </tbody>
     </table></div>
 
     <h2 id="transfers">6. International transfers</h2>
-    <p>Data is stored and processed on Google Cloud infrastructure (data centers in the European Union and/or the United States); Apple's services also run on servers outside Turkey. Your personal data is therefore <strong>transferred internationally</strong>.</p>
+    <p>Data is stored and processed on Google Cloud infrastructure (data centers in the European Union and/or the United States); Apple's services also run on servers outside Turkey. Open Food Facts' servers are in the European Union (France); websites you import recipes from may be hosted in any country. Your personal data is therefore <strong>transferred internationally</strong>.</p>
     <ul>
       <li><strong>GDPR Arts. 44-49:</strong> Transfers outside the EU/EEA rely on European Commission adequacy decisions (e.g. the EU-U.S. Data Privacy Framework) and/or Standard Contractual Clauses (SCCs). Google and Apple commit to these mechanisms.</li>
       <li><strong>KVKK Art. 9:</strong> Transfers rely on the standard contracts announced by the Turkish Personal Data Protection Board and the appropriate safeguards offered by the providers; in incidental cases where these cannot be applied, on the exceptions in Art. 9/6 or your explicit consent.</li>
@@ -175,6 +209,8 @@
         <tr><td>Household data</td><td>While the household exists. When you leave, your membership record is deleted; items you added to the shared kitchen stay with the household. When the last member leaves, the household and its shared data are deleted.</td></tr>
         <tr><td>Invite codes</td><td>Valid for at most 8 days; deleted when rotated or when the household is deleted.</td></tr>
         <tr><td>AI requests (photos, request text)</td><td>Not stored by us; Google's terms apply.</td></tr>
+        <tr><td>Barcode lookups and recipe page requests</td><td>Not stored by us; Open Food Facts' and the respective website's policies apply.</td></tr>
+        <tr><td>Audio from voice add</td><td>Not received or stored by us; Apple's terms apply when it cannot be recognized on device.</td></tr>
         <tr><td>Crash reports</td><td>Up to 90 days (Firebase Crashlytics default).</td></tr>
         <tr><td>Usage statistics</td><td>Up to 14 months per the Google Analytics data retention setting; aggregated (non-identifying) reports may be kept longer.</td></tr>
         <tr><td>Infrastructure security logs</td><td>For the periods set out in the respective provider's policies.</td></tr>

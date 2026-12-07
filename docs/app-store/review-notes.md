@@ -2,47 +2,60 @@
 
 İki bölüm var: (1) App Store Connect → App Review Information → **Notes** alanına yapıştırılacak İngilizce metin (≤ 4000 karakter), (2) gönderim öncesi iç kontrol listesi.
 
-**Sign-in information:** "Sign-in required" kutusunu **işaretleme**. Uygulamada tek giriş yöntemi Apple ile giriş; kullanıcı adı/şifreli demo hesap yok ve gerekmiyor. İnceleme ekibi kendi Apple Kimliği ile giriş yapabilir.
+**Sign-in information:** "Sign-in required" kutusunu **işaretleme**. Uygulamada tek giriş yöntemi Apple ile giriş (`AccountService.swift`, `AccountSection.swift`); kullanıcı adı/şifreli demo hesap yok ve gerekmiyor. İnceleme ekibi kendi Apple Kimliği ile giriş yapabilir.
+
+Son güncelleme: 8 Aralık 2026 (barkod, fiş, ses, Şefe sor, tabak analizi, haftalık menü, linkten tarif, widget'lar ve Canlı Etkinlik eklendi).
 
 ---
 
 ## 1. Notes alanına yapıştırılacak metin
 
-Uzunluk: 3.749 / 4000 karakter (Python ile ölçüldü). `[iletişim e-postası]` doldurulunca sınırı aşmamaya dikkat et.
+Uzunluk: 3,934 / 4000 karakter (Python ile ölçüldü, 8 Aralık 2026). Kişisel ad veya e-posta yok; iletişim için destek sayfası verildi. Metni değiştirirsen yeniden ölç.
 
 ```text
-Thank you for reviewing Ne Yesem? ("What should I eat?"), a Turkish-language kitchen assistant. The UI is in Turkish; the labels below are given in Turkish with English in parentheses.
+Ne Yesem? ("What should I eat?") is a Turkish-language kitchen assistant. Labels: Turkish (English).
 
-NO ACCOUNT NEEDED FOR CORE FEATURES
-The app is fully usable without signing in. All data then stays on the device. You can:
-1. Tap "Ekle" (Add) tab > "Elle Ekle" (Add manually) and add e.g. "yumurta" (eggs), "domates" (tomato), "soğan" (onion).
-2. Open "Tarifler" (Recipes) to see recipes you can cook with these items and which ingredients are missing.
-3. Open a recipe, add missing ingredients to the shopping list, and start the step-by-step cooking mode.
-4. "Alışveriş" (Shopping) tab: check items as bought, then "Ekle" > "Alışverişten Ekle" moves them to the pantry ("Dolabım").
-5. Profile (person icon, top right of "Ana Sayfa"/Home) > "Alerjilerim" (My allergies): recipes containing selected allergens are hidden.
-6. Profile > "Bildirimler" (Notifications): optional local reminders. Permission is only requested when a reminder is switched on. No push notifications are used.
+CORE FEATURES (no account needed; data stays on the device)
+1. "Ekle" (Add) tab: tap products in "Hızlı ekle" (Quick add) or use "Elle Ekle" (Add manually), e.g. "yumurta", "domates", "soğan".
+2. "Tarifler" (Recipes): recipes you can cook now or with a few missing items (305 built-in). Open one, add missing items to the shopping list, start cooking mode. Step timers also show as a Live Activity on the Lock Screen.
+3. "Alışveriş" (Shopping): tick items, then "Ekle" > "Alışverişten" moves them to "Dolabım" (Pantry).
+4. Barcode: "Ekle" > "Barkod, fiş ya da sesle ekle" > "Barkod". The code is read on device; only the barcode number is looked up in the public Open Food Facts database. Unknown codes can be named by hand.
+5. Voice: same screen > "Sesle". Hold the mic and say e.g. "iki kilo domates, bir litre süt". Apple Speech, on device where supported. Nothing is added until you confirm.
+6. Home > "Haftalık menü" (Weekly menu) > "Menüyü oluştur" builds a plan without AI.
+7. Profile (person icon, top right of "Ana Sayfa"/Home): "Alerjilerim" (14 allergens; matching recipes are hidden), "Pişirdiklerim" (cook log), "Linkten tarif ekle" (paste a recipe URL; pages with schema.org data are read on device), "Mutfak rehberi" (guides, unit converter), "Bildirimler" (optional local reminders; permission is asked only when one is switched on; no push).
+8. Widgets: "Bugün ne pişirsem?", "Bozulmak üzere" and "Alışveriş listesi" in the Home Screen widget gallery.
 
-AI FEATURES (require Sign in with Apple and an internet connection)
-AI requests go through Firebase AI Logic (Google Gemini) and are tied to an account for abuse protection, so please sign in first:
-- Profile > "Hesap" (Account) > "Sign in with Apple". You can use any Apple ID.
-- Photo scan: "Ekle" (Add) > "Fotoğrafla Tara" (Scan with photo). Take or pick up to 5 photos of food products (a fridge shelf, groceries or a supermarket receipt). Recognized items are shown for review; nothing is added until you confirm.
-- AI Chef: "Tarifler" (Recipes) > "AI Şef" button in the toolbar. Choose time/servings, optionally write a wish (e.g. "hafif bir akşam yemeği" = a light dinner) and tap "Tarif oluştur" (Create recipe). Generation takes a few seconds. If an allergy is set, any generated recipe containing that allergen is discarded on device and not shown.
-Without a network connection, AI features show a friendly error; the rest of the app works offline.
+AI FEATURES (Sign in with Apple + internet)
+AI requests go through Firebase AI Logic (Google Gemini) and need an account for abuse protection: Profile > "Hesap" (Account) > Sign in with Apple (any Apple ID).
+- Photo scan: "Ekle" > "Fotoğrafla Tara", up to 5 photos of food. Results are shown for review first.
+- Receipt: "Ekle" > "Barkod, fiş ya da sesle ekle" > "Fiş", photograph a grocery receipt.
+- AI Chef: "Tarifler" > "AI Şef" (toolbar) > "Tarif oluştur". Generated recipes containing a selected allergen are discarded on device.
+- Ask the Chef: Home > "Şefe sor", ask a cooking question.
+- Plate analysis: Profile > "Tabağımı analiz et", take or pick a meal photo; estimated nutrition with a "not medical advice" note.
+- Weekly menu: after "Menüyü oluştur", tap "AI ile dengele".
+- Recipe import: pasted text or pages without structured data are converted by AI.
+Free monthly limits: 5 photo scans, 5 receipts, 5 AI Chef recipes, 5 plate analyses, 20 Ask the Chef replies, 2 AI menus, 10 AI imports. Offline, AI shows a friendly error; everything else works offline.
 
 SUBSCRIPTION (auto-renewable)
-The app is free. Free users get 5 photo scans and 5 AI Chef recipes per month. "Ne Yesem Premium" (monthly: com.neyesem.premium.monthly, yearly: com.neyesem.premium.yearly) removes the monthly free limit (fair-use cap of 200 uses per feature per month). The paywall opens from Profile > "Premium" or when the free limit is reached. It shows price, period, auto-renewal terms, "Satın alımları geri yükle" (Restore Purchases), Terms of Use (Apple standard EULA) and Privacy Policy links. Purchases are handled with StoreKit 2 and can be tested with a Sandbox account. The core app (pantry, recipes, shopping list, household) is not behind the paywall.
+"Ne Yesem Premium" (com.neyesem.premium.monthly / com.neyesem.premium.yearly) raises the AI limits to fair-use caps. The paywall opens from Profile > "Premium" or when a free limit is reached, and shows price, period, renewal terms, "Satın alımları geri yükle" (Restore Purchases), Terms of Use (Apple standard EULA) and Privacy Policy. StoreKit 2; testable with a Sandbox account. Core features are not behind the paywall.
 
-HOUSEHOLD SHARING (optional)
-Profile > "Evim" (My Home): create a household ("Evi kur") and share the 8-character invite code; another signed-in user joins via "Eve katıl" (Join). Pantry, shopping list and saved recipes are shared; allergies and personal preferences are not. Testing needs a second Apple ID and is optional.
+HOUSEHOLD (optional, needs a second Apple ID)
+Profile > "Evim": "Evi kur" (create) and share the 8-character code; another signed-in user taps "Eve katıl" (Join). Pantry, shopping list and saved recipes are shared; allergies and preferences are not.
 
 ACCOUNT DELETION
-Profile > "Hesap" (Account) > "Hesabı sil" (Delete account). The user re-verifies with Sign in with Apple; the app then deletes the user's cloud data (pantry, shopping list, saved recipes, allergies/preferences), leaves or deletes their household, revokes the Sign in with Apple token, deletes the Firebase account and clears the local copy. (A household owner who still has other members is asked to remove them first.)
+Profile > "Hesap" > "Hesabı sil": re-verify with Apple; the app deletes cloud data, leaves or deletes the household, revokes the Apple token, deletes the Firebase account and clears local data.
 
 PRIVACY
-No ads, no tracking, no IDFA. Firebase Analytics (usage statistics) and Firebase Crashlytics (crash reports) are used without any user ID, with advertising consents denied, and can be turned off in Profile ("Anonim kullanım verileri ve çökme raporları"). Camera is used only for photo scanning; photos are picked via the system PhotosPicker. Photos are sent to Google Gemini only for recognition and are not stored by the app's backend.
+No ads, no tracking, no IDFA. Firebase Analytics and Crashlytics run without a user ID and can be turned off in Profile ("Anonim kullanım verileri ve çökme raporları"). Photos are sent to Gemini only for recognition and are not stored by our backend. Privacy Policy: Profile > "Gizlilik Politikası".
 
-Contact: [iletişim e-postası]
+Support: https://kimbumeff.github.io/NeYesem/en/support.html
 ```
+
+Notlar:
+- Kotalar `Packages/NeYesemCore/Sources/NeYesemCore/UsageQuota.swift` → `UsageLimits.standard`. Ücretsiz/ay: fotoğraf 5, fiş 5, AI Şef 5, tabak 5, Şefe sor 20, AI menü 2, AI içe aktarma 10. Premium/ay (adil kullanım): 200, 200, 200, 200, 1000, 60, 300. Remote Config `free_scan_per_month` / `free_chef_per_month` ücretsiz tarama ve AI Şef sınırını değiştirebilir; değiştirirsen metindeki sayıları güncelle.
+- "Örnek fotoğrafla dene" / "Örnek tabakla dene" düğmeleri yalnızca UI testlerinde görünür; inceleme ekibine anlatılmadı.
+- Apple Watch hedefi (`NeYesemWatch`) `project.yml`'de iOS uygulamasına **gömülü değil**; bu derlemede saat uygulaması yok. Bu yüzden Notes metninde, mağaza açıklamasında ve ekran görüntülerinde saatten söz edilmiyor. Saat uygulaması gömüldüğünde Notes'a bir madde eklenmeli.
+- Ücretsiz deneme: `NeYesem.storekit` içinde yıllık plan için `introductoryOffer` şu an `null`. App Store Connect'te 7 günlük deneme tanımlanırsa SUBSCRIPTION paragrafına şu cümleyi ekle (≈110 karakter, sınır içinde kalır): `The yearly plan offers a 7-day free trial for eligible new subscribers; StoreKit shows it on the purchase sheet.`
 
 ---
 
@@ -52,10 +65,16 @@ Bunlar kodla doğrulanamayan, ama inceleme sırasında AI'ın çalışması ve r
 
 - [ ] **`GoogleService-Info.plist` sürüm derlemesinde var mı?** Dosya `.gitignore`'da. CI'da eklenmezse uygulama Firebase'i hiç başlatmaz: hesap bölümü "Bu sürümde hesap ve bulut yedekleme kapalı" der ve AI "AI özellikleri bu sürümde kapalı" hatası verir → inceleme reddi (Guideline 2.1).
 - [ ] **App Check:** Sürüm derlemesi App Attest kullanıyor (`appattest-environment = production`). Firebase konsolunda App Attest sağlayıcısı (Team ID `C4VK6K2BT8`, bundle `com.neyesem.app`) kayıtlı olmalı; AI Logic için App Check zorunlu kılındıysa bu eksiklik inceleme cihazında AI'ı bozar. DeviceCheck yedeği için DeviceCheck anahtarı da yüklenmeli.
-- [ ] **Firebase AI Logic** projede etkin, Gemini Developer API açık, Remote Config'teki `ai_vision_model` / `ai_chef_model` değerleri yayında olan model adları.
+- [ ] **Firebase AI Logic** projede etkin, Gemini Developer API açık, Remote Config'teki `ai_vision_model` / `ai_chef_model` / `ai_fallback_chef_model` değerleri yayında olan model adları. Fiş, tabak analizi, Şefe sor, AI menü ve AI içe aktarma da bu modelleri kullanır; her birini gerçek cihazda bir kez dene.
+- [ ] **Remote Config özellik bayrakları** `feature_barcode`, `feature_receipt_mode`, `feature_chef_chat`, `feature_meal_planner` yayında `true` (kod varsayılanı `true`; konsolda `false` yapılırsa Notes'taki adımlar inceleme cihazında görünmez → 2.1 reddi riski).
+- [ ] **Open Food Facts** erişilebilir (ör. `https://world.openfoodfacts.org/api/v2/product/3017620422003.json` açılıyor). Barkod okuma için gerçek cihaz ve kamera izni gerekir; bulunamayan barkodda "elle adlandır" akışı çalışıyor.
+- [ ] **Sesle ekleme:** Türkçe (`tr-TR`) konuşma tanıma inceleme cihazında çalışıyor; izin metinleri (`NSMicrophoneUsageDescription`, `NSSpeechRecognitionUsageDescription`) `project.yml`'de var.
+- [ ] **Widget'lar ve Canlı Etkinlik:** Widget uzantısı gömülü (`embed: true`), App Group `group.com.neyesem.app` her iki entitlements dosyasında ve Apple Developer'da App ID'lere atanmış; `NSSupportsLiveActivities = true`. Pişirme modunda zamanlayıcı başlatınca kilit ekranında Canlı Etkinlik görünüyor.
+- [ ] **Watch hedefi** arşive girmiyor (gömülü değil) ve mağaza metinlerinde/ekran görüntülerinde saat yok.
 - [ ] **Firestore kuralları** (`firebase/firestore.rules`) yayınlandı.
-- [ ] **Gizlilik politikası URL'si** yayında ve uygulamadaki `PremiumConfig.privacyURL` (şu an yer tutucu `https://neyesem.app/gizlilik`) ile App Store Connect'teki URL aynı.
-- [ ] **Abonelikler** App Store Connect'te "Ready to Submit"; her biri için inceleme ekran görüntüsü ve yerelleştirme var; bu sürümle birlikte incelemeye eklendi. Paid Applications sözleşmesi, vergi ve banka bilgileri tamam (yoksa ürünler yüklenmez ve paywall boş kalır).
+- [ ] **Gizlilik politikası URL'si** yayında ve `PremiumConfig.privacyURL` (`https://kimbumeff.github.io/NeYesem/gizlilik.html`) ile App Store Connect'teki URL aynı. Sayfa 8 Aralık 2026 güncellemesini (barkod, ses, fiş/tabak fotoğrafları, linkten tarif, widget'lar) içeriyor; `site/` değişiklikleri `gh-pages`'e yayınlandı.
+- [ ] **Abonelikler** App Store Connect'te "Ready to Submit"; her biri için inceleme ekran görüntüsü ve yerelleştirme var; bu sürümle birlikte incelemeye eklendi. Paid Applications sözleşmesi, vergi ve banka bilgileri tamam (yoksa ürünler yüklenmez ve paywall "Premium çok yakında" kartına düşer). Ücretsiz deneme tanımlandıysa paywall'da süre, sonraki fiyat ve iptal koşulu açıkça görünüyor (Guideline 3.1.2) ve yukarıdaki Notes cümlesi eklendi.
 - [ ] **Sign in with Apple** Apple Developer'da App ID için açık; Firebase Auth'ta Apple sağlayıcısı etkin ve token iptali (revoke) için Services ID / anahtar ayarlı (aksi hâlde "Hesabı sil" adımı `revokeToken`'da hata verir ve silme tamamlanmaz).
-- [ ] Gizlilik etiketi cevapları `listing-tr.md`'deki tabloyla aynı girildi.
-- [ ] Uygulamada gizlilik politikası bağlantısı şu an yalnızca paywall'da. Guideline 5.1.1 uygulama içinde kolay erişilebilir bir bağlantı istiyor; Profil → "Hakkında" bölümüne bir "Gizlilik Politikası" bağlantısı eklenmesi önerilir.
+- [ ] Gizlilik etiketi cevapları `listing-tr.md`'deki (8 Aralık 2026'da güncellenen) tabloyla aynı girildi: Fotoğraflar (tarama + fiş + tabak), Diğer Kullanıcı İçeriği (sohbet, içe aktarma metni), Ses Verileri **toplanmıyor**.
+- [x] Uygulama içinde gizlilik politikası bağlantısı: Profil → "Gizlilik Politikası" (`ProfileView.swift`) ve paywall'da var (Guideline 5.1.1).
+- [ ] Yaş derecelendirmesi: tabak analizi tahmini kalori gösterdiği için "Sağlık veya sağlıklı yaşam konuları" sorusunu `listing-tr.md`'deki nota göre yeniden değerlendir.
