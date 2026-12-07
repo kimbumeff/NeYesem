@@ -211,6 +211,9 @@ struct GeminiFailure {
 // MARK: - Schemas
 
 enum GeminiSchemas {
+    /// Kept deliberately loose: enums, numeric bounds and maxItems multiply the constraint states
+    /// and the Gemini API rejects such schemas with HTTP 400 ("too many states for serving").
+    /// Allowed values go in descriptions; AIResponseParser validates and clamps everything.
     static let vision: Schema = .object(
         properties: [
             "items": .array(
@@ -224,18 +227,18 @@ enum GeminiSchemas {
                             description: "Yalnızca etikette açıkça okunuyorsa paket miktarı; yoksa null.",
                             nullable: true
                         ),
-                        "unit": .enumeration(
-                            values: MeasureUnit.allCases.map(\.rawValue),
-                            description: "quantity'nin birimi; bilinmiyorsa null.",
+                        "unit": .string(
+                            description: "quantity birimi, şunlardan biri: \(GeminiSchemas.list(MeasureUnit.allCases.map(\.rawValue))); bilinmiyorsa null.",
                             nullable: true
                         ),
                         "brand": .string(description: "Okunabiliyorsa marka; yoksa null.", nullable: true),
-                        "category": .enumeration(values: FoodCategory.allCases.map(\.rawValue)),
-                        "confidence": .double(description: "0 ile 1 arası güven.", minimum: 0, maximum: 1)
+                        "category": .string(
+                            description: "Şunlardan biri: \(GeminiSchemas.list(FoodCategory.allCases.map(\.rawValue)))."
+                        ),
+                        "confidence": .double(description: "0 ile 1 arası güven.")
                     ],
                     propertyOrdering: ["name", "normalizedName", "quantity", "unit", "brand", "category", "confidence"]
-                ),
-                maxItems: 40
+                )
             )
         ]
     )
@@ -244,33 +247,42 @@ enum GeminiSchemas {
         properties: [
             "title": .string(description: "Türkçe tarif adı."),
             "description": .string(description: "Bir-iki cümlelik Türkçe özet."),
-            "category": .enumeration(values: RecipeCategory.allCases.map(\.rawValue)),
-            "servings": .integer(minimum: 1, maximum: 12),
-            "cookingTimeMinutes": .integer(minimum: 5, maximum: 300),
-            "difficulty": .enumeration(values: Difficulty.allCases.map(\.rawValue)),
+            "category": .string(
+                description: "Şunlardan biri: \(GeminiSchemas.list(RecipeCategory.allCases.map(\.rawValue)))."
+            ),
+            "servings": .integer(description: "Kişi sayısı, 1-12."),
+            "cookingTimeMinutes": .integer(description: "Toplam süre (dakika), 5-300."),
+            "difficulty": .string(
+                description: "Şunlardan biri: \(GeminiSchemas.list(Difficulty.allCases.map(\.rawValue)))."
+            ),
             "ingredients": .array(
                 items: .object(
                     properties: [
                         "name": .string(description: "Türkçe malzeme adı."),
                         "normalizedName": .string(description: "Küçük harf, yaygın Türkçe malzeme adı."),
                         "quantity": .double(nullable: true),
-                        "unit": .enumeration(values: MeasureUnit.allCases.map(\.rawValue), nullable: true),
-                        "source": .enumeration(values: ["inventory", "missing", "pantry_assumption"])
+                        "unit": .string(
+                            description: "Şunlardan biri: \(GeminiSchemas.list(MeasureUnit.allCases.map(\.rawValue))); yoksa null.",
+                            nullable: true
+                        ),
+                        "source": .string(description: "inventory, missing veya pantry_assumption.")
                     ],
                     propertyOrdering: ["name", "normalizedName", "quantity", "unit", "source"]
                 ),
-                maxItems: 25
+                description: "En fazla 25 malzeme."
             ),
             "steps": .array(
                 items: .object(
                     properties: [
                         "order": .integer(),
-                        "instruction": .string(description: "Türkçe, kısa ve uygulanabilir adım."),
+                        "instruction": .string(
+                            description: "Türkçe, uygulanabilir adım: ateş seviyesi, süre ve pişme işaretiyle."
+                        ),
                         "timerSeconds": .integer(nullable: true)
                     ],
                     propertyOrdering: ["order", "instruction", "timerSeconds"]
                 ),
-                maxItems: 15
+                description: "5-12 adım."
             ),
             "missingIngredients": .array(items: .string()),
             "warnings": .array(items: .string())
@@ -280,6 +292,10 @@ enum GeminiSchemas {
             "ingredients", "steps", "missingIngredients", "warnings"
         ]
     )
+
+    static func list(_ values: [String]) -> String {
+        values.joined(separator: ", ")
+    }
 }
 
 // MARK: - Prompts
@@ -307,8 +323,8 @@ enum GeminiPrompts {
     the user's available ingredients and constraints. Respect the supplied allergy list and \
     disliked ingredients. Never claim that an ingredient is available unless it appears in the \
     provided inventory. Return only structured JSON matching the schema. Do not invent quantities \
-    for inventory items. You may propose missing ingredients, but mark them as missing. Keep \
-    instructions practical and concise. Do not provide medical claims. If an allergy conflict is \
+    for inventory items. You may propose missing ingredients, but mark them as missing. Write \
+    5-12 practical, detailed steps with heat level, timings and doneness cues. Do not provide medical claims. If an allergy conflict is \
     detected, refuse the recipe and return a structured safety warning.
     Rules:
     - Write title, description, ingredient names and steps in Turkish, casual "sen" form.
