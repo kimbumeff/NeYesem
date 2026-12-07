@@ -11,6 +11,10 @@ name: TestFlight
 
 on:
   workflow_dispatch:
+  # Run from any branch by pushing a tag, e.g. `git tag testflight-1 && git push origin testflight-1`.
+  push:
+    tags:
+      - "testflight-*"
 
 permissions:
   contents: write
