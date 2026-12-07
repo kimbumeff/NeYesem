@@ -56,8 +56,13 @@ jobs:
             { echo "-----BEGIN PRIVATE KEY-----"; printf '%s' "$P8" | tr -d ' \r\n' | fold -w 64; echo; echo "-----END PRIVATE KEY-----"; } > "$KEY"
           fi
           grep -q "BEGIN PRIVATE KEY" "$KEY" && grep -q "END PRIVATE KEY" "$KEY" || { echo "ASC_KEY_P8_BASE64 is not a valid .p8 key" | tee testflight.log; exit 1; }
-          echo "$PLIST" | base64 --decode > App/Resources/GoogleService-Info.plist
-          plutil -lint App/Resources/GoogleService-Info.plist
+          # The plist may be pasted as-is (XML) or base64-encoded.
+          if printf '%s' "$PLIST" | grep -q "<plist"; then
+            printf '%s\n' "$PLIST" > App/Resources/GoogleService-Info.plist
+          else
+            printf '%s' "$PLIST" | base64 --decode > App/Resources/GoogleService-Info.plist
+          fi
+          plutil -lint App/Resources/GoogleService-Info.plist || { echo "GOOGLE_SERVICE_INFO_PLIST_BASE64 is not a valid plist" | tee testflight.log; exit 1; }
       - name: Select Xcode
         run: |
           sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
