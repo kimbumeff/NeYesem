@@ -66,7 +66,7 @@
     <h2 id="kisaca">2. Kısaca</h2>
     <ul>
       <li>Uygulamayı <strong>hesap açmadan</strong> kullanabilirsin. Bu durumda dolabın, alışveriş listen, kayıtlı tariflerin ve tercihlerin <strong>yalnızca cihazında</strong> saklanır.</li>
-      <li><strong>Apple ile giriş</strong> yaparsan bu veriler, cihazların arasında eşitlenmesi için Google Firebase üzerinde saklanır.</li>
+      <li><strong>Apple</strong>, <strong>Google</strong> veya <strong>e-posta</strong> ile giriş yaparsan bu veriler, cihazların arasında eşitlenmesi için Google Firebase üzerinde saklanır.</li>
       <li>Yapay zeka özellikleri (<strong>Fotoğrafla Tara</strong>, <strong>fiş tarama</strong>, <strong>tabak analizi</strong>, <strong>AI Şef</strong>, <strong>Şefe sor</strong>, haftalık menüde ve tarif içe aktarmada AI desteği), isteğin içeriğini (fotoğraflar, metinler veya malzeme ve tercih bilgileri) işlenmesi için Firebase AI Logic üzerinden Google'ın Gemini yapay zeka modeline gönderir. Fotoğrafları biz saklamayız.</li>
       <li><strong>Barkodla ekleme</strong> yalnızca barkod numarasını Open Food Facts ürün veritabanına sorar; <strong>sesle ekleme</strong> Apple'ın konuşma tanımasını (destekleyen cihazlarda telefonunda) kullanır; <strong>bağlantıdan tarif içe aktarma</strong> sayfayı doğrudan cihazından o siteden indirir. Ses kayıtlarını saklamayız.</li>
       <li>Uygulamanın kararlılığını ve kullanımını anlamak için <strong>çökme raporları</strong> (Firebase Crashlytics) ve <strong>takma adlı kullanım istatistikleri</strong> (Google Analytics for Firebase) toplarız. Bunları <strong>Profil → "Anonim kullanım verileri ve çökme raporları"</strong> ayarından <strong>kapatabilirsin</strong>.</li>
@@ -89,11 +89,11 @@
     </table></div>
     <p>Bu veriler bize gönderilmez. Çökme raporları ve kullanım istatistikleri (bkz. 3.5) hesap açmadan kullanımda da, kapatmadığın sürece gönderilir.</p>
 
-    <h3>3.2. Giriş yaptığında (Apple ile veya e-posta ile)</h3>
+    <h3>3.2. Giriş yaptığında (Apple, Google veya e-posta ile)</h3>
     <div class="table-scroll"><table>
       <thead><tr><th scope="col">Veri kategorisi</th><th scope="col">İçerik</th><th scope="col">Kaynak</th></tr></thead>
       <tbody>
-        <tr><td>Kimlik ve iletişim</td><td>Apple ile girişte: Apple'ın paylaştığı ad-soyad (paylaşırsan) ve e-posta adresi (Apple'ın "E-postamı Gizle" yönlendirme adresi olabilir). Ayrıca Firebase kullanıcı kimliği (UID).</td><td>Apple ile giriş, Firebase Authentication</td></tr>
+        <tr><td>Kimlik ve iletişim</td><td>Apple ile girişte: Apple'ın paylaştığı ad-soyad (paylaşırsan) ve e-posta adresi (Apple'ın "E-postamı Gizle" yönlendirme adresi olabilir). Google ile girişte: Google'ın paylaştığı ad, e-posta adresi ve profil fotoğrafı bağlantısı. E-posta ile girişte: e-posta adresin ve şifren (şifre Firebase Authentication tarafından tek yönlü özetlenerek saklanır; biz göremeyiz). Her durumda: Firebase kullanıcı kimliği (UID).</td><td>Apple ile giriş, Google ile giriş, Firebase Authentication</td></tr>
         <tr><td>Mutfak verileri</td><td>Dolap ürünleri (ad, miktar, birim, kategori, marka, ekleniş şekli, tarihler, son kullanma tarihi), alışveriş listesi, kayıtlı tarifler</td><td>Senin girişlerin</td></tr>
         <tr><td>Tercihler</td><td>Alerjiler, sevmediğin malzemeler, beslenme tercihleri, varsayılan porsiyon, favoriler</td><td>Senin girişlerin</td></tr>
         <tr><td>Ev (ortak mutfak) bilgileri</td><td>Ev adı, evdekilere görünen adın, rolün (sahip/üye), katılma tarihi, davet kodu ve geçerlilik süresi</td><td>"Evim" özelliğini kullanırsan</td></tr>
@@ -182,11 +182,12 @@
     <div class="table-scroll"><table>
       <thead><tr><th scope="col">Sağlayıcı</th><th scope="col">Hizmet</th><th scope="col">Veriler</th></tr></thead>
       <tbody>
-        <tr><td>Google LLC / Google Ireland Ltd. (Firebase)</td><td>Firebase Authentication, Cloud Firestore, App Check, Remote Config</td><td>Hesap, mutfak, tercih, ev ve teknik veriler</td></tr>
+        <tr><td>Google LLC / Google Ireland Ltd. (Firebase)</td><td>Firebase Authentication (e-posta doğrulama ve şifre sıfırlama e-postaları dahil), Cloud Firestore, App Check, Remote Config</td><td>Hesap, mutfak, tercih, ev ve teknik veriler</td></tr>
         <tr><td>Google (Firebase AI Logic, Gemini API)</td><td>Fotoğraftan ve fişten ürün tanıma, tabak analizi, AI Şef, Şefe sor, AI ile menü düzenleme, tarif içe aktarmada AI desteği</td><td>Tarama, fiş ve tabak fotoğrafları; malzeme, alerji, tercih bilgileri, not, sohbet mesajları; içe aktarmada sayfa metni ve adresi</td></tr>
         <tr><td>Open Food Facts (Fransa merkezli, kâr amacı gütmeyen açık ürün veritabanı)</td><td>Barkoddan ürün bilgisi bulma</td><td>Yalnızca barkod numarası; bağlantı gereği IP adresi (Open Food Facts'in gizlilik politikasına tabidir)</td></tr>
         <tr><td>Tarif bağlantısını yapıştırdığın web siteleri</td><td>Sayfanın indirilmesi</td><td>İstek doğrudan cihazından gider; site, IP adresini ve isteğin teknik bilgilerini görür (sitenin kendi politikasına tabidir)</td></tr>
         <tr><td>Google (Firebase Crashlytics, Google Analytics for Firebase)</td><td>Çökme raporları, kullanım istatistikleri</td><td>Bkz. 3.5</td></tr>
+        <tr><td>Google LLC / Google Ireland Ltd. (Google ile Giriş)</td><td>Google ile giriş (Google Sign-In SDK); kimlik belirteci bir Firebase kimlik bilgisiyle değiştirilir</td><td>Google'ın paylaştığı ad, e-posta adresi ve profil fotoğrafı bağlantısı, kimlik belirteci</td></tr>
         <tr><td>Apple Inc. / Apple Distribution International</td><td>Apple ile giriş, App Store abonelikleri, App Attest/DeviceCheck, konuşma tanıma (cihazda yapılamadığında), değerlendirme penceresi</td><td>Apple'ın kendi hizmetleri kapsamında işlediği veriler (Apple'ın gizlilik politikasına tabidir)</td></tr>
         <tr><td>Ev üyeleri</td><td>Ortak mutfak</td><td>Bir eve katılırsan o evin ortak dolabı, alışveriş listesi ve kayıtlı tarifleri ile görünen adın, rolün ve katılma tarihin diğer üyelerce görülür. Alerjilerin ve kişisel tercihlerin <strong>paylaşılmaz</strong>.</td></tr>
         <tr><td>Yetkili kurumlar</td><td>Yasal zorunluluk</td><td>Yalnızca hukuken zorunlu olduğunda ve gerekli olan kadarıyla</td></tr>
@@ -218,7 +219,7 @@
     </table></div>
 
     <h2 id="silme">8. Hesabını ve verilerini silme</h2>
-    <p>Uygulamada <strong>Profil → Hesap → Hesabı sil</strong> adımlarını izle. Güvenlik için kimliğini yeniden doğrularsın (Apple ile veya şifrenle). Ardından buluttaki kişisel verilerin (dolap, alışveriş listesi, kayıtlı tarifler, alerjiler ve tercihler) silinir, ev üyeliğin sonlandırılır, Apple ile giriş yetkisi iptal edilir ve Firebase hesabın silinir; bu cihazdaki kopya da silinir. Ayrıntılı anlatım: <a href="hesap-silme.html">Hesap ve veri silme</a>.</p>
+    <p>Uygulamada <strong>Profil → Hesap → Hesabı sil</strong> adımlarını izle. Güvenlik için kimliğini yeniden doğrularsın (Apple veya Google ile yeniden giriş yaparak ya da e-posta hesaplarında şifrenle). Ardından buluttaki kişisel verilerin (dolap, alışveriş listesi, kayıtlı tarifler, alerjiler ve tercihler) silinir, ev üyeliğin sonlandırılır, Apple ile girdiysen Apple ile giriş yetkisi iptal edilir ve Firebase hesabın silinir; bu cihazdaki kopya da silinir. Ayrıntılı anlatım: <a href="hesap-silme.html">Hesap ve veri silme</a>.</p>
     <p>Hesap açmadan kullanıyorsan verilerini uygulama içinde tek tek silebilir veya uygulamayı kaldırarak tamamen silebilirsin.</p>
 
     <h2 id="guvenlik">9. Güvenlik</h2>

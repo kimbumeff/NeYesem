@@ -7,6 +7,10 @@ name: CI
 on:
   push:
     branches: [mvp]
+    paths-ignore:
+      - "docs/**"
+      - "site/**"
+      - "**/*.md"
   workflow_dispatch:
 
 concurrency:

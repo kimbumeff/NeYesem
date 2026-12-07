@@ -82,6 +82,18 @@ jobs:
       - name: Archive
         run: |
           set -o pipefail
+          # Google sign-in: the client id lives in GoogleService-Info.plist once the Google provider
+          # is enabled in Firebase; without it the app simply hides the Google button.
+          PLIST=App/Resources/GoogleService-Info.plist
+          GCLIENT=$(/usr/libexec/PlistBuddy -c "Print :CLIENT_ID" "$PLIST" 2>/dev/null || true)
+          GREVERSED=$(/usr/libexec/PlistBuddy -c "Print :REVERSED_CLIENT_ID" "$PLIST" 2>/dev/null || true)
+          GOOGLE_SETTINGS=()
+          if [ -n "$GCLIENT" ] && [ -n "$GREVERSED" ]; then
+            GOOGLE_SETTINGS=(GOOGLE_CLIENT_ID="$GCLIENT" GOOGLE_REVERSED_CLIENT_ID="$GREVERSED")
+            echo "Google sign-in: configured"
+          else
+            echo "Google sign-in: no CLIENT_ID in GoogleService-Info.plist, button hidden" | tee -a testflight.log
+          fi
           xcodebuild archive \
             -project NeYesem.xcodeproj \
             -scheme NeYesem \
@@ -95,6 +107,7 @@ jobs:
             -skipPackagePluginValidation \
             -skipMacroValidation \
             CODE_SIGN_STYLE=Automatic \
+            "${GOOGLE_SETTINGS[@]}" \
             2>&1 | tee archive.log | grep -E "error:|warning: .*signing|\*\* ARCHIVE" || true
           test -d build/NeYesem.xcarchive
       - name: Upload to TestFlight

@@ -41,13 +41,13 @@ footer{text-align:center;color:var(--soft);font-size:13px}
 <h2>1. Veri sorumlusu</h2>
 <ul>
 <li><strong>Veri sorumlusu:</strong> [Geliştirici adı]</li>
-<li><strong>İletişim:</strong> [iletişim e-postası]</li>
+<li><strong>İletişim:</strong> <a href="https://kimbumeff.github.io/NeYesem/destek.html">Destek sayfası</a></li>
 </ul>
 <p>Bu politikayla veya kişisel verilerinle ilgili tüm soru ve taleplerin için bu adrese yazabilirsin.</p>
 <h2>2. Kısaca</h2>
 <ul>
 <li>Uygulamayı <strong>hesap açmadan</strong> kullanabilirsin. Bu durumda dolabın, alışveriş listen, kayıtlı tariflerin ve tercihlerin <strong>yalnızca cihazında</strong> saklanır.</li>
-<li><strong>Apple ile giriş</strong> yaparsan bu veriler, cihazlar arasında eşitlenmesi için Google Firebase üzerinde saklanır.</li>
+<li><strong>Apple</strong>, <strong>Google</strong> veya <strong>e-posta</strong> ile giriş yaparsan bu veriler, cihazlar arasında eşitlenmesi için Google Firebase üzerinde saklanır.</li>
 <li>Yapay zeka özellikleri (<strong>Fotoğrafla Tara</strong>, <strong>fiş tarama</strong>, <strong>tabak analizi</strong>, <strong>AI Şef</strong>, <strong>Şefe sor</strong>, haftalık menüde ve tarif içe aktarmada AI desteği) istek içeriğini (fotoğraflar, metinler veya malzeme ve tercih bilgileri) işlenmesi için Firebase AI Logic üzerinden Google'ın Gemini yapay zeka modeline gönderir. Bu özellikler için giriş yapmış olman gerekir.</li>
 <li><strong>Barkodla ekleme</strong> yalnızca barkod numarasını Open Food Facts ürün veritabanına sorar; <strong>sesle ekleme</strong> Apple'ın konuşma tanımasını (destekleyen cihazlarda telefonunda) kullanır; <strong>bağlantıdan tarif içe aktarma</strong> sayfayı doğrudan cihazından o siteden indirir. Ses kayıtlarını saklamayız.</li>
 <li>Reklam göstermiyoruz, seni uygulamalar ve siteler arasında <strong>izlemiyoruz</strong> (tracking), reklam SDK'sı kullanmıyoruz, verilerini satmıyoruz. Uygulamayı iyileştirmek için kimliğinle ilişkilendirilmeyen çökme raporları ve kullanım istatistikleri topluyoruz; bunu <strong>Profil → "Anonim kullanım verileri ve çökme raporları"</strong> ayarından kapatabilirsin.</li>
@@ -92,7 +92,7 @@ footer{text-align:center;color:var(--soft);font-size:13px}
 </tbody>
 </table></div>
 <p>Bu veriler bize veya üçüncü kişilere gönderilmez.</p>
-<h3>3.2. Apple ile giriş yaptığında</h3>
+<h3>3.2. Giriş yaptığında (Apple, Google veya e-posta ile)</h3>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -104,8 +104,8 @@ footer{text-align:center;color:var(--soft);font-size:13px}
 <tbody>
 <tr>
 <td>Kimlik ve iletişim</td>
-<td>Apple'ın paylaştığı ad-soyad (paylaşırsan) ve e-posta adresi (Apple'ın "E-postamı Gizle" seçeneğiyle oluşturulan yönlendirme adresi olabilir), Firebase kullanıcı kimliği (UID)</td>
-<td>Apple ile giriş, Firebase Authentication</td>
+<td>Apple ile girişte: Apple'ın paylaştığı ad-soyad (paylaşırsan) ve e-posta adresi (Apple'ın "E-postamı Gizle" seçeneğiyle oluşturulan yönlendirme adresi olabilir). Google ile girişte: Google'ın paylaştığı ad, e-posta adresi ve profil fotoğrafı bağlantısı. E-posta ile girişte: e-posta adresin ve şifren (şifre Firebase Authentication tarafından tek yönlü özetlenerek saklanır; biz göremeyiz). Her durumda: Firebase kullanıcı kimliği (UID)</td>
+<td>Apple ile giriş, Google ile giriş, Firebase Authentication</td>
 </tr>
 <tr>
 <td>Mutfak verileri</td>
@@ -240,7 +240,7 @@ footer{text-align:center;color:var(--soft);font-size:13px}
 </tr>
 </tbody>
 </table></div>
-<p>Verilerin, uygulama içi formlar, Apple ile giriş ve cihazın aracılığıyla <strong>otomatik yollarla</strong> toplanır.</p>
+<p>Verilerin, uygulama içi formlar, giriş hizmetleri ve cihazın aracılığıyla <strong>otomatik yollarla</strong> toplanır.</p>
 <h2>5. Verilerin aktarıldığı taraflar ve yurt dışına aktarım</h2>
 <p>Verilerini satmıyor, reklam veya pazarlama amacıyla kimseyle paylaşmıyoruz. Yalnızca hizmeti sunmak için aşağıdaki hizmet sağlayıcılarla (veri işleyenlerle) paylaşılır:</p>
 <div class="table-wrap"><table>
@@ -254,7 +254,7 @@ footer{text-align:center;color:var(--soft);font-size:13px}
 <tbody>
 <tr>
 <td><strong>Google LLC / Google Cloud (Firebase)</strong></td>
-<td>Firebase Authentication (giriş), Cloud Firestore (bulut veritabanı), Firebase App Check (uygulama doğrulama), Firebase Remote Config (yapılandırma), Firebase Crashlytics (çökme raporları), Google Analytics for Firebase (kullanım istatistikleri)</td>
+<td>Firebase Authentication (giriş; e-posta doğrulama ve şifre sıfırlama e-postaları dahil), Cloud Firestore (bulut veritabanı), Firebase App Check (uygulama doğrulama), Firebase Remote Config (yapılandırma), Firebase Crashlytics (çökme raporları), Google Analytics for Firebase (kullanım istatistikleri)</td>
 <td>Hesap bilgileri, mutfak verileri, tercihler, ev bilgileri, teknik veriler, çökme raporları ve kullanım istatistikleri</td>
 </tr>
 <tr>
@@ -271,6 +271,11 @@ footer{text-align:center;color:var(--soft);font-size:13px}
 <td><strong>Tarif bağlantısını yapıştırdığın web siteleri</strong></td>
 <td>Sayfanın indirilmesi</td>
 <td>İstek doğrudan cihazından gider; site, IP adresini ve isteğin teknik bilgilerini görür (sitenin kendi politikasına tabidir)</td>
+</tr>
+<tr>
+<td><strong>Google LLC / Google Ireland Ltd. (Google ile Giriş)</strong></td>
+<td>Google ile giriş (Google Sign-In SDK); kimlik belirteci bir Firebase kimlik bilgisiyle değiştirilir</td>
+<td>Google'ın paylaştığı ad, e-posta adresi ve profil fotoğrafı bağlantısı, kimlik belirteci</td>
 </tr>
 <tr>
 <td><strong>Apple Inc.</strong></td>
@@ -334,14 +339,14 @@ footer{text-align:center;color:var(--soft);font-size:13px}
 </tbody>
 </table></div>
 <h2>7. Hesabını ve verilerini silme</h2>
-<p>Uygulamada <strong>Profil → Hesap → Hesabı sil</strong> adımlarını izle. Güvenlik için Apple ile kimliğini yeniden doğrularsın. Ardından:</p>
+<p>Uygulamada <strong>Profil → Hesap → Hesabı sil</strong> adımlarını izle. Güvenlik için kimliğini yeniden doğrularsın (Apple veya Google ile yeniden giriş yaparak ya da e-posta hesaplarında şifrenle). Ardından:</p>
 <ol>
 <li>Buluttaki kişisel dolabın, alışveriş listen, kayıtlı tariflerin, alerji ve tercihlerin silinir.</li>
 <li>Bir evin üyesiysen evden çıkarılırsın; evin tek sahibiysen ev ve ortak verileri silinir. (Evde başka üyeler varken ev sahibi hesabını silemez; önce diğer üyeleri evden çıkarmalıdır.)</li>
-<li>Apple ile giriş yetkisi iptal edilir ve Firebase hesabın silinir.</li>
+<li>Apple ile girdiysen Apple ile giriş yetkisi iptal edilir ve Firebase hesabın silinir.</li>
 <li>Bu cihazdaki kopya da silinir.</li>
 </ol>
-<p>Hesap açmadan kullanıyorsan, verilerini uygulama içinde tek tek silebilir veya uygulamayı kaldırarak tamamen silebilirsin. Silme işlemiyle ilgili bir sorun yaşarsan [iletişim e-postası] adresine yazabilirsin.</p>
+<p>Hesap açmadan kullanıyorsan, verilerini uygulama içinde tek tek silebilir veya uygulamayı kaldırarak tamamen silebilirsin. Silme işlemiyle ilgili bir sorun yaşarsan Destek sayfasından (https://kimbumeff.github.io/NeYesem/destek.html) bize yazabilirsin.</p>
 <h2>8. Güvenlik</h2>
 <ul>
 <li>Veriler aktarım sırasında şifrelenir (TLS). Cihazdaki dosya iOS'un tam dosya korumasıyla saklanır.</li>
@@ -362,15 +367,15 @@ footer{text-align:center;color:var(--soft);font-size:13px}
 <li>g) Münhasıran otomatik sistemlerle analiz edilmesi suretiyle aleyhine bir sonucun ortaya çıkmasına itiraz etme,</li>
 <li>ğ) Kanuna aykırı işleme sebebiyle zarara uğraman hâlinde zararın giderilmesini talep etme.</li>
 </ul>
-<p>Taleplerini [iletişim e-postası] adresine, kimliğini doğrulamamıza yetecek bilgilerle iletebilirsin. Talepler, niteliğine göre en geç <strong>30 gün</strong> içinde ücretsiz olarak sonuçlandırılır (Veri Sorumlusuna Başvuru Usul ve Esasları Hakkında Tebliğ). Başvurun reddedilirse veya yanıtı yetersiz bulursan Kişisel Verileri Koruma Kurulu'na şikâyette bulunabilirsin.</p>
+<p>Taleplerini Destek sayfasından (https://kimbumeff.github.io/NeYesem/destek.html), kimliğini doğrulamamıza yetecek bilgilerle iletebilirsin. Talepler, niteliğine göre en geç <strong>30 gün</strong> içinde ücretsiz olarak sonuçlandırılır (Veri Sorumlusuna Başvuru Usul ve Esasları Hakkında Tebliğ). Başvurun reddedilirse veya yanıtı yetersiz bulursan Kişisel Verileri Koruma Kurulu'na şikâyette bulunabilirsin.</p>
 <p>Açık rızana dayanan işlemler için (ör. alerji bilgisi) rızanı istediğin zaman, ilgili bilgiyi uygulamadan silerek geri alabilirsin.</p>
 <h2>10. Çocuklar</h2>
-<p>Uygulama genel kitleye yöneliktir ve bilerek <strong>13 yaşından küçük</strong> çocuklardan kişisel veri toplamaz. 18 yaşından küçüksen, hesap açmadan veya AI özelliklerini kullanmadan önce ebeveyninin ya da yasal temsilcinin iznini almalısın. Bir çocuğun bize izinsiz kişisel veri verdiğini düşünüyorsan [iletişim e-postası] adresinden bize ulaş; ilgili verileri sileriz.</p>
+<p>Uygulama genel kitleye yöneliktir ve bilerek <strong>13 yaşından küçük</strong> çocuklardan kişisel veri toplamaz. 18 yaşından küçüksen, hesap açmadan veya AI özelliklerini kullanmadan önce ebeveyninin ya da yasal temsilcinin iznini almalısın. Bir çocuğun bize izinsiz kişisel veri verdiğini düşünüyorsan Destek sayfasından (https://kimbumeff.github.io/NeYesem/destek.html) bize ulaş; ilgili verileri sileriz.</p>
 <h2>11. Değişiklikler</h2>
 <p>Bu politikayı uygulamadaki veya mevzuattaki değişikliklere göre güncelleyebiliriz. Güncel metin her zaman bu sayfada yayımlanır ve en üstteki tarih değişir. Önemli değişiklikleri uygulama içinden de duyururuz.</p>
 <h2>12. İletişim</h2>
 <p>[Geliştirici adı]
-E-posta: [iletişim e-postası]</p>
+İletişim: https://kimbumeff.github.io/NeYesem/destek.html</p>
 </article>
 <article id="en" lang="en">
 <h1>Ne Yesem? Privacy Policy</h1>
@@ -379,12 +384,12 @@ E-posta: [iletişim e-postası]</p>
 <h2>1. Data controller</h2>
 <ul>
 <li><strong>Data controller:</strong> [Geliştirici adı]</li>
-<li><strong>Contact:</strong> [iletişim e-postası]</li>
+<li><strong>Contact:</strong> <a href="https://kimbumeff.github.io/NeYesem/en/support.html">Support page</a></li>
 </ul>
 <h2>2. Summary</h2>
 <ul>
 <li>You can use the App <strong>without an account</strong>. In that case your pantry, shopping list, saved recipes and preferences are stored <strong>only on your device</strong>.</li>
-<li>If you <strong>Sign in with Apple</strong>, this data is stored on Google Firebase so it can sync across your devices.</li>
+<li>If you sign in with <strong>Apple</strong>, <strong>Google</strong> or <strong>email</strong>, this data is stored on Google Firebase so it can sync across your devices.</li>
 <li>The AI features (<strong>Photo Scan</strong>, <strong>receipt scan</strong>, <strong>plate analysis</strong>, <strong>AI Chef</strong>, <strong>Ask the Chef</strong>, and AI help in the weekly menu and recipe import) send the request content (photos, text, or ingredient and preference information) via Firebase AI Logic to Google's Gemini AI model for processing. These features require you to be signed in.</li>
 <li><strong>Barcode add</strong> sends only the barcode number to the Open Food Facts product database; <strong>voice add</strong> uses Apple's speech recognition (on your phone where supported); <strong>recipe import from a link</strong> downloads the page directly from your device. We do not store voice recordings.</li>
 <li>We show no ads, do <strong>not track</strong> you across apps or websites, use no advertising SDKs, and do not sell your data. To improve the App we collect crash reports and usage statistics that are not linked to your identity; you can turn this off in <strong>Profile → "Anonymous usage data and crash reports"</strong>.</li>
@@ -429,7 +434,7 @@ E-posta: [iletişim e-postası]</p>
 </tbody>
 </table></div>
 <p>This data is not sent to us or to third parties.</p>
-<h3>3.2. When you Sign in with Apple</h3>
+<h3>3.2. When you sign in (with Apple, Google or email)</h3>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -441,8 +446,8 @@ E-posta: [iletişim e-postası]</p>
 <tbody>
 <tr>
 <td>Identity and contact</td>
-<td>Name (if you share it with Apple's sign-in) and email address (may be an Apple "Hide My Email" relay address), Firebase user ID (UID)</td>
-<td>Sign in with Apple, Firebase Authentication</td>
+<td>Sign in with Apple: the name (if you share it) and email address Apple provides (may be a "Hide My Email" relay address). Sign in with Google: your name, email address and profile photo URL as Google shares them. Email sign-in: your email address and password (the password is stored one-way hashed by Firebase Authentication; we cannot see it). In every case: your Firebase user ID (UID).</td>
+<td>Sign in with Apple, Sign in with Google, Firebase Authentication</td>
 </tr>
 <tr>
 <td>Kitchen data</td>
@@ -577,7 +582,7 @@ E-posta: [iletişim e-postası]</p>
 </tr>
 </tbody>
 </table></div>
-<p>Data is collected by <strong>automated means</strong> through in-app forms, Sign in with Apple and your device.</p>
+<p>Data is collected by <strong>automated means</strong> through in-app forms, sign-in services and your device.</p>
 <h2>5. Recipients and international transfers</h2>
 <p>We do not sell your data or share it for advertising or marketing. It is shared only with these service providers (processors) to run the service:</p>
 <div class="table-wrap"><table>
@@ -591,7 +596,7 @@ E-posta: [iletişim e-postası]</p>
 <tbody>
 <tr>
 <td><strong>Google LLC / Google Cloud (Firebase)</strong></td>
-<td>Firebase Authentication, Cloud Firestore, Firebase App Check, Firebase Remote Config, Firebase Crashlytics (crash reports), Google Analytics for Firebase (usage statistics)</td>
+<td>Firebase Authentication (including email verification and password reset emails), Cloud Firestore, Firebase App Check, Firebase Remote Config, Firebase Crashlytics (crash reports), Google Analytics for Firebase (usage statistics)</td>
 <td>Account data, kitchen data, preferences, household data, technical data, crash reports and usage statistics</td>
 </tr>
 <tr>
@@ -608,6 +613,11 @@ E-posta: [iletişim e-postası]</p>
 <td><strong>Websites whose recipe link you paste</strong></td>
 <td>Downloading the page</td>
 <td>The request goes directly from your device; the website sees your IP address and the technical details of the request (subject to its own policy)</td>
+</tr>
+<tr>
+<td><strong>Google LLC / Google Ireland Ltd. (Google Sign-In)</strong></td>
+<td>Sign in with Google (Google Sign-In SDK); the ID token is exchanged for a Firebase credential</td>
+<td>Name, email address and profile photo URL as Google shares them, ID token</td>
 </tr>
 <tr>
 <td><strong>Apple Inc.</strong></td>
@@ -671,14 +681,14 @@ E-posta: [iletişim e-postası]</p>
 </tbody>
 </table></div>
 <h2>7. Deleting your account and data</h2>
-<p>In the App go to <strong>Profile → Account → Delete Account</strong> ("Profil → Hesap → Hesabı sil"). For security you re-verify with Apple. Then:</p>
+<p>In the App go to <strong>Profile → Account → Delete Account</strong> ("Profil → Hesap → Hesabı sil"). For security you re-verify your identity (with Apple or Google again, or your password for email accounts). Then:</p>
 <ol>
 <li>Your personal cloud pantry, shopping list, saved recipes, allergies and preferences are deleted.</li>
 <li>If you are a household member you are removed from it; if you are the household's only member and owner, the household and its shared data are deleted. (An owner cannot delete their account while other members are still in the household; they must remove the members first.)</li>
-<li>Your Sign in with Apple authorization is revoked and your Firebase account is deleted.</li>
+<li>If you signed in with Apple, your Sign in with Apple authorization is revoked and your Firebase account is deleted.</li>
 <li>The copy on this device is deleted as well.</li>
 </ol>
-<p>Without an account you can delete items in the App one by one, or uninstall the App to remove everything. If you have any trouble deleting your data, contact [iletişim e-postası].</p>
+<p>Without an account you can delete items in the App one by one, or uninstall the App to remove everything. If you have any trouble deleting your data, contact us via the Support page (https://kimbumeff.github.io/NeYesem/en/support.html).</p>
 <h2>8. Security</h2>
 <ul>
 <li>Data is encrypted in transit (TLS). The on-device file uses iOS complete file protection.</li>
@@ -688,14 +698,14 @@ E-posta: [iletişim e-postası]</p>
 <p>No system is 100% secure, but we take reasonable technical and organizational measures to protect your data.</p>
 <h2>9. Your rights under KVKK Art. 11</h2>
 <p>You may apply to the data controller to: (a) learn whether your personal data is processed; (b) request information about it; (c) learn the purpose of processing and whether it is used accordingly; (d) know the third parties in Turkey or abroad to whom it is transferred; (e) request correction of incomplete or inaccurate data; (f) request deletion or destruction under KVKK Art. 7; (g) request that corrections or deletions be notified to third parties to whom the data was transferred; (h) object to a result against you arising exclusively from automated analysis; (i) claim compensation for damages arising from unlawful processing.</p>
-<p>Send requests to [iletişim e-postası] with enough information for us to verify your identity. Requests are handled free of charge within <strong>30 days</strong> at the latest. If your request is rejected or you find the answer insufficient, you may lodge a complaint with the Turkish Personal Data Protection Board. You can withdraw consent-based processing (e.g. allergies) at any time by deleting that information in the App.</p>
+<p>Send requests via the Support page (https://kimbumeff.github.io/NeYesem/en/support.html) with enough information for us to verify your identity. Requests are handled free of charge within <strong>30 days</strong> at the latest. If your request is rejected or you find the answer insufficient, you may lodge a complaint with the Turkish Personal Data Protection Board. You can withdraw consent-based processing (e.g. allergies) at any time by deleting that information in the App.</p>
 <h2>10. Children</h2>
-<p>The App is intended for a general audience and does not knowingly collect personal data from children <strong>under 13</strong>. If you are under 18, get permission from a parent or legal guardian before creating an account or using the AI features. If you believe a child has given us personal data without permission, contact [iletişim e-postası] and we will delete it.</p>
+<p>The App is intended for a general audience and does not knowingly collect personal data from children <strong>under 13</strong>. If you are under 18, get permission from a parent or legal guardian before creating an account or using the AI features. If you believe a child has given us personal data without permission, contact us via the Support page (https://kimbumeff.github.io/NeYesem/en/support.html) and we will delete it.</p>
 <h2>11. Changes</h2>
 <p>We may update this policy as the App or the law changes. The current version is always published on this page with an updated date at the top. We will also announce significant changes in the App.</p>
 <h2>12. Contact</h2>
 <p>[Geliştirici adı]
-Email: [iletişim e-postası]</p>
+Contact: https://kimbumeff.github.io/NeYesem/en/support.html</p>
 </article>
 <footer>Ne Yesem? &middot; 8 Aralık 2026 / December 8, 2026</footer>
 </main>

@@ -87,12 +87,12 @@ WIDGETS AND REMINDERS
 
 PRIVACY FIRST
 • Use it without an account and your pantry and lists stay on your device.
-• Sign in with Apple to back up and sync across your devices.
+• Sign in with Apple, Google or email to back up and sync across your devices.
 • No ads, no tracking.
 • Delete your account and cloud data from inside the app at any time.
 
 FREE AND PREMIUM
-Ne Yesem? is free. Every month the free plan includes 5 photo scans, 5 receipt scans, 5 AI Chef recipes, 5 plate analyses, 20 Ask the Chef replies, 2 AI menu refinements and 10 AI recipe imports. AI features require Sign in with Apple and an internet connection.
+Ne Yesem? is free. Every month the free plan includes 5 photo scans, 5 receipt scans, 5 AI Chef recipes, 5 plate analyses, 20 Ask the Chef replies, 2 AI menu refinements and 10 AI recipe imports. AI features require you to sign in (Apple, Google or email) and an internet connection.
 
 Premium lets you use the AI features all month without worrying (fair-use limits apply). Premium is a monthly or yearly auto-renewable subscription. Eligible users may be offered a free trial on the yearly plan; the paid subscription starts unless cancelled at least 24 hours before the trial ends. Payment is charged to your Apple Account at confirmation of purchase. The subscription renews automatically for the same period and price unless cancelled at least 24 hours before the end of the current period. Manage or cancel it in your App Store account settings.
 
@@ -121,13 +121,13 @@ Ne Yesem? is here! Update your pantry in seconds by barcode, receipt, voice or p
 
 ## Verification
 
-Last measured with Python on December 8, 2026. Sign-in is Sign in with Apple only (`AccountService.swift`); the Apple Watch app is not embedded in the iOS app yet, so it is not mentioned.
+Last measured with Python on December 8, 2026. Sign-in is Apple, Google or email + password via Firebase Authentication; the Apple Watch app is not embedded in the iOS app yet, so it is not mentioned.
 
 ```
 name           9 / 30    OK
 subtitle      28 / 30    OK
 promo        159 / 170   OK
 keywords     100 / 100   OK  (100 bytes UTF-8)
-description 3916 / 4000  OK
+description 3954 / 4000  OK
 whatsnew     329 / 4000  OK
 ```

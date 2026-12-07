@@ -19,6 +19,10 @@ packages:
   Firebase:
     url: https://github.com/firebase/firebase-ios-sdk
     from: "13.2.0"
+  GoogleSignIn:
+    url: https://github.com/google/GoogleSignIn-iOS
+    minVersion: "9.0.0"
+    maxVersion: "11.0.0"
 
 targets:
   NeYesem:
@@ -52,6 +56,8 @@ targets:
         product: FirebaseCrashlytics
       - package: Firebase
         product: FirebaseAnalytics
+      - package: GoogleSignIn
+        product: GoogleSignIn
     info:
       path: App/Info.plist
       properties:
@@ -70,6 +76,11 @@ targets:
         CFBundleURLTypes:
           - CFBundleURLName: com.neyesem.app
             CFBundleURLSchemes: [neyesem]
+          # Google Sign-In callback: the reversed iOS OAuth client id (REVERSED_CLIENT_ID in
+          # GoogleService-Info.plist). TestFlight CI overrides both build settings from that plist.
+          - CFBundleURLName: com.neyesem.app.google
+            CFBundleURLSchemes: ["$(GOOGLE_REVERSED_CLIENT_ID)"]
+        GIDClientID: "$(GOOGLE_CLIENT_ID)"
         NSCameraUsageDescription: "Dolabındaki ürünleri, barkodları, market fişlerini ve tabağını tanıyabilmemiz için kamerayı kullanıyoruz. Fotoğraflar sadece analiz için gönderilir, saklanmaz."
         NSMicrophoneUsageDescription: "Sesle ürün eklerken söylediklerini duyabilmek için mikrofonu kullanıyoruz. Kayıt saklanmaz."
         NSSpeechRecognitionUsageDescription: "“İki kilo domates” gibi söylediklerini yazıya çevirip dolabına eklemek için konuşma tanımayı kullanıyoruz. Destekleyen cihazlarda bu işlem telefonunda yapılır."
@@ -91,6 +102,10 @@ targets:
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         ENABLE_PREVIEWS: YES
         CODE_SIGN_ENTITLEMENTS: App/NeYesem.entitlements
+        # Placeholders until Google sign-in is configured; the app hides the Google button
+        # unless a real client id and its URL scheme are present.
+        GOOGLE_CLIENT_ID: "unset"
+        GOOGLE_REVERSED_CLIENT_ID: "com.neyesem.google-unset"
         # The Crashlytics upload script reads SourcePackages and GoogleService-Info.plist.
         ENABLE_USER_SCRIPT_SANDBOXING: NO
       configs:

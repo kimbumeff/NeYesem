@@ -3,8 +3,10 @@ import CryptoKit
 import FirebaseAuth
 import FirebaseCore
 import Foundation
+import GoogleSignIn
 import Observation
 import os
+import UIKit
 
 struct AccountUser: Equatable {
     let uid: String
@@ -12,7 +14,19 @@ struct AccountUser: Equatable {
     let email: String?
 }
 
-/// Sign in with Apple via Firebase Auth. When Firebase is not configured for this build (no
+/// How the signed-in user authenticates; decides how account deletion re-verifies them.
+enum SignInProvider: Equatable {
+    case apple, email, google
+}
+
+/// Fresh proof of identity Firebase needs before deleting an account.
+enum Reauthentication {
+    case apple(Result<ASAuthorization, Error>)
+    case password(String)
+    case google
+}
+
+/// Sign in with Apple, Google or email/password via Firebase Auth. When Firebase is not configured for this build (no
 /// GoogleService-Info.plist, or UI testing) the state is `.unavailable` and the app stays local-only.
 @MainActor
 @Observable
@@ -85,34 +99,200 @@ final class AccountService {
         }
     }
 
+    // MARK: Email and password
+
+    /// Signs in, or creates the account when `isNewAccount`. New accounts get a verification mail.
+    func signIn(email rawEmail: String, password: String, isNewAccount: Bool) async {
+        let email = rawEmail.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard Self.isPlausibleEmail(email) else { errorMessage = "Geçerli bir e-posta adresi yaz."; return }
+        guard password.count >= Self.minimumPasswordLength else {
+            errorMessage = "Şifre en az \(Self.minimumPasswordLength) karakter olmalı."
+            return
+        }
+        isWorking = true
+        defer { isWorking = false }
+        do {
+            if isNewAccount {
+                let result = try await Auth.auth().createUser(withEmail: email, password: password)
+                try? await result.user.sendEmailVerification()
+            } else {
+                try await Auth.auth().signIn(withEmail: email, password: password)
+            }
+        } catch {
+            report(error, Self.emailMessage(for: error, isNewAccount: isNewAccount))
+        }
+    }
+
+    /// Returns true when the reset mail was requested (Firebase does not reveal unknown addresses).
+    func sendPasswordReset(email rawEmail: String) async -> Bool {
+        let email = rawEmail.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard Self.isPlausibleEmail(email) else { errorMessage = "Geçerli bir e-posta adresi yaz."; return false }
+        isWorking = true
+        defer { isWorking = false }
+        do {
+            try await Auth.auth().sendPasswordReset(withEmail: email)
+            return true
+        } catch {
+            report(error, Self.emailMessage(for: error, isNewAccount: false))
+            return false
+        }
+    }
+
+    static let minimumPasswordLength = 6
+
+    static func isPlausibleEmail(_ email: String) -> Bool {
+        let parts = email.split(separator: "@", omittingEmptySubsequences: false)
+        return parts.count == 2 && !parts[0].isEmpty && parts[1].contains(".") && !email.contains(" ")
+    }
+
+    private static func emailMessage(for error: Error, isNewAccount: Bool) -> String {
+        let nsError = error as NSError
+        guard nsError.domain == AuthErrorDomain, let code = AuthErrorCode(rawValue: nsError.code) else {
+            return "Bir sorun oluştu. Lütfen tekrar dene."
+        }
+        switch code {
+        case .invalidEmail: return "Geçerli bir e-posta adresi yaz."
+        case .emailAlreadyInUse: return "Bu e-posta ile zaten bir hesap var. Giriş yapmayı dene."
+        case .weakPassword: return "Şifre çok zayıf. Daha uzun bir şifre seç."
+        case .wrongPassword, .userNotFound, .invalidCredential: return "E-posta veya şifre hatalı."
+        case .tooManyRequests: return "Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene."
+        case .networkError: return "İnternet bağlantını kontrol edip tekrar dene."
+        case .operationNotAllowed: return "E-posta ile giriş şu an kapalı. Apple ile giriş yapabilirsin."
+        default: return isNewAccount ? "Hesap oluşturulamadı. Lütfen tekrar dene." : "Giriş yapılamadı. Lütfen tekrar dene."
+        }
+    }
+
+    // MARK: Google
+
+    /// The iOS OAuth client id, when this build is configured for Google sign-in: Firebase's
+    /// config carries it and the app registers its reversed form as a URL scheme.
+    var googleClientID: String? {
+        let candidates = [FirebaseApp.app()?.options.clientID, Bundle.main.object(forInfoDictionaryKey: "GIDClientID") as? String]
+        guard let clientID = candidates.compactMap({ $0 }).first(where: { $0.hasSuffix(".apps.googleusercontent.com") }) else { return nil }
+        let reversed = clientID.split(separator: ".").reversed().joined(separator: ".")
+        let urlTypes = Bundle.main.object(forInfoDictionaryKey: "CFBundleURLTypes") as? [[String: Any]] ?? []
+        let schemes = urlTypes.flatMap { $0["CFBundleURLSchemes"] as? [String] ?? [] }
+        return schemes.contains(reversed) ? clientID : nil
+    }
+
+    var isGoogleAvailable: Bool { state != .unavailable && googleClientID != nil }
+
+    /// Completes the Google redirect; returns true when the URL belonged to Google sign-in.
+    static func handleOpenURL(_ url: URL) -> Bool {
+        GIDSignIn.sharedInstance.handle(url)
+    }
+
+    func signInWithGoogle() async {
+        isWorking = true
+        defer { isWorking = false }
+        guard let credential = await googleCredential() else { return }
+        do {
+            try await Auth.auth().signIn(with: credential)
+        } catch {
+            report(error, Self.googleMessage(for: error))
+        }
+    }
+
+    /// Nil when unavailable or cancelled (anything but a cancel is already reported).
+    private func googleCredential() async -> AuthCredential? {
+        guard let clientID = googleClientID, let presenter = Self.topViewController() else {
+            report(nil, "Google ile giriş şu an kullanılamıyor.")
+            return nil
+        }
+        GIDSignIn.sharedInstance.configuration = GIDConfiguration(clientID: clientID)
+        do {
+            let result = try await GIDSignIn.sharedInstance.signIn(withPresenting: presenter)
+            guard let idToken = result.user.idToken?.tokenString else {
+                report(nil, "Google ile giriş tamamlanamadı. Lütfen tekrar dene.")
+                return nil
+            }
+            return GoogleAuthProvider.credential(withIDToken: idToken, accessToken: result.user.accessToken.tokenString)
+        } catch {
+            if (error as? GIDSignInError)?.code == .canceled {
+                return nil
+            }
+            report(error, "Google ile giriş tamamlanamadı. Lütfen tekrar dene.")
+            return nil
+        }
+    }
+
+    private static func googleMessage(for error: Error) -> String {
+        let nsError = error as NSError
+        if nsError.domain == AuthErrorDomain, AuthErrorCode(rawValue: nsError.code) == .accountExistsWithDifferentCredential {
+            return "Bu e-posta başka bir giriş yöntemiyle kayıtlı. O yöntemle giriş yap."
+        }
+        return "Google ile giriş tamamlanamadı. Lütfen tekrar dene."
+    }
+
+    private static func topViewController() -> UIViewController? {
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        let window = scenes.flatMap(\.windows).first(where: \.isKeyWindow) ?? scenes.first?.windows.first
+        var top = window?.rootViewController
+        while let presented = top?.presentedViewController { top = presented }
+        return top
+    }
+
+    // MARK: Session
+
+    /// The provider the current user signed in with (Apple when unknown, the original default).
+    var signInProvider: SignInProvider {
+        let ids = Auth.auth().currentUser?.providerData.map(\.providerID) ?? []
+        if ids.contains("apple.com") { return .apple }
+        if ids.contains("google.com") { return .google }
+        if ids.contains("password") { return .email }
+        return .apple
+    }
+
     func signOut() {
         do {
+            GIDSignIn.sharedInstance.signOut()
             try Auth.auth().signOut()
         } catch {
             report(error, "Çıkış yapılamadı. Lütfen tekrar dene.")
         }
     }
 
-    /// Apple requires in-app account deletion. Re-verifies with Apple (Firebase needs a recent
-    /// sign-in), deletes the cloud data, revokes the Apple token, then deletes the account.
-    /// Returns true when the account is gone.
-    func deleteAccount(with result: Result<ASAuthorization, Error>, deleteData: () async throws -> Void) async -> Bool {
-        guard let apple = appleCredential(from: result), let user = Auth.auth().currentUser else { return false }
+    /// Apple requires in-app account deletion. Re-verifies the user (Firebase needs a recent
+    /// sign-in), deletes the cloud data, revokes the Apple token when there is one, then deletes
+    /// the account. Returns true when the account is gone.
+    func deleteAccount(_ proof: Reauthentication, deleteData: () async throws -> Void) async -> Bool {
+        guard let user = Auth.auth().currentUser else { return false }
         isWorking = true
         defer { isWorking = false }
+        var appleAuthorizationCode: String?
+        let credential: AuthCredential
+        switch proof {
+        case let .apple(result):
+            guard let apple = appleCredential(from: result) else { return false }
+            credential = apple.credential
+            appleAuthorizationCode = apple.authorizationCode
+        case let .password(password):
+            guard let email = user.email, !password.isEmpty else {
+                errorMessage = "Devam etmek için şifreni yaz."
+                return false
+            }
+            credential = EmailAuthProvider.credential(withEmail: email, password: password)
+        case .google:
+            guard let google = await googleCredential() else { return false }
+            credential = google
+        }
         do {
-            try await user.reauthenticate(with: apple.credential)
+            try await user.reauthenticate(with: credential)
             try await deleteData()
-            if let code = apple.authorizationCode {
+            if let code = appleAuthorizationCode {
                 try await Auth.auth().revokeToken(withAuthorizationCode: code)
             }
             try await user.delete()
+            GIDSignIn.sharedInstance.signOut()
             return true
         } catch let error as HouseholdError {
             errorMessage = error.message
             return false
         } catch {
-            report(error, "Hesap silinemedi. İnternet bağlantını kontrol edip tekrar dene.")
+            let nsError = error as NSError
+            let wrongPassword = nsError.domain == AuthErrorDomain
+                && AuthErrorCode(rawValue: nsError.code).map { [.wrongPassword, .invalidCredential].contains($0) } == true
+            report(error, wrongPassword ? "Şifre hatalı." : "Hesap silinemedi. İnternet bağlantını kontrol edip tekrar dene.")
             return false
         }
     }

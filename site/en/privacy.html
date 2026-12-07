@@ -66,7 +66,7 @@
     <h2 id="summary">2. Summary</h2>
     <ul>
       <li>You can use the App <strong>without an account</strong>. Your pantry, shopping list, saved recipes and preferences then stay <strong>only on your device</strong>.</li>
-      <li>If you <strong>Sign in with Apple</strong>, this data is stored on Google Firebase so it can sync across your devices.</li>
+      <li>If you sign in with <strong>Apple</strong>, <strong>Google</strong> or <strong>email</strong>, this data is stored on Google Firebase so it can sync across your devices.</li>
       <li>The AI features (<strong>Photo Scan</strong>, <strong>receipt scan</strong>, <strong>plate analysis</strong>, <strong>AI Chef</strong>, <strong>Ask the Chef</strong>, and AI help in the weekly menu and recipe import) send the request content (photos, text, or ingredient and preference information) via Firebase AI Logic to Google's Gemini AI model. We do not store the photos.</li>
       <li><strong>Barcode add</strong> sends only the barcode number to the Open Food Facts product database; <strong>voice add</strong> uses Apple's speech recognition (on your phone where supported); <strong>recipe import from a link</strong> downloads the page directly from your device. We do not store voice recordings.</li>
       <li>We collect <strong>crash reports</strong> (Firebase Crashlytics) and <strong>pseudonymous usage statistics</strong> (Google Analytics for Firebase) to keep the App stable and improve it. You can <strong>turn these off</strong> in <strong>Profile → "Anonymous usage data and crash reports"</strong>.</li>
@@ -89,11 +89,11 @@
     </table></div>
     <p>This data is not sent to us. Crash reports and usage statistics (see 3.5) are sent even without an account unless you turn them off.</p>
 
-    <h3>3.2. When you sign in (with Apple or with email)</h3>
+    <h3>3.2. When you sign in (with Apple, Google or email)</h3>
     <div class="table-scroll"><table>
       <thead><tr><th scope="col">Category</th><th scope="col">Content</th><th scope="col">Source</th></tr></thead>
       <tbody>
-        <tr><td>Identity and contact</td><td>Sign in with Apple: the name (if you share it) and email address Apple provides (may be a "Hide My Email" relay address). Also your Firebase user ID (UID).</td><td>Sign in with Apple, Firebase Authentication</td></tr>
+        <tr><td>Identity and contact</td><td>Sign in with Apple: the name (if you share it) and email address Apple provides (may be a "Hide My Email" relay address). Sign in with Google: your name, email address and profile photo URL as Google shares them. Email sign-in: your email address and password (the password is stored one-way hashed by Firebase Authentication; we cannot see it). In every case: your Firebase user ID (UID).</td><td>Sign in with Apple, Sign in with Google, Firebase Authentication</td></tr>
         <tr><td>Kitchen data</td><td>Pantry items (name, quantity, unit, category, brand, how added, timestamps, expiry date), shopping list, saved recipes</td><td>Your input</td></tr>
         <tr><td>Preferences</td><td>Allergies, disliked ingredients, dietary preferences, default servings, favorites</td><td>Your input</td></tr>
         <tr><td>Household (shared kitchen)</td><td>Household name, the display name you show to members, your role (owner/member), join date, invite code and its expiry</td><td>If you use the "Evim" (My Home) feature</td></tr>
@@ -182,11 +182,12 @@
     <div class="table-scroll"><table>
       <thead><tr><th scope="col">Provider</th><th scope="col">Service</th><th scope="col">Data</th></tr></thead>
       <tbody>
-        <tr><td>Google LLC / Google Ireland Ltd. (Firebase)</td><td>Firebase Authentication, Cloud Firestore, App Check, Remote Config</td><td>Account, kitchen, preference, household and technical data</td></tr>
+        <tr><td>Google LLC / Google Ireland Ltd. (Firebase)</td><td>Firebase Authentication (including email verification and password reset emails), Cloud Firestore, App Check, Remote Config</td><td>Account, kitchen, preference, household and technical data</td></tr>
         <tr><td>Google (Firebase AI Logic, Gemini API)</td><td>Product recognition from photos and receipts, plate analysis, AI Chef, Ask the Chef, AI menu refinement, AI help in recipe import</td><td>Scan, receipt and plate photos; ingredient, allergy and preference data, your note, chat messages; for imports, the page text and address</td></tr>
         <tr><td>Open Food Facts (non-profit open product database based in France)</td><td>Product lookup by barcode</td><td>Only the barcode number; IP address by the nature of the connection (subject to Open Food Facts' privacy policy)</td></tr>
         <tr><td>Websites whose recipe link you paste</td><td>Downloading the page</td><td>The request goes directly from your device; the website sees your IP address and the technical details of the request (subject to its own policy)</td></tr>
         <tr><td>Google (Firebase Crashlytics, Google Analytics for Firebase)</td><td>Crash reports, usage statistics</td><td>See 3.5</td></tr>
+        <tr><td>Google LLC / Google Ireland Ltd. (Google Sign-In)</td><td>Sign in with Google (Google Sign-In SDK); the ID token is exchanged for a Firebase credential</td><td>Name, email address and profile photo URL as Google shares them, ID token</td></tr>
         <tr><td>Apple Inc. / Apple Distribution International</td><td>Sign in with Apple, App Store subscriptions, App Attest/DeviceCheck, speech recognition (when it cannot run on device), rating prompt</td><td>Data Apple processes under its own services (subject to Apple's privacy policy)</td></tr>
         <tr><td>Household members</td><td>Shared kitchen</td><td>If you join a household, its shared pantry, shopping list and saved recipes, plus your display name, role and join date, are visible to the other members. Your allergies and personal preferences are <strong>not shared</strong>.</td></tr>
         <tr><td>Authorities</td><td>Legal requirements</td><td>Only where legally required and only as much as necessary</td></tr>
@@ -218,7 +219,7 @@
     </table></div>
 
     <h2 id="deletion">8. Deleting your account and data</h2>
-    <p>In the App go to <strong>Profile → Account → Delete Account</strong> ("Profil → Hesap → Hesabı sil"). For security you re-verify your identity (with Apple or your password). Your personal cloud data (pantry, shopping list, saved recipes, allergies and preferences) is then deleted, your household membership ends, your Sign in with Apple authorization is revoked and your Firebase account is deleted; the copy on this device is deleted too. Step-by-step guide: <a href="delete-account.html">Account and data deletion</a>.</p>
+    <p>In the App go to <strong>Profile → Account → Delete Account</strong> ("Profil → Hesap → Hesabı sil"). For security you re-verify your identity (with Apple or Google again, or your password for email accounts). Your personal cloud data (pantry, shopping list, saved recipes, allergies and preferences) is then deleted, your household membership ends, if you signed in with Apple, your Sign in with Apple authorization is revoked and your Firebase account is deleted; the copy on this device is deleted too. Step-by-step guide: <a href="delete-account.html">Account and data deletion</a>.</p>
     <p>Without an account, delete items one by one in the App or uninstall the App to remove everything.</p>
 
     <h2 id="security">9. Security</h2>

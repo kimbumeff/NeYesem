@@ -36,7 +36,7 @@ tarif,yemek,buzdolabı,kiler,alışveriş,liste,AI,şef,barkod,menü,israf,malze
 
 Notlar: Uygulama adı ("ne", "yesem") ve alt başlıktaki kelimeler ("dolabını", "bilen", "mutfak", "asistanı") tekrar edilmedi; Apple bunları zaten indeksliyor. Marka veya rakip adı yok, virgülden sonra boşluk yok, çok kelimeli anahtar kelime yok. App Store Connect'in sınırı karakter bazlıdır; bayt olarak da 100'ün altında tutuldu.
 
-## Açıklama (≤ 4000) — 3.888 karakter
+## Açıklama (≤ 4000) — 3.928 karakter
 
 <!-- field:description max:4000 -->
 Ne Yesem? mutfağını bilen uygulama. Dolabında ne olduğunu hatırlar, elindekilerle neler pişirebileceğini gösterir, eksikleri alışveriş listene ekler.
@@ -90,12 +90,12 @@ WIDGET'LAR VE HATIRLATMALAR
 
 GİZLİLİĞİNE SAYGI
 • Hesap açmadan kullanabilirsin; o zaman dolabın ve listelerin bu cihazda kalır.
-• Apple ile giriş yaparsan verilerin yedeklenir ve cihazların arasında eşitlenir.
+• Apple, Google veya e-posta ile giriş yaparsan verilerin yedeklenir ve cihazların arasında eşitlenir.
 • Reklam yok, takip yok.
 • Hesabını ve bulut verilerini uygulamadan istediğin an silebilirsin.
 
 ÜCRETSİZ VE PREMIUM
-Ne Yesem? ücretsizdir. Ücretsiz planda her ay 5 fotoğraf tarama, 5 fiş tarama, 5 AI Şef tarifi, 5 tabak analizi, 20 Şefe sor cevabı, 2 AI ile menü düzenleme ve 10 AI ile tarif içe aktarma hakkın var. AI özelliklerini kullanmak için Apple ile giriş yapman ve internet bağlantın olması gerekir.
+Ne Yesem? ücretsizdir. Ücretsiz planda her ay 5 fotoğraf tarama, 5 fiş tarama, 5 AI Şef tarifi, 5 tabak analizi, 20 Şefe sor cevabı, 2 AI ile menü düzenleme ve 10 AI ile tarif içe aktarma hakkın var. AI özelliklerini kullanmak için giriş yapman (Apple, Google veya e-posta) ve internet bağlantın olması gerekir.
 
 Premium ile AI özelliklerini ay boyunca dert etmeden kullanırsın (adil kullanım sınırları geçerlidir). Premium aylık veya yıllık, otomatik yenilenen bir aboneliktir. Uygun kullanıcılar için yıllık planda ücretsiz deneme sunulabilir; deneme bitmeden en az 24 saat önce iptal edilmezse ücretli abonelik başlar. Ödeme, satın almayı onayladığında Apple hesabından alınır. Abonelik, dönem bitiminden en az 24 saat önce iptal edilmezse aynı süre ve fiyatla otomatik olarak yenilenir. Aboneliğini App Store'daki hesap ayarlarından yönetebilir veya iptal edebilirsin.
 
@@ -127,7 +127,7 @@ Site kaynakları `site/` klasöründe; `.github/workflows/pages.yml` `mvp`'ye pu
 
 Uygulamadaki `PremiumConfig` (`App/Sources/Features/Premium/SubscriptionStore.swift`) bu adresleri kullanır: `privacyURL`, `termsURL`, `supportURL`, `accountDeletionURL`, `websiteURL`, `appleEULAURL`. App Store Connect'e girilen adreslerle aynı olmalı ve gönderimden önce açılabiliyor olmalı (Pages kaynağı: Settings → Pages → Deploy from a branch → `gh-pages` / root).
 
-**Not (gizlilik etiketi):** Yayınlanan gizlilik politikası Firebase Crashlytics ve Google Analytics for Firebase'i (uygulamadan kapatılabilir), barkod sorgularını (Open Food Facts), konuşma tanımayı (Apple), fiş ve tabak fotoğraflarının Gemini'ye gönderilmesini ve bağlantıdan tarif içe aktarmayı kapsar; aşağıdaki "App Privacy" tablosu bunlara göre güncellendi (8 Aralık 2026). Not: `site/gizlilik.html` ve `site/en/privacy.html` hâlâ "e-posta ile giriş"ten söz ediyor; kodda (`AccountService.swift`, `AccountSection.swift`) yalnızca Apple ile giriş var. E-posta ile giriş eklenmeyecekse o cümleler sadeleştirilebilir (fazladan bildirim zararsız, ama mağaza metni yalnızca Apple ile girişi anlatıyor).
+**Not (gizlilik etiketi):** Yayınlanan gizlilik politikası Firebase Crashlytics ve Google Analytics for Firebase'i (uygulamadan kapatılabilir), barkod sorgularını (Open Food Facts), konuşma tanımayı (Apple), fiş ve tabak fotoğraflarının Gemini'ye gönderilmesini ve bağlantıdan tarif içe aktarmayı kapsar; aşağıdaki "App Privacy" tablosu bunlara göre güncellendi (8 Aralık 2026). Giriş yöntemleri (Apple, Google, e-posta) Firebase Authentication üzerinden çalışır; etiket üçü için de aynıdır (Ad, E-posta Adresi, Kullanıcı Kimliği: kullanıcıya bağlı, izleme yok, amaç Uygulama İşlevselliği).
 
 ## Kategori
 
@@ -182,12 +182,12 @@ Kod incelemesine dayanır (`App/Sources/Cloud/*`, `App/Sources/AI/*`, `App/Sourc
 
 | Veri türü (App Store Connect) | Toplanıyor mu? | Kullanıcıya bağlı mı? | İzleme? | Amaç | Kaynak / gerekçe |
 |---|---|---|---|---|---|
-| İletişim Bilgileri → **Ad** | Evet | Evet | Hayır | Uygulama İşlevselliği | Apple ile giriş `fullName` kapsamı istiyor → Firebase Auth `displayName`; ayrıca ev üyeleri için girilen görünen ad (`households/{hid}/members/{uid}.displayName`) |
-| İletişim Bilgileri → **E-posta Adresi** | Evet | Evet | Hayır | Uygulama İşlevselliği | Apple ile giriş `email` kapsamı → Firebase Auth (gizli yönlendirme adresi olabilir) |
+| İletişim Bilgileri → **Ad** | Evet | Evet | Hayır | Uygulama İşlevselliği | Apple ile giriş `fullName` kapsamı istiyor, Google ile giriş adı paylaşıyor → Firebase Auth `displayName`; e-posta ile girişte ad girilmez; ayrıca ev üyeleri için girilen görünen ad (`households/{hid}/members/{uid}.displayName`) |
+| İletişim Bilgileri → **E-posta Adresi** | Evet | Evet | Hayır | Uygulama İşlevselliği | Apple ile giriş `email` kapsamı (gizli yönlendirme adresi olabilir), Google ile giriş e-postası ve e-posta ile girişte kullanıcının yazdığı adres (doğrulama ve şifre sıfırlama e-postaları için) → Firebase Auth. Google ile girişte paylaşılan profil fotoğrafı bağlantısı (URL) Firebase Auth profilinde durur; kullanıcının yüklediği bir fotoğraf değildir ve ayrıca "Fotoğraflar veya Videolar" olarak bildirilmez (Ad/E-posta kaydının parçası sayıldı) |
 | Sağlık ve Fitness → **Sağlık** | Evet (ihtiyatlı) | Evet | Hayır | Uygulama İşlevselliği | Alerjiler `users/{uid}/settings/preferences.allergies` içinde saklanıyor. Apple'ın "Sağlık" tanımı tıbbi bilgileri kapsıyor; gıda alerjisi buna girebilir. Bildirmek, bildirmemekten daha güvenli. |
 | Kullanıcı İçeriği → **Fotoğraflar veya Videolar** | Evet (ihtiyatlı) | Hayır (bkz. not) | Hayır | Uygulama İşlevselliği | Dolap/tezgâh tarama, **market fişi** ve **tabak analizi** fotoğrafları cihazda küçültülüp Firebase AI Logic üzerinden Gemini'ye (veri işleyen) gönderiliyor (`ScanFlowView`, `ReceiptAI`, `DishAnalysisAI`). Uygulama/arka uç saklamıyor; tabak analizi sonucu ve küçük resmi yalnızca cihazda (`DishAnalysisHistory`). Ama Gemini ücretsiz katman koşullarında Google içeriği saklayıp hizmet geliştirmede kullanabildiği için "yalnızca gerçek zamanlı işleme" istisnasına güvenmek riskli. Barkod okuma kamera görüntüsü cihazdan çıkmaz. |
 | Kullanıcı İçeriği → **Diğer Kullanıcı İçeriği** | Evet | Evet | Hayır | Uygulama İşlevselliği | Dolap, alışveriş listesi, kayıtlı tarifler, sevmediğin malzemeler, favoriler, ev adı (Firestore); Gemini'ye giden metinler: AI Şef notu ve malzeme listesi, "Şefe sor" sohbet mesajları, haftalık menü isteği (tarif kimlikleri), tarif içe aktarmada AI yedeği devreye girerse yapıştırılan metin / sayfa metni ve kaynak URL. Ayrıca (ihtiyatlı) Open Food Facts'e giden barkod numarası: kimlik içermez, yanıt sonrası bizde saklanmaz; ayrı bir veri türü olarak bildirmek gerekmez, bu satır zaten "Evet". Pişirme günlüğü ("Pişirdiklerim"), tarif defteri/koleksiyonlar, haftalık menü, barkod hafızası ve widget verileri **yalnızca cihazda** → toplanmıyor. |
-| Tanımlayıcılar → **Kullanıcı Kimliği** | Evet | Evet | Hayır | Uygulama İşlevselliği | Firebase UID (Firestore yolları, ev üyeliği) |
+| Tanımlayıcılar → **Kullanıcı Kimliği** | Evet | Evet | Hayır | Uygulama İşlevselliği | Firebase UID (Firestore yolları, ev üyeliği); Apple, Google ve e-posta hesaplarının üçünde de oluşur |
 | Tanımlayıcılar → **Cihaz Kimliği** | Evet | Hayır | Hayır | Uygulama İşlevselliği, Analiz | Firebase Remote Config/Crashlytics, Firebase Installations kimliği (FID) kullanır; Firebase Analytics uygulama örneği kimliği (app instance ID) üretir; App Check, App Attest/DeviceCheck belirteçleri gönderir. IDFA yok. |
 | Satın Almalar → Satın Alma Geçmişi | Hayır | — | — | — | StoreKit 2 cihazda doğruluyor; geliştirici sunucusuna gönderilmiyor (Apple'ın IAP için topladığı veri bildirilmez) |
 | Konum (Kesin/Yaklaşık) | Hayır | — | — | — | — |
@@ -249,7 +249,7 @@ name           9 / 30    OK
 subtitle      30 / 30    OK
 promo        145 / 170   OK
 keywords      92 / 100   OK  (99 bytes UTF-8)
-description 3888 / 4000  OK
+description 3928 / 4000  OK
 whatsnew     302 / 4000  OK
 ```
 

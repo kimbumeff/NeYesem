@@ -213,6 +213,7 @@ struct RootView: View {
         .onChange(of: network.reconnectCount) { retryCloudIfNeeded() }
         .firstPantryFillCelebration(itemCount: store.inventory.count)
         .onOpenURL { url in
+            if AccountService.handleOpenURL(url) { return }
             guard let link = DeepLinkRouter.link(from: url) else { return }
             switch link {
             case .recipe: deepLinkedRecipe = DeepLinkRouter.recipe(for: link, in: store)

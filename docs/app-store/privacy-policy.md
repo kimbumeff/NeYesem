@@ -7,14 +7,14 @@ Bu metin, **Ne Yesem?** iOS uygulamasını ("Uygulama") kullandığında kişise
 ## 1. Veri sorumlusu
 
 - **Veri sorumlusu:** [Geliştirici adı]
-- **İletişim:** [iletişim e-postası]
+- **İletişim:** https://kimbumeff.github.io/NeYesem/destek.html
 
 Bu politikayla veya kişisel verilerinle ilgili tüm soru ve taleplerin için bu adrese yazabilirsin.
 
 ## 2. Kısaca
 
 - Uygulamayı **hesap açmadan** kullanabilirsin. Bu durumda dolabın, alışveriş listen, kayıtlı tariflerin ve tercihlerin **yalnızca cihazında** saklanır.
-- **Apple ile giriş** yaparsan bu veriler, cihazlar arasında eşitlenmesi için Google Firebase üzerinde saklanır.
+- **Apple**, **Google** veya **e-posta** ile giriş yaparsan bu veriler, cihazlar arasında eşitlenmesi için Google Firebase üzerinde saklanır.
 - Yapay zeka özellikleri (**Fotoğrafla Tara**, **fiş tarama**, **tabak analizi**, **AI Şef**, **Şefe sor**, haftalık menüde ve tarif içe aktarmada AI desteği) istek içeriğini (fotoğraflar, metinler veya malzeme ve tercih bilgileri) işlenmesi için Firebase AI Logic üzerinden Google'ın Gemini yapay zeka modeline gönderir. Bu özellikler için giriş yapmış olman gerekir.
 - **Barkodla ekleme** yalnızca barkod numarasını Open Food Facts ürün veritabanına sorar; **sesle ekleme** Apple'ın konuşma tanımasını (destekleyen cihazlarda telefonunda) kullanır; **bağlantıdan tarif içe aktarma** sayfayı doğrudan cihazından o siteden indirir. Ses kayıtlarını saklamayız.
 - Reklam göstermiyoruz, seni uygulamalar ve siteler arasında **izlemiyoruz** (tracking), reklam SDK'sı kullanmıyoruz, verilerini satmıyoruz. Uygulamayı iyileştirmek için kimliğinle ilişkilendirilmeyen çökme raporları ve kullanım istatistikleri topluyoruz; bunu **Profil → "Anonim kullanım verileri ve çökme raporları"** ayarından kapatabilirsin.
@@ -34,11 +34,11 @@ Bu politikayla veya kişisel verilerinle ilgili tüm soru ve taleplerin için bu
 
 Bu veriler bize veya üçüncü kişilere gönderilmez.
 
-### 3.2. Apple ile giriş yaptığında
+### 3.2. Giriş yaptığında (Apple, Google veya e-posta ile)
 
 | Veri kategorisi | İçerik | Kaynak |
 |---|---|---|
-| Kimlik ve iletişim | Apple'ın paylaştığı ad-soyad (paylaşırsan) ve e-posta adresi (Apple'ın "E-postamı Gizle" seçeneğiyle oluşturulan yönlendirme adresi olabilir), Firebase kullanıcı kimliği (UID) | Apple ile giriş, Firebase Authentication |
+| Kimlik ve iletişim | Apple ile girişte: Apple'ın paylaştığı ad-soyad (paylaşırsan) ve e-posta adresi (Apple'ın "E-postamı Gizle" seçeneğiyle oluşturulan yönlendirme adresi olabilir). Google ile girişte: Google'ın paylaştığı ad, e-posta adresi ve profil fotoğrafı bağlantısı. E-posta ile girişte: e-posta adresin ve şifren (şifre Firebase Authentication tarafından tek yönlü özetlenerek saklanır; biz göremeyiz). Her durumda: Firebase kullanıcı kimliği (UID) | Apple ile giriş, Google ile giriş, Firebase Authentication |
 | Mutfak verileri | Dolap ürünleri (ad, miktar, birim, kategori, marka, ekleniş şekli, tarih), alışveriş listesi, kayıtlı tarifler | Senin girişlerin |
 | Tercihler | Alerjiler, sevmediğin malzemeler, varsayılan porsiyon, favori tarif listesi | Senin girişlerin |
 | Ev (ortak mutfak) bilgileri | Ev adı, evdekilere görünen adın (girersen), rolün (sahip/üye), katılma tarihi, davet kodu ve geçerlilik süresi | "Evim" özelliğini kullanırsan |
@@ -116,7 +116,7 @@ Bir tarif sayfasının bağlantısını yapıştırdığında sayfa, **doğrudan
 | Hataların giderilmesi ve uygulamanın iyileştirilmesi (çökme raporları, kullanım istatistikleri) | Çökme ve tanılama verileri, kullanım istatistikleri, uygulama örneği kimliği | Meşru menfaat (md. 5/2-f); istediğin zaman Profil → "Anonim kullanım verileri ve çökme raporları" ayarından kapatabilirsin |
 | Hukuki yükümlülüklerin yerine getirilmesi ve taleplerin yanıtlanması | İlgili veriler | Hukuki yükümlülük (md. 5/2-ç); hakkın tesisi, kullanılması veya korunması (md. 5/2-e) |
 
-Verilerin, uygulama içi formlar, Apple ile giriş ve cihazın aracılığıyla **otomatik yollarla** toplanır.
+Verilerin, uygulama içi formlar, giriş hizmetleri ve cihazın aracılığıyla **otomatik yollarla** toplanır.
 
 ## 5. Verilerin aktarıldığı taraflar ve yurt dışına aktarım
 
@@ -124,10 +124,11 @@ Verilerini satmıyor, reklam veya pazarlama amacıyla kimseyle paylaşmıyoruz. 
 
 | Sağlayıcı | Hizmet | Aktarılan veriler |
 |---|---|---|
-| **Google LLC / Google Cloud (Firebase)** | Firebase Authentication (giriş), Cloud Firestore (bulut veritabanı), Firebase App Check (uygulama doğrulama), Firebase Remote Config (yapılandırma), Firebase Crashlytics (çökme raporları), Google Analytics for Firebase (kullanım istatistikleri) | Hesap bilgileri, mutfak verileri, tercihler, ev bilgileri, teknik veriler, çökme raporları ve kullanım istatistikleri |
+| **Google LLC / Google Cloud (Firebase)** | Firebase Authentication (giriş; e-posta doğrulama ve şifre sıfırlama e-postaları dahil), Cloud Firestore (bulut veritabanı), Firebase App Check (uygulama doğrulama), Firebase Remote Config (yapılandırma), Firebase Crashlytics (çökme raporları), Google Analytics for Firebase (kullanım istatistikleri) | Hesap bilgileri, mutfak verileri, tercihler, ev bilgileri, teknik veriler, çökme raporları ve kullanım istatistikleri |
 | **Google (Firebase AI Logic, Gemini Developer API)** | Fotoğraftan ve fişten ürün tanıma, tabak analizi, AI Şef, Şefe sor, AI ile menü düzenleme, tarif içe aktarmada AI desteği | Tarama, fiş ve tabak fotoğrafları; malzeme, alerji, tercih bilgileri, not, sohbet mesajları; içe aktarmada sayfa metni ve adresi |
 | **Open Food Facts** (Fransa merkezli, kâr amacı gütmeyen açık ürün veritabanı) | Barkoddan ürün bilgisi bulma | Yalnızca barkod numarası; bağlantı gereği IP adresi (Open Food Facts'in gizlilik politikasına tabidir) |
 | **Tarif bağlantısını yapıştırdığın web siteleri** | Sayfanın indirilmesi | İstek doğrudan cihazından gider; site, IP adresini ve isteğin teknik bilgilerini görür (sitenin kendi politikasına tabidir) |
+| **Google LLC / Google Ireland Ltd. (Google ile Giriş)** | Google ile giriş (Google Sign-In SDK); kimlik belirteci bir Firebase kimlik bilgisiyle değiştirilir | Google'ın paylaştığı ad, e-posta adresi ve profil fotoğrafı bağlantısı, kimlik belirteci |
 | **Apple Inc.** | Apple ile giriş, App Store abonelikleri, App Attest/DeviceCheck, konuşma tanıma (cihazda yapılamadığında), değerlendirme penceresi | Apple'ın kendi hizmetleri kapsamında işlediği veriler (Apple'ın gizlilik politikasına tabidir) |
 | **Ev (ortak mutfak) üyeleri** | Ortak mutfak | Bir eve katılırsan, o evin ortak dolabı, alışveriş listesi ve kayıtlı tarifleri ile görünen adın, rolün ve katılma tarihin evdeki diğer üyelerce görülür. Alerjilerin ve kişisel tercihlerin **paylaşılmaz**. |
 
@@ -151,14 +152,14 @@ Verilerini satmıyor, reklam veya pazarlama amacıyla kimseyle paylaşmıyoruz. 
 
 ## 7. Hesabını ve verilerini silme
 
-Uygulamada **Profil → Hesap → Hesabı sil** adımlarını izle. Güvenlik için Apple ile kimliğini yeniden doğrularsın. Ardından:
+Uygulamada **Profil → Hesap → Hesabı sil** adımlarını izle. Güvenlik için kimliğini yeniden doğrularsın (Apple veya Google ile yeniden giriş yaparak ya da e-posta hesaplarında şifrenle). Ardından:
 
 1. Buluttaki kişisel dolabın, alışveriş listen, kayıtlı tariflerin, alerji ve tercihlerin silinir.
 2. Bir evin üyesiysen evden çıkarılırsın; evin tek sahibiysen ev ve ortak verileri silinir. (Evde başka üyeler varken ev sahibi hesabını silemez; önce diğer üyeleri evden çıkarmalıdır.)
-3. Apple ile giriş yetkisi iptal edilir ve Firebase hesabın silinir.
+3. Apple ile girdiysen Apple ile giriş yetkisi iptal edilir ve Firebase hesabın silinir.
 4. Bu cihazdaki kopya da silinir.
 
-Hesap açmadan kullanıyorsan, verilerini uygulama içinde tek tek silebilir veya uygulamayı kaldırarak tamamen silebilirsin. Silme işlemiyle ilgili bir sorun yaşarsan [iletişim e-postası] adresine yazabilirsin.
+Hesap açmadan kullanıyorsan, verilerini uygulama içinde tek tek silebilir veya uygulamayı kaldırarak tamamen silebilirsin. Silme işlemiyle ilgili bir sorun yaşarsan Destek sayfasından (https://kimbumeff.github.io/NeYesem/destek.html) bize yazabilirsin.
 
 ## 8. Güvenlik
 
@@ -182,13 +183,13 @@ Veri sorumlusuna başvurarak şu haklara sahipsin:
 - g) Münhasıran otomatik sistemlerle analiz edilmesi suretiyle aleyhine bir sonucun ortaya çıkmasına itiraz etme,
 - ğ) Kanuna aykırı işleme sebebiyle zarara uğraman hâlinde zararın giderilmesini talep etme.
 
-Taleplerini [iletişim e-postası] adresine, kimliğini doğrulamamıza yetecek bilgilerle iletebilirsin. Talepler, niteliğine göre en geç **30 gün** içinde ücretsiz olarak sonuçlandırılır (Veri Sorumlusuna Başvuru Usul ve Esasları Hakkında Tebliğ). Başvurun reddedilirse veya yanıtı yetersiz bulursan Kişisel Verileri Koruma Kurulu'na şikâyette bulunabilirsin.
+Taleplerini Destek sayfasından (https://kimbumeff.github.io/NeYesem/destek.html), kimliğini doğrulamamıza yetecek bilgilerle iletebilirsin. Talepler, niteliğine göre en geç **30 gün** içinde ücretsiz olarak sonuçlandırılır (Veri Sorumlusuna Başvuru Usul ve Esasları Hakkında Tebliğ). Başvurun reddedilirse veya yanıtı yetersiz bulursan Kişisel Verileri Koruma Kurulu'na şikâyette bulunabilirsin.
 
 Açık rızana dayanan işlemler için (ör. alerji bilgisi) rızanı istediğin zaman, ilgili bilgiyi uygulamadan silerek geri alabilirsin.
 
 ## 10. Çocuklar
 
-Uygulama genel kitleye yöneliktir ve bilerek **13 yaşından küçük** çocuklardan kişisel veri toplamaz. 18 yaşından küçüksen, hesap açmadan veya AI özelliklerini kullanmadan önce ebeveyninin ya da yasal temsilcinin iznini almalısın. Bir çocuğun bize izinsiz kişisel veri verdiğini düşünüyorsan [iletişim e-postası] adresinden bize ulaş; ilgili verileri sileriz.
+Uygulama genel kitleye yöneliktir ve bilerek **13 yaşından küçük** çocuklardan kişisel veri toplamaz. 18 yaşından küçüksen, hesap açmadan veya AI özelliklerini kullanmadan önce ebeveyninin ya da yasal temsilcinin iznini almalısın. Bir çocuğun bize izinsiz kişisel veri verdiğini düşünüyorsan Destek sayfasından (https://kimbumeff.github.io/NeYesem/destek.html) bize ulaş; ilgili verileri sileriz.
 
 ## 11. Değişiklikler
 
@@ -197,7 +198,7 @@ Bu politikayı uygulamadaki veya mevzuattaki değişikliklere göre güncelleyeb
 ## 12. İletişim
 
 [Geliştirici adı]
-E-posta: [iletişim e-postası]
+İletişim: https://kimbumeff.github.io/NeYesem/destek.html
 
 ---
 
@@ -210,12 +211,12 @@ This policy explains how personal data is processed when you use the **Ne Yesem?
 ## 1. Data controller
 
 - **Data controller:** [Geliştirici adı]
-- **Contact:** [iletişim e-postası]
+- **Contact:** https://kimbumeff.github.io/NeYesem/en/support.html
 
 ## 2. Summary
 
 - You can use the App **without an account**. In that case your pantry, shopping list, saved recipes and preferences are stored **only on your device**.
-- If you **Sign in with Apple**, this data is stored on Google Firebase so it can sync across your devices.
+- If you sign in with **Apple**, **Google** or **email**, this data is stored on Google Firebase so it can sync across your devices.
 - The AI features (**Photo Scan**, **receipt scan**, **plate analysis**, **AI Chef**, **Ask the Chef**, and AI help in the weekly menu and recipe import) send the request content (photos, text, or ingredient and preference information) via Firebase AI Logic to Google's Gemini AI model for processing. These features require you to be signed in.
 - **Barcode add** sends only the barcode number to the Open Food Facts product database; **voice add** uses Apple's speech recognition (on your phone where supported); **recipe import from a link** downloads the page directly from your device. We do not store voice recordings.
 - We show no ads, do **not track** you across apps or websites, use no advertising SDKs, and do not sell your data. To improve the App we collect crash reports and usage statistics that are not linked to your identity; you can turn this off in **Profile → "Anonymous usage data and crash reports"**.
@@ -235,11 +236,11 @@ This policy explains how personal data is processed when you use the **Ne Yesem?
 
 This data is not sent to us or to third parties.
 
-### 3.2. When you Sign in with Apple
+### 3.2. When you sign in (with Apple, Google or email)
 
 | Category | Content | Source |
 |---|---|---|
-| Identity and contact | Name (if you share it with Apple's sign-in) and email address (may be an Apple "Hide My Email" relay address), Firebase user ID (UID) | Sign in with Apple, Firebase Authentication |
+| Identity and contact | Sign in with Apple: the name (if you share it) and email address Apple provides (may be a "Hide My Email" relay address). Sign in with Google: your name, email address and profile photo URL as Google shares them. Email sign-in: your email address and password (the password is stored one-way hashed by Firebase Authentication; we cannot see it). In every case: your Firebase user ID (UID). | Sign in with Apple, Sign in with Google, Firebase Authentication |
 | Kitchen data | Pantry items (name, quantity, unit, category, brand, how it was added, timestamps), shopping list, saved recipes | Your input |
 | Preferences | Allergies, disliked ingredients, default servings, favorite recipes | Your input |
 | Household (shared kitchen) | Household name, the display name you choose to show to members, your role (owner/member), join date, invite code and its expiry | If you use the "Evim" (My Home) feature |
@@ -317,7 +318,7 @@ When you paste a link to a recipe page, the page is downloaded by a request **se
 | Fixing bugs and improving the App (crash reports, usage statistics) | Crash and diagnostic data, usage statistics, app instance ID | Legitimate interest (Art. 5/2-f); you can turn it off at any time in Profile → "Anonymous usage data and crash reports" |
 | Legal obligations and handling requests | Relevant data | Legal obligation (Art. 5/2-ç); establishing, exercising or defending rights (Art. 5/2-e) |
 
-Data is collected by **automated means** through in-app forms, Sign in with Apple and your device.
+Data is collected by **automated means** through in-app forms, sign-in services and your device.
 
 ## 5. Recipients and international transfers
 
@@ -325,10 +326,11 @@ We do not sell your data or share it for advertising or marketing. It is shared 
 
 | Provider | Service | Data |
 |---|---|---|
-| **Google LLC / Google Cloud (Firebase)** | Firebase Authentication, Cloud Firestore, Firebase App Check, Firebase Remote Config, Firebase Crashlytics (crash reports), Google Analytics for Firebase (usage statistics) | Account data, kitchen data, preferences, household data, technical data, crash reports and usage statistics |
+| **Google LLC / Google Cloud (Firebase)** | Firebase Authentication (including email verification and password reset emails), Cloud Firestore, Firebase App Check, Firebase Remote Config, Firebase Crashlytics (crash reports), Google Analytics for Firebase (usage statistics) | Account data, kitchen data, preferences, household data, technical data, crash reports and usage statistics |
 | **Google (Firebase AI Logic, Gemini Developer API)** | Product recognition from photos and receipts, plate analysis, AI Chef, Ask the Chef, AI menu refinement, AI help in recipe import | Scan, receipt and plate photos; ingredient, allergy and preference data, your note, chat messages; for imports, the page text and address |
 | **Open Food Facts** (non-profit open product database based in France) | Product lookup by barcode | Only the barcode number; IP address by the nature of the connection (subject to Open Food Facts' privacy policy) |
 | **Websites whose recipe link you paste** | Downloading the page | The request goes directly from your device; the website sees your IP address and the technical details of the request (subject to its own policy) |
+| **Google LLC / Google Ireland Ltd. (Google Sign-In)** | Sign in with Google (Google Sign-In SDK); the ID token is exchanged for a Firebase credential | Name, email address and profile photo URL as Google shares them, ID token |
 | **Apple Inc.** | Sign in with Apple, App Store subscriptions, App Attest/DeviceCheck, speech recognition (when it cannot run on device), rating prompt | Data Apple processes under its own services (subject to Apple's privacy policy) |
 | **Household members** | Shared kitchen | If you join a household, its shared pantry, shopping list and saved recipes, plus your display name, role and join date, are visible to the other members. Your allergies and personal preferences are **not shared**. |
 
@@ -352,14 +354,14 @@ We do not sell your data or share it for advertising or marketing. It is shared 
 
 ## 7. Deleting your account and data
 
-In the App go to **Profile → Account → Delete Account** ("Profil → Hesap → Hesabı sil"). For security you re-verify with Apple. Then:
+In the App go to **Profile → Account → Delete Account** ("Profil → Hesap → Hesabı sil"). For security you re-verify your identity (with Apple or Google again, or your password for email accounts). Then:
 
 1. Your personal cloud pantry, shopping list, saved recipes, allergies and preferences are deleted.
 2. If you are a household member you are removed from it; if you are the household's only member and owner, the household and its shared data are deleted. (An owner cannot delete their account while other members are still in the household; they must remove the members first.)
-3. Your Sign in with Apple authorization is revoked and your Firebase account is deleted.
+3. If you signed in with Apple, your Sign in with Apple authorization is revoked and your Firebase account is deleted.
 4. The copy on this device is deleted as well.
 
-Without an account you can delete items in the App one by one, or uninstall the App to remove everything. If you have any trouble deleting your data, contact [iletişim e-postası].
+Without an account you can delete items in the App one by one, or uninstall the App to remove everything. If you have any trouble deleting your data, contact us via the Support page (https://kimbumeff.github.io/NeYesem/en/support.html).
 
 ## 8. Security
 
@@ -373,11 +375,11 @@ No system is 100% secure, but we take reasonable technical and organizational me
 
 You may apply to the data controller to: (a) learn whether your personal data is processed; (b) request information about it; (c) learn the purpose of processing and whether it is used accordingly; (d) know the third parties in Turkey or abroad to whom it is transferred; (e) request correction of incomplete or inaccurate data; (f) request deletion or destruction under KVKK Art. 7; (g) request that corrections or deletions be notified to third parties to whom the data was transferred; (h) object to a result against you arising exclusively from automated analysis; (i) claim compensation for damages arising from unlawful processing.
 
-Send requests to [iletişim e-postası] with enough information for us to verify your identity. Requests are handled free of charge within **30 days** at the latest. If your request is rejected or you find the answer insufficient, you may lodge a complaint with the Turkish Personal Data Protection Board. You can withdraw consent-based processing (e.g. allergies) at any time by deleting that information in the App.
+Send requests via the Support page (https://kimbumeff.github.io/NeYesem/en/support.html) with enough information for us to verify your identity. Requests are handled free of charge within **30 days** at the latest. If your request is rejected or you find the answer insufficient, you may lodge a complaint with the Turkish Personal Data Protection Board. You can withdraw consent-based processing (e.g. allergies) at any time by deleting that information in the App.
 
 ## 10. Children
 
-The App is intended for a general audience and does not knowingly collect personal data from children **under 13**. If you are under 18, get permission from a parent or legal guardian before creating an account or using the AI features. If you believe a child has given us personal data without permission, contact [iletişim e-postası] and we will delete it.
+The App is intended for a general audience and does not knowingly collect personal data from children **under 13**. If you are under 18, get permission from a parent or legal guardian before creating an account or using the AI features. If you believe a child has given us personal data without permission, contact us via the Support page (https://kimbumeff.github.io/NeYesem/en/support.html) and we will delete it.
 
 ## 11. Changes
 
@@ -386,4 +388,4 @@ We may update this policy as the App or the law changes. The current version is 
 ## 12. Contact
 
 [Geliştirici adı]
-Email: [iletişim e-postası]
+Contact: https://kimbumeff.github.io/NeYesem/en/support.html

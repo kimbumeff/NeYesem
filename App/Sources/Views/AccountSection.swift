@@ -1,7 +1,8 @@
 import AuthenticationServices
 import SwiftUI
 
-/// Profile section for the optional account: Sign in with Apple, sync status, sign-out, deletion.
+/// Profile section for the optional account: Apple / Google / email sign-in, sync status,
+/// sign-out, deletion.
 struct AccountSection: View {
     @Environment(KitchenStore.self) private var store
     @Environment(AccountService.self) private var account
@@ -9,6 +10,7 @@ struct AccountSection: View {
     @Environment(\.colorScheme) private var colorScheme
     @State private var isConfirmingSignOut = false
     @State private var isConfirmingDeletion = false
+    @State private var isShowingEmailSignIn = false
 
     var body: some View {
         Section {
@@ -26,7 +28,7 @@ struct AccountSection: View {
                 .alert(
                     "Bir sorun oluştu",
                     isPresented: Binding(
-                        get: { account.errorMessage != nil && !isConfirmingDeletion },
+                        get: { account.errorMessage != nil && !isConfirmingDeletion && !isShowingEmailSignIn },
                         set: { if !$0 { account.errorMessage = nil } }
                     ),
                     actions: { Button("Tamam", role: .cancel) {} },
@@ -40,6 +42,9 @@ struct AccountSection: View {
                 }
                 .sheet(isPresented: $isConfirmingDeletion) {
                     DeleteAccountSheet()
+                }
+                .sheet(isPresented: $isShowingEmailSignIn) {
+                    EmailSignInSheet()
                 }
         } footer: {
             footer
@@ -66,13 +71,24 @@ struct AccountSection: View {
             .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
             .frame(height: 48)
             .accessibilityIdentifier("sign_in_apple")
+            if account.isGoogleAvailable {
+                GoogleSignInButton { Task { await account.signInWithGoogle() } }
+            }
+            Button {
+                isShowingEmailSignIn = true
+            } label: {
+                Label("E-posta ile devam et", systemImage: "envelope")
+                    .frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .buttonStyle(.borderless)
+            .accessibilityIdentifier("sign_in_email")
         }
         .padding(.vertical, 4)
     }
 
     @ViewBuilder
     private func signedInContent(_ user: AccountUser) -> some View {
-        LabeledContent("Giriş", value: user.email ?? user.displayName ?? "Apple hesabı")
+        LabeledContent("Giriş", value: user.email ?? user.displayName ?? "Hesap")
         HStack {
             Text("Senkron")
             Spacer()
@@ -121,6 +137,7 @@ private struct DeleteAccountSheet: View {
     @Environment(HouseholdService.self) private var household
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
+    @State private var password = ""
 
     var body: some View {
         NavigationStack {
@@ -128,7 +145,7 @@ private struct DeleteAccountSheet: View {
                 Label("Bu işlem geri alınamaz", systemImage: "exclamationmark.triangle.fill")
                     .font(.headline)
                     .foregroundStyle(Color.tomato)
-                Text("Hesabın ve buluttaki tüm verilerin (dolabın, alışveriş listen, alerji ve tercihlerin) kalıcı olarak silinir. Devam etmek için Apple ile kimliğini doğrula.")
+                Text("Hesabın ve buluttaki tüm verilerin (dolabın, alışveriş listen, alerji ve tercihlerin) kalıcı olarak silinir. \(verifyHint)")
                     .foregroundStyle(.secondary)
                 if let message = account.errorMessage {
                     Text(message).font(.footnote).foregroundStyle(Color.tomato)
@@ -137,13 +154,7 @@ private struct DeleteAccountSheet: View {
                 if account.isWorking {
                     ProgressView("Siliniyor…").frame(maxWidth: .infinity)
                 } else {
-                    SignInWithAppleButton(.continue) { request in
-                        account.prepare(request)
-                    } onCompletion: { result in
-                        Task { await delete(with: result) }
-                    }
-                    .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
-                    .frame(height: 48)
+                    verifyButton
                 }
             }
             .padding()
@@ -155,14 +166,50 @@ private struct DeleteAccountSheet: View {
                 }
             }
         }
-        .presentationDetents([.medium])
+        .presentationDetents([.medium, .large])
         .interactiveDismissDisabled(account.isWorking)
         .onDisappear { account.errorMessage = nil }
     }
 
-    private func delete(with result: Result<ASAuthorization, Error>) async {
+    private var verifyHint: String {
+        switch account.signInProvider {
+        case .apple: "Devam etmek için Apple ile kimliğini doğrula."
+        case .google: "Devam etmek için Google ile kimliğini doğrula."
+        case .email: "Devam etmek için şifreni yaz."
+        }
+    }
+
+    @ViewBuilder
+    private var verifyButton: some View {
+        switch account.signInProvider {
+        case .apple:
+            SignInWithAppleButton(.continue) { request in
+                account.prepare(request)
+            } onCompletion: { result in
+                Task { await delete(.apple(result)) }
+            }
+            .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
+            .frame(height: 48)
+        case .google:
+            GoogleSignInButton { Task { await delete(.google) } }
+        case .email:
+            SecureField("Şifre", text: $password)
+                .textContentType(.password)
+                .textFieldStyle(.roundedBorder)
+            Button(role: .destructive) {
+                Task { await delete(.password(password)) }
+            } label: {
+                Text("Hesabı kalıcı olarak sil").frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(Color.tomato)
+            .disabled(password.isEmpty)
+        }
+    }
+
+    private func delete(_ proof: Reauthentication) async {
         guard let uid = account.signedInUID else { return }
-        let deleted = await account.deleteAccount(with: result) {
+        let deleted = await account.deleteAccount(proof) {
             // Stop syncing first so no pending write re-creates documents while they are deleted.
             store.disconnectCloud(clearingLocalData: false)
             // Leave (or close) the household first; throws if the owner still has members.
