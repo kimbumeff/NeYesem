@@ -57,6 +57,23 @@ struct ProfileView: View {
 
                 Section {
                     NavigationLink {
+                        FavoritesView()
+                    } label: {
+                        Label("Favorilerim ve koleksiyonlar", systemImage: "heart.text.square")
+                    }
+                    .accessibilityIdentifier("profile_library")
+                    NavigationLink {
+                        CookHistoryView()
+                    } label: {
+                        Label("Pişirdiklerim", systemImage: "frying.pan")
+                    }
+                    .accessibilityIdentifier("profile_cook_history")
+                } header: {
+                    Text("Tarif defterim")
+                }
+
+                Section {
+                    NavigationLink {
                         HouseholdView()
                     } label: {
                         Label("Evim", systemImage: "house")

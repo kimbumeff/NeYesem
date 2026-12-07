@@ -21,11 +21,14 @@ enum ReminderPermission: Equatable {
 @Observable
 final class ReminderScheduler {
     private(set) var settings: ReminderSettings
+    /// "Son kullanma hatırlatmaları": 09:00 the day before pantry items expire. Off by default.
+    private(set) var expiryRemindersEnabled: Bool
     private(set) var permission: ReminderPermission = .unknown
     /// False in UI tests: UNUserNotificationCenter is never touched and nothing is persisted.
     let isEnabled: Bool
 
     static let settingsKey = "reminders.settings.v1"
+    static let expiryEnabledKey = "reminders.expiry.enabled.v1"
     static let fingerprintKey = "neyesemFingerprint"
     static let debounce: Duration = .seconds(1)
 
@@ -49,6 +52,7 @@ final class ReminderScheduler {
         self.defaults = defaults
         self.now = now
         self.settings = isEnabled ? Self.loadSettings(from: defaults) : .default
+        self.expiryRemindersEnabled = isEnabled ? defaults.bool(forKey: Self.expiryEnabledKey) : false
     }
 
     /// Production scheduler, or an inert one under `-uiTesting`.
@@ -122,6 +126,27 @@ final class ReminderScheduler {
         }
     }
 
+    /// Same permission flow as `setEnabled`: asks on first use, falls back to off when refused.
+    func setExpiryRemindersEnabled(_ enabled: Bool) async {
+        updateExpiry(enabled)
+        guard enabled, isEnabled else { return }
+        await refreshAuthorizationStatus()
+        if permission == .notDetermined {
+            await requestAuthorization()
+        }
+        if permission != .allowed {
+            updateExpiry(false)
+        }
+    }
+
+    private func updateExpiry(_ enabled: Bool) {
+        guard enabled != expiryRemindersEnabled else { return }
+        expiryRemindersEnabled = enabled
+        guard isEnabled else { return }
+        defaults.set(enabled, forKey: Self.expiryEnabledKey)
+        scheduleApply()
+    }
+
     func setTime(_ time: ReminderTime, for kind: ReminderKind) {
         guard settings.time(for: kind) != time else { return }
         update(settings.withTime(time, for: kind))
@@ -184,20 +209,27 @@ final class ReminderScheduler {
             let disabledPrefixes = ReminderKind.allCases
                 .filter { !settings.isEnabled($0) }
                 .map { ReminderPlanner.identifierPrefix + $0.rawValue }
+                + (expiryRemindersEnabled ? [] : [ExpiryReminderPlanner.identifierStem])
             let stale = pending.map(\.identifier).filter { id in disabledPrefixes.contains { id.hasPrefix($0) } }
             if !stale.isEmpty { center.removePendingNotificationRequests(withIdentifiers: stale) }
             return
         }
 
-        let planned = permission == .allowed
+        let currentTime = now()
+        let routine = permission == .allowed
             ? ReminderPlanner(calendar: .current, perishableCategories: KitchenStore.perishableCategories).plan(
                 settings: settings,
                 inventory: inputs.inventory,
                 shopping: inputs.shopping,
                 cookableNow: inputs.cookableNow,
-                now: now()
+                now: currentTime
             )
             : []
+        // Expiry reminders share the prefix, so the diff below also removes stale ones.
+        let expiry = permission == .allowed && expiryRemindersEnabled
+            ? ExpiryReminderPlanner(calendar: .current).plan(inventory: inputs.inventory, now: currentTime)
+            : []
+        let planned = routine + expiry
         let fingerprints = Dictionary(
             pending.map { ($0.identifier, $0.content.userInfo[Self.fingerprintKey] as? String ?? "") },
             uniquingKeysWith: { first, _ in first }

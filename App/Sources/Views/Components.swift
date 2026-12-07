@@ -156,16 +156,30 @@ struct RecipeMeta: View {
     }
 }
 
-/// Time and difficulty as two small coloured pills.
+/// Time and difficulty as two small coloured pills, plus calories when known and there is room.
 struct RecipePills: View {
     let recipe: Recipe
+    var showsCalories = true
 
     var body: some View {
-        HStack(spacing: 6) {
-            MetaPill(symbol: "clock.fill", text: "\(recipe.cookingTimeMinutes) dk", tint: .saffron)
-            MetaPill(symbol: recipe.difficulty.symbolName, text: recipe.difficulty.displayName,
-                     tint: recipe.difficulty.tint)
+        if showsCalories, let kcal = recipe.nutrition?.kcal {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 6) {
+                    basePills
+                    MetaPill(symbol: "bolt.heart.fill", text: "\(kcal) kcal", tint: .tomato)
+                }
+                HStack(spacing: 6) { basePills }
+            }
+        } else {
+            HStack(spacing: 6) { basePills }
         }
+    }
+
+    @ViewBuilder
+    private var basePills: some View {
+        MetaPill(symbol: "clock.fill", text: "\(recipe.cookingTimeMinutes) dk", tint: .saffron)
+        MetaPill(symbol: recipe.difficulty.symbolName, text: recipe.difficulty.displayName,
+                 tint: recipe.difficulty.tint)
     }
 }
 
@@ -264,11 +278,12 @@ struct CategoryChip: View {
     let tint: Color
     var gradient: LinearGradient?
     var isSelected = false
+    var emojiSize: CGFloat = 16
 
     var body: some View {
         HStack(spacing: 6) {
             Text(emoji)
-                .font(.system(size: 16))
+                .font(.system(size: emojiSize))
             Text(title)
                 .font(.system(.subheadline, design: .rounded, weight: .semibold))
                 .lineLimit(1)

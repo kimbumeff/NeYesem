@@ -14,6 +14,7 @@ struct ReminderSettingsView: View {
                 permissionSection
             }
             finishUpSection
+            expirySection
             dinnerSection
             shoppingSection
         }
@@ -21,6 +22,7 @@ struct ReminderSettingsView: View {
         .tint(Color.olive)
         .animation(.easeOut(duration: 0.2), value: scheduler.settings)
         .animation(.easeOut(duration: 0.2), value: scheduler.permission)
+        .animation(.easeOut(duration: 0.2), value: scheduler.expiryRemindersEnabled)
         .navigationTitle("Bildirimler")
         .task { await scheduler.refreshAuthorizationStatus() }
     }
@@ -76,6 +78,23 @@ struct ReminderSettingsView: View {
             Text("Gıda israfı")
         } footer: {
             Text("En az \(ReminderPlanner.waitingThresholdDays) gündür dolabında duran taze ürünler için günde en fazla bir kez haber veririz. Bekleyen ürün yoksa bildirim gelmez.")
+        }
+    }
+
+    private var expirySection: some View {
+        Section {
+            Toggle(isOn: expiryBinding) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Son kullanma hatırlatmaları")
+                        .foregroundStyle(Color.ink)
+                    Text("Bozulmadan bir gün önce, sabah 09:00'da")
+                        .font(.footnote)
+                        .foregroundStyle(Color.inkSoft)
+                }
+            }
+            .accessibilityIdentifier("reminders.expiry.toggle")
+        } footer: {
+            Text("Aynı gün bozulacak ürünleri tek bildirimde toplarız. Tarihleri Dolabım'da ürüne dokunarak değiştirebilirsin.")
         }
     }
 
@@ -146,6 +165,15 @@ struct ReminderSettingsView: View {
             get: { scheduler.settings.isEnabled(kind) },
             set: { newValue in
                 Task { await scheduler.setEnabled(kind, newValue) }
+            }
+        )
+    }
+
+    private var expiryBinding: Binding<Bool> {
+        Binding(
+            get: { scheduler.expiryRemindersEnabled },
+            set: { newValue in
+                Task { await scheduler.setExpiryRemindersEnabled(newValue) }
             }
         )
     }

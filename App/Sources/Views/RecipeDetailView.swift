@@ -3,15 +3,34 @@ import SwiftUI
 
 struct RecipeDetailView: View {
     @Environment(KitchenStore.self) private var store
+    @Environment(AppAnalytics.self) private var analytics
     let recipe: Recipe
+    /// Where the recipe was opened from, for analytics ("home", "browse"…).
+    var source: String = "detail"
     @State private var isCooking = false
     @State private var addedMessage: String?
     @State private var isConfirmingRemoval = false
+    /// Chosen servings; `nil` until the user changes it (then the recipe's own servings apply).
+    @State private var chosenServings: Int?
+    @State private var substitutionTarget: SubstitutionTarget?
+    @State private var hasLoggedOpen = false
     @Environment(\.dismiss) private var dismiss
 
     private static let heroHeight: CGFloat = 320
 
-    private var match: RecipeMatch { store.match(for: recipe) }
+    private var servings: Int {
+        min(max(chosenServings ?? recipe.servings, RecipeServingsStepper.range.lowerBound),
+            RecipeServingsStepper.range.upperBound)
+    }
+
+    private var servingsBinding: Binding<Int> {
+        Binding(get: { servings }, set: { chosenServings = $0 })
+    }
+
+    /// The recipe with ingredient amounts for the chosen number of servings.
+    private var scaledRecipe: Recipe { ServingScaler.scaled(recipe, to: servings) }
+
+    private var match: RecipeMatch { store.match(for: scaledRecipe) }
     private var allergenConflicts: Set<Allergen> {
         AllergyGuard.allergens(in: recipe).intersection(store.preferences.allergies)
     }
@@ -41,7 +60,13 @@ struct RecipeDetailView: View {
             if !recipe.steps.isEmpty { startCookingButton }
         }
         .fullScreenCover(isPresented: $isCooking) {
-            CookingModeView(recipe: recipe)
+            CookingModeView(recipe: scaledRecipe)
+        }
+        .sheet(item: $substitutionTarget) { SubstitutionsSheet(target: $0) }
+        .onAppear {
+            guard !hasLoggedOpen else { return }
+            hasLoggedOpen = true
+            analytics.log(.recipeOpened(id: recipe.id, source: source))
         }
         .sensoryFeedback(.impact(flexibility: .soft), trigger: store.isFavorite(recipe))
         .alert(
@@ -57,8 +82,12 @@ struct RecipeDetailView: View {
         VStack(alignment: .leading, spacing: 28) {
             overview
             if !allergenConflicts.isEmpty { allergenWarning }
+            if let nutrition = recipe.nutrition {
+                RecipeNutritionCard(nutrition: nutrition, servings: servings)
+            }
             ingredientsSection
             stepsSection
+            RecipeNoteSection(recipe: recipe)
         }
         .padding(.horizontal, 20)
         .padding(.top, 26)
@@ -75,17 +104,8 @@ struct RecipeDetailView: View {
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
         ToolbarItem(placement: .topBarTrailing) {
-            Button {
-                store.toggleFavorite(recipe)
-            } label: {
-                Image(systemName: store.isFavorite(recipe) ? "heart.fill" : "heart")
-                    .foregroundStyle(store.isFavorite(recipe) ? Color.tomato : Color.ink)
-                    .contentTransition(.symbolEffect(.replace))
-                    .symbolEffect(.bounce, value: store.isFavorite(recipe))
-                    .frame(width: 44, height: 44)
-            }
-            .accessibilityLabel(store.isFavorite(recipe) ? "Favorilerden çıkar" : "Favorilere ekle")
-            .accessibilityIdentifier("favorite_toggle")
+            // Favorite + collection buttons (Library feature).
+            RecipeLibraryToolbarItems(recipe: recipe)
         }
         if store.isSaved(recipe) {
             ToolbarItem(placement: .topBarTrailing) {
@@ -161,15 +181,12 @@ struct RecipeDetailView: View {
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 10) {
                 StatTile(symbol: "clock.fill", value: "\(recipe.cookingTimeMinutes) dk", label: "Süre", tint: .saffron)
-                StatTile(symbol: "person.2.fill", value: "\(recipe.servings) kişi", label: "Porsiyon", tint: .olive)
+                StatTile(symbol: "person.2.fill", value: "\(servings) kişi", label: "Porsiyon", tint: .olive)
                 StatTile(symbol: recipe.difficulty.symbolName, value: recipe.difficulty.displayName,
                          label: "Zorluk", tint: recipe.difficulty.tint)
             }
-            if !recipe.dietaryTags.isEmpty {
-                HStack(spacing: 8) {
-                    ForEach(recipe.dietaryTags, id: \.self) { TagChip(text: $0.displayName) }
-                }
-            }
+            let tags = RecipeTagCloud(recipe: recipe)
+            if !tags.isEmpty { tags }
         }
     }
 
@@ -209,15 +226,25 @@ struct RecipeDetailView: View {
 
     private var ingredientsSection: some View {
         let match = self.match
+        let ingredients = match.recipe.ingredients
+        let pantry = Set(store.inventory.map(\.normalizedName))
         return VStack(alignment: .leading, spacing: 12) {
             SectionHeading(title: "Malzemeler", trailing: match.summaryText, symbol: "basket.fill", tint: .olive)
             PantryProgressBar(owned: match.ownedCount, total: match.ownedCount + match.missingCount)
+            RecipeServingsStepper(servings: servingsBinding, originalServings: recipe.servings)
             VStack(spacing: 0) {
-                ForEach(Array(recipe.ingredients.enumerated()), id: \.offset) { index, ingredient in
+                ForEach(Array(ingredients.enumerated()), id: \.offset) { index, ingredient in
                     if index > 0 { Divider().overlay(Color.rule).padding(.leading, 68) }
-                    IngredientRow(ingredient: ingredient, state: state(of: ingredient, in: match))
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 9)
+                    let availability = state(of: ingredient, in: match)
+                    VStack(alignment: .leading, spacing: 6) {
+                        IngredientRow(ingredient: ingredient, state: availability)
+                        if availability == .missing, let target = makeSubstitutionTarget(for: ingredient, pantry: pantry) {
+                            SubstitutionHintButton(target: target) { substitutionTarget = target }
+                                .padding(.leading, 54)
+                        }
+                    }
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 9)
                 }
             }
             .padding(.vertical, 4)
@@ -252,6 +279,13 @@ struct RecipeDetailView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .cardSurface()
         }
+    }
+
+    /// Known swaps for a missing ingredient, or nil when there are none.
+    private func substitutionTarget(for ingredient: RecipeIngredient, pantry: Set<String>) -> SubstitutionTarget? {
+        let substitutions = Substitutions.substitutes(for: ingredient.name)
+        guard !substitutions.isEmpty else { return nil }
+        return SubstitutionTarget(ingredient: ingredient, substitutions: substitutions, pantry: pantry)
     }
 
     private func state(of ingredient: RecipeIngredient, in match: RecipeMatch) -> IngredientRow.Availability {
@@ -418,23 +452,43 @@ struct IngredientRow: View {
                 Text(ingredient.displayName)
                     .font(.body.weight(.medium))
                     .foregroundStyle(state == .missing ? Color.tomato : Color.ink)
-                if !ingredient.alternatives.isEmpty {
-                    Text("ya da " + ingredient.alternatives.map(TextNormalizer.capitalizedTurkish).joined(separator: ", "))
+                if let details {
+                    Text(details)
                         .font(.caption)
                         .foregroundStyle(Color.inkSoft)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            Spacer()
-            if let amount = ingredient.amountText {
-                Text(amount)
-                    .font(.system(.subheadline, design: .rounded, weight: .medium))
-                    .monospacedDigit()
-                    .foregroundStyle(Color.inkSoft)
-                    .multilineTextAlignment(.trailing)
+            Spacer(minLength: 8)
+            if let amount = IngredientAmountText(ingredient) {
+                VStack(alignment: .trailing, spacing: 1) {
+                    Text(amount.primary)
+                        .font(.system(.subheadline, design: .rounded, weight: .semibold))
+                        .foregroundStyle(Color.ink)
+                    if let secondary = amount.secondary {
+                        Text(secondary)
+                            .font(.system(.caption2, design: .rounded, weight: .medium))
+                            .foregroundStyle(Color.inkSoft)
+                    }
+                }
+                .monospacedDigit()
+                .multilineTextAlignment(.trailing)
+                .contentTransition(.numericText())
+                .animation(.snappy, value: amount)
             }
         }
         .accessibilityElement(children: .combine)
         .accessibilityValue(accessibilityState)
+    }
+
+    /// Recipe note ("olgun") and listed alternatives ("ya da Biber") under the name.
+    private var details: String? {
+        var parts: [String] = []
+        if let note = ingredient.note, !note.isEmpty { parts.append(note) }
+        if !ingredient.alternatives.isEmpty {
+            parts.append("ya da " + ingredient.alternatives.map(TextNormalizer.capitalizedTurkish).joined(separator: ", "))
+        }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
     private var stateBadge: some View {

@@ -14,6 +14,12 @@ struct RecipeCard: View {
                     CategoryTag(category: match.recipe.category)
                         .padding(10)
                 }
+                .overlay(alignment: .bottomLeading) {
+                    if let region = match.recipe.region, region != .genel {
+                        RegionBadge(region: region)
+                            .padding(10)
+                    }
+                }
                 .overlay(alignment: .bottomTrailing) {
                     if match.missing.isEmpty {
                         Image(systemName: "checkmark")
@@ -43,6 +49,26 @@ struct RecipeCard: View {
         )
         .softShadow()
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// "🫒 Ege" on a frosted capsule, readable on top of artwork.
+struct RegionBadge: View {
+    let region: CuisineRegion
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Text(region.emoji).font(.system(size: 11))
+            Text(region.displayName)
+                .font(.system(.caption2, design: .rounded, weight: .bold))
+                .foregroundStyle(Color.white)
+                .lineLimit(1)
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 4)
+        .background(Color.black.opacity(0.38), in: Capsule())
+        .overlay(Capsule().strokeBorder(Color.white.opacity(0.2), lineWidth: 0.5))
+        .accessibilityLabel("\(region.displayName) mutfağı")
     }
 }
 
@@ -77,8 +103,14 @@ struct HomeHeroCard: View {
             artwork
                 .frame(maxWidth: .infinity)
                 .frame(height: 290)
+            // Light scrim: clear over most of the artwork, darkening only behind the text.
             LinearGradient(
-                colors: [Color.black.opacity(0), Color.black.opacity(0.25), Color.black.opacity(0.78)],
+                stops: [
+                    .init(color: Color.black.opacity(0), location: 0),
+                    .init(color: Color.black.opacity(0), location: 0.38),
+                    .init(color: Color.black.opacity(0.18), location: 0.62),
+                    .init(color: Color.black.opacity(0.58), location: 1)
+                ],
                 startPoint: .top,
                 endPoint: .bottom
             )
@@ -117,7 +149,7 @@ struct HomeHeroCard: View {
                     .foregroundStyle(Color.white)
                     .lineLimit(2)
                     .minimumScaleFactor(0.7)
-                    .shadow(color: .black.opacity(0.3), radius: 6, y: 2)
+                    .shadow(color: .black.opacity(0.45), radius: 8, y: 2)
             }
             HStack(spacing: 8) {
                 HeroStat(value: ready, label: "hazır tarif", tint: .olive)

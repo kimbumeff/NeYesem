@@ -192,16 +192,18 @@ public enum ShelfLife {
         return calendar.date(byAdding: .day, value: shelfDays, to: addedAt)
     }
 
-    /// Expiry of a pantry item, counted from when it was (re)stocked (`createdAt`).
+    /// Expiry of a pantry item. Without a `storage` override, the item's own `expiresAt` wins;
+    /// otherwise it is estimated from when it was (re)stocked (`createdAt`) and where it is kept.
     public static func estimatedExpiry(
         for item: InventoryItem,
         storage: StorageLocation? = nil,
         calendar: Calendar = Calendar(identifier: .gregorian)
     ) -> Date? {
-        estimatedExpiry(
+        if storage == nil, let known = item.expiresAt { return known }
+        return estimatedExpiry(
             for: item.normalizedName,
             addedAt: item.createdAt,
-            storage: storage,
+            storage: storage ?? item.storage,
             category: item.category,
             calendar: calendar
         )
@@ -220,7 +222,11 @@ public enum ShelfLife {
         now: Date,
         calendar: Calendar = Calendar(identifier: .gregorian)
     ) -> Freshness {
-        let left = daysLeft(until: expiry, now: now, calendar: calendar)
+        freshness(daysLeft: daysLeft(until: expiry, now: now, calendar: calendar))
+    }
+
+    /// Freshness for a number of calendar days left (negative once passed).
+    public static func freshness(daysLeft left: Int) -> Freshness {
         if left < 0 { return .gecti }
         if left == 0 { return .bugun }
         if left <= soonThresholdDays { return .yakinda }
@@ -236,5 +242,162 @@ public enum ShelfLife {
     ) -> Freshness? {
         estimatedExpiry(for: item, storage: storage, calendar: calendar)
             .map { freshness(expiry: $0, now: now, calendar: calendar) }
+    }
+}
+
+// MARK: - Pantry freshness
+
+extension ShelfLife {
+    /// Pantry badge copy: "3 gün kaldı", "Yarın", "Bugün", "Geçti".
+    public static func badgeText(daysLeft: Int) -> String {
+        if daysLeft < 0 { return "Geçti" }
+        if daysLeft == 0 { return "Bugün" }
+        if daysLeft == 1 { return "Yarın" }
+        return "\(daysLeft) gün kaldı"
+    }
+
+    /// Fills a missing storage place (the product's usual one) and a missing expiry (estimated
+    /// from `createdAt`). Known values are kept; `updatedAt` does not change. Unknown products
+    /// stay without an expiry.
+    public static func stamped(_ item: InventoryItem, calendar: Calendar = Calendar(identifier: .gregorian)) -> InventoryItem {
+        guard item.expiresAt == nil || item.storage == nil else { return item }
+        let storage = item.storage ?? defaultStorage(for: item.normalizedName, category: item.category)
+        let expiry = item.expiresAt ?? estimatedExpiry(
+            for: item.normalizedName,
+            addedAt: item.createdAt,
+            storage: storage,
+            category: item.category,
+            calendar: calendar
+        )
+        return item.withFreshness(expiresAt: expiry, storage: storage, at: item.updatedAt)
+    }
+
+    /// `InventoryMerger.adding` with freshness: a new product gets an estimated expiry unless it
+    /// has one; a restock of an existing product keeps its storage place and the earlier of the
+    /// two expiry dates (an already passed old date is replaced, the old portion is assumed gone).
+    public static func adding(
+        _ newItem: InventoryItem,
+        to items: [InventoryItem],
+        at date: Date,
+        calendar: Calendar = Calendar(identifier: .gregorian)
+    ) -> [InventoryItem] {
+        let stampedNew = stamped(newItem, calendar: calendar)
+        let merged = InventoryMerger.adding(stampedNew, to: items, at: date)
+        guard merged.count == items.count,
+              let index = items.indices.first(where: { items[$0] != merged[$0] }) else { return merged }
+        let old = items[index]
+        let restocked = merged[index]
+        let storage = old.storage ?? newItem.storage ?? stampedNew.storage
+        let freshEstimate = newItem.expiresAt ?? estimatedExpiry(
+            for: restocked.normalizedName,
+            addedAt: date,
+            storage: storage,
+            category: restocked.category,
+            calendar: calendar
+        )
+        let expiry = restockedExpiry(old: old.expiresAt, fresh: freshEstimate, now: date, calendar: calendar)
+        var result = merged
+        result[index] = restocked.withFreshness(expiresAt: expiry, storage: storage, at: restocked.updatedAt)
+        return result
+    }
+
+    static func restockedExpiry(old: Date?, fresh: Date?, now: Date, calendar: Calendar) -> Date? {
+        guard let old else { return fresh }
+        guard let fresh else { return old }
+        if old < calendar.startOfDay(for: now) { return fresh }
+        return min(old, fresh)
+    }
+
+    /// Items that expire within `soonThresholdDays` (today and already passed included),
+    /// soonest first. Items with an unknown shelf life are skipped.
+    public static func expiringSoon(
+        _ items: [InventoryItem],
+        now: Date,
+        calendar: Calendar = Calendar(identifier: .gregorian)
+    ) -> [InventoryItem] {
+        items
+            .compactMap { item -> (item: InventoryItem, expiry: Date)? in
+                guard let expiry = estimatedExpiry(for: item, calendar: calendar) else { return nil }
+                return (item, expiry)
+            }
+            .filter { daysLeft(until: $0.expiry, now: now, calendar: calendar) <= soonThresholdDays }
+            .sorted { lhs, rhs in
+                if lhs.expiry != rhs.expiry { return lhs.expiry < rhs.expiry }
+                return lhs.item.displayName < rhs.item.displayName
+            }
+            .map { $0.item }
+    }
+}
+
+// MARK: - Expiry reminders
+
+/// Plans "son kullanma" notifications: one per day, at `time` on the day before items expire,
+/// naming every item expiring the next day. Pure; the app schedules the result.
+public struct ExpiryReminderPlanner: Sendable {
+    /// Identifiers look like "neyesem.reminder.expiry.20270115".
+    public static let identifierStem = ReminderPlanner.identifierPrefix + "expiry"
+    public static let defaultTime = ReminderTime(hour: 9, minute: 0)
+    /// Upper bound of pending expiry notifications (iOS keeps at most 64 per app).
+    public static let maxPending = 10
+    static let maxNamesShown = 3
+
+    public let calendar: Calendar
+
+    public init(calendar: Calendar) {
+        self.calendar = calendar
+    }
+
+    /// - Parameter kind: reminder group the notifications belong to (thread identifier).
+    public func plan(
+        inventory: [InventoryItem],
+        now: Date,
+        time: ReminderTime = ExpiryReminderPlanner.defaultTime,
+        limit: Int = ExpiryReminderPlanner.maxPending,
+        kind: ReminderKind = .finishUp
+    ) -> [PlannedReminder] {
+        var namesByDay: [Date: [String]] = [:]
+        for item in inventory {
+            guard let expiry = ShelfLife.estimatedExpiry(for: item, calendar: calendar),
+                  let fireDate = fireDate(forExpiry: expiry, time: time),
+                  fireDate > now else { continue }
+            let names = namesByDay[fireDate] ?? []
+            if !names.contains(item.displayName) {
+                namesByDay[fireDate] = names + [item.displayName]
+            }
+        }
+        return namesByDay.keys.sorted().prefix(max(0, limit)).compactMap { fireDate in
+            guard let names = namesByDay[fireDate] else { return nil }
+            return reminder(fireDate: fireDate, names: names.sorted(), kind: kind)
+        }
+    }
+
+    /// `time` on the calendar day before the expiry day.
+    func fireDate(forExpiry expiry: Date, time: ReminderTime) -> Date? {
+        let expiryDay = calendar.startOfDay(for: expiry)
+        guard let dayBefore = calendar.date(byAdding: .day, value: -1, to: expiryDay) else { return nil }
+        return calendar.date(bySettingHour: time.hour, minute: time.minute, second: 0, of: dayBefore)
+    }
+
+    func reminder(fireDate: Date, names: [String], kind: ReminderKind) -> PlannedReminder {
+        let shown = Array(names.prefix(Self.maxNamesShown))
+        let rest = names.count - shown.count
+        let subject = rest > 0
+            ? "\(shown.joined(separator: ", ")) ve \(rest) ürün daha"
+            : ReminderPlanner.turkishList(shown)
+        let isSingle = names.count == 1
+        let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: fireDate)
+        let dayKey = ReminderPlanner.padded(parts.year ?? 0, 4)
+            + ReminderPlanner.padded(parts.month ?? 0, 2)
+            + ReminderPlanner.padded(parts.day ?? 0, 2)
+        return PlannedReminder(
+            id: Self.identifierStem + "." + dayKey,
+            kind: kind,
+            title: isSingle ? "Yarın son günü" : "Yarın son günleri",
+            body: "\(subject) için son gün yarın. Bugün değerlendirmeye ne dersin?",
+            trigger: DateComponents(
+                year: parts.year, month: parts.month, day: parts.day, hour: parts.hour, minute: parts.minute
+            ),
+            repeats: false
+        )
     }
 }

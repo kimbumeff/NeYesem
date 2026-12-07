@@ -1,0 +1,71 @@
+import XCTest
+
+/// Pantry freshness and "Pişirdim": expiry badges, the "Yakında bozulacaklar" section, and
+/// cooking a recipe through to the deduction review and the cook history.
+final class PantryUITests: XCTestCase {
+    private var app: XCUIApplication!
+
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+        app = XCUIApplication()
+        app.launchArguments = ["-uiTesting"]
+        app.launch()
+    }
+
+    func test01_expiringItemsComeFirstWithBadge() {
+        app.tabBars.buttons["Dolabım"].tap()
+        let soonSection = app.descendants(matching: .any)["inventory_section_soon"]
+        XCTAssertTrue(soonSection.waitForExistence(timeout: 5), "Seeded yoğurt expires tomorrow")
+
+        // The UI-test seed sets yoğurt to expire tomorrow.
+        let yogurt = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Yoğurt' AND label CONTAINS 'Yarın'")).firstMatch
+        XCTAssertTrue(yogurt.waitForExistence(timeout: 5), "Rows should show a freshness badge")
+        yogurt.tap()
+
+        let expiryToggle = app.switches["item_expiry_toggle"]
+        XCTAssertTrue(expiryToggle.waitForExistence(timeout: 5), "The item editor should offer an expiry date")
+        XCTAssertTrue(app.descendants(matching: .any)["item_storage"].exists)
+        app.buttons["Vazgeç"].firstMatch.tap()
+    }
+
+    func test02_cookingDeductsFromPantryAndLogsHistory() {
+        app.tabBars.buttons["Tarifler"].tap()
+        let menemen = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Menemen'")).firstMatch
+        XCTAssertTrue(menemen.waitForExistence(timeout: 5))
+        menemen.tap()
+
+        let start = app.buttons["start_cooking"]
+        XCTAssertTrue(start.waitForExistence(timeout: 5))
+        start.tap()
+
+        let next = app.buttons["cooking_next"]
+        XCTAssertTrue(next.waitForExistence(timeout: 5))
+        let cooked = app.buttons["cooking_cooked"]
+        var taps = 0
+        while !cooked.exists && taps < 30 {
+            next.tap()
+            taps += 1
+            _ = cooked.waitForExistence(timeout: 1)
+        }
+        XCTAssertTrue(cooked.waitForExistence(timeout: 5), "The last step should lead to the finish screen")
+        cooked.tap()
+
+        let apply = app.buttons["cook_apply"]
+        XCTAssertTrue(apply.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS[c] 'düşülecek'")).firstMatch.exists,
+            "Seeded eggs and tomatoes should be deducted")
+        apply.tap()
+
+        // Saving closes the review sheet and cooking mode, back on the recipe.
+        XCTAssertTrue(app.buttons["start_cooking"].waitForExistence(timeout: 5))
+        app.tabBars.buttons["Dolabım"].tap()
+        let history = app.buttons["inventory_cook_history"]
+        XCTAssertTrue(history.waitForExistence(timeout: 5))
+        history.tap()
+        XCTAssertTrue(app.navigationBars["Pişirdiklerim"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS 'Menemen'")).firstMatch
+            .waitForExistence(timeout: 5), "The cooked dish should be in Pişirdiklerim")
+    }
+}

@@ -176,3 +176,126 @@ struct CookingIngredientsSheet: View {
         }
     }
 }
+
+/// Ring timer for one step with start / pause / reset.
+struct StepTimerCard: View {
+    let total: Int
+    let remaining: Int
+    let isRunning: Bool
+    let isFinished: Bool
+    /// Paused part-way or finished: "Sıfırla" is offered.
+    let canReset: Bool
+    let onToggle: () -> Void
+    let onReset: () -> Void
+
+    private var status: String {
+        if isFinished { return "Süre doldu!" }
+        if isRunning { return "Pişiyor…" }
+        return canReset ? "Duraklatıldı" : "Zamanlayıcı"
+    }
+
+    var body: some View {
+        HStack(spacing: 18) {
+            TimerRing(total: total, remaining: remaining, isFinished: isFinished)
+                .frame(width: 96, height: 96)
+            VStack(alignment: .leading, spacing: 10) {
+                Text(status)
+                    .font(.system(.headline, design: .rounded, weight: .bold))
+                    .foregroundStyle(isFinished ? Color.tomato : Color.ink)
+                HStack(spacing: 8) {
+                    Button(action: onToggle) {
+                        Label(
+                            isRunning ? "Durdur" : (isFinished ? "Yeniden" : "Başlat"),
+                            systemImage: isRunning ? "pause.fill" : "play.fill"
+                        )
+                        .font(.system(.subheadline, design: .rounded, weight: .bold))
+                        .foregroundStyle(isRunning ? Color.ink : Color.white)
+                        .contentTransition(.symbolEffect(.replace))
+                        .padding(.horizontal, 18)
+                        .frame(height: 44)
+                        .background {
+                            if isRunning {
+                                Capsule().fill(Color.well)
+                            } else {
+                                Capsule().fill(Theme.tomatoGradient)
+                            }
+                        }
+                    }
+                    .buttonStyle(PressableCardStyle())
+                    .accessibilityIdentifier("cooking_timer_toggle")
+
+                    if canReset {
+                        Button(action: onReset) {
+                            Image(systemName: "arrow.counterclockwise")
+                                .font(.system(.subheadline, weight: .bold))
+                                .foregroundStyle(Color.ink)
+                                .frame(width: 44, height: 44)
+                                .background(Circle().fill(Color.well))
+                        }
+                        .buttonStyle(PressableCardStyle())
+                        .accessibilityLabel("Sıfırla")
+                        .accessibilityIdentifier("cooking_timer_reset")
+                        .transition(.scale.combined(with: .opacity))
+                    }
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(16)
+        .cardSurface()
+    }
+}
+
+/// Every timer of this cooking session, visible on any step. Tapping one jumps to its step.
+struct RunningTimersStrip: View {
+    let timers: [CookingTimer]
+    let now: Date
+    let currentStep: Int
+    let onSelect: (Int) -> Void
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(timers) { timer in
+                    Button {
+                        onSelect(timer.id)
+                    } label: {
+                        chip(timer)
+                    }
+                    .buttonStyle(PressableCardStyle())
+                    .accessibilityIdentifier("cooking_timer_chip_\(timer.id + 1)")
+                }
+            }
+        }
+    }
+
+    private func chip(_ timer: CookingTimer) -> some View {
+        let left = timer.remaining(at: now)
+        let tint: Color = timer.isFinished ? .tomato : (timer.isRunning ? .olive : .inkSoft)
+        return HStack(spacing: 6) {
+            Image(systemName: timer.isFinished ? "bell.fill" : (timer.isRunning ? "timer" : "pause.fill"))
+                .font(.caption.weight(.bold))
+                .foregroundStyle(tint)
+            Text(timer.title)
+                .font(.system(.caption, design: .rounded, weight: .semibold))
+                .foregroundStyle(Color.ink)
+            Text(timer.isFinished ? "Bitti" : Self.clock(left))
+                .font(.system(.caption, design: .rounded, weight: .bold))
+                .monospacedDigit()
+                .foregroundStyle(tint)
+        }
+        .padding(.horizontal, 10)
+        .frame(height: 32)
+        .background(Color.card, in: Capsule())
+        .overlay(Capsule().strokeBorder(timer.id == currentStep ? tint : Color.rule, lineWidth: timer.id == currentStep ? 1.5 : 0.5))
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(timer.title), " + (timer.isFinished ? "süre doldu" : "\(left / 60) dakika \(left % 60) saniye"))
+        .accessibilityHint("Adıma git")
+    }
+
+    static func clock(_ seconds: Int) -> String {
+        let minutes = seconds / 60
+        let rest = seconds % 60
+        return "\(minutes):" + (rest < 10 ? "0\(rest)" : "\(rest)")
+    }
+}

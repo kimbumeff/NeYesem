@@ -91,18 +91,23 @@ public struct CookDeductionPlan: Hashable, Sendable {
         return inventory.compactMap { item -> InventoryItem? in
             if removed.contains(item.id) { return nil }
             guard let remaining = finalAmounts[item.id] else { return item }
-            return InventoryItem(
-                id: item.id,
-                normalizedName: item.normalizedName,
-                displayName: item.displayName,
-                quantity: remaining,
-                unit: item.unit,
-                category: item.category,
-                brand: item.brand,
-                source: item.source,
-                createdAt: item.createdAt,
-                updatedAt: date
-            )
+            // Freshness (expiry, storage) stays: cooking does not restock.
+            return item.withAmount(remaining, unit: item.unit, at: date)
+        }
+    }
+
+    /// Like `applied(to:at:)`, plus amounts the user set by hand for `manualChecks` items:
+    /// item id → what is left in the item's own unit. Zero (or less) removes the item.
+    /// Ids that are not manual checks are ignored, so the automatic plan cannot be overridden.
+    public func applied(to inventory: [InventoryItem], at date: Date, manualRemaining: [UUID: Double]) -> [InventoryItem] {
+        let base = applied(to: inventory, at: date)
+        let checkIds = Set(manualChecks.map(\.itemId))
+        let overrides = manualRemaining.filter { checkIds.contains($0.key) && $0.value.isFinite }
+        guard !overrides.isEmpty else { return base }
+        return base.compactMap { item -> InventoryItem? in
+            guard let left = overrides[item.id] else { return item }
+            guard left > CookDeductionPlanner.usedUpEpsilon else { return nil }
+            return item.withAmount(ServingScaler.cleaned(left), unit: item.unit, at: date)
         }
     }
 }

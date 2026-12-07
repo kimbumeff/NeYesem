@@ -1,22 +1,22 @@
-import AudioToolbox
 import NeYesemCore
 import SwiftUI
 import UIKit
 
-/// One step at a time, large type, the ingredients this step needs, an optional ring timer;
-/// keeps the screen awake while open.
+/// One step at a time, large type, the ingredients this step needs, ring timers that keep running
+/// across steps; keeps the screen awake while open. After the last step a finish screen offers
+/// "Pişirdim", which reviews and applies the pantry deduction.
 struct CookingModeView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(AppAnalytics.self) private var analytics
     let recipe: Recipe
     @State private var index = 0
     @State private var isForward = true
-    @State private var remainingSeconds: Int?
-    @State private var timerTask: Task<Void, Never>?
-    /// Wall-clock end of the running timer, so time spent in the background still counts.
-    @State private var timerEnd: Date?
-    @State private var timerFinished = false
+    @State private var timers = CookingTimers()
     @State private var showsIngredients = false
+    @State private var isFinished = false
+    @State private var showsCookReview = false
+    @State private var didSaveCook = false
 
     /// `nil` only for a recipe without steps (never crash on bad AI or remote data).
     private var step: RecipeStep? { recipe.steps.indices.contains(index) ? recipe.steps[index] : nil }
@@ -25,13 +25,18 @@ struct CookingModeView: View {
     var body: some View {
         NavigationStack {
             Group {
-                if let step {
+                if isFinished {
+                    finishContent
+                        .transition(.opacity.combined(with: .scale(scale: 0.97)))
+                } else if let step {
                     stepContent(step)
                 } else {
                     EmptyStateView(
                         symbol: "list.bullet.rectangle",
                         title: "Bu tarifin adımları yok",
-                        message: "Malzemelere bakarak kendi yöntemini izleyebilirsin."
+                        message: "Malzemelere bakarak kendi yöntemini izleyebilirsin.",
+                        actionTitle: "Pişirdim",
+                        action: { showsCookReview = true }
                     )
                 }
             }
@@ -44,18 +49,27 @@ struct CookingModeView: View {
             CookingIngredientsSheet(recipe: recipe)
                 .presentationDetents([.medium, .large])
         }
+        .sheet(isPresented: $showsCookReview) {
+            CookReviewSheet(recipe: recipe) {
+                didSaveCook = true
+            }
+            .presentationDetents([.large])
+        }
         .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
         .onDisappear {
             UIApplication.shared.isIdleTimerDisabled = false
-            stopTimer()
+            timers.stopAll()
         }
-        .onChange(of: index) {
-            stopTimer()
-            remainingSeconds = nil
-            timerFinished = false
+        .onChange(of: didSaveCook) { _, saved in
+            // Close cooking mode once the review sheet has gone away.
+            guard saved else { return }
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(350))
+                dismiss()
+            }
         }
         .sensoryFeedback(.selection, trigger: index)
-        .sensoryFeedback(.success, trigger: timerFinished) { _, finished in finished }
+        .sensoryFeedback(.success, trigger: timers.finishedCount)
     }
 
     @ToolbarContentBuilder
@@ -76,6 +90,8 @@ struct CookingModeView: View {
         }
     }
 
+    // MARK: Steps
+
     private func stepContent(_ step: RecipeStep) -> some View {
         VStack(alignment: .leading, spacing: 20) {
             VStack(alignment: .leading, spacing: 12) {
@@ -86,13 +102,16 @@ struct CookingModeView: View {
                     .foregroundStyle(Color.tomato)
                     .contentTransition(.numericText())
             }
+            if !timers.timers.isEmpty {
+                timerStrip
+            }
             ScrollView {
                 stepBody(step)
                     .id(index)
                     .transition(stepTransition)
             }
             .scrollBounceBehavior(.basedOnSize)
-            if let seconds = step.timerSeconds {
+            if let seconds = step.timerSeconds, seconds > 0 {
                 timerCard(total: seconds)
                     .transition(.opacity.combined(with: .scale(scale: 0.95)))
             }
@@ -132,40 +151,42 @@ struct CookingModeView: View {
         )
     }
 
-    private func timerCard(total: Int) -> some View {
-        let seconds = remainingSeconds ?? total
-        let isRunning = timerTask != nil
-        return HStack(spacing: 18) {
-            TimerRing(total: total, remaining: seconds, isFinished: timerFinished)
-                .frame(width: 96, height: 96)
-            VStack(alignment: .leading, spacing: 10) {
-                Text(timerFinished ? "Süre doldu!" : (isRunning ? "Pişiyor…" : "Zamanlayıcı"))
-                    .font(.system(.headline, design: .rounded, weight: .bold))
-                    .foregroundStyle(timerFinished ? Color.tomato : Color.ink)
-                Button {
-                    isRunning ? stopTimer() : startTimer(from: seconds > 0 ? seconds : total)
-                } label: {
-                    Label(isRunning ? "Durdur" : "Başlat", systemImage: isRunning ? "pause.fill" : "play.fill")
-                        .font(.system(.subheadline, design: .rounded, weight: .bold))
-                        .foregroundStyle(isRunning ? Color.ink : Color.white)
-                        .contentTransition(.symbolEffect(.replace))
-                        .padding(.horizontal, 18)
-                        .frame(height: 44)
-                        .background {
-                            if isRunning {
-                                Capsule().fill(Color.well)
-                            } else {
-                                Capsule().fill(Theme.tomatoGradient)
-                            }
-                        }
-                }
-                .buttonStyle(PressableCardStyle())
-            }
-            Spacer(minLength: 0)
+    // MARK: Timers
+
+    private var timerStrip: some View {
+        RunningTimersStrip(timers: timers.timers, now: timers.now, currentStep: index) { target in
+            jump(to: target)
         }
-        .padding(16)
-        .cardSurface()
+        .transition(.opacity)
     }
+
+    private func timerCard(total: Int) -> some View {
+        let timer = timers.timer(for: index)
+        let isRunning = timer?.isRunning ?? false
+        let isTimerFinished = timer?.isFinished ?? false
+        let remaining = timers.remaining(for: index, total: total)
+        return StepTimerCard(
+            total: total,
+            remaining: remaining,
+            isRunning: isRunning,
+            isFinished: isTimerFinished,
+            canReset: timer != nil && !isRunning,
+            onToggle: {
+                withAnimation(.easeOut(duration: 0.2)) {
+                    if isRunning {
+                        timers.pause(step: index)
+                    } else {
+                        timers.start(step: index, total: total, recipeTitle: recipe.title)
+                    }
+                }
+            },
+            onReset: {
+                withAnimation(.easeOut(duration: 0.2)) { timers.reset(step: index) }
+            }
+        )
+    }
+
+    // MARK: Navigation
 
     private var navigationButtons: some View {
         HStack(spacing: 12) {
@@ -178,7 +199,7 @@ struct CookingModeView: View {
             .disabled(index == 0)
 
             Button {
-                if isLast { dismiss() } else { move(by: 1) }
+                if isLast { finishCooking() } else { move(by: 1) }
             } label: {
                 Label(isLast ? "Afiyet olsun!" : "İleri", systemImage: isLast ? "checkmark" : "chevron.right")
             }
@@ -188,41 +209,64 @@ struct CookingModeView: View {
     }
 
     private func move(by offset: Int) {
-        let target = index + offset
-        guard recipe.steps.indices.contains(target) else { return }
-        isForward = offset > 0
+        jump(to: index + offset)
+    }
+
+    private func jump(to target: Int) {
+        guard recipe.steps.indices.contains(target), target != index else { return }
+        isForward = target > index
         withAnimation(reduceMotion ? .easeOut(duration: 0.2) : .spring(response: 0.45, dampingFraction: 0.86)) {
             index = target
         }
     }
 
-    private func startTimer(from seconds: Int) {
-        guard seconds > 0 else { return }
-        timerTask?.cancel()
-        timerFinished = false
-        remainingSeconds = seconds
-        let end = Date.now.addingTimeInterval(TimeInterval(seconds))
-        timerEnd = end
-        timerTask = Task { @MainActor in
-            while !Task.isCancelled {
-                let left = max(0, Int(end.timeIntervalSinceNow.rounded(.up)))
-                withAnimation { remainingSeconds = left }
-                if left == 0 { break }
-                try? await Task.sleep(for: .milliseconds(250))
-            }
-            guard !Task.isCancelled else { return }
-            timerTask = nil
-            timerEnd = nil
-            remainingSeconds = nil
-            timerFinished = true
-            AudioServicesPlaySystemSound(SystemSoundID(1005))
-        }
+    private func finishCooking() {
+        analytics.log(.cookingFinished(id: recipe.id))
+        withAnimation(.easeOut(duration: 0.25)) { isFinished = true }
     }
 
-    /// Pauses: keeps the remaining time so "Başlat" resumes from it.
-    private func stopTimer() {
-        timerTask?.cancel()
-        timerTask = nil
-        timerEnd = nil
+    // MARK: Finish
+
+    private var finishContent: some View {
+        VStack(spacing: 22) {
+            Spacer(minLength: 0)
+            Image(systemName: "fork.knife.circle.fill")
+                .font(.system(size: 72, weight: .semibold))
+                .foregroundStyle(Color.olive)
+                .symbolEffect(.bounce, value: isFinished)
+                .accessibilityHidden(true)
+            VStack(spacing: 8) {
+                Text("Afiyet olsun!")
+                    .font(.display(32))
+                    .foregroundStyle(Color.ink)
+                Text("Pişirdiysen kullandığın malzemeleri dolabından düşelim, yemeği de pişirdiklerine ekleyelim.")
+                    .font(.subheadline)
+                    .foregroundStyle(Color.inkSoft)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if !timers.timers.isEmpty {
+                timerStrip
+            }
+            Spacer(minLength: 0)
+            VStack(spacing: 12) {
+                Button {
+                    showsCookReview = true
+                } label: {
+                    Label("Pişirdim", systemImage: "checkmark.circle.fill")
+                }
+                .buttonStyle(PrimaryButtonStyle(color: .olive))
+                .accessibilityIdentifier("cooking_cooked")
+
+                Button {
+                    withAnimation(.easeOut(duration: 0.25)) { isFinished = false }
+                } label: {
+                    Label("Adımlara dön", systemImage: "chevron.left")
+                }
+                .buttonStyle(SecondaryButtonStyle())
+                .accessibilityIdentifier("cooking_back_to_steps")
+            }
+        }
+        .padding(20)
     }
 }

@@ -42,32 +42,36 @@ struct RecipeGroup: Identifiable {
 struct RecipeBrowserView: View {
     @Environment(KitchenStore.self) private var store
     @State private var isChefPresented = false
+    @State private var isFilterSheetPresented = false
     /// Owned by RootView so the Home CTA can open the right view.
     @Binding var mode: DiscoveryMode
     @State private var searchText = ""
     /// `searchText` after a short pause, so filtering does not run on every keystroke.
     @State private var appliedSearch = ""
-    @State private var category: RecipeCategory?
-    @State private var time: TimeFilter?
-    @State private var tags: Set<DietaryTag> = []
-    @State private var excludeDisliked = false
-    @State private var onlyFavorites = false
+    @State private var filters = DiscoveryFilters.empty
 
-    private var filter: RecipeFilter {
-        RecipeFilter(
-            category: category,
-            time: time,
-            tags: tags,
-            searchText: appliedSearch,
-            excludeAllergens: true,
-            excludeDisliked: excludeDisliked
-        )
+    private var trimmedSearch: String {
+        appliedSearch.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    private var results: [RecipeMatch] {
-        filter.apply(store.rankedMatches, preferences: store.preferences)
-            .filter(mode.includes)
-            .filter { !onlyFavorites || store.isFavorite($0.recipe) }
+    private var isSearching: Bool { !trimmedSearch.isEmpty }
+
+    /// Safe recipes that pass the search text and every filter, in the current mode.
+    private func results(for filters: DiscoveryFilters) -> [RecipeMatch] {
+        let search = filters.search
+        // RecipeFilter keeps allergy/dislike filtering and the Turkish-insensitive text search
+        // (title and ingredient names); RecipeSearchFilter adds the catalog metadata.
+        let base = RecipeFilter(
+            searchText: trimmedSearch,
+            excludeAllergens: true,
+            excludeDisliked: filters.excludeDisliked
+        ).apply(store.rankedMatches, preferences: store.preferences)
+        return base.filter { match in
+            search.accepts(match.recipe)
+                && (!search.onlyCookable || match.tier == .canCookNow)
+                && mode.includes(match)
+                && (!filters.onlyFavorites || store.isFavorite(match.recipe))
+        }
     }
 
     /// Results grouped by category (catalog order), each sorted for the current mode.
@@ -79,39 +83,64 @@ struct RecipeBrowserView: View {
         }
     }
 
-    private var hasActiveFilters: Bool {
-        category != nil || time != nil || !tags.isEmpty || excludeDisliked || onlyFavorites
+    /// Search results: titles that match first (those starting with the query before the rest),
+    /// then recipes found through an ingredient; ties use the mode's order.
+    private func searchSorted(_ results: [RecipeMatch]) -> [RecipeMatch] {
+        let query = TextSearch.fold(trimmedSearch)
+        func rank(_ match: RecipeMatch) -> Int {
+            let title = TextSearch.fold(match.recipe.title)
+            if title.hasPrefix(query) { return 0 }
+            if title.contains(query) { return 1 }
+            return 2
+        }
+        return results.sorted { lhs, rhs in
+            let left = rank(lhs)
+            let right = rank(rhs)
+            return left == right ? mode.areInIncreasingOrder(lhs, rhs) : left < right
+        }
     }
 
     var body: some View {
-        let groups = grouped(results)
+        let found = results(for: filters)
         NavigationStack {
             List {
                 controlsSection
-                if groups.isEmpty {
+                if !filters.isEmpty || isSearching {
+                    activeFiltersSection(count: found.count)
+                }
+                if found.isEmpty {
                     emptyState
                         .listRowBackground(Color.clear)
+                        .accessibilityIdentifier("discovery_empty")
+                } else if isSearching {
+                    searchSection(searchSorted(found))
                 } else {
-                    ForEach(groups) { group in
+                    if filters.regions.isEmpty {
+                        regionSection(found)
+                    }
+                    ForEach(grouped(found)) { group in
                         categorySection(group)
                     }
-                    if !store.preferences.allergies.isEmpty {
-                        Section {
-                            EmptyView()
-                        } footer: {
-                            Text("Alerjenlerini içeren tarifler gizlendi.")
-                        }
+                }
+                if !found.isEmpty, !store.preferences.allergies.isEmpty {
+                    Section {
+                        EmptyView()
+                    } footer: {
+                        Text("Alerjenlerini içeren tarifler gizlendi.")
                     }
                 }
             }
             .listSectionSpacing(18)
             .paperBackground()
             .animation(.easeOut(duration: 0.25), value: mode)
-            .animation(.easeOut(duration: 0.25), value: category)
+            .animation(.easeOut(duration: 0.25), value: filters)
             .sensoryFeedback(.selection, trigger: mode)
-            .sensoryFeedback(.selection, trigger: category)
+            .sensoryFeedback(.selection, trigger: filters.categories)
             .navigationTitle("Tarifler")
-            .searchable(text: $searchText, prompt: "Tarif veya malzeme ara")
+            .searchable(text: $searchText,
+                        placement: .navigationBarDrawer(displayMode: .always),
+                        prompt: "Tarif veya malzeme ara")
+            .autocorrectionDisabled()
             .task(id: searchText) {
                 if !searchText.isEmpty {
                     try? await Task.sleep(for: .milliseconds(250))
@@ -121,10 +150,13 @@ struct RecipeBrowserView: View {
             }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { chefButton }
-                filterMenu
+                ToolbarItem(placement: .topBarTrailing) { filterButton }
             }
             .sheet(isPresented: $isChefPresented) { ChefView() }
-            .navigationDestination(for: Recipe.self) { RecipeDetailView(recipe: $0) }
+            .sheet(isPresented: $isFilterSheetPresented) {
+                RecipeFilterSheet(filters: $filters, resultCount: found.count)
+            }
+            .navigationDestination(for: Recipe.self) { RecipeDetailView(recipe: $0, source: "browse") }
         }
     }
 
@@ -145,29 +177,126 @@ struct RecipeBrowserView: View {
         }
     }
 
-    /// Horizontal colourful chips that filter by category ("Tümü" clears).
+    /// Horizontal colourful chips that filter by one category ("Tümü" clears).
     private var categoryChips: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 Button {
-                    category = nil
+                    filters.categories = []
                 } label: {
                     CategoryChip(title: "Tümü", emoji: "🍽️", tint: .tomato,
-                                 gradient: Theme.tomatoGradient, isSelected: category == nil)
+                                 gradient: Theme.tomatoGradient, isSelected: filters.categories.isEmpty,
+                                 emojiSize: 20)
                 }
                 .buttonStyle(PressableCardStyle())
                 ForEach(RecipeCategory.allCases, id: \.self) { item in
+                    let isSelected = filters.categories == [item]
                     Button {
-                        category = category == item ? nil : item
+                        filters.categories = isSelected ? [] : [item]
                     } label: {
                         CategoryChip(title: item.displayName, emoji: item.emoji, tint: item.tint,
-                                     gradient: item.gradient, isSelected: category == item)
+                                     gradient: item.gradient, isSelected: isSelected, emojiSize: 20)
                     }
                     .buttonStyle(PressableCardStyle())
                 }
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 4)
+        }
+    }
+
+    /// "12 tarif · 3 filtre  [Temizle]" while searching or filtering.
+    private func activeFiltersSection(count: Int) -> some View {
+        Section {
+            HStack(spacing: 10) {
+                Image(systemName: isSearching ? "magnifyingglass" : "line.3.horizontal.decrease")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(Color.tomato)
+                Text(summaryText(count: count))
+                    .font(.system(.subheadline, design: .rounded, weight: .semibold))
+                    .foregroundStyle(Color.ink)
+                    .monospacedDigit()
+                    .accessibilityIdentifier("discovery_result_count")
+                Spacer(minLength: 0)
+                if !filters.isEmpty {
+                    Button("Temizle", action: clearFilters)
+                        .font(.system(.subheadline, design: .rounded, weight: .bold))
+                        .foregroundStyle(Color.tomato)
+                        .buttonStyle(.borderless)
+                        .accessibilityIdentifier("discovery_clear_filters")
+                }
+            }
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
+        }
+    }
+
+    private func summaryText(count: Int) -> String {
+        let filterCount = filters.activeCount
+        return filterCount == 0 ? "\(count) tarif" : "\(count) tarif · \(filterCount) filtre"
+    }
+
+    private func searchSection(_ matches: [RecipeMatch]) -> some View {
+        Section {
+            ForEach(matches) { match in
+                NavigationLink(value: match.recipe) {
+                    RecipeRow(match: match, thumbnailSize: 72)
+                }
+                .listRowBackground(Color.card)
+                .listRowSeparatorTint(Color.rule)
+            }
+        } header: {
+            Text("Arama sonuçları")
+                .font(.display(20))
+                .foregroundStyle(Color.ink)
+                .textCase(nil)
+                .accessibilityAddTraits(.isHeader)
+        }
+    }
+
+    /// "Yöresel" carousel: regions that have recipes in the current results.
+    @ViewBuilder
+    private func regionSection(_ results: [RecipeMatch]) -> some View {
+        let counts = Dictionary(grouping: results.compactMap(\.recipe.region)) { $0 }.mapValues(\.count)
+        let regions = CuisineRegion.regional.filter { (counts[$0] ?? 0) > 0 }
+        if !regions.isEmpty {
+            Section {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    LazyHStack(spacing: 12) {
+                        ForEach(regions, id: \.self) { region in
+                            Button {
+                                filters.regions = [region]
+                            } label: {
+                                RegionTile(region: region, count: counts[region] ?? 0)
+                            }
+                            .buttonStyle(PressableCardStyle())
+                            .accessibilityIdentifier("region_\(region.rawValue)")
+                            .railScrollTransition()
+                        }
+                    }
+                    .scrollTargetLayout()
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 12)
+                }
+                .scrollTargetBehavior(.viewAligned)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: -6, leading: 0, bottom: -6, trailing: 0))
+            } header: {
+                HStack(spacing: 10) {
+                    Text("🗺️")
+                        .font(.system(size: 18))
+                        .frame(width: 34, height: 34)
+                        .background(Circle().fill(Color.olive.opacity(0.18)))
+                    Text("Yöresel")
+                        .font(.display(20))
+                        .foregroundStyle(Color.ink)
+                    Spacer()
+                }
+                .textCase(nil)
+                .padding(.leading, -4)
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(.isHeader)
+            }
         }
     }
 
@@ -204,83 +333,87 @@ struct RecipeBrowserView: View {
         .accessibilityHint("Dolabındakilerle sana özel bir tarif oluşturur")
     }
 
+    private var filterButton: some View {
+        let count = filters.activeCount
+        return Button {
+            isFilterSheetPresented = true
+        } label: {
+            Image(systemName: count > 0
+                  ? "line.3.horizontal.decrease.circle.fill"
+                  : "line.3.horizontal.decrease.circle")
+                .font(.system(size: 20))
+                .foregroundStyle(count > 0 ? Color.tomato : Color.ink)
+                .contentTransition(.symbolEffect(.replace))
+                .frame(width: 44, height: 44)
+                .overlay(alignment: .topTrailing) {
+                    if count > 0 {
+                        Text("\(count)")
+                            .font(.system(size: 11, weight: .heavy, design: .rounded))
+                            .monospacedDigit()
+                            .foregroundStyle(Color.white)
+                            .frame(minWidth: 18, minHeight: 18)
+                            .background(Color.tomato, in: Capsule())
+                            .overlay(Capsule().strokeBorder(Color.paper, lineWidth: 1.5))
+                            .offset(x: -2, y: 4)
+                            .transition(.scale.combined(with: .opacity))
+                    }
+                }
+        }
+        .accessibilityLabel("Filtreler")
+        .accessibilityValue(count > 0 ? "\(count) filtre etkin" : "Filtre yok")
+        .accessibilityIdentifier("filter_button")
+    }
+
     @ViewBuilder
     private var emptyState: some View {
-        switch mode {
-        case .canCookNow:
-            EmptyStateView(
-                symbol: "refrigerator",
-                title: "Şimdilik tarif yok",
-                message: store.inventory.isEmpty
-                    ? "Dolabına malzeme ekledikçe burada hemen yapabileceğin tarifler çıkacak."
-                    : "Tüm malzemeleri dolabında olan bir tarif bulamadık. \"1 Malzeme Al\" sekmesine bak.",
-                actionTitle: "1 Malzeme Al",
-                action: { mode = .oneMissing },
-                tint: .olive
-            )
-        case .oneMissing, .all:
+        if isSearching || !filters.isEmpty {
             EmptyStateView(
                 symbol: "magnifyingglass",
                 title: "Sonuç yok",
-                message: hasActiveFilters || !searchText.isEmpty
+                message: mode == .all
                     ? "Filtreleri gevşetmeyi ya da başka bir kelime aramayı dene."
-                    : "Bu görünümde gösterecek tarif yok.",
-                actionTitle: hasActiveFilters ? "Filtreleri temizle" : nil,
-                action: hasActiveFilters ? clearFilters : nil,
+                    : "\"\(mode.title)\" görünümünde eşleşen tarif yok. Tüm tariflerde aramayı dene.",
+                actionTitle: noResultsAction?.title,
+                action: noResultsAction?.action,
                 tint: .saffron
             )
+        } else {
+            switch mode {
+            case .canCookNow:
+                EmptyStateView(
+                    symbol: "refrigerator",
+                    title: "Şimdilik tarif yok",
+                    message: store.inventory.isEmpty
+                        ? "Dolabına malzeme ekledikçe burada hemen yapabileceğin tarifler çıkacak."
+                        : "Tüm malzemeleri dolabında olan bir tarif bulamadık. \"1 Malzeme Al\" sekmesine bak.",
+                    actionTitle: "1 Malzeme Al",
+                    action: { mode = .oneMissing },
+                    tint: .olive
+                )
+            case .oneMissing, .all:
+                EmptyStateView(
+                    symbol: "magnifyingglass",
+                    title: "Sonuç yok",
+                    message: "Bu görünümde gösterecek tarif yok.",
+                    tint: .saffron
+                )
+            }
         }
     }
 
-    private var filterMenu: some ToolbarContent {
-        ToolbarItem(placement: .topBarTrailing) {
-            Menu {
-                Picker("Kategori", selection: $category) {
-                    Text("Tüm kategoriler").tag(RecipeCategory?.none)
-                    ForEach(RecipeCategory.allCases, id: \.self) { Text($0.displayName).tag(Optional($0)) }
-                }
-                Picker("Süre", selection: $time) {
-                    Text("Her süre").tag(TimeFilter?.none)
-                    ForEach(TimeFilter.allCases, id: \.self) { Text($0.displayName).tag(Optional($0)) }
-                }
-                Section("Tercihler") {
-                    ForEach(DietaryTag.allCases, id: \.self) { tag in
-                        Toggle(tag.displayName, isOn: binding(for: tag))
-                    }
-                    Toggle("Sevmediklerimi çıkar", isOn: $excludeDisliked)
-                    Toggle("Sadece favorilerim", isOn: $onlyFavorites)
-                }
-                if hasActiveFilters {
-                    Button("Filtreleri temizle", role: .destructive, action: clearFilters)
-                }
-            } label: {
-                Image(systemName: hasActiveFilters
-                      ? "line.3.horizontal.decrease.circle.fill"
-                      : "line.3.horizontal.decrease.circle")
-                    .font(.system(size: 20))
-                    .foregroundStyle(hasActiveFilters ? Color.tomato : Color.ink)
-                    .contentTransition(.symbolEffect(.replace))
-                    .frame(width: 44, height: 44)
-            }
-            .accessibilityLabel("Filtreler")
+    /// What the "Sonuç yok" state offers: widen the mode first, then drop the filters.
+    private var noResultsAction: (title: String, action: () -> Void)? {
+        if mode != .all {
+            return (title: "Tüm tariflerde ara", action: { mode = .all })
         }
-    }
-
-    private func binding(for tag: DietaryTag) -> Binding<Bool> {
-        Binding(
-            get: { tags.contains(tag) },
-            set: { isOn in
-                if isOn { tags.insert(tag) } else { tags.remove(tag) }
-            }
-        )
+        if !filters.isEmpty {
+            return (title: "Filtreleri temizle", action: clearFilters)
+        }
+        return nil
     }
 
     private func clearFilters() {
-        category = nil
-        time = nil
-        tags = []
-        excludeDisliked = false
-        onlyFavorites = false
+        filters = .empty
     }
 }
 
@@ -292,8 +425,8 @@ private struct CategorySectionHeader: View {
     var body: some View {
         HStack(spacing: 10) {
             Text(category.emoji)
-                .font(.system(size: 18))
-                .frame(width: 34, height: 34)
+                .font(.system(size: 22))
+                .frame(width: 38, height: 38)
                 .background(Circle().fill(category.tintLight.opacity(0.35)))
             Text(category.displayName)
                 .font(.display(20))

@@ -199,6 +199,10 @@ public struct InventoryItem: Identifiable, Codable, Hashable, Sendable {
     public let source: ItemSource
     public let createdAt: Date
     public let updatedAt: Date
+    /// When the product goes off (estimated with `ShelfLife` or set by the user); `nil` = unknown.
+    public let expiresAt: Date?
+    /// Where the product is kept; `nil` = unknown (older data).
+    public let storage: StorageLocation?
 
     public init(
         id: UUID = UUID(),
@@ -210,7 +214,9 @@ public struct InventoryItem: Identifiable, Codable, Hashable, Sendable {
         brand: String? = nil,
         source: ItemSource,
         createdAt: Date,
-        updatedAt: Date
+        updatedAt: Date,
+        expiresAt: Date? = nil,
+        storage: StorageLocation? = nil
     ) {
         self.id = id
         self.normalizedName = normalizedName
@@ -222,10 +228,55 @@ public struct InventoryItem: Identifiable, Codable, Hashable, Sendable {
         self.source = source
         self.createdAt = createdAt
         self.updatedAt = updatedAt
+        self.expiresAt = expiresAt
+        self.storage = storage
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case id, normalizedName, displayName, quantity, unit, category, brand, source, createdAt, updatedAt
+        case expiresAt, storage
+    }
+
+    /// Writes the same keys as before freshness existed; `expiresAt` and `storage` only when set.
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(id, forKey: .id)
+        try c.encode(normalizedName, forKey: .normalizedName)
+        try c.encode(displayName, forKey: .displayName)
+        try c.encodeIfPresent(quantity, forKey: .quantity)
+        try c.encodeIfPresent(unit, forKey: .unit)
+        try c.encode(category, forKey: .category)
+        try c.encodeIfPresent(brand, forKey: .brand)
+        try c.encode(source, forKey: .source)
+        try c.encode(createdAt, forKey: .createdAt)
+        try c.encode(updatedAt, forKey: .updatedAt)
+        try c.encodeIfPresent(expiresAt, forKey: .expiresAt)
+        try c.encodeIfPresent(storage, forKey: .storage)
+    }
+
+    /// Tolerates data written before freshness existed and storage places from newer versions.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let decodedExpiry: Date? = try? c.decodeIfPresent(Date.self, forKey: .expiresAt)
+        let rawStorage: String? = try? c.decodeIfPresent(String.self, forKey: .storage)
+        self.init(
+            id: try c.decode(UUID.self, forKey: .id),
+            normalizedName: try c.decode(String.self, forKey: .normalizedName),
+            displayName: try c.decode(String.self, forKey: .displayName),
+            quantity: try c.decodeIfPresent(Double.self, forKey: .quantity),
+            unit: try c.decodeIfPresent(MeasureUnit.self, forKey: .unit),
+            category: try c.decode(FoodCategory.self, forKey: .category),
+            brand: try c.decodeIfPresent(String.self, forKey: .brand),
+            source: try c.decode(ItemSource.self, forKey: .source),
+            createdAt: try c.decode(Date.self, forKey: .createdAt),
+            updatedAt: try c.decode(Date.self, forKey: .updatedAt),
+            expiresAt: decodedExpiry,
+            storage: rawStorage.flatMap(StorageLocation.init(rawValue:))
+        )
     }
 
     /// Returns a copy with the given fields replaced; `nil` arguments keep current values
-    /// except for quantity/unit which are replaced as a pair.
+    /// except for quantity/unit which are replaced as a pair. Freshness is kept.
     public func updating(
         displayName: String? = nil,
         quantity: Double?,
@@ -244,7 +295,46 @@ public struct InventoryItem: Identifiable, Codable, Hashable, Sendable {
             brand: brand,
             source: source,
             createdAt: createdAt,
-            updatedAt: date
+            updatedAt: date,
+            expiresAt: expiresAt,
+            storage: storage
+        )
+    }
+
+    /// Returns a copy with a new amount; everything else (freshness included) is kept.
+    public func withAmount(_ quantity: Double?, unit: MeasureUnit?, at date: Date) -> InventoryItem {
+        InventoryItem(
+            id: id,
+            normalizedName: normalizedName,
+            displayName: displayName,
+            quantity: quantity,
+            unit: unit,
+            category: category,
+            brand: brand,
+            source: source,
+            createdAt: createdAt,
+            updatedAt: date,
+            expiresAt: expiresAt,
+            storage: storage
+        )
+    }
+
+    /// Returns a copy with the expiry date and storage place replaced (both may become `nil`).
+    /// `date` becomes `updatedAt`, so the change syncs; pass the current `updatedAt` to keep it.
+    public func withFreshness(expiresAt: Date?, storage: StorageLocation?, at date: Date) -> InventoryItem {
+        InventoryItem(
+            id: id,
+            normalizedName: normalizedName,
+            displayName: displayName,
+            quantity: quantity,
+            unit: unit,
+            category: category,
+            brand: brand,
+            source: source,
+            createdAt: createdAt,
+            updatedAt: date,
+            expiresAt: expiresAt,
+            storage: storage
         )
     }
 }

@@ -14,6 +14,8 @@ final class KitchenStore {
     private(set) var preferences: UserPreferences = .empty
     private(set) var savedRecipes: [SavedRecipe] = []
     private(set) var recipes: [Recipe] = []
+    /// "Pişirdiklerim", newest first. Kept on this device only (not part of the synced snapshot).
+    private(set) var cookLog: [CookLogEntry] = []
     private(set) var syncStatus: SyncStatus = .off
     /// Human-readable problem to show in UI; never a raw error.
     var userMessage: String?
@@ -57,6 +59,12 @@ final class KitchenStore {
             logger.error("Kitchen load failed: \(String(describing: error), privacy: .public)")
             userMessage = "Kayıtlı verilerin okunamadı. Yeni eklediklerin güvenle kaydedilecek."
             rerank()
+        }
+        do {
+            cookLog = Self.newestFirst(try persistence.loadCookLog())
+        } catch {
+            // The pantry stays usable; only the history is missing.
+            logger.error("Cook log load failed: \(String(describing: error), privacy: .public)")
         }
     }
 
@@ -164,6 +172,8 @@ final class KitchenStore {
         hasMergedWithCloud = false
         replaceState(with: .empty)
         persistLocally()
+        // The history belongs to the same person as the pantry: never hand it to the next user.
+        replaceCookLog(with: [])
     }
 
     /// Reconnect after a failed start (offline launch, expired session) when the app becomes active.
@@ -244,9 +254,55 @@ final class KitchenStore {
         Calendar.current.dateComponents([.day], from: item.createdAt, to: now()).day ?? 0
     }
 
+    // MARK: Freshness
+
+    /// Calendar used for expiry estimates and "N gün kaldı" (device time zone).
+    private var freshnessCalendar: Calendar { Calendar.current }
+
+    /// Items expiring within two days (today and passed included), soonest first.
+    var expiringSoon: [InventoryItem] {
+        ShelfLife.expiringSoon(inventory, now: now(), calendar: freshnessCalendar)
+    }
+
+    /// Expiry shown for an item: its own date, or an estimate for older data; nil when unknown.
+    func expiry(of item: InventoryItem) -> Date? {
+        ShelfLife.estimatedExpiry(for: item, calendar: freshnessCalendar)
+    }
+
+    /// Calendar days until the item expires (negative once passed); nil when unknown.
+    func daysLeft(_ item: InventoryItem) -> Int? {
+        expiry(of: item).map { ShelfLife.daysLeft(until: $0, now: now(), calendar: freshnessCalendar) }
+    }
+
+    /// Expiry estimate for a product added now, e.g. to prefill the editor's date picker.
+    func estimatedExpiry(name: String, storage: StorageLocation?, category: FoodCategory?, addedAt: Date? = nil) -> Date? {
+        ShelfLife.estimatedExpiry(
+            for: name,
+            addedAt: addedAt ?? now(),
+            storage: storage,
+            category: category,
+            calendar: freshnessCalendar
+        )
+    }
+
+    /// Adds with freshness: new products get an estimated expiry, restocks keep the earlier one.
+    private func adding(_ item: InventoryItem, to items: [InventoryItem], at date: Date) -> [InventoryItem] {
+        ShelfLife.adding(item, to: items, at: date, calendar: freshnessCalendar)
+    }
+
     // MARK: Inventory
 
-    func addInventory(name: String, quantity: Double?, unit: MeasureUnit?, category: FoodCategory) {
+    /// - Parameters:
+    ///   - expiresAt: a date the user picked; estimated with `ShelfLife` when nil.
+    ///   - storage: where it is kept; the product's usual place when nil.
+    func addInventory(
+        name: String,
+        quantity: Double?,
+        unit: MeasureUnit?,
+        category: FoodCategory,
+        expiresAt: Date? = nil,
+        storage: StorageLocation? = nil
+    ) {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
         let date = now()
@@ -258,21 +314,44 @@ final class KitchenStore {
             category: category,
             source: .manual,
             createdAt: date,
-            updatedAt: date
+            updatedAt: date,
+            expiresAt: expiresAt,
+            storage: storage
         )
-        commit(inventory: InventoryMerger.adding(item, to: inventory, at: date))
+        commit(inventory: adding(item, to: inventory, at: date))
     }
 
+    /// Name, amount and category edit; expiry and storage stay as they are.
     func updateInventory(_ item: InventoryItem, name: String, quantity: Double?, unit: MeasureUnit?, category: FoodCategory) {
+        let current = inventory.first { $0.id == item.id } ?? item
+        updateInventory(
+            item, name: name, quantity: quantity, unit: unit, category: category,
+            expiresAt: current.expiresAt, storage: current.storage
+        )
+    }
+
+    /// Full edit from the item sheet, including expiry date and storage place (both may be nil).
+    func updateInventory(
+        _ item: InventoryItem,
+        name: String,
+        quantity: Double?,
+        unit: MeasureUnit?,
+        category: FoodCategory,
+        expiresAt: Date?,
+        storage: StorageLocation?
+    ) {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
-        let updated = item.updating(
-            displayName: TextNormalizer.capitalizedTurkish(trimmed),
-            quantity: quantity,
-            unit: quantity == nil ? nil : unit,
-            category: category,
-            at: now()
-        )
+        let date = now()
+        let updated = item
+            .updating(
+                displayName: TextNormalizer.capitalizedTurkish(trimmed),
+                quantity: quantity,
+                unit: quantity == nil ? nil : unit,
+                category: category,
+                at: date
+            )
+            .withFreshness(expiresAt: expiresAt, storage: storage, at: date)
         commit(inventory: inventory.map { $0.id == item.id ? updated : $0 })
     }
 
@@ -301,7 +380,7 @@ final class KitchenStore {
         }
         guard !items.isEmpty else { return 0 }
         let newInventory = items.reduce(inventory) { current, item in
-            InventoryMerger.adding(item, to: current, at: date)
+            adding(item, to: current, at: date)
         }
         commit(inventory: newInventory)
         return items.count
@@ -315,19 +394,53 @@ final class KitchenStore {
             removeInventory(ids: [current.id])
             return
         }
-        let updated = InventoryItem(
-            id: current.id,
-            normalizedName: current.normalizedName,
-            displayName: current.displayName,
-            quantity: quantity,
-            unit: unit,
-            category: current.category,
-            brand: current.brand,
-            source: current.source,
-            createdAt: current.createdAt,
-            updatedAt: now()
-        )
+        let updated = current.withAmount(quantity, unit: unit, at: now())
         commit(inventory: inventory.map { $0.id == current.id ? updated : $0 })
+    }
+
+    // MARK: Cooking
+
+    /// "Dolaptan düş": applies a reviewed deduction plan, records the dish in "Pişirdiklerim"
+    /// and syncs the pantry change like any other edit.
+    /// - Parameter manualRemaining: amounts the user set for the plan's manual checks
+    ///   (item id → what is left in the item's unit; 0 = used up).
+    func applyCook(_ plan: CookDeductionPlan, recipe: Recipe, servings: Int, manualRemaining: [UUID: Double] = [:]) {
+        let date = now()
+        let newInventory = plan.applied(to: inventory, at: date, manualRemaining: manualRemaining)
+        appendCookLog(CookLogEntry(recipe: recipe, servings: servings, cookedAt: date))
+        commit(inventory: newInventory)
+    }
+
+    /// Records a cooked dish without touching the pantry.
+    func logCooked(_ recipe: Recipe, servings: Int) {
+        appendCookLog(CookLogEntry(recipe: recipe, servings: servings, cookedAt: now()))
+    }
+
+    func removeCookLogEntries(ids: Set<UUID>) {
+        replaceCookLog(with: cookLog.filter { !ids.contains($0.id) })
+    }
+
+    /// The log is capped so the history file stays small.
+    static let cookLogLimit = 500
+
+    private func appendCookLog(_ entry: CookLogEntry) {
+        replaceCookLog(with: [entry] + cookLog)
+    }
+
+    private func replaceCookLog(with entries: [CookLogEntry]) {
+        let next = Array(Self.newestFirst(entries).prefix(Self.cookLogLimit))
+        guard next != cookLog else { return }
+        cookLog = next
+        do {
+            try persistence.saveCookLog(next)
+        } catch {
+            logger.error("Cook log save failed: \(String(describing: error), privacy: .public)")
+            userMessage = "Pişirdiklerin kaydedilemedi. Lütfen tekrar dene."
+        }
+    }
+
+    private static func newestFirst(_ entries: [CookLogEntry]) -> [CookLogEntry] {
+        entries.sorted { $0.cookedAt > $1.cookedAt }
     }
 
     // MARK: Shopping
@@ -357,7 +470,7 @@ final class KitchenStore {
     func moveToInventory(_ items: [ShoppingItem]) {
         let date = now()
         let newInventory = items.reduce(inventory) { current, shoppingItem in
-            InventoryMerger.adding(ShoppingListBuilder.inventoryItem(from: shoppingItem, at: date), to: current, at: date)
+            adding(ShoppingListBuilder.inventoryItem(from: shoppingItem, at: date), to: current, at: date)
         }
         let movedIds = Set(items.map(\.id))
         commit(inventory: newInventory, shopping: shopping.filter { !movedIds.contains($0.id) })
@@ -420,7 +533,7 @@ final class KitchenStore {
                 createdAt: date,
                 updatedAt: date
             )
-            return InventoryMerger.adding(item, to: current, at: date)
+            return adding(item, to: current, at: date)
         }
         commit(inventory: newInventory)
     }
@@ -468,8 +581,10 @@ extension KitchenStore {
             ("tereyağı", 250, .gram), ("tuz", nil, nil), ("makarna", 500, .gram),
             ("yoğurt", nil, nil), ("sarımsak", nil, nil), ("pul biber", nil, nil)
         ]
+        // Yoğurt goes off tomorrow so "Yakında bozulacaklar" always has content in UI tests.
+        let tomorrow = Date(timeIntervalSinceNow: 24 * 3600)
         let items = seed.enumerated().map { index, entry in
-            InventoryItem(
+            ShelfLife.stamped(InventoryItem(
                 normalizedName: entry.0,
                 displayName: TextNormalizer.capitalizedTurkish(entry.0),
                 quantity: entry.1,
@@ -477,8 +592,9 @@ extension KitchenStore {
                 category: CategoryGuesser.guess(entry.0),
                 source: .manual,
                 createdAt: base.addingTimeInterval(Double(index) * 3600),
-                updatedAt: base
-            )
+                updatedAt: base,
+                expiresAt: entry.0 == "yoğurt" ? tomorrow : nil
+            ), calendar: .current)
         }
         let snapshot = KitchenSnapshot(inventory: items, shopping: [], preferences: .empty)
         return KitchenStore(persistence: InMemoryKitchenPersistence(snapshot))

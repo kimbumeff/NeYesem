@@ -43,10 +43,18 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    // Optional freshness fields: expiry date and storage place (dolap, buzdolabi, dondurucu).
+    function validFreshness(data) {
+      return (!('expiresAt' in data) || data.expiresAt == null || data.expiresAt is timestamp)
+        && (!('storage' in data) || data.storage == null
+            || (data.storage is string && data.storage.size() > 0 && data.storage.size() <= 40));
+    }
+
     function validInventoryItem(itemId) {
       return validItem(itemId)
+        && validFreshness(request.resource.data)
         && request.resource.data.keys().hasOnly(['id', 'normalizedName', 'displayName', 'quantity', 'unit',
-             'category', 'brand', 'source', 'createdAt', 'updatedAt']);
+             'category', 'brand', 'source', 'createdAt', 'updatedAt', 'expiresAt', 'storage']);
     }
 
     function validShoppingItem(itemId) {

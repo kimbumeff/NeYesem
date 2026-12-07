@@ -12,6 +12,7 @@ struct NeYesemApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+                .onboardingGate()
                 .environment(services.store)
                 .environment(services.account)
                 .environment(services.ai)
@@ -21,6 +22,7 @@ struct NeYesemApp: App {
                 .environment(services.settings)
                 .environment(services.analytics)
                 .environment(services.flags)
+                .environment(services.library)
                 .tint(Color.tomato)
                 .task { services.account.start() }
                 .task { await services.subscriptions.start() }
@@ -47,6 +49,7 @@ final class AppServices {
     let settings: AppSettings
     let analytics: AppAnalytics
     let flags: RemoteFlags
+    let library: RecipeLibrary
 
     init() {
         let isUITesting = ProcessInfo.processInfo.arguments.contains("-uiTesting")
@@ -61,6 +64,7 @@ final class AppServices {
         flags = RemoteFlags(useRemoteConfig: firebaseReady)
         flags.start()
         store = KitchenStore.makeDefault()
+        library = RecipeLibrary.makeDefault(store: store)
         account = AccountService(isAvailable: firebaseReady)
         subscriptions = SubscriptionStore(isEnabled: !isUITesting)
         usage = isUITesting

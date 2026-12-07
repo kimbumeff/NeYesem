@@ -22,6 +22,8 @@ struct HomeView: View {
                     }
                     categorySection
                         .staggeredAppear(2)
+                    favoritesEntry
+                        .staggeredAppear(3)
                     if !store.inventory.isEmpty {
                         cookNowSection
                             .staggeredAppear(3)
@@ -36,6 +38,9 @@ struct HomeView: View {
                 .padding(.horizontal, 20)
                 .padding(.bottom, 32)
             }
+            // Keep the last section clear of the (floating) tab bar.
+            .contentMargins(.bottom, 24, for: .scrollContent)
+            .safeAreaPadding(.bottom, 12)
             .paperBackground()
             .navigationTitle("Ne Yesem?")
             .toolbar {
@@ -53,7 +58,7 @@ struct HomeView: View {
                 }
             }
             .sheet(isPresented: $isProfilePresented) { ProfileView() }
-            .navigationDestination(for: Recipe.self) { RecipeDetailView(recipe: $0) }
+            .navigationDestination(for: Recipe.self) { RecipeDetailView(recipe: $0, source: "home") }
             .navigationDestination(for: RecipeCategory.self) { CategoryRecipesView(category: $0) }
         }
     }
@@ -88,10 +93,20 @@ struct HomeView: View {
     private var cookNowCard: some View {
         let ready = store.cookableNow.count
         let oneAwayMatches = store.safeMatches.filter { $0.tier == .oneMissing }
-        let featured = store.cookableNow.first ?? oneAwayMatches.first
+        let hour = Calendar.current.component(.hour, from: Date.now)
+        // Time-of-day pick that is never a drink or a dessert.
+        let featured = HeroRecipePicker.pick(cookable: store.cookableNow, oneAway: oneAwayMatches, hour: hour)
+        let headline: String
+        if featured?.tier == .canCookNow {
+            headline = MealSlot(hour: hour).readyHeadline
+        } else if ready == 0 {
+            headline = "Bir malzemeyle neler yapabileceğine bak"
+        } else {
+            headline = "Şimdi pişirebileceklerin"
+        }
         return Button(action: onShowRecipes) {
             HomeHeroCard(
-                headline: ready == 0 ? "Bir malzemeyle neler yapabileceğine bak" : "Şimdi pişirebileceklerin",
+                headline: headline,
                 recipe: featured?.recipe,
                 ready: ready,
                 oneAway: oneAwayMatches.count,
@@ -142,23 +157,32 @@ struct HomeView: View {
         VStack(alignment: .leading, spacing: 12) {
             SectionHeading(title: "Kategoriler", symbol: "square.grid.2x2.fill", tint: .saffron)
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 10) {
+                HStack(alignment: .top, spacing: 8) {
                     ForEach(RecipeCategory.allCases, id: \.self) { category in
                         NavigationLink(value: category) {
-                            CategoryChip(
-                                title: category.displayName,
-                                emoji: category.emoji,
-                                tint: category.tint
-                            )
+                            HomeCategoryTile(category: category)
                         }
                         .buttonStyle(PressableCardStyle())
+                        .accessibilityIdentifier("home_category_\(category.rawValue)")
                     }
                 }
                 .padding(.horizontal, 20)
-                .padding(.vertical, 2)
+                .padding(.vertical, 8)
             }
             .padding(.horizontal, -20)
         }
+    }
+
+    // MARK: Favorites
+
+    private var favoritesEntry: some View {
+        NavigationLink {
+            FavoritesView()
+        } label: {
+            FavoritesEntryCard(count: store.preferences.favoriteRecipeIds.count)
+        }
+        .buttonStyle(PressableCardStyle())
+        .accessibilityIdentifier("home_favorites")
     }
 
     // MARK: Rails

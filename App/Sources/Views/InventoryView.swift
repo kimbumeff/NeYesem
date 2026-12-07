@@ -10,25 +10,63 @@ struct InventoryView: View {
     @State private var pendingRemoval: InventoryItem?
     @State private var plusTick = 0
     @State private var minusTick = 0
+    /// false: sections by category; true: one list ordered by expiry date.
+    @AppStorage("inventory.sortByExpiry") private var sortByExpiry = false
 
-    private struct CategoryGroup: Identifiable {
-        let category: FoodCategory
+    private struct ItemGroup: Identifiable {
+        let id: String
+        let title: String
         let items: [InventoryItem]
-        var id: FoodCategory { category }
+        var symbol: String?
+        var tint: Color = .tomato
     }
 
-    private var grouped: [CategoryGroup] {
-        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
-        let visible = query.isEmpty
-            ? store.inventory
-            : store.inventory.filter {
-                TextSearch.matches($0.displayName, query: query) || TextSearch.matches($0.normalizedName, query: query)
-            }
-        let byCategory = Dictionary(grouping: visible, by: \.category)
+    private var query: String { searchText.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    private func matchesSearch(_ item: InventoryItem) -> Bool {
+        query.isEmpty
+            || TextSearch.matches(item.displayName, query: query)
+            || TextSearch.matches(item.normalizedName, query: query)
+    }
+
+    /// "Yakında bozulacaklar" first; each item is listed once, so it leaves its usual section.
+    private var groups: [ItemGroup] {
+        let soon = store.expiringSoon.filter(matchesSearch)
+        let soonIds = Set(soon.map(\.id))
+        let rest = store.inventory.filter { !soonIds.contains($0.id) && matchesSearch($0) }
+        let soonGroup = soon.isEmpty ? [] : [ItemGroup(
+            id: "soon", title: "Yakında bozulacaklar", items: soon, symbol: "clock.badge.exclamationmark", tint: .amber
+        )]
+        return soonGroup + (sortByExpiry ? byExpiry(rest) : byCategory(rest))
+    }
+
+    private func byCategory(_ items: [InventoryItem]) -> [ItemGroup] {
+        let byCategory = Dictionary(grouping: items, by: \.category)
         return FoodCategory.allCases.compactMap { category in
             guard let items = byCategory[category], !items.isEmpty else { return nil }
-            return CategoryGroup(category: category, items: items.sorted { TurkishCollation.areInIncreasingOrder($0.displayName, $1.displayName) })
+            return ItemGroup(
+                id: category.rawValue,
+                title: category.displayName,
+                items: items.sorted { TurkishCollation.areInIncreasingOrder($0.displayName, $1.displayName) }
+            )
         }
+    }
+
+    /// Soonest expiry first; items with an unknown shelf life go last, alphabetically.
+    private func byExpiry(_ items: [InventoryItem]) -> [ItemGroup] {
+        guard !items.isEmpty else { return [] }
+        let sorted = items
+            .map { (item: $0, expiry: store.expiry(of: $0)) }
+            .sorted { lhs, rhs in
+                switch (lhs.expiry, rhs.expiry) {
+                case let (left?, right?) where left != right: return left < right
+                case (.some, nil): return true
+                case (nil, .some): return false
+                default: return TurkishCollation.areInIncreasingOrder(lhs.item.displayName, rhs.item.displayName)
+                }
+            }
+            .map { $0.item }
+        return [ItemGroup(id: "byExpiry", title: "Son kullanma tarihine göre", items: sorted, symbol: "calendar")]
     }
 
     var body: some View {
@@ -49,6 +87,21 @@ struct InventoryView: View {
             .background(Color.paper.ignoresSafeArea())
             .navigationTitle("Dolabım")
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    NavigationLink {
+                        CookHistoryView()
+                    } label: {
+                        Image(systemName: "clock.arrow.circlepath")
+                            .font(.system(size: 17, weight: .semibold))
+                            .foregroundStyle(Color.ink)
+                            .frame(width: 44, height: 44)
+                    }
+                    .accessibilityLabel("Pişirdiklerim")
+                    .accessibilityIdentifier("inventory_cook_history")
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    sortMenu
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(action: onAddTapped) {
                         Image(systemName: "plus")
@@ -89,39 +142,60 @@ struct InventoryView: View {
         }
     }
 
+    private var sortMenu: some View {
+        Menu {
+            Picker("Sıralama", selection: $sortByExpiry) {
+                Label("Kategoriye göre", systemImage: "square.grid.2x2").tag(false)
+                Label("Son kullanma tarihine göre", systemImage: "calendar").tag(true)
+            }
+        } label: {
+            Image(systemName: "arrow.up.arrow.down")
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(Color.ink)
+                .frame(width: 44, height: 44)
+        }
+        .accessibilityLabel("Sıralama")
+        .accessibilityIdentifier("inventory_sort")
+    }
+
     private var list: some View {
         List {
-            ForEach(grouped) { group in
+            ForEach(groups) { group in
                 Section {
                     ForEach(group.items) { item in
-                        HStack(spacing: 6) {
-                            Button {
-                                editingItem = item
-                            } label: {
-                                InventoryRow(item: item)
-                            }
-                            .buttonStyle(.plain)
-                            InventoryAmountStepper(
-                                item: item,
-                                step: step(for: item),
-                                onMinus: { decrease(item) },
-                                onPlus: { increase(item) }
-                            )
-                        }
-                        .listRowBackground(Color.card)
-                        .listRowSeparatorTint(Color.rule)
+                        row(item)
                     }
                     .onDelete { offsets in
                         store.removeInventory(ids: Set(offsets.map { group.items[$0].id }))
                     }
                 } header: {
-                    SectionHeading(title: group.category.displayName, trailing: "\(group.items.count)")
+                    SectionHeading(title: group.title, trailing: "\(group.items.count)", symbol: group.symbol, tint: group.tint)
                         .textCase(nil)
+                        .accessibilityIdentifier("inventory_section_\(group.id)")
                 }
             }
         }
         .paperBackground()
         .searchable(text: $searchText, prompt: "Dolabında ara")
+    }
+
+    private func row(_ item: InventoryItem) -> some View {
+        HStack(spacing: 6) {
+            Button {
+                editingItem = item
+            } label: {
+                InventoryRow(item: item, daysLeft: store.daysLeft(item))
+            }
+            .buttonStyle(.plain)
+            InventoryAmountStepper(
+                item: item,
+                step: step(for: item),
+                onMinus: { decrease(item) },
+                onPlus: { increase(item) }
+            )
+        }
+        .listRowBackground(Color.card)
+        .listRowSeparatorTint(Color.rule)
     }
 
     // MARK: Inline amounts
@@ -197,12 +271,19 @@ struct InventoryAmountStepper: View {
 
 struct InventoryRow: View {
     let item: InventoryItem
+    /// Calendar days until expiry; nil hides the freshness badge (unknown shelf life).
+    var daysLeft: Int?
 
     var body: some View {
         HStack(spacing: 12) {
             IngredientThumbnail(normalizedName: item.normalizedName, category: item.category)
-            Text(item.displayName)
-                .foregroundStyle(Color.ink)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(item.displayName)
+                    .foregroundStyle(Color.ink)
+                if let daysLeft {
+                    FreshnessBadge(daysLeft: daysLeft)
+                }
+            }
             Spacer()
             Text(item.quantityText ?? "Miktar yok")
                 .font(.subheadline)

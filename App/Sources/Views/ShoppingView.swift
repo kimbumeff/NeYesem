@@ -6,8 +6,11 @@ struct ShoppingView: View {
     @State private var newItemText = ""
     @State private var justPurchased: ShoppingItem?
     @FocusState private var isInputFocused: Bool
+    /// Pending items grouped by supermarket aisle (default) or in the order they were added.
+    @AppStorage("shopping.groupByAisle") private var groupByAisle = true
 
     private var pending: [ShoppingItem] { store.shopping.filter { !$0.isChecked } }
+    private var aisleSections: [AisleSection<ShoppingItem>] { ShoppingShareText.sections(pending) }
     private var purchased: [ShoppingItem] { store.purchasedItems }
     private var canAdd: Bool { !newItemText.trimmingCharacters(in: .whitespaces).isEmpty }
 
@@ -33,13 +36,25 @@ struct ShoppingView: View {
                     .listRowBackground(Color.clear)
                 }
                 if !pending.isEmpty {
-                    Section {
-                        ForEach(pending) { row($0) }
-                            .onDelete { delete($0, from: pending) }
-                    } header: {
-                        SectionHeading(title: "Alınacaklar", trailing: "\(pending.count)",
-                                       symbol: "cart.fill", tint: .tomato)
-                            .textCase(nil)
+                    if groupByAisle {
+                        ForEach(aisleSections) { section in
+                            Section {
+                                ForEach(section.items) { row($0) }
+                                    .onDelete { delete($0, from: section.items) }
+                            } header: {
+                                AisleHeading(aisle: section.aisle, count: section.items.count)
+                                    .textCase(nil)
+                            }
+                        }
+                    } else {
+                        Section {
+                            ForEach(pending) { row($0) }
+                                .onDelete { delete($0, from: pending) }
+                        } header: {
+                            SectionHeading(title: "Alınacaklar", trailing: "\(pending.count)",
+                                           symbol: "cart.fill", tint: .tomato)
+                                .textCase(nil)
+                        }
                     }
                 }
                 if !purchased.isEmpty {
@@ -58,6 +73,18 @@ struct ShoppingView: View {
             .animation(.spring(response: 0.4, dampingFraction: 0.85), value: store.shopping)
             .sensoryFeedback(.selection, trigger: purchased.count)
             .navigationTitle("Alışveriş")
+            .toolbar {
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    if !pending.isEmpty {
+                        ShareLink(item: ShoppingShareText.text(for: pending)) {
+                            Image(systemName: "square.and.arrow.up")
+                        }
+                        .accessibilityLabel("Listeyi paylaş")
+                        .accessibilityIdentifier("shopping_share")
+                    }
+                    orderMenu
+                }
+            }
             .confirmationDialog(
                 "Dolabına ekleyelim mi?",
                 isPresented: Binding(get: { justPurchased != nil }, set: { if !$0 { justPurchased = nil } }),
@@ -68,6 +95,21 @@ struct ShoppingView: View {
                 Button("Şimdi değil", role: .cancel) {}
             }
         }
+    }
+
+    /// "Reyona göre" / "Eklenme sırası" switch for the pending items.
+    private var orderMenu: some View {
+        Menu {
+            Picker("Sıralama", selection: $groupByAisle) {
+                Label("Reyona göre", systemImage: "square.grid.2x2").tag(true)
+                Label("Eklenme sırası", systemImage: "clock").tag(false)
+            }
+        } label: {
+            Image(systemName: groupByAisle ? "square.grid.2x2" : "clock")
+        }
+        .accessibilityLabel("Sıralama")
+        .accessibilityValue(groupByAisle ? "Reyona göre" : "Eklenme sırası")
+        .accessibilityIdentifier("shopping_order")
     }
 
     private var inputRow: some View {
@@ -207,5 +249,103 @@ private struct ShoppingProgressCard: View {
         .cardSurface()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(total) üründen \(done) tanesi alındı")
+    }
+}
+
+/// Aisle section title: emoji, name and how many items wait there.
+private struct AisleHeading: View {
+    let aisle: StoreAisle
+    let count: Int
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Text(aisle.emoji)
+                .font(.system(size: 18))
+                .frame(width: 30, height: 30)
+                .background(Circle().fill(aisle.tint.opacity(0.16)))
+                .accessibilityHidden(true)
+            Text(aisle.title)
+                .font(.display(19))
+                .foregroundStyle(Color.ink)
+            Spacer()
+            Text("\(count)")
+                .font(.system(.subheadline, design: .rounded, weight: .semibold))
+                .monospacedDigit()
+                .foregroundStyle(aisle.tint)
+                .padding(.horizontal, 9)
+                .padding(.vertical, 2)
+                .background(aisle.tint.opacity(0.12), in: Capsule())
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(aisle.title)
+        .accessibilityValue("\(count) ürün")
+        .accessibilityAddTraits(.isHeader)
+        .accessibilityIdentifier("aisle_\(aisle.key)")
+    }
+}
+
+extension StoreAisle {
+    /// Stable ASCII key for accessibility identifiers ("aisle_manav").
+    var key: String {
+        switch self {
+        case .manav: return "manav"
+        case .kasapSarkuteri: return "kasap"
+        case .sutKahvaltilik: return "sut"
+        case .firin: return "firin"
+        case .kuruGidaBakliyat: return "kurugida"
+        case .baharatSos: return "baharat"
+        case .dondurulmus: return "dondurulmus"
+        case .icecek: return "icecek"
+        case .temizlikDiger: return "diger"
+        }
+    }
+
+    var emoji: String {
+        switch self {
+        case .manav: return "🥬"
+        case .kasapSarkuteri: return "🥩"
+        case .sutKahvaltilik: return "🧀"
+        case .firin: return "🥖"
+        case .kuruGidaBakliyat: return "🌾"
+        case .baharatSos: return "🧂"
+        case .dondurulmus: return "🧊"
+        case .icecek: return "🥤"
+        case .temizlikDiger: return "🧽"
+        }
+    }
+
+    var tint: Color {
+        switch self {
+        case .manav: return .olive
+        case .kasapSarkuteri: return .tomato
+        case .sutKahvaltilik: return .saffron
+        case .firin: return .amber
+        case .kuruGidaBakliyat: return .amber
+        case .baharatSos: return .tomato
+        case .dondurulmus: return .plum
+        case .icecek: return .plum
+        case .temizlikDiger: return .inkSoft
+        }
+    }
+}
+
+/// Plain-text export of the pending list, grouped by aisle, for the share sheet.
+enum ShoppingShareText {
+    static func sections(_ items: [ShoppingItem]) -> [AisleSection<ShoppingItem>] {
+        AisleOrder.grouped(items: items, name: { $0.displayName })
+    }
+
+    /// "🛒 Alışveriş listesi\n\nManav\n• 3 adet domates\n…"
+    static func text(for items: [ShoppingItem]) -> String {
+        let blocks = sections(items).map { section in
+            ([section.title] + section.items.map(line)).joined(separator: "\n")
+        }
+        return (["🛒 Alışveriş listesi"] + blocks).joined(separator: "\n\n")
+    }
+
+    private static func line(_ item: ShoppingItem) -> String {
+        let name = item.displayName.lowercased(with: Locale(identifier: "tr_TR"))
+        guard let amount = item.quantityText else { return "• \(name)" }
+        return "• \(amount) \(name)"
     }
 }

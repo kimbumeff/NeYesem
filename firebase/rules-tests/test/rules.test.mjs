@@ -104,6 +104,18 @@ describe('pantry validation', () => {
     await assertFails(setDoc(ref, pantryItem({ quantity: -1 })));
     await assertFails(setDoc(ref, pantryItem({ createdAt: 'yesterday' })));
   });
+
+  it('accepts an expiry date and a storage place', async () => {
+    const ref = doc(as('alice'), `users/alice/inventory/${ITEM_ID}`);
+    await assertSucceeds(setDoc(ref, pantryItem({ expiresAt: now, storage: 'buzdolabi' })));
+  });
+
+  it('rejects a malformed expiry date or storage place', async () => {
+    const ref = doc(as('alice'), `users/alice/inventory/${ITEM_ID}`);
+    await assertFails(setDoc(ref, pantryItem({ expiresAt: 'tomorrow' })));
+    await assertFails(setDoc(ref, pantryItem({ storage: 42 })));
+    await assertFails(setDoc(ref, pantryItem({ storage: 'x'.repeat(41) })));
+  });
 });
 
 describe('shopping validation', () => {

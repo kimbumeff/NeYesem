@@ -74,7 +74,8 @@ struct AddItemSheet: View {
     }
 }
 
-/// Add or edit a pantry item. Quantity is optional — unknown stays unknown.
+/// Add or edit a pantry item. Quantity is optional — unknown stays unknown. Expiry and storage
+/// are prefilled from `ShelfLife` and can be changed.
 struct ItemEditorView: View {
     enum Mode: Equatable {
         case add
@@ -92,6 +93,13 @@ struct ItemEditorView: View {
     @State private var category: FoodCategory = .diger
     @State private var categoryTouched = false
     @State private var didLoad = false
+    /// nil = "Bilinmiyor".
+    @State private var storage: StorageLocation?
+    @State private var storageTouched = false
+    @State private var hasExpiry = false
+    @State private var expiryDate = Date()
+    /// Once the user changes the date (or switches it off), estimates stop overwriting it.
+    @State private var expiryTouched = false
     @FocusState private var nameFocused: Bool
 
     private var parsedQuantity: Double? {
@@ -151,11 +159,12 @@ struct ItemEditorView: View {
             Section("Kategori") {
                 Picker("Kategori", selection: Binding(
                     get: { category },
-                    set: { category = $0; categoryTouched = true }
+                    set: { category = $0; categoryTouched = true; refreshFreshnessEstimate() }
                 )) {
                     ForEach(FoodCategory.allCases, id: \.self) { Text($0.displayName).tag($0) }
                 }
             }
+            freshnessSection
         }
         .paperBackground()
         .navigationTitle(isEditing ? "Düzenle" : "Elle Ekle")
@@ -169,6 +178,63 @@ struct ItemEditorView: View {
         .onAppear(perform: loadIfNeeded)
     }
 
+    // MARK: Freshness
+
+    private var freshnessSection: some View {
+        Section {
+            Picker("Saklama yeri", selection: Binding(
+                get: { storage },
+                set: { storage = $0; storageTouched = true; refreshFreshnessEstimate() }
+            )) {
+                Text("Bilinmiyor").tag(StorageLocation?.none)
+                ForEach(StorageLocation.allCases, id: \.self) { place in
+                    Label(place.displayName, systemImage: place.storageSymbol).tag(StorageLocation?.some(place))
+                }
+            }
+            .accessibilityIdentifier("item_storage")
+            Toggle("Son kullanma tarihi", isOn: Binding(
+                get: { hasExpiry },
+                set: { hasExpiry = $0; expiryTouched = true }
+            ))
+            .tint(Color.olive)
+            .accessibilityIdentifier("item_expiry_toggle")
+            if hasExpiry {
+                DatePicker("Tarih", selection: Binding(
+                    get: { expiryDate },
+                    set: { expiryDate = $0; expiryTouched = true }
+                ), displayedComponents: .date)
+                .accessibilityIdentifier("item_expiry_date")
+            }
+        } header: {
+            Text("Tazelik")
+        } footer: {
+            if hasExpiry, !expiryTouched, !isEditing {
+                Text("Tarih ürüne ve saklama yerine göre tahmin edildi; istersen değiştir.")
+            }
+        }
+    }
+
+    /// Product name without a typed amount ("2L süt" → "süt").
+    private var productName: String {
+        QuantityParser.parse(trimmedName)?.name ?? trimmedName
+    }
+
+    /// Follows name, category and storage with ShelfLife estimates until the user takes over.
+    private func refreshFreshnessEstimate() {
+        if !storageTouched, !isEditing {
+            storage = ShelfLife.defaultStorage(for: productName, category: category)
+        }
+        guard !expiryTouched else { return }
+        let estimate: Date?
+        if case let .edit(item) = mode {
+            estimate = store.estimatedExpiry(name: item.normalizedName, storage: storage, category: category, addedAt: item.createdAt)
+        } else {
+            estimate = productName.isEmpty ? nil : store.estimatedExpiry(name: productName, storage: storage, category: category)
+        }
+        hasExpiry = estimate != nil
+        if let estimate { expiryDate = estimate }
+    }
+
     private var isEditing: Bool { mode != .add }
 
     private func loadIfNeeded() {
@@ -180,6 +246,15 @@ struct ItemEditorView: View {
             unit = item.unit ?? .adet
             category = item.category
             categoryTouched = true
+            storage = item.storage ?? ShelfLife.defaultStorage(for: item.normalizedName, category: item.category)
+            storageTouched = item.storage != nil
+            if let expiry = store.expiry(of: item) {
+                hasExpiry = true
+                expiryDate = expiry
+            }
+            // The stored date is shown as is; changing storage or category re-estimates it
+            // (from when the item was stocked) until the user edits the date directly.
+            expiryTouched = false
         } else {
             nameFocused = true
         }
@@ -191,6 +266,7 @@ struct ItemEditorView: View {
         if !categoryTouched {
             category = CategoryGuesser.guess(name)
         }
+        refreshFreshnessEstimate()
     }
 
     private func save() {
@@ -203,11 +279,28 @@ struct ItemEditorView: View {
             finalQuantity = parsed.quantity
             finalUnit = parsed.unit
         }
+        let chosenExpiry: Date? = hasExpiry ? expiryDate : nil
         switch mode {
         case .add:
-            store.addInventory(name: finalName, quantity: finalQuantity, unit: finalUnit, category: category)
+            // Untouched dates are left to the store, which also handles restocking an existing item.
+            store.addInventory(
+                name: finalName,
+                quantity: finalQuantity,
+                unit: finalUnit,
+                category: category,
+                expiresAt: expiryTouched ? chosenExpiry : nil,
+                storage: storage
+            )
         case let .edit(item):
-            store.updateInventory(item, name: finalName, quantity: finalQuantity, unit: finalUnit, category: category)
+            store.updateInventory(
+                item,
+                name: finalName,
+                quantity: finalQuantity,
+                unit: finalUnit,
+                category: category,
+                expiresAt: chosenExpiry,
+                storage: storage
+            )
         }
         dismiss()
         onDone()
