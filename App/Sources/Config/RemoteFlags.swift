@@ -17,6 +17,7 @@ enum RemoteFlagKey: String, CaseIterable, Sendable {
     case featureBarcode = "feature_barcode"
     case featureReceiptMode = "feature_receipt_mode"
     case whatsNewVersion = "whats_new_version"
+    case curatedCollectionsJSON = "curated_collections_json"
 }
 
 /// Paywall layout under test. Unknown remote values fall back to `.a`.
@@ -88,6 +89,8 @@ final class RemoteFlags {
     var isChefChatEnabled: Bool { bool(.featureChefChat) }
     var isBarcodeEnabled: Bool { bool(.featureBarcode) }
     var isReceiptModeEnabled: Bool { bool(.featureReceiptMode) }
+    /// Optional remote override for the curated recipe collections (JSON; empty = bundled).
+    var curatedCollectionsJSON: String { string(.curatedCollectionsJSON) }
 
     var paywallVariant: PaywallVariant {
         PaywallVariant(rawValue: string(.paywallVariant).lowercased()) ?? .a
@@ -105,13 +108,13 @@ final class RemoteFlags {
     /// caps stay in code.
     var usageLimits: UsageLimits {
         let standard = UsageLimits.standard
-        return UsageLimits(
-            free: [.chef: freeChefPerMonth, .photoScan: freeScanPerMonth],
-            premium: [
-                .chef: standard.limit(for: .chef, tier: .premium),
-                .photoScan: standard.limit(for: .photoScan, tier: .premium)
-            ]
-        )
+        // Every feature keeps its standard limit (a missing entry would fail closed at 0);
+        // only the two remotely tunable free quotas are overridden.
+        var free = Dictionary(uniqueKeysWithValues: AIFeature.allCases.map { ($0, standard.limit(for: $0, tier: .free)) })
+        free[.chef] = freeChefPerMonth
+        free[.photoScan] = freeScanPerMonth
+        let premium = Dictionary(uniqueKeysWithValues: AIFeature.allCases.map { ($0, standard.limit(for: $0, tier: .premium)) })
+        return UsageLimits(free: free, premium: premium)
     }
 
     // MARK: Defaults
@@ -130,7 +133,7 @@ final class RemoteFlags {
         case .paywallVariant: return PaywallVariant.a.rawValue as NSString
         case .featureMealPlanner, .featureChefChat, .featureBarcode, .featureReceiptMode:
             return NSNumber(value: true)
-        case .whatsNewVersion: return "" as NSString
+        case .whatsNewVersion, .curatedCollectionsJSON: return "" as NSString
         }
     }
 

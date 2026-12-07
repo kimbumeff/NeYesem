@@ -68,7 +68,7 @@ struct RecipeDetailView: View {
             hasLoggedOpen = true
             analytics.log(.recipeOpened(id: recipe.id, source: source))
         }
-        .sensoryFeedback(.impact(flexibility: .soft), trigger: store.isFavorite(recipe))
+        .reviewPromptOpportunity(trigger: isCooking, when: { cooking in !cooking })
         .alert(
             addedMessage ?? "",
             isPresented: Binding(get: { addedMessage != nil }, set: { if !$0 { addedMessage = nil } })
@@ -87,6 +87,7 @@ struct RecipeDetailView: View {
             }
             ingredientsSection
             stepsSection
+            RecipeTechniqueSection(recipe: recipe)
             RecipeNoteSection(recipe: recipe)
         }
         .padding(.horizontal, 20)
@@ -106,6 +107,9 @@ struct RecipeDetailView: View {
         ToolbarItem(placement: .topBarTrailing) {
             // Favorite + collection buttons (Library feature).
             RecipeLibraryToolbarItems(recipe: recipe)
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+            RecipeShareButton(recipe: recipe)
         }
         if store.isSaved(recipe) {
             ToolbarItem(placement: .topBarTrailing) {

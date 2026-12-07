@@ -4,6 +4,7 @@ import SwiftUI
 struct ProfileView: View {
     @Environment(KitchenStore.self) private var store
     @Environment(AppSettings.self) private var settings
+    @Environment(RemoteFlags.self) private var flags
     @Environment(\.dismiss) private var dismiss
     @State private var newDisliked = ""
 
@@ -68,6 +69,24 @@ struct ProfileView: View {
                         Label("Pişirdiklerim", systemImage: "frying.pan")
                     }
                     .accessibilityIdentifier("profile_cook_history")
+                    NavigationLink {
+                        RecipeImportView()
+                    } label: {
+                        Label("Linkten tarif ekle", systemImage: "square.and.arrow.down")
+                    }
+                    .accessibilityIdentifier("profile_recipe_import")
+                    NavigationLink {
+                        DishAnalysisView()
+                    } label: {
+                        Label("Tabağımı analiz et", systemImage: "chart.pie")
+                    }
+                    .accessibilityIdentifier("profile_dish_analysis")
+                    NavigationLink {
+                        KitchenGuideHub(remoteJSON: flags.curatedCollectionsJSON)
+                    } label: {
+                        Label("Mutfak rehberi", systemImage: "book.pages")
+                    }
+                    .accessibilityIdentifier("profile_kitchen_guide")
                 } header: {
                     Text("Tarif defterim")
                 }
@@ -85,6 +104,13 @@ struct ProfileView: View {
                         Label("Bildirimler", systemImage: "bell")
                     }
                     .accessibilityIdentifier("profile_reminders")
+                    EngagementNotificationToggle()
+                }
+
+                Section {
+                    InviteFriendsCard()
+                        .listRowInsets(EdgeInsets())
+                        .listRowBackground(Color.clear)
                 }
 
                 Section {

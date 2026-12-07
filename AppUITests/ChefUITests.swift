@@ -53,6 +53,37 @@ final class ChefUITests: XCTestCase {
             .waitForExistence(timeout: 5), "Saved AI recipe should be listed under Tüm Tarifler")
     }
 
+    func test32_chefModesShapeTheRequest() {
+        app.tabBars.buttons["Tarifler"].tap()
+        XCTAssertTrue(app.navigationBars["Tarifler"].waitForExistence(timeout: 10))
+        let openChef = app.buttons["open_chef"]
+        XCTAssertTrue(openChef.waitForExistence(timeout: 5))
+        openChef.tap()
+        XCTAssertTrue(app.buttons["chef_generate"].waitForExistence(timeout: 5))
+
+        // The seeded yoğurt goes off tomorrow, so "use it up" is available and lists it.
+        let useSoon = app.descendants(matching: .any)["chef_mode_use_soon"].firstMatch
+        XCTAssertTrue(useSoon.waitForExistence(timeout: 5))
+        useSoon.tap()
+        let soonList = app.descendants(matching: .any)["chef_use_soon_list"].firstMatch
+        XCTAssertTrue(soonList.waitForExistence(timeout: 5))
+        XCTAssertTrue(soonList.label.contains("Yoğurt"), "Use-it-up should list the seeded yoğurt")
+
+        let kids = app.descendants(matching: .any)["chef_mode_kids"].firstMatch
+        XCTAssertTrue(kids.exists)
+        kids.tap()
+
+        let leftovers = app.descendants(matching: .any)["chef_mode_leftovers"].firstMatch
+        XCTAssertTrue(leftovers.exists)
+        leftovers.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["chef_leftover_input"].firstMatch.waitForExistence(timeout: 5))
+        snapshot("32-ai-sef-modlar")
+
+        app.buttons["chef_generate"].tap()
+        let title = app.staticTexts["Fırında Sebzeli Omlet"].firstMatch
+        XCTAssertTrue(title.waitForExistence(timeout: 15), "Mock chef should still answer with modes on")
+    }
+
     // MARK: - Screenshots
 
     private func snapshot(_ name: String) {

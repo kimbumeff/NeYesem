@@ -5,6 +5,7 @@ struct ShoppingView: View {
     @Environment(KitchenStore.self) private var store
     @State private var newItemText = ""
     @State private var justPurchased: ShoppingItem?
+    @State private var showsListDone = false
     @FocusState private var isInputFocused: Bool
     /// Pending items grouped by supermarket aisle (default) or in the order they were added.
     @AppStorage("shopping.groupByAisle") private var groupByAisle = true
@@ -73,6 +74,11 @@ struct ShoppingView: View {
             .animation(.spring(response: 0.4, dampingFraction: 0.85), value: store.shopping)
             .sensoryFeedback(.selection, trigger: purchased.count)
             .navigationTitle("Alışveriş")
+            .onChange(of: purchased.count) { old, new in
+                if new > old, new > 0, new == store.shopping.count { showsListDone = true }
+            }
+            .celebration(isPresented: $showsListDone, message: "Liste tamam! Hepsini aldın 🛒")
+            .reviewPromptOpportunity(trigger: showsListDone, when: { !$0 })
             .toolbar {
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     if !pending.isEmpty {

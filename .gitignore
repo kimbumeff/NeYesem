@@ -25,3 +25,5 @@ node_modules/
 firebase-debug.log
 firestore-debug.log
 App/Resources/GoogleService-Info.plist
+Widgets/Info.plist
+WatchApp/Info.plist

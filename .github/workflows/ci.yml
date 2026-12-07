@@ -1,5 +1,9 @@
 name: CI
 
+# Results are force-pushed to the `ci-results` branch (SUMMARY.md, core/, rules/, ios/ with
+# ios-summary.log and screenshots*/ folders); local tooling reads those paths, keep them stable.
+# Put "[skip-shots]" in a commit message to skip the dark-mode and App Store screenshot passes.
+
 on:
   push:
     branches: [mvp]
@@ -20,13 +24,41 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: swift test
+      - name: Cache SwiftPM build
+        uses: actions/cache@v4
+        with:
+          path: Packages/NeYesemCore/.build
+          key: core-build-${{ runner.os }}-swift6.0-${{ hashFiles('Packages/NeYesemCore/Package.swift', 'Packages/NeYesemCore/Package.resolved') }}
+          restore-keys: core-build-${{ runner.os }}-swift6.0-
+      - name: swift test (with coverage)
         shell: bash
         working-directory: Packages/NeYesemCore
         run: |
           set -o pipefail
           mkdir -p "$GITHUB_WORKSPACE/ci-out"
-          swift test 2>&1 | tee "$GITHUB_WORKSPACE/ci-out/core-tests.log"
+          START=$(date +%s)
+          rm -rf .build/debug/codecov  # never merge stale profiles from the cached .build
+          swift test --enable-code-coverage 2>&1 | tee "$GITHUB_WORKSPACE/ci-out/core-tests.log"
+          echo "core swift test: $(( $(date +%s) - START ))s" >> "$GITHUB_WORKSPACE/ci-out/timings.txt"
+      - name: Coverage report
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        shell: bash
+        working-directory: Packages/NeYesemCore
+        run: |
+          OUT="$GITHUB_WORKSPACE/ci-out/core-coverage.txt"
+          BIN=$(swift build --show-bin-path)
+          CODECOV_JSON=$(swift test --show-codecov-path 2>/dev/null || true)
+          PROFDATA="$(dirname "${CODECOV_JSON:-.build/debug/codecov/x.json}")/default.profdata"
+          TESTS="$BIN/NeYesemCorePackageTests.xctest"
+          if [ ! -f "$PROFDATA" ] || [ ! -e "$TESTS" ]; then
+            echo "No coverage data (profdata: $PROFDATA, tests: $TESTS)" | tee "$OUT"
+            exit 0
+          fi
+          llvm-cov report "$TESTS" -instr-profile="$PROFDATA" \
+            -ignore-filename-regex='(\.build|Tests|checkouts)/' > "$OUT" || true
+          tail -n 1 "$OUT" | sed 's/^/core coverage: /'
+          { echo "### Core coverage"; echo '```'; cat "$OUT"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -69,109 +101,201 @@ jobs:
     name: iOS build + UI tests (macOS)
     runs-on: macos-26
     timeout-minutes: 60
+    env:
+      # Shared by every xcodebuild call: one DerivedData, packages cloned to SourcePackages
+      # (cached), no index store (CI never needs it), only the simulator's architecture.
+      XCB_COMMON: >-
+        -project NeYesem.xcodeproj
+        -scheme NeYesem
+        -derivedDataPath build/DerivedData
+        -clonedSourcePackagesDirPath SourcePackages
+        -skipPackagePluginValidation
+        -skipMacroValidation
+      XCB_SETTINGS: >-
+        CODE_SIGNING_ALLOWED=NO
+        COMPILER_INDEX_STORE_ENABLE=NO
+        ONLY_ACTIVE_ARCH=YES
+      # UI tests share one simulator and write screenshots by name: run them serially, and
+      # stop a hung test after 5 minutes instead of eating the job timeout.
+      XCB_TEST_FLAGS: >-
+        -parallel-testing-enabled NO
+        -test-timeouts-enabled YES
+        -default-test-execution-time-allowance 300
     steps:
       - uses: actions/checkout@v4
+      - name: Decide screenshot passes
+        env:
+          HEAD_MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          mkdir -p ci-out
+          echo "JOB_START=$(date +%s)" >> "$GITHUB_ENV"
+          case "$HEAD_MESSAGE" in
+            *"[skip-shots]"*) echo "SKIP_SHOTS=1" >> "$GITHUB_ENV"; echo "Dark/store screenshot passes skipped ([skip-shots])" ;;
+            *) echo "SKIP_SHOTS=0" >> "$GITHUB_ENV" ;;
+          esac
       - name: Tooling
         run: |
+          START=$(date +%s)
           xcodebuild -version
           brew install xcodegen
+          echo "tooling: $(( $(date +%s) - START ))s" >> ci-out/timings.txt
       - name: Cache Swift packages
         uses: actions/cache@v4
         with:
           path: SourcePackages
-          key: spm-${{ runner.os }}-${{ hashFiles('project.yml') }}
+          key: spm-${{ runner.os }}-${{ hashFiles('project.yml', 'Packages/NeYesemCore/Package.swift', '**/Package.resolved') }}
           restore-keys: spm-${{ runner.os }}-
       - name: Generate Xcode project
         run: xcodegen generate
-      - name: Pick simulator
+      - name: Pick and boot simulators
         run: |
-          SIM_ID=$(xcrun simctl list devices available -j | python3 -c '
+          pick() {
+            xcrun simctl list devices available -j | python3 -c '
           import json, sys
+          want = sys.argv[1]
           data = json.load(sys.stdin)["devices"]
           ios = sorted((k for k in data if "iOS" in k), key=lambda k: [int(x) for x in k.split("iOS-")[-1].split("-")])
           for runtime in reversed(ios):
-              phones = [d for d in data[runtime] if d["name"].startswith("iPhone") and "Pro" not in d["name"]] or \
-                       [d for d in data[runtime] if d["name"].startswith("iPhone")]
-              if phones:
-                  print(phones[0]["udid"]); break
-          ')
+              phones = [d for d in data[runtime] if d["name"].startswith("iPhone")]
+              if want == "big":
+                  big = [d for d in phones if "Pro Max" in d["name"]]
+                  if big:
+                      print(sorted(big, key=lambda d: d["name"])[-1]["udid"]); break
+              else:
+                  regular = [d for d in phones if "Pro" not in d["name"]] or phones
+                  if regular:
+                      print(regular[0]["udid"]); break
+          ' "$1"
+          }
+          SIM_ID=$(pick regular)
           echo "SIM_ID=$SIM_ID" >> "$GITHUB_ENV"
-          xcrun simctl list devices available | grep "$SIM_ID"
-      - name: Build and test
+          xcrun simctl list devices available | grep "$SIM_ID" || true
+          # Boot now so the simulator is ready by the time the build finishes.
+          xcrun simctl boot "$SIM_ID" 2>/dev/null || true
+          if [ "$SKIP_SHOTS" != "1" ]; then
+            BIG_ID=$(pick big)
+            echo "BIG_ID=$BIG_ID" >> "$GITHUB_ENV"
+            # Booted later, in its own step: two booted simulators during the build cost RAM.
+            [ -z "$BIG_ID" ] || xcrun simctl list devices available | grep "$BIG_ID" || true
+          fi
+      - name: Resolve packages
         run: |
           set -o pipefail
+          START=$(date +%s)
+          xcodebuild -resolvePackageDependencies $XCB_COMMON 2>&1 | tail -n 20
+          RESOLVED=NeYesem.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+          [ -f "$RESOLVED" ] && cp "$RESOLVED" ci-out/Package.resolved || true
+          echo "resolve packages: $(( $(date +%s) - START ))s" >> ci-out/timings.txt
+      - name: Build for testing
+        run: |
+          set -o pipefail
+          START=$(date +%s)
+          trap 'echo "build-for-testing: $(( $(date +%s) - START ))s" >> ci-out/timings.txt' EXIT
+          STATUS=0
+          xcodebuild build-for-testing $XCB_COMMON \
+            -destination "id=$SIM_ID" \
+            $XCB_SETTINGS \
+            2>&1 | tee ci-out/ios-full.log || STATUS=$?
+          # Same closing line `xcodebuild test` used to print, for tooling that reads the log.
+          if [ "$STATUS" -ne 0 ]; then echo "** TEST FAILED **" >> ci-out/ios-full.log; fi
+          exit "$STATUS"
+      - name: UI tests
+        run: |
+          set -o pipefail
+          START=$(date +%s)
+          trap 'echo "ui tests (light): $(( $(date +%s) - START ))s" >> ci-out/timings.txt' EXIT
           mkdir -p ci-out/screenshots
           export TEST_RUNNER_SCREENSHOT_DIR="$PWD/ci-out/screenshots"
-          xcodebuild test \
-            -project NeYesem.xcodeproj \
-            -scheme NeYesem \
+          STATUS=0
+          xcodebuild test-without-building $XCB_COMMON \
             -destination "id=$SIM_ID" \
             -resultBundlePath build/Results.xcresult \
-            -clonedSourcePackagesDirPath SourcePackages \
-            -skipPackagePluginValidation \
-            -skipMacroValidation \
-            CODE_SIGNING_ALLOWED=NO \
-            2>&1 | tee ci-out/ios-full.log
+            $XCB_TEST_FLAGS \
+            $XCB_SETTINGS \
+            2>&1 | tee -a ci-out/ios-full.log || STATUS=$?
+          # test-without-building ends with "** TEST EXECUTE ... **"; keep the classic line too.
+          if [ "$STATUS" -eq 0 ]; then echo "** TEST SUCCEEDED **"; else echo "** TEST FAILED **"; fi >> ci-out/ios-full.log
+          exit "$STATUS"
       - name: Dark mode screenshots
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && env.SKIP_SHOTS != '1' }}
         continue-on-error: true
         run: |
           set -o pipefail
+          START=$(date +%s)
+          trap 'echo "ui tests (dark): $(( $(date +%s) - START ))s" >> ci-out/timings.txt' EXIT
           mkdir -p ci-out/screenshots-dark
           xcrun simctl boot "$SIM_ID" 2>/dev/null || true
           xcrun simctl ui "$SIM_ID" appearance dark
           export TEST_RUNNER_SCREENSHOT_DIR="$PWD/ci-out/screenshots-dark"
-          xcodebuild test-without-building \
-            -project NeYesem.xcodeproj \
-            -scheme NeYesem \
+          xcodebuild test-without-building $XCB_COMMON \
             -destination "id=$SIM_ID" \
             -resultBundlePath build/ResultsDark.xcresult \
-            -clonedSourcePackagesDirPath SourcePackages \
-            -skipPackagePluginValidation \
-            -skipMacroValidation \
-            CODE_SIGNING_ALLOWED=NO \
+            $XCB_TEST_FLAGS \
+            $XCB_SETTINGS \
             2>&1 | tee ci-out/ios-dark.log | grep -E "Test Case .* (failed|passed)|\*\* TEST" || true
+          xcrun simctl ui "$SIM_ID" appearance light || true
           gzip -f ci-out/ios-dark.log
       - name: App Store screenshots (6.9-inch)
+        if: ${{ !cancelled() && env.SKIP_SHOTS != '1' }}
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          if [ -z "$BIG_ID" ]; then echo "No Pro Max simulator"; exit 0; fi
+          START=$(date +%s)
+          trap 'echo "ui tests (store 6.9in): $(( $(date +%s) - START ))s" >> ci-out/timings.txt' EXIT
+          xcrun simctl shutdown "$SIM_ID" 2>/dev/null || true  # free RAM for the big simulator
+          xcrun simctl boot "$BIG_ID" 2>/dev/null || true
+          xcrun simctl ui "$BIG_ID" appearance light || true
+          mkdir -p ci-out/screenshots-store
+          export TEST_RUNNER_SCREENSHOT_DIR="$PWD/ci-out/screenshots-store"
+          xcodebuild test-without-building $XCB_COMMON \
+            -destination "id=$BIG_ID" \
+            -resultBundlePath build/ResultsStore.xcresult \
+            $XCB_TEST_FLAGS \
+            $XCB_SETTINGS \
+            2>&1 | tee ci-out/ios-store.log | grep -E "Test Case .* (failed|passed)|\*\* TEST" || true
+          gzip -f ci-out/ios-store.log
+      - name: Framed App Store screenshots
+        if: ${{ !cancelled() && env.SKIP_SHOTS != '1' }}
+        continue-on-error: true
+        run: |
+          if [ -z "$(ls -A ci-out/screenshots-store 2>/dev/null)" ]; then echo "No store screenshots to frame"; exit 0; fi
+          START=$(date +%s)
+          python3 -m venv "$RUNNER_TEMP/frame-venv"
+          "$RUNNER_TEMP/frame-venv/bin/pip" install --quiet --disable-pip-version-check Pillow
+          "$RUNNER_TEMP/frame-venv/bin/python" tools/frame_screenshots.py \
+            --input ci-out/screenshots-store --output ci-out/screenshots-framed
+          echo "framed screenshots: $(( $(date +%s) - START ))s" >> ci-out/timings.txt
+      - name: Watch app build
         if: ${{ !cancelled() }}
         continue-on-error: true
         run: |
           set -o pipefail
-          xcrun simctl ui "$SIM_ID" appearance light || true
-          BIG_ID=$(xcrun simctl list devices available -j | python3 -c '
-          import json, sys
-          data = json.load(sys.stdin)["devices"]
-          ios = sorted((k for k in data if "iOS" in k), key=lambda k: [int(x) for x in k.split("iOS-")[-1].split("-")])
-          for runtime in reversed(ios):
-              big = [d for d in data[runtime] if d["name"].startswith("iPhone") and "Pro Max" in d["name"]]
-              if big:
-                  print(sorted(big, key=lambda d: d["name"])[-1]["udid"]); break
-          ')
-          if [ -z "$BIG_ID" ]; then echo "No Pro Max simulator"; exit 0; fi
-          xcrun simctl list devices available | grep "$BIG_ID"
-          mkdir -p ci-out/screenshots-store
-          export TEST_RUNNER_SCREENSHOT_DIR="$PWD/ci-out/screenshots-store"
-          xcodebuild test-without-building \
-            -project NeYesem.xcodeproj \
-            -scheme NeYesem \
-            -destination "id=$BIG_ID" \
-            -resultBundlePath build/ResultsStore.xcresult \
-            -clonedSourcePackagesDirPath SourcePackages \
-            -skipPackagePluginValidation \
-            -skipMacroValidation \
-            CODE_SIGNING_ALLOWED=NO \
-            2>&1 | tee ci-out/ios-store.log | grep -E "Test Case .* (failed|passed)|\*\* TEST" || true
-          gzip -f ci-out/ios-store.log
+          xcodebuild build             -project NeYesem.xcodeproj             -scheme NeYesemWatch             -destination 'generic/platform=watchOS Simulator'             -clonedSourcePackagesDirPath SourcePackages             -skipPackagePluginValidation             -skipMacroValidation             CODE_SIGNING_ALLOWED=NO             2>&1 | tee ci-out/watch-build.log | grep -E "error:|\*\* BUILD" || true
+          grep -E "error:|\*\* BUILD" ci-out/watch-build.log > ci-out/watch-summary.log || true
+          gzip -f ci-out/watch-build.log
       - name: Collect diagnostics
         if: always()
         run: |
           mkdir -p ci-out
           touch ci-out/ios-full.log
-          grep -E "error:|warning: .*NeYesem|Test Case .* (failed|passed)|\*\* (BUILD|TEST) .*\*\*|XCTAssert" ci-out/ios-full.log > ci-out/ios-summary.log || true
+          grep -E "error:|warning: .*NeYesem|Test Case .* (failed|passed)|\*\* (BUILD|TEST)( EXECUTE)? .*\*\*|XCTAssert" ci-out/ios-full.log > ci-out/ios-summary.log || true
           tail -n 400 ci-out/ios-full.log > ci-out/ios-tail.log
           if [ -d build/Results.xcresult ] && [ -z "$(ls -A ci-out/screenshots 2>/dev/null)" ]; then
             xcrun xcresulttool export attachments --path build/Results.xcresult --output-path ci-out/screenshots || true
           fi
+          # Per-test pass/fail lists (Xcode 16+ xcresulttool), one per pass.
+          for pair in "Results:ios-tests" "ResultsDark:ios-tests-dark" "ResultsStore:ios-tests-store"; do
+            bundle="build/${pair%%:*}.xcresult"; name="${pair##*:}"
+            [ -d "$bundle" ] || continue
+            xcrun xcresulttool get test-results tests --path "$bundle" > "ci-out/$name.json" 2>/dev/null || true
+            python3 tools/xcresult_tests.py "ci-out/$name.json" > "ci-out/$name.txt" || true
+            xcrun xcresulttool get test-results summary --path "$bundle" > "ci-out/$name-summary.json" 2>/dev/null || true
+          done
+          [ -f ci-out/ios-tests.txt ] && tail -n 1 ci-out/ios-tests.txt
+          echo "ios job total: $(( $(date +%s) - ${JOB_START:-$(date +%s)} ))s" >> ci-out/timings.txt
+          cat ci-out/timings.txt
+          { echo "### iOS timings"; echo '```'; cat ci-out/timings.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           gzip -f ci-out/ios-full.log
       - uses: actions/upload-artifact@v4
         if: always()
@@ -193,6 +317,7 @@ jobs:
       - name: Push results
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SKIP_SHOTS_NOTE: ${{ contains(github.event.head_commit.message, '[skip-shots]') && 'skipped ([skip-shots])' || 'run' }}
         run: |
           cd out
           {
@@ -203,6 +328,21 @@ jobs:
             echo "- core-tests: ${{ needs.core-tests.result }}"
             echo "- rules-tests: ${{ needs.rules-tests.result }}"
             echo "- ios: ${{ needs.ios.result }}"
+            echo "- dark/store screenshots: ${SKIP_SHOTS_NOTE}"
+            if [ -f core/core-coverage.txt ]; then
+              echo "- core coverage: $(tail -n 1 core/core-coverage.txt | tr -s ' ')"
+            fi
+            if [ -f ios/ios-tests.txt ]; then
+              echo "- ui tests: $(tail -n 1 ios/ios-tests.txt | sed 's/^# //')"
+            fi
+            for f in core/timings.txt ios/timings.txt; do
+              if [ -f "$f" ]; then
+                echo
+                echo "## Timings ($(dirname "$f"))"
+                echo
+                sed 's/^/- /' "$f"
+              fi
+            done
           } > SUMMARY.md
           git init -q -b ci-results
           git config user.name "ci-bot"

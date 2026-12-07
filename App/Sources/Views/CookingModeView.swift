@@ -9,6 +9,7 @@ struct CookingModeView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(AppAnalytics.self) private var analytics
+    @Environment(WatchSyncService.self) private var watchSync
     let recipe: Recipe
     @State private var index = 0
     @State private var isForward = true
@@ -17,6 +18,7 @@ struct CookingModeView: View {
     @State private var isFinished = false
     @State private var showsCookReview = false
     @State private var didSaveCook = false
+    @State private var showsCelebration = false
 
     /// `nil` only for a recipe without steps (never crash on bad AI or remote data).
     private var step: RecipeStep? { recipe.steps.indices.contains(index) ? recipe.steps[index] : nil }
@@ -45,6 +47,7 @@ struct CookingModeView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbarContent }
         }
+        .celebration(isPresented: $showsCelebration, message: "Afiyet olsun! Harika iş çıkardın 🎉")
         .sheet(isPresented: $showsIngredients) {
             CookingIngredientsSheet(recipe: recipe)
                 .presentationDetents([.medium, .large])
@@ -59,10 +62,30 @@ struct CookingModeView: View {
         .onDisappear {
             UIApplication.shared.isIdleTimerDisabled = false
             timers.stopAll()
+            CookingLiveActivityController.shared.end()
+            watchSync.publishCookingTimers([], recipeTitle: recipe.title)
+        }
+        .onChange(of: timers.timers) { _, all in
+            watchSync.publishCookingTimers(all, recipeTitle: recipe.title)
+            CookingLiveActivityController.shared.sync(
+                recipeTitle: recipe.title,
+                recipeID: recipe.id,
+                totalSteps: recipe.steps.count,
+                timers: all.map { timer in
+                    CookingLiveTimer(
+                        stepIndex: timer.id,
+                        stepText: recipe.steps.indices.contains(timer.id) ? recipe.steps[timer.id].instruction : "",
+                        endDate: timer.endDate,
+                        pausedRemaining: timer.pausedRemaining,
+                        isFinished: timer.isFinished
+                    )
+                }
+            )
         }
         .onChange(of: didSaveCook) { _, saved in
             // Close cooking mode once the review sheet has gone away.
             guard saved else { return }
+            ReviewPromptCoordinator.shared.recordCooked()
             Task { @MainActor in
                 try? await Task.sleep(for: .milliseconds(350))
                 dismiss()
@@ -223,6 +246,7 @@ struct CookingModeView: View {
     private func finishCooking() {
         analytics.log(.cookingFinished(id: recipe.id))
         withAnimation(.easeOut(duration: 0.25)) { isFinished = true }
+        showsCelebration = true
     }
 
     // MARK: Finish

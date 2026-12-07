@@ -7,6 +7,16 @@ import Foundation
 public enum AIFeature: String, CaseIterable, Codable, Sendable {
     case photoScan
     case chef
+    /// Reading a grocery receipt photo into pantry items.
+    case receiptScan
+    /// Turning a pasted recipe text / web page into a structured recipe.
+    case recipeImport
+    /// A multi-day meal plan built from the pantry.
+    case mealPlan
+    /// One message in the conversational chef.
+    case chefChat
+    /// Estimating a cooked dish (name, nutrition) from a photo.
+    case dishAnalysis
 }
 
 /// A product the vision model believes is visible. Never written to the pantry directly:
@@ -58,8 +68,24 @@ public struct ChefRequest: Equatable, Sendable {
     public let dislikedIngredients: [String]
     /// When true the recipe may only use `ingredients` plus basic staples.
     public let onlyWhatIHave: Bool
+    /// Pantry items about to go off: the recipe should be built around them.
+    public let useSoon: [String]
+    /// Cooked leftovers (e.g. "pilav", "haşlanmış tavuk") to turn into a new dish. Count as available.
+    public let leftovers: [String]
+    /// In-season produce for the current month, preferred when it fits.
+    public let seasonalProduce: [String]
+    /// Cheap, everyday ingredients and as few purchases as possible.
+    public let budgetFriendly: Bool
+    /// Child-friendly: mild, no alcohol, no whole nuts, soft textures.
+    public let forKids: Bool
+    /// Regional cuisine style to lean on; `nil` = any.
+    public let region: CuisineRegion?
+    /// Short, already compact summary of what the user tends to like (see `TasteProfile`).
+    public let tasteSummary: String
 
     public static let maxNoteLength = 300
+    public static let maxListLength = 20
+    public static let maxTasteSummaryLength = 280
 
     public init(
         ingredients: [String],
@@ -69,7 +95,14 @@ public struct ChefRequest: Equatable, Sendable {
         dietaryTags: Set<DietaryTag> = [],
         allergies: Set<Allergen> = [],
         dislikedIngredients: [String] = [],
-        onlyWhatIHave: Bool = false
+        onlyWhatIHave: Bool = false,
+        useSoon: [String] = [],
+        leftovers: [String] = [],
+        seasonalProduce: [String] = [],
+        budgetFriendly: Bool = false,
+        forKids: Bool = false,
+        region: CuisineRegion? = nil,
+        tasteSummary: String = ""
     ) {
         self.ingredients = ingredients
         self.note = String(note.trimmingCharacters(in: .whitespacesAndNewlines).prefix(Self.maxNoteLength))
@@ -79,6 +112,29 @@ public struct ChefRequest: Equatable, Sendable {
         self.allergies = allergies
         self.dislikedIngredients = dislikedIngredients
         self.onlyWhatIHave = onlyWhatIHave
+        self.useSoon = Self.cleanList(useSoon)
+        self.leftovers = Self.cleanList(leftovers)
+        self.seasonalProduce = Self.cleanList(seasonalProduce)
+        self.budgetFriendly = budgetFriendly
+        self.forKids = forKids
+        self.region = region
+        self.tasteSummary = String(
+            tasteSummary.trimmingCharacters(in: .whitespacesAndNewlines).prefix(Self.maxTasteSummaryLength)
+        )
+    }
+
+    /// Trimmed, non-empty, de-duplicated (case-insensitive) and capped at `maxListLength`.
+    static func cleanList(_ values: [String]) -> [String] {
+        var seen: Set<String> = []
+        var result: [String] = []
+        for value in values {
+            let trimmed = String(value.trimmingCharacters(in: .whitespacesAndNewlines).prefix(60))
+            let key = TextNormalizer.normalize(trimmed)
+            guard !key.isEmpty, seen.insert(key).inserted else { continue }
+            result.append(trimmed)
+            if result.count == maxListLength { break }
+        }
+        return result
     }
 }
 

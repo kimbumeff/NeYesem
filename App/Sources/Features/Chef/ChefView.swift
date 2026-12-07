@@ -7,8 +7,14 @@ import SwiftUI
 struct ChefView: View {
     @Environment(AIClient.self) private var ai
     @Environment(KitchenStore.self) private var store
+    @Environment(AppAnalytics.self) private var analytics
+    @Environment(RemoteFlags.self) private var flags
     @Environment(\.dismiss) private var dismiss
+    /// Diets picked during onboarding (comma-separated `DietaryTag` raw values); preselected here.
+    @AppStorage("preferences.dietTags") private var onboardingDietTagsRaw = ""
 
+    @State private var modeOptions = ChefModeOptions()
+    @State private var tasteProfile: TasteProfile = .empty
     @State private var selectedIds: Set<UUID> = []
     @State private var onlyWhatIHave = false
     @State private var time: ChefTimeOption = .any
@@ -26,13 +32,22 @@ struct ChefView: View {
 
     private static let preselectLimit = 8
     private static let collapsedChipLimit = 18
+    private static let seasonalLimit = 8
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 26) {
                     header
+                    if flags.isChefChatEnabled { chatLink }
                     ingredientsSection
+                    ChefModeSection(
+                        options: $modeOptions,
+                        soonItems: soonItems,
+                        seasonalNames: seasonalNames,
+                        monthName: ChefModeOptions.monthName(currentMonth),
+                        tasteSummary: tasteProfile.promptSummary
+                    )
                     constraintsSection
                     dietSection
                     noteSection
@@ -60,6 +75,10 @@ struct ChefView: View {
             }
         }
         .onAppear(perform: prepareOnce)
+        .onChange(of: modeOptions.useSoon) { _, isOn in
+            // Using up what goes off first means cooking with it: select those items too.
+            if isOn { selectedIds.formUnion(soonItems.map(\.id)) }
+        }
         .onDisappear { generationTask?.cancel() }
         .sheet(isPresented: $showsPaywall) { PaywallView() }
     }
@@ -96,6 +115,41 @@ struct ChefView: View {
         }
         .softShadow(strength: 1.4)
         .padding(.top, 8)
+    }
+
+    /// Entry to the conversational chef ("Şefe sor").
+    private var chatLink: some View {
+        NavigationLink {
+            ChefChatView()
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "bubble.left.and.text.bubble.right.fill")
+                    .font(.system(size: 18, weight: .bold))
+                    .foregroundStyle(Color.white)
+                    .frame(width: 42, height: 42)
+                    .background(Circle().fill(LinearGradient(colors: [Color.plum, Color.tomato],
+                                                             startPoint: .topLeading, endPoint: .bottomTrailing)))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Şefe sor")
+                        .font(.system(.headline, design: .rounded, weight: .bold))
+                        .foregroundStyle(Color.ink)
+                    Text("Ne pişsem, yerine ne koysam… sohbet ederek sor.")
+                        .font(.caption)
+                        .foregroundStyle(Color.inkSoft)
+                        .lineLimit(2)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundStyle(Color.inkSoft)
+            }
+            .padding(14)
+            .cardSurface(radius: 18)
+        }
+        .buttonStyle(PressableCardStyle())
+        .accessibilityElement(children: .combine)
+        .accessibilityHint("Şefle sohbet ekranını açar")
+        .accessibilityIdentifier("chef_open_chat")
     }
 
     @ViewBuilder
@@ -171,7 +225,7 @@ struct ChefView: View {
 
     private var dietSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionHeading(title: "Tercihler", symbol: "leaf.fill", tint: .olive)
+            SectionHeading(title: "Diyet", symbol: "leaf.fill", tint: .olive)
             ChefFlowLayout(spacing: 8) {
                 ForEach(DietaryTag.allCases, id: \.self) { tag in
                     ChefChip(title: tag.displayName, isSelected: dietTags.contains(tag)) {
@@ -351,7 +405,41 @@ struct ChefView: View {
     }
 
     private var canGenerate: Bool {
-        !isLoading && (!selectedNames.isEmpty || !trimmedNote.isEmpty)
+        !isLoading && (!selectedNames.isEmpty || !trimmedNote.isEmpty || !activeLeftovers.isEmpty)
+    }
+
+    private var activeLeftovers: [String] {
+        modeOptions.leftoversEnabled ? modeOptions.leftovers : []
+    }
+
+    /// Pantry items going off today or within `ShelfLife.soonThresholdDays`, soonest first.
+    /// Already expired items are left out on purpose: they should not be cooked.
+    private var soonItems: [InventoryItem] {
+        let now = Date()
+        return store.inventory
+            .filter { item in
+                guard let freshness = ShelfLife.freshness(of: item, now: now, calendar: .current) else { return false }
+                return freshness == .yakinda || freshness == .bugun
+            }
+            .sorted {
+                (ShelfLife.estimatedExpiry(for: $0, calendar: .current) ?? .distantFuture)
+                    < (ShelfLife.estimatedExpiry(for: $1, calendar: .current) ?? .distantFuture)
+            }
+    }
+
+    private var currentMonth: Int {
+        SeasonalProduce.month(of: Date(), in: .current)
+    }
+
+    /// In-season produce: what is in the pantry first, then general picks for this month.
+    private var seasonalNames: [String] {
+        let month = currentMonth
+        let inPantry = store.inventory.map(\.normalizedName).filter { SeasonalProduce.isInSeason($0, month: month) }
+        var result: [String] = []
+        for name in inPantry + SeasonalProduce.seasonalPicks(month: month) where !result.contains(name) {
+            result.append(name)
+        }
+        return Array(result.prefix(Self.seasonalLimit))
     }
 
     private var allergyNames: String {
@@ -378,6 +466,17 @@ struct ChefView: View {
         guard !didPrepare else { return }
         didPrepare = true
         servings = min(max(store.preferences.defaultServings, 1), 12)
+        dietTags = Set(onboardingDietTagsRaw.split(separator: ",").compactMap {
+            DietaryTag(rawValue: $0.trimmingCharacters(in: .whitespaces))
+        })
+        tasteProfile = TasteProfileBuilder.build(
+            cookLog: store.cookLog,
+            favoriteRecipeIds: store.preferences.favoriteRecipeIds,
+            recipes: store.allRecipes,
+            disliked: store.preferences.dislikedIngredients,
+            now: Date(),
+            calendar: .current
+        )
         let recentPerishables = store.inventory
             .filter { KitchenStore.perishableCategories.contains($0.category) }
             .sorted { $0.createdAt > $1.createdAt }
@@ -399,10 +498,17 @@ struct ChefView: View {
             note: trimmedNote,
             maxMinutes: time.minutes,
             servings: servings,
-            dietaryTags: dietTags,
+            dietaryTags: modeOptions.budgetFriendly ? dietTags.union([.ekonomik]) : dietTags,
             allergies: store.preferences.allergies,
             dislikedIngredients: store.preferences.dislikedIngredients,
-            onlyWhatIHave: onlyWhatIHave
+            onlyWhatIHave: onlyWhatIHave,
+            useSoon: modeOptions.useSoon ? soonItems.map(\.normalizedName) : [],
+            leftovers: activeLeftovers,
+            seasonalProduce: modeOptions.seasonal ? seasonalNames : [],
+            budgetFriendly: modeOptions.budgetFriendly,
+            forKids: modeOptions.forKids,
+            region: modeOptions.region,
+            tasteSummary: modeOptions.useTaste ? tasteProfile.promptSummary : ""
         )
     }
 
@@ -415,16 +521,31 @@ struct ChefView: View {
 
     private func generate(_ request: ChefRequest) async {
         AIDiagnostics.lastFailure = nil
+        analytics.log(.aiChefRequested)
         do {
             let recipe = try await ai.chefRecipe(for: request)
             guard !Task.isCancelled else { return }
+            analytics.log(.aiChefSucceeded)
             phase = .idle
             result = recipe
         } catch {
             guard !Task.isCancelled else { return }
             let aiError = (error as? AIServiceError) ?? .unavailable
+            analytics.log(.aiChefFailed(code: Self.analyticsCode(aiError)))
             phase = .failed(aiError)
             if case .quotaExceeded = aiError { showsPaywall = true }
+        }
+    }
+
+    /// Non-sensitive failure code for analytics.
+    private static func analyticsCode(_ error: AIServiceError) -> String {
+        switch error {
+        case .notConfigured: return "not_configured"
+        case .signInRequired: return "sign_in_required"
+        case .quotaExceeded: return "quota_exceeded"
+        case .unsafeRecipe: return "unsafe_recipe"
+        case .unavailable: return "unavailable"
+        default: return "other"
         }
     }
 
@@ -479,7 +600,7 @@ private enum ChefTimeOption: CaseIterable, Identifiable {
 }
 
 /// Toggleable capsule: tomato gradient when selected, card with a hairline otherwise.
-private struct ChefChip: View {
+struct ChefChip: View {
     let title: String
     let isSelected: Bool
     let action: () -> Void
@@ -537,7 +658,7 @@ private struct RecipeSkeleton: View {
 }
 
 /// Lays chips out left to right and wraps onto new lines.
-private struct ChefFlowLayout: Layout {
+struct ChefFlowLayout: Layout {
     var spacing: CGFloat = 8
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {

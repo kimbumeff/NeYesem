@@ -1,0 +1,1328 @@
+[
+  {
+    "id": "pirinc-pilavi",
+    "title": "Tane tane pirinç pilavı",
+    "emoji": "🍚",
+    "group": "pisirme",
+    "summary": "Lapa olmayan, her tanesi ayrı duran tereyağlı pilavın sırrı: nişastayı yıkamak, doğru su oranı ve sabırlı bir demlenme.",
+    "steps": [
+      {
+        "text": "Pirinci ılık, hafif tuzlu suda 20-30 dakika ıslat. Sonra suyu berraklaşana kadar 3-4 kez yıka ve iyice süz.",
+        "tip": "Yüzeydeki nişasta gidince taneler birbirine yapışmaz; süzgeçte 5 dakika bekletmek fazla suyu alır."
+      },
+      {
+        "text": "Tencerede tereyağını erit (istersen bir kaşık sıvı yağ ekle ki yanmasın). Pirinci ekleyip orta ateşte 3-4 dakika kavur.",
+        "tip": "Taneler şeffaflaşıp tencereye değdikçe hafif çıtırdamaya başlayınca kavurma tamam."
+      },
+      {
+        "text": "1 ölçü pirince 1,5 ölçü kaynar su ya da tavuk suyu ve tuzu ekle. Bir kez karıştır, sonra kapağı kapat.",
+        "tip": "Su mutlaka sıcak olsun; soğuk su kavrulmuş tanenin dışını hamurlaştırır."
+      },
+      {
+        "text": "Kaynamaya başlayınca ocağı en kısığa al ve suyunu çekene kadar 12-15 dakika pişir. Bu sırada kapağı açma, karıştırma.",
+        "tip": "Kapağa yakın bir yerde küçük delikler oluştuysa su çekilmiş demektir."
+      },
+      {
+        "text": "Ocağı kapat, kapağın altına temiz bir kağıt havlu ya da bez gerip 15 dakika demlendir. Servisten önce çatalla alttan üste havalandır.",
+        "tip": "Havlu buharı emer; demlenme pilavı tane tane yapan asıl adımdır."
+      }
+    ],
+    "mistakes": [
+      "Pişerken karıştırmak: taneler kırılır, nişasta çıkar ve pilav lapalaşır.",
+      "Gözle su eklemek: ölçü kabıyla (aynı bardakla) ölç, oranı tutturmak her şeydir.",
+      "Demlenmeyi atlamak: suyu çeker çekmez servis edilen pilav nemli ve yapışkan olur.",
+      "Çok yüksek ateş: alt kısım tutar, üst kısım çiğ kalır."
+    ],
+    "relatedIngredients": [
+      "pirinç",
+      "tereyağı",
+      "şehriye"
+    ],
+    "titleKeywords": [
+      "pilav",
+      "pilavı",
+      "iç pilav"
+    ],
+    "stepKeywords": [
+      "pirinci",
+      "pirinçleri"
+    ]
+  },
+  {
+    "id": "bakliyat-islatma",
+    "title": "Kuru fasulye ve nohut ıslatma",
+    "emoji": "🫘",
+    "group": "hazirlik",
+    "summary": "Kuru baklagiller bir gece önceden ıslatılınca hem çabuk pişer hem de daha kolay sindirilir. Aceleye gelirse hızlı yöntemi de var.",
+    "steps": [
+      {
+        "text": "Baklagilleri tepsiye yay; taş, kırık ve buruşmuş taneleri ayıkla. Soğuk suda bir kez yıka.",
+        "tip": "Çok eski (2 yıldan fazla beklemiş) fasulye ne kadar pişse de yumuşamayabilir; tarihine bak."
+      },
+      {
+        "text": "Geniş bir kaba al ve üzerini 3 parmak geçecek kadar bol soğuk su koy. 8-12 saat, yani bir gece beklet.",
+        "tip": "Hava sıcaksa kabı buzdolabına koy; oda sıcaklığında fazla bekleyen fasulye ekşiyebilir."
+      },
+      {
+        "text": "Islatma suyunu dök, baklagilleri bol suyla yıka ve süz.",
+        "tip": "Bu suyu dökmek şişkinlik yapan şekerlerin bir kısmını da götürür."
+      },
+      {
+        "text": "Hızlı yöntem: Ayıklanmış baklagilleri bol suda 2-3 dakika kaynat, ocaktan al, kapağı kapalı 1 saat beklet, sonra süzüp pişir.",
+        "tip": "Unutursan bu yöntem gecelik ıslatmanın yerini büyük ölçüde tutar."
+      },
+      {
+        "text": "Pişirirken önce sade suda haşla; salça, domates, limon gibi ekşileri taneler yumuşadıktan sonra ekle.",
+        "tip": "Asit kabuğu sertleştirir. Düdüklüde ıslatılmış kuru fasulye 20-25, nohut 25-30 dakika pişer."
+      }
+    ],
+    "mistakes": [
+      "Az suda ıslatmak: baklagiller hacminin 2-3 katına şişer, üstte kalanlar kuru kalır.",
+      "Salçayı en başta eklemek: fasulye saatlerce pişse de diri kalır.",
+      "Islatma suyuyla pişirmek: hem tadı bulanıklaşır hem de gaz yapar.",
+      "Yumuşasın diye bolca karbonat atmak: tadı sabunumsu olur, vitaminler kaybolur. Gerekirse sadece bir tutam yeter."
+    ],
+    "relatedIngredients": [
+      "kuru fasulye",
+      "nohut",
+      "yeşil mercimek",
+      "barbunya"
+    ],
+    "titleKeywords": [
+      "kuru fasulye",
+      "nohut",
+      "barbunya",
+      "piyaz",
+      "humus"
+    ],
+    "stepKeywords": [
+      "bir gece",
+      "ıslattığın fasulye",
+      "ıslattığın nohut",
+      "fasulyeleri",
+      "nohutları",
+      "ıslatılmış nohut",
+      "ıslatılmış fasulye"
+    ]
+  },
+  {
+    "id": "sogan-kavurma",
+    "title": "Soğanı doğru kavurmak",
+    "emoji": "🧅",
+    "group": "pisirme",
+    "summary": "Yemeklerin lezzet temeli soğandır. Pembeleştirmek, şeffaflaştırmak ve karamelize etmek ayrı ayrı işlerdir; hepsinin anahtarı ateşi doğru ayarlamaktır.",
+    "steps": [
+      {
+        "text": "Soğanları eşit boyda doğra ki aynı anda pişsinler. Kalın dipli bir tava ya da tencere seç.",
+        "tip": "İnce doğranan soğan çabuk yanar, iri doğranan diri kalır; tarifin istediği boyuta sadık kal."
+      },
+      {
+        "text": "Yağı orta ateşte ısıt, soğanları ekle ve bir tutam tuz serp.",
+        "tip": "Tuz soğanın suyunu çıkarır, böylece yanmadan yumuşar."
+      },
+      {
+        "text": "Şeffaflaşana kadar (3-4 dakika) ara ara karıştır: zeytinyağlılar ve hafif yemekler için bu kadarı yeter.",
+        "tip": "Zeytinyağlılarda soğan renk almamalı; ateşi kısık tut."
+      },
+      {
+        "text": "Pembeleşip kenarları altın rengini alana kadar (6-8 dakika) devam et: kıymalı ve etli sulu yemeklerin çoğu bunu ister.",
+        "tip": "Soğan tavaya yapışmaya başlarsa bir kaşık su ekleyip dibini kazı; o kahverengi tabaka saf lezzettir."
+      },
+      {
+        "text": "Karamelize soğan için ocağı kıs ve 25-40 dakika sabırla, ara ara karıştırarak koyu kehribar rengine kadar pişir.",
+        "tip": "Acele edip ateşi açarsan soğan karamelize olmaz, acılaşıp yanar."
+      }
+    ],
+    "mistakes": [
+      "Soğanı soğuk yağa atmak: yağı emer ve haşlanmış gibi olur.",
+      "Tavayı doldurmak: soğan kavrulmaz, kendi suyunda haşlanır.",
+      "Yüksek ateşte hızlı kavurmak: dışı yanar, içi çiğ ve acı kalır.",
+      "Sarımsağı soğanla birlikte en başta eklemek: sarımsak çok çabuk yanar; soğan pembeleşince ekle."
+    ],
+    "relatedIngredients": [
+      "soğan",
+      "mor soğan",
+      "sıvı yağ",
+      "zeytinyağı",
+      "tereyağı"
+    ],
+    "titleKeywords": [
+      "zeytinyağlı",
+      "dolma",
+      "dolması"
+    ],
+    "stepKeywords": [
+      "pembeleş",
+      "soğanları kavur",
+      "soğanı kavur",
+      "soğanları ekle",
+      "soğanı ekle"
+    ]
+  },
+  {
+    "id": "et-muhurleme",
+    "title": "Eti mühürlemek",
+    "emoji": "🥩",
+    "group": "pisirme",
+    "summary": "Kızgın tavada eti her yüzünden kızartmak, kızarmış kabuk ve derin bir et lezzeti verir. Püf noktası: kuru et, çok sıcak tava ve sabır.",
+    "steps": [
+      {
+        "text": "Eti buzdolabından 20-30 dakika önce çıkar ve kağıt havluyla iyice kurula.",
+        "tip": "Islak et kızarmaz, buharda haşlanır; kurulamak en önemli adım."
+      },
+      {
+        "text": "Kalın dipli tavayı ya da tencereyi boş olarak yüksek ateşte 2-3 dakika ısıt, sonra az miktarda yağ ekle.",
+        "tip": "Yağ hafifçe dalgalanıp tütmeye yaklaştığında tava hazır."
+      },
+      {
+        "text": "Etleri aralarında boşluk kalacak şekilde tek kat diz. Gerekirse iki partide pişir.",
+        "tip": "Kalabalık tava ısısını kaybeder ve et su salar."
+      },
+      {
+        "text": "İlk 2-3 dakika etlere dokunma. Altı kızarıp tavadan kendiliğinden ayrılınca çevir ve diğer yüzlerini de kızart.",
+        "tip": "Et yapışıyorsa henüz hazır değildir; zorla çevirme."
+      },
+      {
+        "text": "Mühürlenen etleri alıp kenara koy, tavadaki kahverengi tabakayı biraz su ya da et suyuyla kazıyarak yemeğe kat.",
+        "tip": "Tuzu mühürlemeden hemen önce ya da en az 40 dakika önce serp; arası eti sulandırır."
+      }
+    ],
+    "mistakes": [
+      "Mühürlemenin etin suyunu içinde hapsettiğini sanmak: asıl kazanç lezzet ve renktir; pişirme süresini yine iyi ayarla.",
+      "Eti sürekli çevirmek: kabuk oluşmaz.",
+      "Soğuk tavaya et koymak: et grileşir ve suyunu salar.",
+      "Tavadaki kahverengi tabakayı yıkayıp atmak: sosun en lezzetli kısmı odur."
+    ],
+    "relatedIngredients": [
+      "kuşbaşı",
+      "kıyma",
+      "tavuk",
+      "tavuk but",
+      "tereyağı"
+    ],
+    "titleKeywords": [
+      "kebab",
+      "kavurma",
+      "sote",
+      "biftek",
+      "bonfile",
+      "külbastı"
+    ],
+    "stepKeywords": [
+      "mühürle",
+      "etleri ekle",
+      "eti ekle",
+      "kuşbaşı"
+    ]
+  },
+  {
+    "id": "yumurta-haslama",
+    "title": "Yumurta haşlama süreleri",
+    "emoji": "🥚",
+    "group": "pisirme",
+    "summary": "Rafadandan tam katıya, her kıvamın bir dakikası var. Kaynar suya at, saati kur, buzlu suya al.",
+    "steps": [
+      {
+        "text": "Bir tencerede yumurtaların üstünü örtecek kadar suyu kaynat. Yumurtaları kaşıkla tek tek, yavaşça suya bırak.",
+        "tip": "Suya bir tutam tuz ya da birkaç damla sirke eklemek çatlarsa beyazın akmasını önler."
+      },
+      {
+        "text": "Buzdolabından çıkmış orta boy yumurta için: 6 dakika rafadan (sarısı akışkan), 7-8 dakika kayısı kıvamı (sarısı jöle gibi).",
+        "tip": "Ocağı kısıp suyu hafif kaynar seviyede tut; fokur fokur kaynayan su kabuğu kırar."
+      },
+      {
+        "text": "10-11 dakika tam katı yumurta içindir; kahvaltı tabağı, salata ve piyaz için ideal.",
+        "tip": "Büyük boy yumurtaya 1 dakika ekle."
+      },
+      {
+        "text": "Süre dolunca yumurtaları hemen buzlu suya al ve en az 3-5 dakika beklet.",
+        "tip": "Ani soğuma pişmeyi durdurur ve kabuğun kolay soyulmasını sağlar."
+      },
+      {
+        "text": "Soymak için kabuğu her yerinden hafifçe kır, geniş uçtaki hava boşluğundan başlayarak su altında soy.",
+        "tip": "Birkaç günlük yumurta, çok taze yumurtadan daha kolay soyulur."
+      }
+    ],
+    "mistakes": [
+      "Uzun pişirmek: sarının etrafında yeşilimsi gri halka oluşur ve kükürt kokusu çıkar.",
+      "Buzdolabından çıkan yumurtayı çok kaynar suya hızla atmak: ısı şokuyla çatlar.",
+      "Soğutmadan soymak: beyaz kabukla birlikte kopar.",
+      "Tencereyi çok doldurmak: su soğur ve süreler tutmaz."
+    ],
+    "relatedIngredients": [
+      "yumurta"
+    ],
+    "titleKeywords": [
+      "haşlanmış yumurta",
+      "rafadan",
+      "yumurta salatası"
+    ],
+    "stepKeywords": [
+      "yumurtaları haşla",
+      "yumurtayı haşla",
+      "haşlanmış yumurta"
+    ]
+  },
+  {
+    "id": "makarna-al-dente",
+    "title": "Makarnayı al dente pişirmek",
+    "emoji": "🍝",
+    "group": "pisirme",
+    "summary": "Dişe hafif direnç veren makarna sosu daha iyi tutar ve lapalaşmaz. Bol su, yeterli tuz ve paketten bir dakika önce tadım.",
+    "steps": [
+      {
+        "text": "Her 100 gram makarna için 1 litre su kaynat. Su fokurdamaya başlayınca litre başına 1 tatlı kaşığı (yaklaşık 10 g) tuz ekle.",
+        "tip": "Makarna suyu hafif deniz suyu gibi tuzlu olmalı; makarnanın kendi tadı buradan gelir."
+      },
+      {
+        "text": "Makarnayı ekle ve ilk 1-2 dakika birbirine yapışmasın diye karıştır.",
+        "tip": "Suya yağ eklemene gerek yok; yağ sosun makarnaya tutunmasını engeller."
+      },
+      {
+        "text": "Paketteki süreden 1-2 dakika önce bir tane alıp ısır. Ortasında ince, beyazımsı bir çekirdek kalıyorsa al dente olmuş demektir.",
+        "tip": "Sosla tavada pişmeye devam edeceğini hesaba kat."
+      },
+      {
+        "text": "Süzmeden önce bir kepçe makarna suyunu ayır. Makarnayı süz ama yıkama.",
+        "tip": "Nişastalı makarna suyu sosu bağlar ve parlatır."
+      },
+      {
+        "text": "Makarnayı sosun içinde 1 dakika çevir; kıvam koyulaşırsa ayırdığın sudan azar azar ekle.",
+        "tip": "Peynirli soslarda ocağı kapatıp öyle ekle ki peynir topaklanmasın."
+      }
+    ],
+    "mistakes": [
+      "Az suda haşlamak: makarna yapışır ve su nişastayla bulanıklaşır.",
+      "Süzdükten sonra soğuk suyla yıkamak: sosu tutan nişasta gider (sadece makarna salatası istisna).",
+      "Makarnayı tuzsuz suda haşlayıp sosu fazla tuzlamak: tat dengesizleşir.",
+      "Süzülmüş makarnayı sosu beklerken süzgeçte unutmak: kurur ve topaklanır."
+    ],
+    "relatedIngredients": [
+      "makarna",
+      "erişte"
+    ],
+    "titleKeywords": [
+      "makarna",
+      "spagetti",
+      "penne",
+      "erişte",
+      "mantı"
+    ],
+    "stepKeywords": [
+      "makarnayı haşla",
+      "makarnaları haşla",
+      "makarnayı süz",
+      "al dente"
+    ]
+  },
+  {
+    "id": "bulgur-pilavi",
+    "title": "Bulgur pilavı",
+    "emoji": "🌾",
+    "group": "pisirme",
+    "summary": "Pilavlık iri bulgurla tane tane, domatesli ya da biberli bir sofra klasiği. Pirinçten daha affedicidir ama oranı yine önemli.",
+    "steps": [
+      {
+        "text": "Pilavlık (iri) bulgur kullan. Tozunu almak için bir kez hızlıca yıka ve süz; uzun süre ıslatma.",
+        "tip": "Köftelik ince bulgur pilav olmaz, lapalaşır."
+      },
+      {
+        "text": "Yağda soğanı pembeleştir, istersen biber ve salçayı ekleyip salçanın kokusu çıkana kadar 1-2 dakika kavur.",
+        "tip": "Salçayı kavurmak çiğ tadını alır ve renk verir."
+      },
+      {
+        "text": "Bulguru ekleyip 2 dakika çevir. 1 ölçü bulgura 2 ölçü kaynar su ya da et suyu, tuz ve karabiber ekle.",
+        "tip": "Domates rendesi kullandıysan suyu yarım ölçü azalt."
+      },
+      {
+        "text": "Kaynayınca ocağı kıs, kapağı kapalı 12-15 dakika suyunu çekene kadar pişir.",
+        "tip": "Bu sırada karıştırma; bulgur kendi kendine pişer."
+      },
+      {
+        "text": "Ocağı kapat, kapağın altına havlu koyup 10-15 dakika demlendir, sonra çatalla havalandır.",
+        "tip": "Üzerine bir parça tereyağı koyup demlendirmek kokusunu güzelleştirir."
+      }
+    ],
+    "mistakes": [
+      "Bulguru uzun süre suda bekletmek: pişerken dağılır.",
+      "Soğuk su eklemek: taneler hamurlaşır.",
+      "Demlenmeden servis: bulgur diri ve sulu kalır."
+    ],
+    "relatedIngredients": [
+      "bulgur",
+      "soğan",
+      "domates salçası",
+      "biber salçası"
+    ],
+    "titleKeywords": [
+      "bulgur"
+    ],
+    "stepKeywords": [
+      "bulguru ekle",
+      "bulguru yıka",
+      "bulgur"
+    ]
+  },
+  {
+    "id": "hamur-mayalama",
+    "title": "Hamur mayalama",
+    "emoji": "🥖",
+    "group": "hamurTatli",
+    "summary": "Poğaça, pişi, pide, ekmek: mayalı hamurun kabarması doğru sıcaklıkta suya ve biraz sabra bağlı.",
+    "steps": [
+      {
+        "text": "Su ya da sütü ılıt: bileğine damlattığında hafif ılık gelmeli (yaklaşık 35-38 °C).",
+        "tip": "Sıcak sıvı mayayı öldürür, soğuk sıvı uyutur."
+      },
+      {
+        "text": "Mayayı ılık sıvıda bir tutam şekerle erit ve 5-10 dakika beklet. Yüzeyi köpürüyorsa maya canlıdır.",
+        "tip": "Kuru maya için yaklaşık 500 gram una 1 paket (10 g), yaş maya için 500 gram una 20-25 gram yeter."
+      },
+      {
+        "text": "Unu geniş bir kaba al, tuzu unun bir kenarına ekle; mayalı sıvıyı ortasına dökerek yoğurmaya başla.",
+        "tip": "Tuz mayaya doğrudan değmesin; mayanın etkisini zayıflatır."
+      },
+      {
+        "text": "Hamuru ele yapışmayan, pürüzsüz ve esnek olana kadar 8-10 dakika yoğur.",
+        "tip": "Yapışıyorsa hemen un ekleme; birkaç dakika daha yoğur, çoğu zaman kendini toplar."
+      },
+      {
+        "text": "Üzerini streç film ya da nemli bezle ört, hava akımı olmayan ılık bir yerde iki katına çıkana kadar (yaklaşık 1-1,5 saat) beklet.",
+        "tip": "Parmakla bastırdığında iz yavaşça geri geliyorsa hamur hazır; hemen kapanıyorsa biraz daha bekle."
+      }
+    ],
+    "mistakes": [
+      "Kaynar sütle mayalamak: hamur hiç kabarmaz.",
+      "Fazla un eklemek: poğaça ve ekmek sertleşir.",
+      "Soğuk ve cereyanlı ortamda bekletmek: hamur ağır kalkar.",
+      "Fazla mayalanmış hamuru pişirmek: ekşi kokar ve fırında söner."
+    ],
+    "relatedIngredients": [
+      "un",
+      "süt",
+      "şeker",
+      "yumurta"
+    ],
+    "titleKeywords": [
+      "poğaça",
+      "pişi",
+      "pide",
+      "lahmacun",
+      "gözleme",
+      "simit",
+      "açma",
+      "mayalı"
+    ],
+    "stepKeywords": [
+      "mayalan",
+      "mayayı",
+      "mayalı",
+      "yaş maya",
+      "instant maya"
+    ]
+  },
+  {
+    "id": "yufka-borek",
+    "title": "Yufkayla börek",
+    "emoji": "🥐",
+    "group": "hamurTatli",
+    "summary": "Hazır yufkayla çıtır tepsi böreği ya da sigara böreği yapmak sanıldığından kolay: yufkayı kurutma, sosu doğru hazırla.",
+    "steps": [
+      {
+        "text": "Yufkayı buzdolabından 15-20 dakika önce çıkar. Açtığın yufkaların üstünü her zaman nemli bir bezle örtülü tut.",
+        "tip": "Soğuk yufka kırılır, açıkta kalan yufka birkaç dakikada kurur."
+      },
+      {
+        "text": "Sosu hazırla: 1 yumurta, yarım su bardağı süt ve yarım su bardağı sıvı yağı çırp (tepsi böreği için yufka başına yaklaşık bu kadar).",
+        "tip": "Sosu çok sulu yaparsan börek hamurlaşır; yüzeyleri ıslatacak kadar sür."
+      },
+      {
+        "text": "İç harcı önceden hazırla ve soğut: peynirli harcı ezip maydanozla karıştır, kıymalı harcın suyunu iyice çektir.",
+        "tip": "Sulu ve sıcak harç yufkayı yumuşatıp yırtar."
+      },
+      {
+        "text": "Tepside yufkaları buruşturarak ya da katlayarak kat kat diz, her kata sos sür ve harcı ortadaki katlara yay. En üste yumurta sarısı sür.",
+        "tip": "Kesimi fırına vermeden önce yaparsan servis sırasında dağılmaz."
+      },
+      {
+        "text": "Önceden ısıtılmış 180-190 °C fırında üstü kızarana kadar 35-45 dakika pişir. Çıkınca üzerini örtüp 10 dakika dinlendir.",
+        "tip": "Dinlenme alt katların yumuşayıp üstün çıtır kalmasını dengeler."
+      }
+    ],
+    "mistakes": [
+      "Yufkayı açık havada bekletmek: çatlar ve katlanmaz.",
+      "Harcı sıcak sarmak: buhar yufkayı yumuşatır.",
+      "Sigara böreğini fazla yağda kızartmak: yağı emer. Kızgın yağda, az sayıda kızart.",
+      "Fırını önceden ısıtmamak: alt kısım hamur kalır."
+    ],
+    "relatedIngredients": [
+      "yufka",
+      "beyaz peynir",
+      "maydanoz",
+      "yumurta",
+      "süt"
+    ],
+    "titleKeywords": [
+      "börek",
+      "böreği"
+    ],
+    "stepKeywords": [
+      "yufka"
+    ]
+  },
+  {
+    "id": "dograma-teknikleri",
+    "title": "Doğrama türleri: jülyen, küp, halka",
+    "emoji": "🔪",
+    "group": "hazirlik",
+    "summary": "Aynı boyda doğranan sebze aynı anda pişer ve tabakta da güzel durur. Bıçağı güvenle tutmayı ve temel kesimleri öğren.",
+    "steps": [
+      {
+        "text": "Güvenli tutuş: Sebzeyi tutan elinin parmak uçlarını içe kıvır (kedi pençesi), bıçağın yan yüzü boğumlarına yaslansın.",
+        "tip": "Keskin bıçak kör bıçaktan daha güvenlidir; kör bıçak kayar."
+      },
+      {
+        "text": "Önce düz bir taban yarat: Yuvarlak sebzeyi (havuç, patates) bir kenarından ince kesip kesilen yüzüne yatır ki yuvarlanmasın.",
+        "tip": "Kesme tahtasının altına ıslak bir bez koy, tahta kaymasın."
+      },
+      {
+        "text": "Jülyen: Sebzeyi 5 cm boyunda dilimle, dilimleri 3-4 mm kalınlıkta kibrit çöpü gibi ince çubuklara kes.",
+        "tip": "Sote, salata ve hızlı pişen yemekler için idealdir."
+      },
+      {
+        "text": "Küp: Önce kalın çubuklar kes, çubukları yan yana dizip aynı genişlikte enine doğra. İnce küp 3-5 mm, orta küp 1 cm, iri küp 2 cm civarıdır.",
+        "tip": "Menemen ve salatalara ince, türlü ve güveçlere iri küp yakışır."
+      },
+      {
+        "text": "Halka ve yarım ay: Soğan, biber, kabak gibi sebzeleri enine eşit kalınlıkta dilimle; yarım ay için önce boyuna ikiye böl.",
+        "tip": "Piyazlık soğan için soğanı boyuna ikiye kesip liflerin yönünde ince ay dilim doğra."
+      }
+    ],
+    "mistakes": [
+      "Farklı boyda doğramak: küçükler lapalaşırken büyükler çiğ kalır.",
+      "Parmak uçlarını düz tutmak: bıçak tırnağa kayar.",
+      "Bıçağı ezerek bastırmak: domatesin suyu kaçar; bıçağı ileri-geri kaydırarak kes.",
+      "Kaygan, küçük kesme tahtası: hem tehlikeli hem yavaş."
+    ],
+    "relatedIngredients": [
+      "havuç",
+      "patates",
+      "soğan",
+      "biber",
+      "kabak"
+    ],
+    "titleKeywords": [
+      "salata",
+      "türlü",
+      "sote"
+    ],
+    "stepKeywords": [
+      "jülyen",
+      "küp küp",
+      "küp doğra",
+      "halka",
+      "ince ince doğra",
+      "yarım ay"
+    ]
+  },
+  {
+    "id": "sarimsak-domates-soyma",
+    "title": "Sarımsak ve domates soyma",
+    "emoji": "🍅",
+    "group": "hazirlik",
+    "summary": "Dakikalar süren uğraşı saniyelere indiren iki küçük numara: ezerek sarımsak soymak ve haşlayarak domates soymak.",
+    "steps": [
+      {
+        "text": "Sarımsak: Dişi tahtaya koy, bıçağın geniş yüzünü üzerine yatır ve avucunla bir kez bastır. Kabuk çatlar ve kolayca ayrılır.",
+        "tip": "Kök ucunu kesip atarsan kabuk daha kolay çıkar."
+      },
+      {
+        "text": "Çok sarımsak soyacaksan dişleri ayırıp kapaklı bir kavanoza koy ve 20-30 saniye kuvvetlice çalkala.",
+        "tip": "Ilık suda 5 dakika bekletilen dişler de kolay soyulur."
+      },
+      {
+        "text": "Domates: Altına bıçakla küçük bir çarpı çentik at. Kaynar suda 30-60 saniye beklet.",
+        "tip": "Kabuk çentikten kıvrılmaya başlayınca hazır."
+      },
+      {
+        "text": "Domatesi hemen buzlu suya al; kabuk çentikten tutularak kolayca soyulur.",
+        "tip": "Buzlu su domatesin pişmesini durdurur, eti sıkı kalır."
+      },
+      {
+        "text": "Pratik yol: Domatesi ikiye kes ve kesik yüzünden rendele; kabuk elinde kalır, sos ve menemen için mükemmel püre elde edersin.",
+        "tip": "Biber közledikten sonra 10 dakika kapalı bir kapta terletirsen kabuğu da kolay soyulur."
+      }
+    ],
+    "mistakes": [
+      "Domatesi kaynar suda uzun bekletmek: dış katman pişip lapalaşır.",
+      "Sarımsağı soyduktan sonra saatlerce açıkta bekletmek: aroması uçar, acılaşır.",
+      "Rendelerken elini kabuğa kadar götürmek: son kısmı bıçakla bitir."
+    ],
+    "relatedIngredients": [
+      "sarımsak",
+      "domates"
+    ],
+    "titleKeywords": [
+      "menemen",
+      "ezme",
+      "domates çorbası"
+    ],
+    "stepKeywords": [
+      "kabuğunu soy",
+      "kabuklarını soy",
+      "domatesleri rendele",
+      "domatesi rendele",
+      "sarımsakları ez",
+      "sarımsağı ez"
+    ]
+  },
+  {
+    "id": "kizartma-yagi",
+    "title": "Kızartma yağı sıcaklığı",
+    "emoji": "🍟",
+    "group": "pisirme",
+    "summary": "Doğru sıcaklıktaki yağ, yiyeceğin dışını hemen kapatır; yağ emmez, çıtır olur. Çok soğuk yağ yağlı, çok sıcak yağ yanık sonuç verir.",
+    "steps": [
+      {
+        "text": "Dumanlanma noktası yüksek bir yağ seç (ayçiçek, mısırözü, fındık yağı). Derin ve kalın dipli bir tencere kullan, yağ tencerenin yarısını geçmesin.",
+        "tip": "Sızma zeytinyağı derin kızartma için pahalı ve çabuk dumanlanan bir seçimdir."
+      },
+      {
+        "text": "Çoğu kızartma 170-180 °C ister. Termometren yoksa tahta kaşık sapını yağa daldır: etrafında hızlı küçük kabarcıklar çıkıyorsa yağ hazır.",
+        "tip": "Küçük bir ekmek küpü yaklaşık 60 saniyede altın rengi oluyorsa yağ 180 °C civarındadır."
+      },
+      {
+        "text": "Patates kızartması için iki aşama: önce 150-160 °C'de 5-6 dakika pişir, çıkar; servisten önce 180-190 °C'de 2-3 dakika çıtırlat.",
+        "tip": "Patatesleri önceden soğuk suda bekletip iyice kurularsan daha çıtır olur."
+      },
+      {
+        "text": "Tencereye az az koy; çok malzeme yağın ısısını düşürür. Her partiden sonra yağın yeniden ısınmasını bekle.",
+        "tip": "Kızaranları kağıt havlu yerine tel süzgeç üzerine almak alt yüzü de çıtır tutar."
+      },
+      {
+        "text": "Soğuyan yağı süzerek kapaklı kapta sakla; 2-3 kullanımdan sonra ya da koyulaşıp köpürmeye başlayınca değiştir.",
+        "tip": "Kullanılmış yağı asla lavaboya dökme; şişede biriktirip atık yağ toplama noktasına ver."
+      }
+    ],
+    "mistakes": [
+      "Yağ ısınmadan malzeme atmak: yiyecek yağ emer ve yumuşar.",
+      "Yağın tütmesine izin vermek: yağ bozulur, acı tat ve zararlı maddeler oluşur.",
+      "Islak malzemeyi kızgın yağa atmak: yağ sıçrar. Malzemeyi iyice kurula.",
+      "Yanan yağa su dökmek: asla! Ocağı kapat, kapağı kapatarak havasız bırak."
+    ],
+    "relatedIngredients": [
+      "sıvı yağ",
+      "patates",
+      "patlıcan",
+      "kabak"
+    ],
+    "titleKeywords": [
+      "kızartma",
+      "tava",
+      "mücver",
+      "sigara böreği",
+      "pişi",
+      "kalamar"
+    ],
+    "stepKeywords": [
+      "kızgın yağ",
+      "kızart",
+      "bol yağda"
+    ]
+  },
+  {
+    "id": "corba-terbiyesi",
+    "title": "Çorba terbiyesi ve kıvamı",
+    "emoji": "🥣",
+    "group": "pisirme",
+    "summary": "Yumurta, limon ya da yoğurtlu terbiye çorbaya ipeksi bir kıvam verir. Tek kural: terbiyeyi sıcağa alıştırarak eklemek.",
+    "steps": [
+      {
+        "text": "Terbiyeyi ayrı bir kapta hazırla: klasik terbiye 1 yumurta sarısı + yarım limonun suyu; yoğurtlu terbiye 1 su bardağı yoğurt + 1 yumurta sarısı + 1 yemek kaşığı un.",
+        "tip": "Un ya da nişasta terbiyeyi kesilmeye karşı korur."
+      },
+      {
+        "text": "Terbiyeyi pürüzsüz olana kadar çırp. Pişen çorbadan bir kepçe alıp sürekli çırparak terbiyeye azar azar ekle; bunu 3-4 kepçe tekrarla.",
+        "tip": "Buna ılıştırma denir; terbiye yavaşça ısınınca yumurta pişip topaklanmaz."
+      },
+      {
+        "text": "Ocağı kıs ve ılıştırılmış terbiyeyi çorbaya ince bir akıntıyla dökerken çorbayı sürekli karıştır.",
+        "tip": "Tek yönde karıştırmak kıvamı daha düzgün yapar."
+      },
+      {
+        "text": "Yumurta-limonlu terbiyeden sonra çorbayı kaynatma; sadece bir iki dakika ısıt. Unlu yoğurt terbiyesinde ise karıştırarak bir taşım kaynatabilirsin.",
+        "tip": "Unsuz yumurtalı terbiye kaynarsa kesilir."
+      },
+      {
+        "text": "Kıvamı ayarla: çorba koyuysa sıcak su ya da et suyu ekle; sulu kaldıysa 1 kaşık unu soğuk suyla açıp ekleyerek 5 dakika pişir.",
+        "tip": "Çorbalar soğudukça koyulaşır; tencerede biraz akışkan bırak."
+      }
+    ],
+    "mistakes": [
+      "Terbiyeyi doğrudan kaynayan çorbaya dökmek: yumurta pişip pul pul olur.",
+      "Unu sıcak çorbaya doğrudan eklemek: topak topak olur.",
+      "Terbiyeli çorbayı ertesi gün fokur fokur ısıtmak: kesilir; kısık ateşte karıştırarak ısıt."
+    ],
+    "relatedIngredients": [
+      "yumurta",
+      "limon",
+      "yoğurt",
+      "un"
+    ],
+    "titleKeywords": [
+      "yayla",
+      "düğün çorbası",
+      "terbiyeli",
+      "tavuk suyu",
+      "ekşili"
+    ],
+    "stepKeywords": [
+      "terbiye",
+      "ılıştır"
+    ]
+  },
+  {
+    "id": "serbet-kivami",
+    "title": "Şerbet kıvamı",
+    "emoji": "🍯",
+    "group": "hamurTatli",
+    "summary": "Şerbetli tatlının sırrı sıcaklık farkı ve doğru koyulukta şerbettir: tatlı sıcaksa şerbet soğuk, tatlı soğuksa şerbet sıcak olmalı.",
+    "steps": [
+      {
+        "text": "Şekeri ve suyu tencereye al: genelde 1 ölçü şekere 1-1,25 ölçü su. Şeker eriyene kadar karıştır, sonra karıştırmayı bırak.",
+        "tip": "Kaynamaya başladıktan sonra karıştırmak şekerlenmeye yol açar."
+      },
+      {
+        "text": "Kaynayınca ocağı kıs ve 10-15 dakika pişir. Yüzeyde köpük olursa kaşıkla al.",
+        "tip": "Revani ve şekerpare gibi yumuşak tatlılar daha açık, baklava ve tulumba daha koyu şerbet ister."
+      },
+      {
+        "text": "Ocaktan almadan 1-2 dakika önce birkaç damla limon suyu ekle.",
+        "tip": "Limon şerbetin kristalleşip şekerlenmesini önler."
+      },
+      {
+        "text": "Kıvam testi: Bir damlayı soğuk tabağa damlat; yayılmadan durup parmaklarının arasında hafif yapışıyorsa kıvamı tamam.",
+        "tip": "Kaşıktan ince bir ip gibi akmalı; su gibi akıyorsa birkaç dakika daha kaynat."
+      },
+      {
+        "text": "Sıcaklık kuralını uygula: fırından yeni çıkmış tatlıya soğumuş şerbet, soğumuş tatlıya sıcak şerbet dök.",
+        "tip": "Şerbeti kepçeyle yavaşça ve tüm yüzeye eşit dağıt; sonra en az 2-3 saat çekmesini bekle."
+      }
+    ],
+    "mistakes": [
+      "Sıcak tatlıya sıcak şerbet: tatlı hamurlaşır, şerbeti çekemez.",
+      "Soğuk tatlıya soğuk şerbet: şerbet yüzeyde kalır, içe işlemez.",
+      "Şerbeti fazla kaynatmak: soğuyunca karamelize olup sertleşir.",
+      "Limonu baştan eklemek: şerbetin rengi koyulaşır, aroması kaçar."
+    ],
+    "relatedIngredients": [
+      "şeker",
+      "limon",
+      "irmik"
+    ],
+    "titleKeywords": [
+      "revani",
+      "şekerpare",
+      "baklava",
+      "tulumba",
+      "kalburabastı",
+      "şambali",
+      "kemalpaşa",
+      "lokma",
+      "irmik tatlısı"
+    ],
+    "stepKeywords": [
+      "şerbet"
+    ]
+  },
+  {
+    "id": "et-yumusatma",
+    "title": "Eti yumuşatmak",
+    "emoji": "🍖",
+    "group": "hazirlik",
+    "summary": "Sert et, doğru kesim, iyi bir marine ve uygun pişirme yöntemiyle lokum gibi olur. Her parçaya aynı muamele yapılmaz.",
+    "steps": [
+      {
+        "text": "Eti liflerine dik kes. Liflerin yönünü görmek için etin yüzeyindeki çizgilere bak ve bıçağı bu çizgileri kesecek şekilde tut.",
+        "tip": "Liflere paralel kesilen et ne kadar pişse de çiğnemesi zor olur."
+      },
+      {
+        "text": "Marine et: rendelenip suyu süzülmüş soğan, yoğurt ya da süt kuşbaşı ve pirzolayı yumuşatır. Buzdolabında 4-12 saat beklet.",
+        "tip": "Bir yemek kaşığı rendelenmiş kivi ya da ananas da etkilidir ama 1 saati geçme; et lapalaşır."
+      },
+      {
+        "text": "İnce et (şinitzel, külbastı) için eti iki streç film arasında tokmak ya da tencere tabanıyla eşit kalınlığa gelene kadar döv.",
+        "tip": "Eşit kalınlık eşit pişme demektir."
+      },
+      {
+        "text": "Kol, döş, incik gibi bağ dokusu çok olan parçaları kısık ateşte, kapağı kapalı ve az suyla uzun süre (1,5-3 saat) pişir.",
+        "tip": "Düdüklü tencere bu süreyi üçte birine indirir."
+      },
+      {
+        "text": "Izgara ya da tavada pişen eti servis etmeden önce 5-10 dakika dinlendir, sonra liflerine dik dilimle.",
+        "tip": "Dinlenmeyen etten kesince suyu tabağa akar ve et kurur."
+      }
+    ],
+    "mistakes": [
+      "Asitli marinede (sirke, limon) eti bütün gece bekletmek: yüzey sertleşip unlu bir dokuya dönüşür.",
+      "Sert eti yüksek ateşte hızlı pişirmek: daha da sertleşir.",
+      "Buzdolabından çıkar çıkmaz pişirmek: dışı pişerken içi soğuk kalır.",
+      "Marine ettiğin eti marine sosuyla birlikte kızartmak: et haşlanır; önce silkele ve kurula."
+    ],
+    "relatedIngredients": [
+      "kuşbaşı",
+      "soğan",
+      "yoğurt",
+      "süt"
+    ],
+    "titleKeywords": [
+      "kebab",
+      "tas kebabı",
+      "orman kebabı",
+      "kavurma",
+      "haşlama",
+      "pirzola",
+      "şiş"
+    ],
+    "stepKeywords": [
+      "marine",
+      "kuşbaşı",
+      "eti haşla",
+      "etleri haşla"
+    ]
+  },
+  {
+    "id": "balik-temizleme",
+    "title": "Balık seçme ve temizleme",
+    "emoji": "🐟",
+    "group": "hazirlik",
+    "summary": "Taze balığı tanımak ve evde temizlemek düşündüğünden kolay. Hamsiden levreğe temel adımlar aynı.",
+    "steps": [
+      {
+        "text": "Taze balığı seç: gözleri parlak ve dolgun, solungaçları canlı kırmızı, eti bastırınca geri gelen ve deniz gibi temiz kokan balığı al.",
+        "tip": "Bulanık göz, kahverengi solungaç ve keskin koku bayatlık işaretidir."
+      },
+      {
+        "text": "Pulları kuyruktan başa doğru bıçağın tersiyle kazıyarak temizle. Sıçramasın diye bunu lavaboda, su içinde ya da büyük bir poşetin içinde yap.",
+        "tip": "Hamsi, sardalya gibi küçük balıkların pulu elle ovalayarak da çıkar."
+      },
+      {
+        "text": "Karnını kuyruk deliğinden başa doğru yar, iç organları çıkar ve karın boşluğundaki kara zarı tırnağınla sıyırarak temizle.",
+        "tip": "Kara zar acı tat verir; iyice temizle."
+      },
+      {
+        "text": "Hamsi için: başı tutup aşağı doğru kopar, iç organlar başla birlikte gelir. Karnı açıp ana kılçığı başparmağınla sıyırarak çıkar.",
+        "tip": "Kılçığı kuyruk ucundan koparırsan hamsi kelebek gibi açık kalır."
+      },
+      {
+        "text": "Balığı soğuk suyla kısa süre yıka, kağıt havluyla iyice kurula ve aynı gün pişir.",
+        "tip": "Hemen pişirmeyeceksen buzdolabının en soğuk rafında, kapalı kapta en fazla 1 gün sakla."
+      }
+    ],
+    "mistakes": [
+      "Balığı uzun süre suda bekletmek: eti sulanır ve lezzeti kaçar.",
+      "Kara zarı bırakmak: pişince acılaşır.",
+      "Kurulamadan tavaya koymak: un tutmaz, yağ sıçrar, balık kızarmaz.",
+      "Çiğ balık için kullandığın tahtayı yıkamadan salatada kullanmak."
+    ],
+    "relatedIngredients": [
+      "balık",
+      "limon",
+      "mısır unu"
+    ],
+    "titleKeywords": [
+      "balık tava",
+      "balık buğulama",
+      "balık çorbası",
+      "hamsi",
+      "levrek",
+      "çupra",
+      "uskumru",
+      "palamut",
+      "sardalya",
+      "somon",
+      "istavrit"
+    ],
+    "stepKeywords": [
+      "balıkları",
+      "balığı",
+      "hamsileri"
+    ]
+  },
+  {
+    "id": "tava-yapismasin",
+    "title": "Tavaya yapışmasın",
+    "emoji": "🍳",
+    "group": "pisirme",
+    "summary": "Yumurta, balık ya da köfte tavaya yapışıyorsa sorun genelde tavanın sıcaklığı ve sabırsızlıktır.",
+    "steps": [
+      {
+        "text": "Önce tavayı ısıt, sonra yağı ekle. Çelik ve döküm tavalar orta-yüksek ateşte 2-3 dakika boş ısınmalı.",
+        "tip": "Su damlası testi: Çelik tavaya damlattığın su damlası buharlaşmak yerine cıva gibi top olup kayıyorsa tava hazır."
+      },
+      {
+        "text": "Yağı tavaya döküp tüm yüzeye yay ve yağın ısınmasını 30 saniye bekle.",
+        "tip": "Yağ ısınınca akışkanlaşır ve parlak dalgalar oluşur."
+      },
+      {
+        "text": "Malzeme kuru ve buzdolabı soğuğu geçmiş olsun. Balık ve köfteyi kağıt havluyla kurula, ince bir un tabakası da yardımcı olur.",
+        "tip": "Islak yüzey tavaya yapışır ve kızarmaz."
+      },
+      {
+        "text": "Malzemeyi koyduktan sonra ilk dakikalarda kımıldatma. Kabuk oluşunca kendiliğinden ayrılır; o zaman çevir.",
+        "tip": "Bir köşesinden spatulayla hafifçe yokla: direnç varsa bekle."
+      },
+      {
+        "text": "Yapışmaz tavada orta ateşi aşma, metal kaşık ve bıçak kullanma; yumuşak sünger ile elde yıka.",
+        "tip": "Çizilmiş yapışmaz tava artık yapışır ve değiştirme zamanı gelmiştir."
+      }
+    ],
+    "mistakes": [
+      "Soğuk tavaya soğuk yağ ve malzemeyi aynı anda koymak.",
+      "Malzemeyi hemen çevirmeye çalışmak: kabuk tavada kalır.",
+      "Tavayı kalabalık etmek: ısı düşer, malzeme su salar ve yapışır.",
+      "Döküm tavayı deterjanla uzun süre bekletmek: koruyucu yağ tabakası gider; yıkayıp kurutunca ince yağ sür."
+    ],
+    "relatedIngredients": [
+      "yumurta",
+      "sıvı yağ",
+      "tereyağı",
+      "balık"
+    ],
+    "titleKeywords": [
+      "omlet",
+      "sahanda",
+      "köfte",
+      "krep",
+      "tava"
+    ],
+    "stepKeywords": [
+      "yapışmaz tava",
+      "tavayı ısıt",
+      "tavada"
+    ]
+  },
+  {
+    "id": "kek-kabarsin",
+    "title": "Kek kabarsın, sönmesin",
+    "emoji": "🍰",
+    "group": "hamurTatli",
+    "summary": "Kabarık ve yumuşak bir kek için hava katmak ve o havayı fırına kadar korumak gerekir. Kapağı açma isteğine direnmek de dahil.",
+    "steps": [
+      {
+        "text": "Yumurta, süt ve tereyağını 30-60 dakika önce buzdolabından çıkar. Fırını 170-180 °C alt-üst ayarda önceden ısıt.",
+        "tip": "Oda sıcaklığındaki yumurta çok daha iyi köpürür."
+      },
+      {
+        "text": "Yumurta ve şekeri mikserle 5-7 dakika, rengi açılıp hacmi iki katına çıkana kadar çırp.",
+        "tip": "Çırpıcıyı kaldırdığında hamur kurdele gibi akıp bir süre yüzeyde iz bırakmalı."
+      },
+      {
+        "text": "Sıvıları ekleyip kısaca karıştır. Un, kabartma tozu ve vanilyayı eleyerek ekle ve spatulayla alttan üste doğru katlayarak karıştır.",
+        "tip": "Un ekledikten sonra mikseri uzun çalıştırma; gluten gelişir ve kek sertleşir."
+      },
+      {
+        "text": "Hamuru yağlanıp unlanmış kalıba dök ve kalıbı tezgaha bir iki kez hafifçe vurarak büyük hava kabarcıklarını çıkar. Hemen fırına ver.",
+        "tip": "Kabartma tozu sıvıyla temas edince çalışmaya başlar; hamuru bekletme."
+      },
+      {
+        "text": "İlk 25-30 dakika fırın kapağını açma. 35-45 dakikada kürdan testi yap: ortasına batırılan kürdan kuru çıkıyorsa kek hazır.",
+        "tip": "Fırından çıkınca kalıpta 10 dakika dinlendir, sonra tel ızgarada soğut."
+      }
+    ],
+    "mistakes": [
+      "Fırın kapağını erken açmak: içeri giren soğuk hava keki söndürür.",
+      "Unu fazla karıştırmak: kek sıkı ve lastik gibi olur.",
+      "Bayat kabartma tozu: kek kabarmaz. Bir kaşık sıcak suya biraz atınca köpürmüyorsa yenile.",
+      "Turbo (fanlı) ayarda yüksek derece: kekin üstü çatlar ve tepe yapar; fanlı fırında 20 °C düşür."
+    ],
+    "relatedIngredients": [
+      "un",
+      "yumurta",
+      "şeker",
+      "süt",
+      "kakao"
+    ],
+    "titleKeywords": [
+      "kek",
+      "keki",
+      "muffin",
+      "pandispanya",
+      "rulo pasta"
+    ],
+    "stepKeywords": [
+      "kabartma tozu",
+      "kek kalıb",
+      "kürdan"
+    ]
+  },
+  {
+    "id": "sutlu-tatli-kivami",
+    "title": "Sütlü tatlı kıvamı",
+    "emoji": "🍮",
+    "group": "hamurTatli",
+    "summary": "Muhallebi, sütlaç ve puding: topaksız, ipeksi ve kesme kıvamında sütlü tatlı için nişastayı doğru açmak ve sabırla karıştırmak yeter.",
+    "steps": [
+      {
+        "text": "Nişastayı ya da unu ayrı bir kapta biraz soğuk sütle pürüzsüz olana kadar aç.",
+        "tip": "Sıcak süte doğrudan eklenen nişasta anında topaklanır."
+      },
+      {
+        "text": "Kalan sütü ve şekeri kalın dipli tencereye al, açtığın nişastayı ekle ve orta ateşte sürekli karıştırarak pişir.",
+        "tip": "Tel çırpıcıyla tencerenin dibini ve köşelerini sürekli kazı; dip tutarsa yanık kokusu tüm tatlıya geçer."
+      },
+      {
+        "text": "Kaynamaya başladıktan sonra ocağı kıs ve 5-8 dakika daha karıştırarak pişir.",
+        "tip": "Bu ek süre nişastanın çiğ tadını giderir."
+      },
+      {
+        "text": "Kıvam testi: Tatlı kaşığın arkasını kaplamalı ve parmağınla çektiğin çizgi birleşmemeli. Ocaktan al, istersen tereyağı ve vanilya ekle.",
+        "tip": "Sütlü tatlılar soğudukça belirgin şekilde koyulaşır; ocakta biraz akışkan bırak."
+      },
+      {
+        "text": "Kaselere paylaştır ve yüzeyine streç filmi değecek şekilde ört. Oda sıcaklığına gelince en az 2-3 saat buzdolabında beklet.",
+        "tip": "Film yüzeye değerse kabuk tutmaz."
+      }
+    ],
+    "mistakes": [
+      "Nişastayı sıcak süte doğrudan atmak: topak topak olur. Topak olduysa blenderdan geçir.",
+      "Karıştırmayı bırakmak: dip tutar ve yanık kokar.",
+      "Kıvamı ocakta tam kesme kıvamına getirmek: soğuyunca lastik gibi sertleşir.",
+      "Çok yüksek ateş: süt taşar ve dibi yanar."
+    ],
+    "relatedIngredients": [
+      "süt",
+      "şeker",
+      "pirinç",
+      "irmik",
+      "kakao"
+    ],
+    "titleKeywords": [
+      "muhallebi",
+      "sütlaç",
+      "puding",
+      "supangle",
+      "keşkül",
+      "kazandibi",
+      "tavuk göğsü tatlı",
+      "magnolia",
+      "irmik helvası"
+    ],
+    "stepKeywords": [
+      "nişasta",
+      "koyulaşana kadar",
+      "kıvam alana kadar"
+    ]
+  },
+  {
+    "id": "baharat-kavurma",
+    "title": "Baharatı uyandırmak",
+    "emoji": "🌶️",
+    "group": "pisirme",
+    "summary": "Kuru baharatlar yağda birkaç saniye kavrulunca aromaları katlanır. Ama pul biber ve nane çok çabuk yanar; zamanlama her şey.",
+    "steps": [
+      {
+        "text": "Tohum baharatları (kimyon, kişniş tohumu, rezene) kuru tavada orta ateşte 1-2 dakika, kokusu yükselene kadar sallayarak kavur, sonra döv.",
+        "tip": "Tava sıcakken bırakma; baharatı hemen bir tabağa al."
+      },
+      {
+        "text": "Toz baharatları yemeğin başında soğan ve yağla birlikte 20-30 saniye kavur, ardından sıvı ekle.",
+        "tip": "Yağda çözünen aromalar tüm yemeğe dağılır."
+      },
+      {
+        "text": "Salçayı yağda 1-2 dakika, rengi koyulaşıp kokusu değişene kadar kavur.",
+        "tip": "Kavrulmayan salça yemeğe ekşi ve çiğ bir tat verir."
+      },
+      {
+        "text": "Kızdırılmış tereyağı sosu için tereyağını erit, köpürmeye başlayınca ocaktan al ve pul biberi ya da kuru naneyi öyle ekle.",
+        "tip": "Pul biber ocakta kalırsa saniyeler içinde kararır ve acılaşır."
+      },
+      {
+        "text": "Kuru nane, kekik gibi yaprak baharatları yemeğin son dakikasında ya da ovuşturarak servis anında ekle.",
+        "tip": "Avucunda ovuşturmak yağlarını açığa çıkarır."
+      }
+    ],
+    "mistakes": [
+      "Pul biberi kızgın yağda bırakmak: yanar, sos kararır ve acı olur.",
+      "Baharatı kaynayan suya en sonda atmak: aroma yüzeyde kalır, tadı tozlu olur.",
+      "Açık kavanozda, ocağın üstünde baharat saklamak: ısı ve buhar aromayı hızla öldürür."
+    ],
+    "relatedIngredients": [
+      "kimyon",
+      "pul biber",
+      "nane",
+      "kekik",
+      "domates salçası",
+      "biber salçası"
+    ],
+    "titleKeywords": [
+      "mercimek çorbası",
+      "ezogelin",
+      "mantı",
+      "çılbır"
+    ],
+    "stepKeywords": [
+      "kimyon",
+      "pul biberi",
+      "kızdır",
+      "salçayı kavur",
+      "salçayı ekle"
+    ]
+  },
+  {
+    "id": "yogurt-kesilmesin",
+    "title": "Yoğurt kesilmesin",
+    "emoji": "🥛",
+    "group": "pisirme",
+    "summary": "Yayla çorbası, yoğurtlu sos ya da ekşili köfte: yoğurdu sıcakla buluştururken kesilmemesi için üç şey: oda sıcaklığı, bağlayıcı ve yavaş ısı.",
+    "steps": [
+      {
+        "text": "Yoğurdu kullanmadan 20-30 dakika önce buzdolabından çıkar ve pürüzsüz olana kadar çırp.",
+        "tip": "Tam yağlı yoğurt, yağsız yoğurda göre çok daha zor kesilir."
+      },
+      {
+        "text": "Pişecek her 2 su bardağı yoğurt için 1 yemek kaşığı un ya da nişasta ve istersen 1 yumurta sarısı ekleyip çırp.",
+        "tip": "Un ve yumurta proteinleri sarar, ısıda topaklanmalarını engeller."
+      },
+      {
+        "text": "Sıcak sıvıdan kepçe kepçe ekleyerek yoğurdu ılıştır, sonra tencereye geri dök.",
+        "tip": "Ani sıcaklık farkı kesilmenin bir numaralı sebebidir."
+      },
+      {
+        "text": "Kaynayana kadar orta ateşte hep aynı yöne karıştır. Kaynadıktan sonra ocağı kıs.",
+        "tip": "Karıştırmayı bıraktığın anda dipte kesilme başlar."
+      },
+      {
+        "text": "Tuzu en son, yoğurtlu karışım kaynadıktan sonra ekle.",
+        "tip": "Tuz ve limon gibi ekşiler ısınan yoğurdu kolayca keser."
+      }
+    ],
+    "mistakes": [
+      "Buzdolabından çıkan yoğurdu doğrudan kaynayan tencereye dökmek.",
+      "Tuzu baştan eklemek.",
+      "Sarımsaklı yoğurdu mantı ya da patlıcanın üzerine ısıtarak koymak: oda sıcaklığında koy, ısıtma.",
+      "Unsuz yoğurdu fokur fokur kaynatmak."
+    ],
+    "relatedIngredients": [
+      "yoğurt",
+      "un",
+      "yumurta"
+    ],
+    "titleKeywords": [
+      "yayla",
+      "yoğurtlu",
+      "ekşili köfte",
+      "cacık",
+      "haydari",
+      "çılbır",
+      "mantı"
+    ],
+    "stepKeywords": [
+      "yoğurdu",
+      "yoğurtlu"
+    ]
+  },
+  {
+    "id": "salata-sosu",
+    "title": "Dengeli salata sosu",
+    "emoji": "🥗",
+    "group": "hazirlik",
+    "summary": "İyi bir sos salatayı yemek yapar. Temel oran 3 ölçü yağa 1 ölçü ekşi; gerisi tuz, tatlılık ve doğru zamanlama.",
+    "steps": [
+      {
+        "text": "Ekşiyi seç: limon suyu, üzüm sirkesi, elma sirkesi ya da nar ekşisi. Tuzu önce ekşinin içinde erit.",
+        "tip": "Tuz yağda erimez; önce ekşiye eklemek dengeli dağılır."
+      },
+      {
+        "text": "3 ölçü zeytinyağına 1 ölçü ekşi ekle. Bağlamak için bir çay kaşığı hardal ya da yarım çay kaşığı bal katabilirsin.",
+        "tip": "Kapaklı bir kavanozda 10 saniye çalkalamak en kolay yöntem."
+      },
+      {
+        "text": "Yeşillikleri yıka ve iyice kurut. Salata kurutucu yoksa temiz bir bezde hafifçe sar.",
+        "tip": "Islak yaprak sosu tutmaz; sos kaseye akar ve salata sulanır."
+      },
+      {
+        "text": "Yeşil salatayı servisten hemen önce sosla ve elle ya da iki kaşıkla nazikçe harmanla.",
+        "tip": "Erken soslanan marul ve roka birkaç dakikada söner."
+      },
+      {
+        "text": "Kısır, piyaz, gavurdağı gibi dayanıklı salataları ise önceden soslayıp 20-30 dakika dinlendir.",
+        "tip": "Bu salatalar dinlendikçe sosu çeker ve lezzetlenir."
+      }
+    ],
+    "mistakes": [
+      "Sosu gözle döküp tadına bakmamak: bir yaprağı sosa batırıp tat.",
+      "Islak yeşillik: sos sulanır, salata tatsızlaşır.",
+      "Hassas yeşillikleri önceden soslamak.",
+      "Domatesi en başta tuzlamak: suyunu salar; tuzu servis anında ekle."
+    ],
+    "relatedIngredients": [
+      "zeytinyağı",
+      "limon",
+      "marul",
+      "roka",
+      "domates",
+      "salatalık"
+    ],
+    "titleKeywords": [
+      "salata",
+      "salatası",
+      "kısır",
+      "piyaz",
+      "ezme"
+    ],
+    "stepKeywords": [
+      "sosu",
+      "nar ekşisi",
+      "sos için"
+    ]
+  },
+  {
+    "id": "haslama-buhar",
+    "title": "Haşlama mı, buharda mı?",
+    "emoji": "🥦",
+    "group": "pisirme",
+    "summary": "Sebzenin rengini, dokusunu ve vitaminini korumak için ne zaman kaynar suya, ne zaman buhara koyacağını bil.",
+    "steps": [
+      {
+        "text": "Yeşil sebzeleri (brokoli, fasulye, bezelye) bol ve tuzlu kaynar suya at ve 2-4 dakika haşla.",
+        "tip": "Kapağı açık haşlamak sebzenin canlı yeşil rengini korur."
+      },
+      {
+        "text": "Haşlanan yeşil sebzeyi hemen buzlu suya al, soğuyunca süz.",
+        "tip": "Bu şok pişmeyi durdurur; renk parlak, doku diri kalır."
+      },
+      {
+        "text": "Patates, havuç, pancar gibi kök sebzeleri soğuk suyla başlat; su ile birlikte ısınsınlar.",
+        "tip": "Kaynar suya atılan patatesin dışı dağılırken içi çiğ kalır."
+      },
+      {
+        "text": "Buharda pişirme için tencereye 2-3 parmak su koy, sebzeyi suya değmeyecek şekilde süzgece yerleştir ve kapağı kapat. Brokoli 5-6, havuç 8-10 dakika.",
+        "tip": "Buharda pişen sebze daha az vitamin ve mineral kaybeder; diyet ve bebek yemeği için idealdir."
+      },
+      {
+        "text": "Haşlama suyunu dökme: içindeki mineraller ve lezzet çorba ve pilav için harika bir sebze suyudur.",
+        "tip": "Soğuyunca buz kalıplarında dondurup porsiyon porsiyon kullan."
+      }
+    ],
+    "mistakes": [
+      "Brokoliyi grileşene kadar haşlamak: hem tadı hem vitamini gider.",
+      "Az suda çok sebze haşlamak: su soğur ve sebze haşlanmak yerine bekler.",
+      "Buharda pişirirken kapağı sık açmak: buhar kaçar, süre uzar."
+    ],
+    "relatedIngredients": [
+      "brokoli",
+      "karnabahar",
+      "havuç",
+      "patates",
+      "taze fasulye",
+      "bezelye"
+    ],
+    "titleKeywords": [
+      "haşlama",
+      "buharda",
+      "brokoli",
+      "karnabahar",
+      "garnitür"
+    ],
+    "stepKeywords": [
+      "haşla",
+      "buharda"
+    ]
+  },
+  {
+    "id": "firin-dereceleri",
+    "title": "Fırın dereceleri rehberi",
+    "emoji": "🔥",
+    "group": "temel",
+    "summary": "Hangi yemek kaç derece ister, turbo fırında ne değişir, raf nereye konur? Fırını tanımak sonucu tahmin edilebilir yapar.",
+    "steps": [
+      {
+        "text": "Fırını her zaman 10-15 dakika önceden ısıt. Hamur işleri ve kekler soğuk fırına girerse düzgün kabarmaz.",
+        "tip": "Çoğu fırının ışığı hedef dereceye ulaşınca söner."
+      },
+      {
+        "text": "Derece rehberi: 150-160 °C kurabiye ve beze; 170-180 °C kek ve börek; 180-200 °C tavuk, köfte ve fırın yemekleri; 200-220 °C patates ve sebze kızartma; 220-250 °C pizza ve lahmacun.",
+        "tip": "Tarif yoksa orta yol 180 °C'dir."
+      },
+      {
+        "text": "Turbo (fanlı) ayar sıcak havayı dolaştırır ve daha hızlı pişirir; tarifteki dereceyi 20 °C düşür.",
+        "tip": "Kek ve sufle gibi kabaran tatlılarda alt-üst ısıtma daha güvenlidir."
+      },
+      {
+        "text": "Rafı genelde ortaya koy. Üstün kızarması için son 5 dakika üst rafa ya da ızgara ayarına al, alt kısmın pişmesi için alt rafı kullan.",
+        "tip": "Aynı anda iki tepsi pişiriyorsan yarı süreden sonra yerlerini değiştir."
+      },
+      {
+        "text": "Kapağı sık açma; her açışta fırın 15-25 °C ısı kaybeder. Bakmak için fırın ışığını ve camı kullan.",
+        "tip": "Fırın termometresi, ayar düğmesinin gösterdiğinden farklı ısı veren fırınları ortaya çıkarır."
+      }
+    ],
+    "mistakes": [
+      "Fırını önceden ısıtmamak.",
+      "Turbo fırında tarifteki dereceyi aynen kullanmak: dışı yanar, içi çiğ kalır.",
+      "Tepsiyi fırının en altına koyup üstünün kızarmasını beklemek.",
+      "Pişme süresine körü körüne güvenmek: her fırın farklıdır, son dakikalarda kontrol et."
+    ],
+    "relatedIngredients": [
+      "un",
+      "patates",
+      "tavuk"
+    ],
+    "titleKeywords": [
+      "fırın",
+      "fırında"
+    ],
+    "stepKeywords": [
+      "önceden ısıtılmış",
+      "°c",
+      "derece"
+    ]
+  },
+  {
+    "id": "mutfak-hijyeni",
+    "title": "Mutfak hijyeni ve güvenli saklama",
+    "emoji": "🧼",
+    "group": "temel",
+    "summary": "Gıda zehirlenmelerinin çoğu evde, birkaç basit kurala dikkat edilmediği için olur. Temiz eller, ayrı tahtalar ve doğru sıcaklıklar.",
+    "steps": [
+      {
+        "text": "Yemeğe başlamadan, çiğ et ya da yumurtaya dokunduktan sonra ellerini sabunla en az 20 saniye yıka.",
+        "tip": "Tırnak araları ve parmak uçları en çok unutulan yerlerdir."
+      },
+      {
+        "text": "Çiğ et, tavuk ve balık için ayrı, sebze ve ekmek için ayrı kesme tahtası kullan; kullandıktan sonra sıcak sabunlu suyla yıka.",
+        "tip": "Farklı renkte tahtalar karışıklığı önler."
+      },
+      {
+        "text": "Çiğ tavuğu yıkama: musluk suyuyla tezgaha ve lavaboya bakteri sıçratırsın. Pişirmek bakterileri zaten öldürür.",
+        "tip": "Tavuğun en kalın yerinin iç sıcaklığı 74 °C'ye ulaşmalı; suyu berrak akmalı."
+      },
+      {
+        "text": "Buzdolabını 4 °C'nin altında, dondurucuyu -18 °C'de tut. Donmuş eti buzdolabının alt rafında çözdür, tezgahta bırakma.",
+        "tip": "Çözülmüş et yeniden dondurulmaz; pişirdikten sonra dondurabilirsin."
+      },
+      {
+        "text": "Pişen yemeği en geç 2 saat içinde buzdolabına kaldır ve 3-4 gün içinde tüket. Isıtırken her yerinin iyice ısındığından emin ol.",
+        "tip": "5-60 °C arası bakterilerin en hızlı çoğaldığı tehlike aralığıdır; büyük tencereyi küçük kaplara bölersen daha hızlı soğur."
+      }
+    ],
+    "mistakes": [
+      "Bulaşık süngerini haftalarca kullanmak: mutfağın en mikroplu eşyasıdır; sık değiştir, kullandıktan sonra kurusun.",
+      "Pişmiş eti çiğ etin durduğu tabağa koymak.",
+      "Buzdolabını tıka basa doldurmak: hava dolaşmaz ve soğutma zayıflar.",
+      "Sıcak yemeği tencereyle bütün gece ocakta bırakmak."
+    ],
+    "relatedIngredients": [
+      "tavuk",
+      "kıyma",
+      "yumurta",
+      "balık"
+    ],
+    "titleKeywords": [],
+    "stepKeywords": [
+      "çiğ tavuk",
+      "tavukları yıka"
+    ]
+  }
+]

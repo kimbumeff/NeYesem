@@ -1,0 +1,88 @@
+[
+  {
+    "id": "hafta-ici-30-dk",
+    "title": "Hafta içi 30 dk",
+    "subtitle": "İşten yorgun dönünce bile yapılır",
+    "emoji": "⏱️",
+    "recipeIds": ["menemen", "kiymali-makarna", "tavuk-sote"],
+    "rule": { "maxMinutes": 30, "categories": ["ana_yemek", "makarna", "corba"] }
+  },
+  {
+    "id": "butce-dostu",
+    "title": "Bütçe dostu",
+    "subtitle": "Az malzeme, dolu tabak",
+    "emoji": "💰",
+    "rule": { "occasions": ["butce"] }
+  },
+  {
+    "id": "misafir-sofrasi",
+    "title": "Misafir sofrası",
+    "subtitle": "Göz dolduran, iddialı tarifler",
+    "emoji": "🍽️",
+    "rule": { "occasions": ["misafir"], "categories": ["ana_yemek", "corba", "tatli"] }
+  },
+  {
+    "id": "ramazan-iftari",
+    "title": "Ramazan iftarı",
+    "subtitle": "Çorbadan tatlıya iftar menüsü",
+    "emoji": "🌙",
+    "recipeIds": ["mercimek-corbasi"],
+    "rule": { "occasions": ["ramazan"] }
+  },
+  {
+    "id": "kis-corbalari",
+    "title": "Kış çorbaları",
+    "subtitle": "İçini ısıtan kaseler",
+    "emoji": "🍲",
+    "rule": { "occasions": ["kis"], "categories": ["corba"] }
+  },
+  {
+    "id": "yaz-serinligi",
+    "title": "Yaz serinliği",
+    "subtitle": "Zeytinyağlılar, salatalar, serin içecekler",
+    "emoji": "☀️",
+    "rule": { "occasions": ["yaz"] }
+  },
+  {
+    "id": "cocuklar-icin",
+    "title": "Çocuklar için",
+    "subtitle": "Minikleri sofraya koşturan tarifler",
+    "emoji": "🧒",
+    "rule": { "occasions": ["cocuk"] }
+  },
+  {
+    "id": "ege-otlari",
+    "title": "Ege otları",
+    "subtitle": "Zeytinyağı, ot ve bol limon",
+    "emoji": "🫒",
+    "rule": { "regions": ["ege"] }
+  },
+  {
+    "id": "karadeniz-mutfagi",
+    "title": "Karadeniz mutfağı",
+    "subtitle": "Hamsiden karalahanaya",
+    "emoji": "🌊",
+    "rule": { "regions": ["karadeniz"] }
+  },
+  {
+    "id": "guneydogu-lezzetleri",
+    "title": "Güneydoğu lezzetleri",
+    "subtitle": "İsot, nar ekşisi ve kebap kokusu",
+    "emoji": "🌶️",
+    "rule": { "regions": ["guneydogu"] }
+  },
+  {
+    "id": "sporcu-protein",
+    "title": "Sporcu protein",
+    "subtitle": "Antrenman sonrası doyurucu tabaklar",
+    "emoji": "💪",
+    "rule": { "occasions": ["sporcu"] }
+  },
+  {
+    "id": "tatli-krizi",
+    "title": "Tatlı krizi",
+    "subtitle": "Canın tatlı çektiğinde",
+    "emoji": "🍰",
+    "rule": { "categories": ["tatli"] }
+  }
+]

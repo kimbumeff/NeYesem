@@ -16,6 +16,7 @@ struct AddItemSheet: View {
     }
 
     private var otherWays: some View {
+        VStack(spacing: 10) {
         HStack(alignment: .top, spacing: 10) {
             NavigationLink {
                 ItemEditorView(mode: .add) { dismiss() }
@@ -46,6 +47,18 @@ struct AddItemSheet: View {
             }
             .buttonStyle(PressableCardStyle())
             .accessibilityIdentifier("add_scan")
+        }
+        NavigationLink {
+            PantryInputHub(embedded: true) { dismiss() }
+        } label: {
+            Label("Barkod, fiş ya da sesle ekle", systemImage: "barcode.viewfinder")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Color.ink)
+                .frame(maxWidth: .infinity, minHeight: 52)
+                .cardSurface(radius: Theme.cornerRadius)
+        }
+        .buttonStyle(PressableCardStyle())
+        .accessibilityIdentifier("add_hub")
         }
         .padding(.top, 8)
     }

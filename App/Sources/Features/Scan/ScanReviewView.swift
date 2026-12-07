@@ -5,12 +5,14 @@ import SwiftUI
 /// Only the items the user leaves selected are written, and only after "… dolabıma ekle".
 struct ScanReviewView: View {
     @Environment(KitchenStore.self) private var store
+    let source: ScanMode
     let onDone: () -> Void
 
     @State private var drafts: [ScanDraft]
     @FocusState private var focusedField: ScanDraft.Field?
 
-    init(items: [ScannedItem], onDone: @escaping () -> Void) {
+    init(items: [ScannedItem], source: ScanMode = .photo, onDone: @escaping () -> Void) {
+        self.source = source
         self.onDone = onDone
         _drafts = State(initialValue: items.map(ScanDraft.init))
     }
@@ -56,7 +58,7 @@ struct ScanReviewView: View {
                 .foregroundStyle(isPartial ? Color.saffron : Color.olive)
                 .symbolEffect(.bounce, value: drafts.count)
                 .accessibilityHidden(true)
-            Text(isPartial ? "Bazı ürünleri bulduk. Eklemek istediklerini kontrol et." : "\(drafts.count) ürün bulduk")
+            Text(headline)
                 .font(.display(24))
                 .foregroundStyle(Color.ink)
                 .fixedSize(horizontal: false, vertical: true)
@@ -64,12 +66,19 @@ struct ScanReviewView: View {
                 .font(.subheadline)
                 .foregroundStyle(Color.inkSoft)
                 .fixedSize(horizontal: false, vertical: true)
-            Text("Miktarı yalnızca pakette okunabildiyse doldurduk.")
+            Text(source == .receipt
+                 ? "Miktarları fişteki satırlardan okuduk; tartılı ürünlerde kiloyu aynen aldık."
+                 : "Miktarı yalnızca pakette okunabildiyse doldurduk.")
                 .font(.footnote)
                 .foregroundStyle(Color.inkSoft)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.bottom, 4)
+    }
+
+    private var headline: String {
+        if isPartial { return "Bazı ürünleri bulduk. Eklemek istediklerini kontrol et." }
+        return source == .receipt ? "Fişte \(drafts.count) gıda ürünü bulduk" : "\(drafts.count) ürün bulduk"
     }
 
     private var confirmBar: some View {

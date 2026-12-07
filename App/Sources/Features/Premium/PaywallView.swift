@@ -166,6 +166,11 @@ extension AIFeature {
         switch self {
         case .photoScan: return "AI fotoğraf tarama"
         case .chef: return "AI Şef"
+        case .receiptScan: return "Fiş okuma"
+        case .recipeImport: return "Tarif içe aktarma"
+        case .mealPlan: return "Haftalık menü"
+        case .chefChat: return "Şefe sor"
+        case .dishAnalysis: return "Tabak analizi"
         }
     }
 
@@ -174,6 +179,11 @@ extension AIFeature {
         switch self {
         case .photoScan: return "camera.viewfinder"
         case .chef: return "frying.pan"
+        case .receiptScan: return "doc.text.viewfinder"
+        case .recipeImport: return "square.and.arrow.down"
+        case .mealPlan: return "calendar"
+        case .chefChat: return "bubble.left.and.bubble.right"
+        case .dishAnalysis: return "chart.pie"
         }
     }
 }

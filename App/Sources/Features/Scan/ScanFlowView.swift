@@ -6,10 +6,12 @@ import UIKit
 
 private let scanLogger = Logger(subsystem: "com.neyesem.app", category: "Scan")
 
-/// "Fotoğrafla Tara": the user picks or takes up to five photos, we send them to the vision model
-/// and show the results on `ScanReviewView`. Nothing is written to the pantry from here.
+/// "Fotoğrafla Tara" / "Fişten Ekle": the user picks or takes photos (shelves or a grocery receipt,
+/// see `ScanMode`), we send them to the vision model and show the results on `ScanReviewView`.
+/// Nothing is written to the pantry from here.
 struct ScanFlowView: View {
     @Environment(AIClient.self) private var aiClient
+    let mode: ScanMode
     let onDone: () -> Void
 
     private enum Phase: Equatable {
@@ -23,7 +25,6 @@ struct ScanFlowView: View {
         let image: UIImage
     }
 
-    private static let maxPhotos = 5
     private static let isUITesting = ProcessInfo.processInfo.arguments.contains("-uiTesting")
 
     @State private var photos: [PickedPhoto] = []
@@ -36,12 +37,14 @@ struct ScanFlowView: View {
     @State private var showPaywall = false
     @State private var photoNotice: String?
 
-    init(onDone: @escaping () -> Void) {
+    init(mode: ScanMode = .photo, onDone: @escaping () -> Void) {
+        self.mode = mode
         self.onDone = onDone
     }
 
+    private var maxPhotos: Int { mode.maxPhotos }
     private var isScanning: Bool { phase == .scanning }
-    private var remainingSlots: Int { max(Self.maxPhotos - photos.count, 0) }
+    private var remainingSlots: Int { max(maxPhotos - photos.count, 0) }
     private var cameraAvailable: Bool { UIImagePickerController.isSourceTypeAvailable(.camera) }
 
     var body: some View {
@@ -56,18 +59,18 @@ struct ScanFlowView: View {
         }
         .background(PaperBackdrop().ignoresSafeArea())
         .safeAreaInset(edge: .bottom) { bottomBar }
-        .navigationTitle("Fotoğrafla Tara")
+        .navigationTitle(mode.navigationTitle)
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(isScanning)
         .onChange(of: pickerItems) { handlePickerSelection() }
         .onDisappear { if isScanning { cancelScan() } }
         .fullScreenCover(isPresented: $showCamera) {
-            CameraPicker { image in addPhotos([image]) }
+            ScanCameraPicker { image in addPhotos([image]) }
                 .ignoresSafeArea()
         }
         .sheet(isPresented: $showPaywall) { PaywallView() }
         .navigationDestination(isPresented: $showReview) {
-            ScanReviewView(items: scannedItems, onDone: onDone)
+            ScanReviewView(items: scannedItems, source: mode, onDone: onDone)
         }
     }
 
@@ -76,7 +79,7 @@ struct ScanFlowView: View {
     private var intro: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: -10) {
-                ForEach(Array(["🥛", "🍅", "🥚", "🧀"].enumerated()), id: \.offset) { _, emoji in
+                ForEach(Array(mode.emojis.enumerated()), id: \.offset) { _, emoji in
                     Text(emoji)
                         .font(.system(size: 24))
                         .frame(width: 46, height: 46)
@@ -84,7 +87,7 @@ struct ScanFlowView: View {
                         .overlay(Circle().strokeBorder(Color.rule, lineWidth: 1))
                         .softShadow()
                 }
-                Image(systemName: "camera.viewfinder")
+                Image(systemName: mode.symbol)
                     .font(.system(size: 22, weight: .bold))
                     .foregroundStyle(Color.white)
                     .frame(width: 46, height: 46)
@@ -93,10 +96,10 @@ struct ScanFlowView: View {
             }
             .accessibilityHidden(true)
             .padding(.bottom, 4)
-            Text("Fotoğraftan ekle")
+            Text(mode.headline)
                 .font(.display(28))
                 .foregroundStyle(Color.ink)
-            Text("Dolabının, buzdolabının ya da market poşetinin fotoğrafını çek. Ürünleri biz bulalım, eklemeden önce sen kontrol et.")
+            Text(mode.intro)
                 .font(.subheadline)
                 .foregroundStyle(Color.inkSoft)
                 .fixedSize(horizontal: false, vertical: true)
@@ -134,7 +137,7 @@ struct ScanFlowView: View {
                     .accessibilityIdentifier("scan_sample")
             }
 
-            Text("En fazla \(Self.maxPhotos) fotoğraf. Etiketler okunur olursa miktarları da doldururuz.")
+            Text(mode.limitNote)
                 .font(.footnote)
                 .foregroundStyle(Color.inkSoft)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -143,7 +146,7 @@ struct ScanFlowView: View {
 
     private var photoStrip: some View {
         VStack(alignment: .leading, spacing: 10) {
-            SectionHeading(title: "Seçilen fotoğraflar", trailing: "\(photos.count) / \(Self.maxPhotos)",
+            SectionHeading(title: "Seçilen fotoğraflar", trailing: "\(photos.count) / \(maxPhotos)",
                            symbol: "photo.stack.fill", tint: .saffron)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 12) {
@@ -229,15 +232,17 @@ struct ScanFlowView: View {
             if isScanning {
                 scanningState
             } else {
-                if let remaining = aiClient.remainingUses(.photoScan) {
-                    Text("Bu dönem \(remaining) ücretsiz tarama hakkın var.")
+                if let remaining = aiClient.remainingUses(mode.feature) {
+                    Text(mode == .receipt
+                         ? "Bu dönem \(remaining) ücretsiz fiş okuma hakkın var."
+                         : "Bu dönem \(remaining) ücretsiz tarama hakkın var.")
                         .font(.footnote)
                         .foregroundStyle(Color.inkSoft)
                 }
                 Button {
                     startScan(with: photos.map(\.image))
                 } label: {
-                    Text(photos.isEmpty ? "Tara" : "\(photos.count) fotoğrafı tara")
+                    Text(mode.startTitle(photoCount: photos.count))
                 }
                 .buttonStyle(PrimaryButtonStyle(color: canScan ? .tomato : .inkSoft))
                 .disabled(!canScan)
@@ -254,7 +259,7 @@ struct ScanFlowView: View {
         VStack(spacing: 12) {
             HStack(spacing: 14) {
                 FoodHopAnimation(symbols: ["camera.fill", "carrot.fill", "drop.fill"], size: 18)
-                Text("Fotoğraflar inceleniyor…")
+                Text(mode.scanningText)
                     .font(.display(18))
                     .foregroundStyle(Color.ink)
             }
@@ -274,7 +279,7 @@ struct ScanFlowView: View {
 
     private func addPhotos(_ images: [UIImage]) {
         let added = images.map { PickedPhoto(image: $0) }
-        photos = Array((photos + added).prefix(Self.maxPhotos))
+        photos = Array((photos + added).prefix(maxPhotos))
         if phase != .scanning { phase = .idle }
     }
 
@@ -329,7 +334,7 @@ struct ScanFlowView: View {
             return
         }
         do {
-            let items = try await aiClient.scan(images: data)
+            let items = try await performScan(data)
             guard !Task.isCancelled else { return }
             scannedItems = items
             phase = .idle
@@ -338,6 +343,13 @@ struct ScanFlowView: View {
         } catch {
             guard !Task.isCancelled else { return }
             handle(error)
+        }
+    }
+
+    private func performScan(_ data: [Data]) async throws(AIServiceError) -> [ScannedItem] {
+        switch mode {
+        case .photo: return try await aiClient.scan(images: data)
+        case .receipt: return try await aiClient.scanReceipt(images: data)
         }
     }
 
@@ -372,83 +384,6 @@ struct ScanFlowView: View {
             context.fill(CGRect(x: 120, y: 180, width: 160, height: 260))
             UIColor(hex: 0x5B6B33).setFill()
             context.fill(CGRect(x: 340, y: 260, width: 300, height: 180))
-        }
-    }
-}
-
-// MARK: - Image preparation
-
-/// Downscales photos before upload (max 1600 px on the long edge, JPEG quality 0.7, AI_SPEC §18).
-private enum ScanImageDownscaler {
-    static let maxDimension: CGFloat = 1600
-    static let quality: CGFloat = 0.7
-
-    static func jpegData(from images: [UIImage]) async -> [Data] {
-        await Task.detached(priority: .userInitiated) {
-            images.compactMap { ScanImageDownscaler.jpeg($0) }
-        }.value
-    }
-
-    static func jpeg(_ image: UIImage) -> Data? {
-        let width = image.size.width * image.scale
-        let height = image.size.height * image.scale
-        let longest = max(width, height)
-        guard longest > 0 else { return nil }
-        let factor = min(1, maxDimension / longest)
-        let target = CGSize(width: (width * factor).rounded(), height: (height * factor).rounded())
-        let format = UIGraphicsImageRendererFormat()
-        format.scale = 1
-        format.opaque = true
-        let renderer = UIGraphicsImageRenderer(size: target, format: format)
-        return renderer.jpegData(withCompressionQuality: quality) { _ in
-            image.draw(in: CGRect(origin: .zero, size: target))
-        }
-    }
-}
-
-// MARK: - Camera
-
-/// Minimal camera capture. Only shown when the device has a camera.
-private struct CameraPicker: UIViewControllerRepresentable {
-    let onCapture: (UIImage) -> Void
-    @Environment(\.dismiss) private var dismiss
-
-    func makeUIViewController(context: Context) -> UIImagePickerController {
-        let picker = UIImagePickerController()
-        picker.sourceType = .camera
-        picker.allowsEditing = false
-        picker.delegate = context.coordinator
-        return picker
-    }
-
-    func updateUIViewController(_ uiViewController: UIImagePickerController, context: Context) {}
-
-    func makeCoordinator() -> Coordinator {
-        Coordinator(onCapture: onCapture, onFinish: { dismiss() })
-    }
-
-    @MainActor
-    final class Coordinator: NSObject, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
-        private let onCapture: (UIImage) -> Void
-        private let onFinish: () -> Void
-
-        init(onCapture: @escaping (UIImage) -> Void, onFinish: @escaping () -> Void) {
-            self.onCapture = onCapture
-            self.onFinish = onFinish
-        }
-
-        func imagePickerController(
-            _ picker: UIImagePickerController,
-            didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]
-        ) {
-            if let image = info[.originalImage] as? UIImage {
-                onCapture(image)
-            }
-            onFinish()
-        }
-
-        func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
-            onFinish()
         }
     }
 }

@@ -62,8 +62,8 @@ protocol AIUsageGate: AnyObject {
 @MainActor
 @Observable
 final class AIClient {
-    private let service: any AIService
-    private let gate: any AIUsageGate
+    let service: any AIService
+    let gate: any AIUsageGate
     private let isSignedIn: () -> Bool
 
     init(service: any AIService, gate: any AIUsageGate, isSignedIn: @escaping () -> Bool) {
@@ -108,7 +108,7 @@ final class AIClient {
         return recipe
     }
 
-    private func checkAccess(_ feature: AIFeature) throws(AIServiceError) {
+    func checkAccess(_ feature: AIFeature) throws(AIServiceError) {
         guard service.isAvailable else { throw .notConfigured }
         guard isSignedIn() else { throw .signInRequired }
         guard gate.canUse(feature) else { throw .quotaExceeded(feature) }

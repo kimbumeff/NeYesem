@@ -3,6 +3,7 @@ import SwiftUI
 
 struct HomeView: View {
     @Environment(KitchenStore.self) private var store
+    @Environment(RemoteFlags.self) private var flags
     let onAddTapped: () -> Void
     let onShowRecipes: () -> Void
     @State private var isProfilePresented = false
@@ -22,7 +23,15 @@ struct HomeView: View {
                     }
                     categorySection
                         .staggeredAppear(2)
+                    CuratedCollectionsRail(remoteJSON: flags.curatedCollectionsJSON)
+                        .staggeredAppear(2)
                     favoritesEntry
+                        .staggeredAppear(3)
+                    if flags.isMealPlannerEnabled {
+                        plannerEntry
+                            .staggeredAppear(3)
+                    }
+                    toolsRow
                         .staggeredAppear(3)
                     if !store.inventory.isEmpty {
                         cookNowSection
@@ -185,6 +194,38 @@ struct HomeView: View {
         .accessibilityIdentifier("home_favorites")
     }
 
+    private var plannerEntry: some View {
+        NavigationLink {
+            MealPlannerView()
+        } label: {
+            MealPlannerEntryCard()
+        }
+        .buttonStyle(PressableCardStyle())
+        .accessibilityIdentifier("home_meal_planner")
+    }
+
+    /// Small shortcuts to the kitchen guide and the conversational chef.
+    private var toolsRow: some View {
+        HStack(spacing: 12) {
+            NavigationLink {
+                KitchenGuideHub(remoteJSON: flags.curatedCollectionsJSON)
+            } label: {
+                HomeToolTile(title: "Mutfak rehberi", subtitle: "Teknikler, ölçüler", symbol: "book.pages.fill", tint: .olive)
+            }
+            .buttonStyle(PressableCardStyle())
+            .accessibilityIdentifier("home_kitchen_guide")
+            if flags.isChefChatEnabled {
+                NavigationLink {
+                    ChefChatView()
+                } label: {
+                    HomeToolTile(title: "Şefe sor", subtitle: "Aklına takılanı sor", symbol: "bubble.left.and.bubble.right.fill", tint: .plum)
+                }
+                .buttonStyle(PressableCardStyle())
+                .accessibilityIdentifier("home_chef_chat")
+            }
+        }
+    }
+
     // MARK: Rails
 
     @ViewBuilder
@@ -269,5 +310,34 @@ struct HomeView: View {
             .padding(.vertical, 4)
             .cardSurface()
         }
+    }
+}
+
+/// Compact square-ish shortcut tile used on Home.
+private struct HomeToolTile: View {
+    let title: String
+    let subtitle: String
+    let symbol: String
+    let tint: Color
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Image(systemName: symbol)
+                .font(.system(size: 20, weight: .semibold))
+                .foregroundStyle(tint)
+                .frame(width: 40, height: 40)
+                .background(Circle().fill(tint.opacity(0.14)))
+            Text(title)
+                .font(.system(.headline, design: .rounded, weight: .bold))
+                .foregroundStyle(Color.ink)
+            Text(subtitle)
+                .font(.caption)
+                .foregroundStyle(Color.inkSoft)
+                .lineLimit(1)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardSurface()
+        .accessibilityElement(children: .combine)
     }
 }

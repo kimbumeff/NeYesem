@@ -13,6 +13,8 @@ struct NeYesemApp: App {
         WindowGroup {
             RootView()
                 .onboardingGate()
+                .whatsNewOnUpdate()
+                .launchAnimation()
                 .environment(services.store)
                 .environment(services.account)
                 .environment(services.ai)
@@ -23,6 +25,8 @@ struct NeYesemApp: App {
                 .environment(services.analytics)
                 .environment(services.flags)
                 .environment(services.library)
+                .environment(services.mealPlans)
+                .environment(services.watchSync)
                 .tint(Color.tomato)
                 .task { services.account.start() }
                 .task { await services.subscriptions.start() }
@@ -50,6 +54,8 @@ final class AppServices {
     let analytics: AppAnalytics
     let flags: RemoteFlags
     let library: RecipeLibrary
+    let mealPlans: MealPlanStore
+    let watchSync: WatchSyncService
 
     init() {
         let isUITesting = ProcessInfo.processInfo.arguments.contains("-uiTesting")
@@ -65,6 +71,9 @@ final class AppServices {
         flags.start()
         store = KitchenStore.makeDefault()
         library = RecipeLibrary.makeDefault(store: store)
+        mealPlans = MealPlanStore.makeDefault()
+        watchSync = WatchSyncService()
+        watchSync.start(store: store)
         account = AccountService(isAvailable: firebaseReady)
         subscriptions = SubscriptionStore(isEnabled: !isUITesting)
         usage = isUITesting
@@ -149,6 +158,7 @@ struct RootView: View {
     @State private var selection: AppTab = .home
     @State private var recipeMode: DiscoveryMode = .canCookNow
     @State private var isAddSheetPresented = false
+    @State private var deepLinkedRecipe: Recipe?
 
     /// The middle "+" tab opens a sheet instead of switching tabs.
     private var tabSelection: Binding<AppTab> {
@@ -193,6 +203,20 @@ struct RootView: View {
         .sheet(isPresented: $isAddSheetPresented) {
             AddItemSheet()
         }
+        .widgetSnapshotSync()
+        .firstPantryFillCelebration(itemCount: store.inventory.count)
+        .onOpenURL { url in
+            guard let link = DeepLinkRouter.link(from: url) else { return }
+            switch link {
+            case .recipe: deepLinkedRecipe = DeepLinkRouter.recipe(for: link, in: store)
+            case .shopping: selection = .shopping
+            case .pantry: selection = .inventory
+            case .cooking: break
+            }
+        }
+        .sheet(item: $deepLinkedRecipe) { recipe in
+            NavigationStack { RecipeDetailView(recipe: recipe, source: "widget") }
+        }
         .alert(
             "Bir sorun oluştu",
             isPresented: Binding(get: { store.userMessage != nil }, set: { if !$0 { store.userMessage = nil } }),
@@ -209,10 +233,25 @@ struct RootView: View {
         .onChange(of: store.shopping) { refreshReminders() }
         .onChange(of: store.preferences) { refreshReminders() }
         .onChange(of: scenePhase) { _, phase in
-            guard phase == .active else { return }
-            refreshReminders()
-            Task { await reminders.appBecameActive() }
-            retryCloudIfNeeded()
+            switch phase {
+            case .active:
+                refreshReminders()
+                Task { await reminders.appBecameActive() }
+                retryCloudIfNeeded()
+                ReviewPromptCoordinator.shared.recordSession()
+                Task { await EngagementNotifications.shared.appBecameActive() }
+            case .background:
+                let title = store.cookableNow.first?.recipe.title
+                let dinnerOn = reminders.settings.dinnerEnabled
+                Task {
+                    await EngagementNotifications.shared.appEnteredBackground(
+                        cookableRecipeTitle: title,
+                        dinnerReminderEnabled: dinnerOn
+                    )
+                }
+            default:
+                break
+            }
         }
     }
 

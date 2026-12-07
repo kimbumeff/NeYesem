@@ -452,6 +452,8 @@ public enum ShoppingListBuilder {
             let entry = ShoppingItem(
                 normalizedName: name,
                 displayName: ingredient.displayName,
+                quantity: ingredient.quantity,
+                unit: ingredient.unit,
                 source: match.recipe.isAiGenerated ? .aiRecipe : .recipe,
                 recipeTitle: match.recipe.title,
                 createdAt: date

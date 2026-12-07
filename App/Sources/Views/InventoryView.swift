@@ -5,6 +5,7 @@ struct InventoryView: View {
     @Environment(KitchenStore.self) private var store
     let onAddTapped: () -> Void
     @State private var editingItem: InventoryItem?
+    @State private var showsInputHub = false
     @State private var searchText = ""
     /// Item whose "−" would reach zero; removal is confirmed first.
     @State private var pendingRemoval: InventoryItem?
@@ -100,6 +101,16 @@ struct InventoryView: View {
                     .accessibilityIdentifier("inventory_cook_history")
                 }
                 ToolbarItem(placement: .topBarTrailing) {
+                    Button { showsInputHub = true } label: {
+                        Image(systemName: "barcode.viewfinder")
+                            .font(.system(size: 17, weight: .semibold))
+                            .foregroundStyle(Color.ink)
+                            .frame(width: 44, height: 44)
+                    }
+                    .accessibilityLabel("Hızlı ekle: barkod, fiş, ses")
+                    .accessibilityIdentifier("inventory_hub")
+                }
+                ToolbarItem(placement: .topBarTrailing) {
                     sortMenu
                 }
                 ToolbarItem(placement: .topBarTrailing) {
@@ -129,6 +140,7 @@ struct InventoryView: View {
             }
             .sensoryFeedback(.increase, trigger: plusTick)
             .sensoryFeedback(.decrease, trigger: minusTick)
+            .sheet(isPresented: $showsInputHub) { PantryInputHub() }
             .sheet(item: $editingItem) { item in
                 NavigationStack {
                     ItemEditorView(mode: .edit(item)) {}

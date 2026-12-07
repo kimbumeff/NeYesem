@@ -1,0 +1,221 @@
+import XCTest
+
+// Shared, flake-resistant helpers for the UI tests (roadmap #92).
+//
+// Every helper is prefixed with `ny` so it can never clash with the private helpers the
+// existing test files declare (`snapshot`, `scrollUntilHittable`, `tapIfExists`, …).
+// Helpers live in extensions of XCTest types on purpose: they inherit exactly the actor
+// isolation XCTest gives those types, so they can be called from the same places as
+// `app.tap()` today.
+//
+// Typical adoption:
+//
+//     override func setUpWithError() throws {
+//         continueAfterFailure = false
+//         nyHandleSystemAlerts()
+//         app = nyLaunchApp()
+//     }
+//
+//     func test01_example() {
+//         app.tabBars.buttons["Tarifler"].nyTapWhenHittable()
+//         let row = app.buttons["shopping_row"].firstMatch
+//         app.nyScrollTo(row)
+//         row.nyTapWhenHittable()
+//         nySnapshot("01-ornek")
+//     }
+
+/// Timeouts tuned for CI simulators (cold boots, slow first renders).
+enum UITestTimeout {
+    /// Something that should already be there (a second element on a loaded screen).
+    static let short: TimeInterval = 3
+    /// A navigation push, sheet or tab switch.
+    static let standard: TimeInterval = 10
+    /// App launch, mock AI calls, first render after install.
+    static let long: TimeInterval = 20
+}
+
+/// Button titles of iOS permission / system alerts, Turkish and English simulators.
+enum UITestSystemAlert {
+    /// Tapped first: they let the flow continue (notifications, camera, photos).
+    static let allowButtons = [
+        "İzin Ver", "Allow", "Uygulamayı Kullanırken İzin Ver", "Allow While Using App",
+        "Bir Kez İzin Ver", "Allow Once", "Tüm Fotoğraflara İzin Ver", "Allow Full Access"
+    ]
+    /// Fallbacks for plain informational alerts.
+    static let dismissButtons = ["Tamam", "OK", "Kapat", "Close", "Şimdi Değil", "Not Now"]
+}
+
+// MARK: - Elements
+
+extension XCUIElement {
+    /// `waitForExistence` with a CI-friendly default timeout.
+    @discardableResult
+    func nyWait(timeout: TimeInterval = UITestTimeout.standard) -> Bool {
+        waitForExistence(timeout: timeout)
+    }
+
+    /// Waits until the element exists *and* can receive taps (not covered, not off-screen).
+    @discardableResult
+    func nyWaitUntilHittable(timeout: TimeInterval = UITestTimeout.standard) -> Bool {
+        nyWait(for: NSPredicate(format: "exists == true AND hittable == true"), timeout: timeout)
+    }
+
+    /// Waits until the element is gone (sheet dismissed, spinner finished).
+    @discardableResult
+    func nyWaitForDisappearance(timeout: TimeInterval = UITestTimeout.standard) -> Bool {
+        nyWait(for: NSPredicate(format: "exists == false"), timeout: timeout)
+    }
+
+    /// Taps as soon as the element is hittable. Elements that exist but report
+    /// `isHittable == false` (common with SwiftUI overlays) are tapped at their centre instead.
+    func nyTapWhenHittable(
+        timeout: TimeInterval = UITestTimeout.standard,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        if nyWaitUntilHittable(timeout: timeout) {
+            tap()
+            return
+        }
+        if exists {
+            coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            return
+        }
+        XCTFail("Element did not appear within \(timeout) s: \(self)", file: file, line: line)
+    }
+
+    /// Taps only when the element shows up within `timeout`; returns whether it tapped.
+    @discardableResult
+    func nyTapIfPresent(timeout: TimeInterval = UITestTimeout.short) -> Bool {
+        guard waitForExistence(timeout: timeout) else { return false }
+        if isHittable {
+            tap()
+        } else {
+            coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        }
+        return true
+    }
+
+    /// Focuses a text field, deletes what is in it (placeholders are left alone) and types `text`.
+    func nyReplaceText(_ text: String, timeout: TimeInterval = UITestTimeout.standard) {
+        nyTapWhenHittable(timeout: timeout)
+        if let current = value as? String, !current.isEmpty, current != placeholderValue {
+            typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: current.count))
+        }
+        typeText(text)
+    }
+
+    private func nyWait(for predicate: NSPredicate, timeout: TimeInterval) -> Bool {
+        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: self)
+        return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
+    }
+}
+
+// MARK: - Application
+
+extension XCUIApplication {
+    /// Swipes the screen (default: up, i.e. scrolls down) until `element` is hittable.
+    /// Returns false when it never became reachable, so callers can `XCTAssertTrue` on it.
+    @discardableResult
+    func nyScrollTo(
+        _ element: XCUIElement,
+        maxSwipes: Int = 8,
+        towardsBottom: Bool = true
+    ) -> Bool {
+        var swipes = 0
+        while !(element.exists && element.isHittable) && swipes < maxSwipes {
+            if towardsBottom {
+                swipeUp()
+            } else {
+                swipeDown()
+            }
+            swipes += 1
+        }
+        return element.exists && element.isHittable
+    }
+
+    /// First element of any type whose label contains `text` (case and diacritics sensitive,
+    /// like the rest of the suite).
+    func nyElement(labelContaining text: String) -> XCUIElement {
+        descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+    }
+
+    /// Switches tab by its visible title and waits for the tab bar to be usable first.
+    func nyOpenTab(_ title: String, timeout: TimeInterval = UITestTimeout.standard) {
+        tabBars.buttons[title].nyTapWhenHittable(timeout: timeout)
+    }
+}
+
+// MARK: - Test case
+
+extension XCTestCase {
+    /// Launches the app with the standard UI-test arguments (`-uiTesting`: in-memory stores,
+    /// mock AI, no onboarding) plus `arguments`, and waits for it to reach the foreground.
+    @discardableResult
+    func nyLaunchApp(
+        arguments: [String] = [],
+        environment: [String: String] = [:],
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["-uiTesting"] + arguments
+        for (key, value) in environment {
+            app.launchEnvironment[key] = value
+        }
+        app.launch()
+        if !app.wait(for: .runningForeground, timeout: UITestTimeout.long) {
+            XCTFail("App did not reach the foreground", file: file, line: line)
+        }
+        return app
+    }
+
+    /// Registers a monitor that answers iOS permission alerts (notifications, camera, photos).
+    /// XCTest only runs monitors on the *next* interaction with the app, so call this in
+    /// `setUp` before the flow that may trigger an alert.
+    @discardableResult
+    func nyHandleSystemAlerts() -> NSObjectProtocol {
+        addUIInterruptionMonitor(withDescription: "Sistem uyarıları") { alert in
+            for title in UITestSystemAlert.allowButtons + UITestSystemAlert.dismissButtons {
+                let button = alert.buttons[title]
+                if button.exists {
+                    button.tap()
+                    return true
+                }
+            }
+            return false
+        }
+    }
+
+    /// Closes a SpringBoard alert directly (works even without a following interaction).
+    /// Returns whether an alert was found and dismissed.
+    @discardableResult
+    func nyDismissSpringboardAlert(timeout: TimeInterval = UITestTimeout.short) -> Bool {
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let alert = springboard.alerts.firstMatch
+        guard alert.waitForExistence(timeout: timeout) else { return false }
+        for title in UITestSystemAlert.allowButtons + UITestSystemAlert.dismissButtons {
+            let button = alert.buttons[title]
+            if button.exists {
+                button.tap()
+                return true
+            }
+        }
+        return false
+    }
+
+    /// Attaches a screenshot to the result bundle and, when CI sets `SCREENSHOT_DIR`
+    /// (via `TEST_RUNNER_SCREENSHOT_DIR`), writes `<name>.png` there for the screenshot pages.
+    func nySnapshot(_ name: String) {
+        let screenshot = XCUIScreen.main.screenshot()
+        let attachment = XCTAttachment(screenshot: screenshot)
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+
+        guard let dir = ProcessInfo.processInfo.environment["SCREENSHOT_DIR"], !dir.isEmpty else { return }
+        let url = URL(fileURLWithPath: dir).appendingPathComponent("\(name).png")
+        try? FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
+        try? screenshot.pngRepresentation.write(to: url)
+    }
+}

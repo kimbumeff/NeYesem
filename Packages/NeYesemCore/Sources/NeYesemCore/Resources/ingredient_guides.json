@@ -1,0 +1,614 @@
+[
+  {
+    "name": "domates",
+    "category": "sebze_meyve",
+    "choose": "Kokusu belirgin, kabuğu gergin ve eline ağır gelen, sapı yeşil domatesi seç. Yazın tarla domatesi en lezzetlisidir.",
+    "store": "Olgun domatesi oda sıcaklığında, sapı aşağıda sakla; buzdolabı aromasını öldürür. Çok olgunlaştıysa 2-3 gün buzdolabında tutabilirsin."
+  },
+  {
+    "name": "salatalık",
+    "category": "sebze_meyve",
+    "choose": "Sert, ince kabuklu ve koyu yeşil olanları seç; ucu yumuşamış ya da sararmış olanlardan kaçın.",
+    "store": "Kağıt havluya sarıp buzdolabının sebzeliğinde sakla; domates ve muzdan uzak tut, çabuk yumuşar."
+  },
+  {
+    "name": "biber",
+    "category": "sebze_meyve",
+    "choose": "Parlak, gergin kabuklu ve sapı taze görünen biberleri seç; buruşmuş ya da lekeli olanları alma.",
+    "store": "Yıkamadan, delikli poşette buzdolabının sebzeliğinde 1 hafta kadar dayanır."
+  },
+  {
+    "name": "sivri biber",
+    "category": "sebze_meyve",
+    "choose": "İnce kabuklu, sert ve canlı yeşil olanları seç. Acı sevmiyorsan uçlarından birini tadarak sor.",
+    "store": "Yıkamadan buzdolabında sakla; doğradıktan sonra 1-2 gün içinde kullan."
+  },
+  {
+    "name": "kapya biber",
+    "category": "sebze_meyve",
+    "choose": "Koyu kırmızı, etli ve parlak olanlar en tatlılarıdır.",
+    "store": "Buzdolabında 1 hafta dayanır. Közleyip zeytinyağı altında kavanozda da saklayabilirsin."
+  },
+  {
+    "name": "çarliston biber",
+    "category": "sebze_meyve",
+    "choose": "Açık yeşil, ince kabuklu ve sert olanları seç.",
+    "store": "Buzdolabının sebzeliğinde 5-7 gün dayanır."
+  },
+  {
+    "name": "soğan",
+    "category": "sebze_meyve",
+    "choose": "Kabuğu kuru ve parlak, eline ağır gelen, filizlenmemiş ve yumuşak noktası olmayan soğanları seç.",
+    "store": "Serin, karanlık ve havadar bir yerde, file içinde sakla. Patatesle aynı kaba koyma; ikisi de birbirini çabuk bozar."
+  },
+  {
+    "name": "mor soğan",
+    "category": "sebze_meyve",
+    "choose": "Sert, parlak mor kabuklu ve ağır olanları seç.",
+    "store": "Kuru soğan gibi serin ve havadar yerde sakla; kesilmiş yarısını streçleyip buzdolabında 3-4 gün tutabilirsin."
+  },
+  {
+    "name": "taze soğan",
+    "category": "sebze_meyve",
+    "choose": "Yaprakları dik ve canlı yeşil, beyaz kısmı sert olanları seç.",
+    "store": "Köklerini nemli kağıt havluya sarıp buzdolabında sakla ya da bir bardak suya dikip 1 hafta taze tut."
+  },
+  {
+    "name": "sarımsak",
+    "category": "sebze_meyve",
+    "choose": "Dişleri dolgun ve sert, kabuğu kuru olan başları seç; filizlenmiş ya da yumuşamış olanlardan kaçın.",
+    "store": "Bütün başları serin, karanlık ve havadar yerde sakla; buzdolabında filizlenir. Soyulmuş dişler buzdolabında 1 hafta dayanır."
+  },
+  {
+    "name": "patates",
+    "category": "sebze_meyve",
+    "choose": "Sert, pürüzsüz, filizsiz ve yeşillenmemiş patatesleri seç. Kızartma için unlu, haşlama ve salata için sulu (yeni) patates daha iyidir.",
+    "store": "Serin ve karanlık yerde, kağıt torbada sakla. Işıkta yeşillenen kısımları kesip at; buzdolabında tadı şekerlenir."
+  },
+  {
+    "name": "tatlı patates",
+    "category": "sebze_meyve",
+    "choose": "Sert, pürüzsüz kabuklu ve çatlaksız olanları seç.",
+    "store": "Serin ve karanlık yerde 2-3 hafta dayanır; buzdolabına koyma."
+  },
+  {
+    "name": "havuç",
+    "category": "sebze_meyve",
+    "choose": "Sert, düz ve canlı turuncu havuçları seç; yaprağı varsa taze olmalı.",
+    "store": "Yapraklarını kesip poşette buzdolabında sakla; 2-3 hafta dayanır. Yumuşayan havuç soğuk suda bekletince toparlanır."
+  },
+  {
+    "name": "patlıcan",
+    "category": "sebze_meyve",
+    "choose": "Parlak kabuklu, eline hafif gelen ve bastırınca hafifçe geri gelen patlıcanları seç; sapı yeşil olmalı.",
+    "store": "Buzdolabında en fazla 4-5 gün sakla. Acılığını almak için doğradıktan sonra tuzlu suda 20 dakika beklet."
+  },
+  {
+    "name": "kabak",
+    "category": "sebze_meyve",
+    "choose": "Küçük ya da orta boy, parlak ve sert olanları seç; büyük kabakların çekirdeği çok, tadı sulu olur.",
+    "store": "Yıkamadan buzdolabının sebzeliğinde 4-5 gün sakla."
+  },
+  {
+    "name": "bal kabağı",
+    "category": "sebze_meyve",
+    "choose": "Ağır, kabuğu sert ve sapı kuru olanları seç; dilimli alıyorsan rengi koyu turuncu olsun.",
+    "store": "Bütün kabak serin yerde aylarca dayanır. Kesilmiş dilimler streçlenip buzdolabında 4-5 gün kalır."
+  },
+  {
+    "name": "ıspanak",
+    "category": "sebze_meyve",
+    "choose": "Yaprakları koyu yeşil, dik ve çıtır olan ıspanağı seç; sararmış ya da cıvıklaşmış yaprak olmasın.",
+    "store": "Yıkamadan, kağıt havluya sarıp poşette buzdolabında 3-4 gün sakla. Haşlayıp porsiyonlar halinde dondurabilirsin."
+  },
+  {
+    "name": "pazı",
+    "category": "sebze_meyve",
+    "choose": "Parlak, geniş yapraklı ve sapları sert olanları seç.",
+    "store": "Nemli kağıt havluya sarıp buzdolabında 3-4 gün sakla."
+  },
+  {
+    "name": "marul",
+    "category": "sebze_meyve",
+    "choose": "Yaprakları çıtır, dipten kesilmiş yeri beyaz ve taze olan marulları seç.",
+    "store": "Yıkayıp iyice kuruttuktan sonra kağıt havlu serilmiş kapta buzdolabında 4-5 gün dayanır."
+  },
+  {
+    "name": "roka",
+    "category": "sebze_meyve",
+    "choose": "Küçük, koyu yeşil ve dik yapraklı rokalar daha az acı ve daha tazedir.",
+    "store": "Kağıt havluyla kapalı kapta buzdolabında 2-3 gün sakla; çok çabuk söner."
+  },
+  {
+    "name": "tere",
+    "category": "sebze_meyve",
+    "choose": "Canlı yeşil, dik ve kokulu demetleri seç.",
+    "store": "Nemli kağıt havluya sarıp buzdolabında 2-3 gün sakla."
+  },
+  {
+    "name": "semizotu",
+    "category": "sebze_meyve",
+    "choose": "Etli yapraklı, gevrek ve parlak olanları seç; kalın saplar sert olur.",
+    "store": "Yıkamadan poşette buzdolabında 2-3 gün dayanır."
+  },
+  {
+    "name": "maydanoz",
+    "category": "sebze_meyve",
+    "choose": "Yaprakları canlı ve diri, sararmamış demetleri seç.",
+    "store": "Saplarını kesip bir bardak suya koy, üstüne poşet geçirip buzdolabında tut; 1 hafta taze kalır. Kıyılmış maydanozu buz kalıbında dondurabilirsin."
+  },
+  {
+    "name": "dereotu",
+    "category": "sebze_meyve",
+    "choose": "Kokusu güçlü, yaprakları tüy gibi ve canlı yeşil olanları seç.",
+    "store": "Nemli kağıt havluya sarıp kapalı kapta buzdolabında 4-5 gün sakla."
+  },
+  {
+    "name": "nane",
+    "category": "sebze_meyve",
+    "choose": "Yaprakları diri, lekesiz ve kokusu belirgin olan demetleri seç.",
+    "store": "Bir bardak suda buzdolabında 1 hafta dayanır. Fazlasını gölgede kurutup kavanozda sakla."
+  },
+  {
+    "name": "fesleğen",
+    "category": "sebze_meyve",
+    "choose": "Parlak, siyah lekesi olmayan yaprakları seç.",
+    "store": "Soğuğa duyarlıdır: buzdolabına değil, bir bardak suda tezgahta sakla."
+  },
+  {
+    "name": "biberiye",
+    "category": "sebze_meyve"
+  },
+  {
+    "name": "kekik",
+    "category": "temel_malzemeler",
+    "choose": "Kuru kekiğin yaprakları yeşilimsi olmalı ve avucunda ovunca güçlü kokmalı.",
+    "store": "Ağzı kapalı kavanozda, ışık ve ısıdan uzak sakla; 1 yıl içinde kullan."
+  },
+  {
+    "name": "brokoli",
+    "category": "sebze_meyve",
+    "choose": "Çiçekleri sıkı, koyu yeşil ve sararmamış olan brokoliyi seç; sapı sert olmalı.",
+    "store": "Yıkamadan poşette buzdolabında 3-5 gün sakla. Haşlayıp şoklayarak dondurabilirsin."
+  },
+  {
+    "name": "karnabahar",
+    "category": "sebze_meyve",
+    "choose": "Beyaz, sıkı ve lekesiz olanları seç; yaprakları canlı yeşil olmalı.",
+    "store": "Bütün olarak, sapı aşağıda poşette buzdolabında 1 hafta dayanır."
+  },
+  {
+    "name": "lahana",
+    "category": "sebze_meyve",
+    "choose": "Eline ağır gelen, yaprakları sıkı sarılı ve parlak lahanayı seç.",
+    "store": "Bütün lahana buzdolabında 2 hafta dayanır; kesilmiş yüzeyi streçle kapat."
+  },
+  {
+    "name": "kırmızı lahana",
+    "category": "sebze_meyve"
+  },
+  {
+    "name": "brüksel lahanası",
+    "category": "sebze_meyve"
+  },
+  {
+    "name": "pırasa",
+    "category": "sebze_meyve",
+    "choose": "Beyaz kısmı uzun ve sert, yaprakları canlı yeşil olan ince ve orta boy pırasaları seç.",
+    "store": "Yıkamadan buzdolabında 1 hafta sakla. Yapraklarının arasına toprak kaçar; doğradıktan sonra bol suda yıka."
+  },
+  {
+    "name": "kereviz",
+    "category": "sebze_meyve",
+    "choose": "Kökü ağır ve sert, yumuşak noktası olmayan kerevizleri seç.",
+    "store": "Buzdolabında 1-2 hafta dayanır. Soyduktan sonra kararmaması için limonlu suda beklet."
+  },
+  {
+    "name": "turp",
+    "category": "sebze_meyve"
+  },
+  {
+    "name": "pancar",
+    "category": "sebze_meyve",
+    "choose": "Sert, pürüzsüz ve orta boy pancarları seç; yaprakları varsa taze olmalı.",
+    "store": "Yapraklarını kesip poşette buzdolabında 2-3 hafta saklayabilirsin."
+  },
+  {
+    "name": "enginar",
+    "category": "sebze_meyve",
+    "choose": "Yaprakları sıkı kapalı, ağır ve gıcırdayan enginarları seç.",
+    "store": "Temizlenmiş enginar kararmasın diye limonlu ve unlu suda bekletilir; aynı gün pişir."
+  },
+  {
+    "name": "bamya",
+    "category": "sebze_meyve",
+    "choose": "Küçük, canlı yeşil ve sert bamyaları seç; büyükleri liflidir.",
+    "store": "Yıkamadan kağıt torbada buzdolabında 2-3 gün sakla."
+  },
+  {
+    "name": "taze fasulye",
+    "category": "sebze_meyve",
+    "choose": "Kırınca çıt diye kırılan, ince ve lifsiz fasulyeleri seç.",
+    "store": "Yıkamadan poşette buzdolabında 4-5 gün sakla. Ayıklayıp haşladıktan sonra dondurabilirsin."
+  },
+  {
+    "name": "bezelye",
+    "category": "sebze_meyve"
+  },
+  {
+    "name": "bakla",
+    "category": "sebze_meyve"
+  },
+  {
+    "name": "kuşkonmaz",
+    "category": "sebze_meyve"
+  },
+  {
+    "name": "mısır",
+    "category": "sebze_meyve"
+  },
+  {
+    "name": "mantar",
+    "category": "sebze_meyve",
+    "choose": "Şapkası kapalı, beyaz ve sert, kaygan olmayan mantarları seç.",
+    "store": "Plastik yerine kağıt torbada buzdolabında 3-4 gün sakla. Yıkamak yerine nemli bezle sil; su emer."
+  },
+  {
+    "name": "zencefil",
+    "category": "sebze_meyve"
+  },
+  {
+    "name": "limon",
+    "category": "sebze_meyve",
+    "choose": "İnce kabuklu, parlak ve eline ağır gelen limonlar daha suludur.",
+    "store": "Buzdolabında poşette 3-4 hafta dayanır. Sıkmadan önce avucunda yuvarlarsan daha çok su verir."
+  },
+  {
+    "name": "misket limonu",
+    "category": "sebze_meyve"
+  },
+  {
+    "name": "portakal",
+    "category": "sebze_meyve",
+    "choose": "Ağır, ince kabuklu ve sert olanları seç; kabuğun rengi olgunluğun tek işareti değildir.",
+    "store": "Serin yerde 1 hafta, buzdolabında 2-3 hafta dayanır."
+  },
+  {
+    "name": "mandalina",
+    "category": "sebze_meyve",
+    "choose": "Kabuğu parlak ve meyveye sıkıca oturan, ağır mandalinaları seç.",
+    "store": "Serin yerde 1 hafta, buzdolabında 2 hafta dayanır."
+  },
+  {
+    "name": "greyfurt",
+    "category": "sebze_meyve"
+  },
+  {
+    "name": "elma",
+    "category": "sebze_meyve",
+    "choose": "Sert, lekesiz ve kendine has kokusu olan elmaları seç.",
+    "store": "Buzdolabında haftalarca dayanır. Elma etilen gazı salar; diğer meyve ve sebzelerden ayrı tut."
+  },
+  {
+    "name": "armut",
+    "category": "sebze_meyve"
+  },
+  {
+    "name": "ayva",
+    "category": "sebze_meyve"
+  },
+  {
+    "name": "muz",
+    "category": "sebze_meyve",
+    "choose": "Hemen yiyeceksen sarı ve hafif benekli, birkaç gün sonra yiyeceksen uçları yeşil olanları seç.",
+    "store": "Oda sıcaklığında, askıda ya da salkım olarak sakla. Fazla olgunlaşanları soyup dondur; kek ve smoothie için harika."
+  },
+  {
+    "name": "çilek",
+    "category": "sebze_meyve",
+    "choose": "Parlak kırmızı, kokulu, yeşil sapı taze ve ezilmemiş çilekleri seç.",
+    "store": "Yıkamadan, kağıt havlu serili kapta buzdolabında 2-3 gün sakla; yemeden hemen önce yıka."
+  },
+  {
+    "name": "kiraz",
+    "category": "sebze_meyve"
+  },
+  {
+    "name": "vişne",
+    "category": "sebze_meyve"
+  },
+  {
+    "name": "kayısı",
+    "category": "sebze_meyve"
+  },
+  {
+    "name": "şeftali",
+    "category": "sebze_meyve"
+  },
+  {
+    "name": "erik",
+    "category": "sebze_meyve"
+  },
+  {
+    "name": "incir",
+    "category": "sebze_meyve"
+  },
+  {
+    "name": "üzüm",
+    "category": "sebze_meyve",
+    "choose": "Taneleri salkıma sıkı tutunan, dolgun ve sapı yeşil olanları seç.",
+    "store": "Yıkamadan buzdolabında 1 hafta dayanır; yemeden önce yıka."
+  },
+  {
+    "name": "karpuz",
+    "category": "sebze_meyve",
+    "choose": "Ağır, tıklayınca tok ses veren ve toprağa değen yeri sarımsı olan karpuzu seç.",
+    "store": "Bütün karpuz serin yerde 1-2 hafta dayanır; kesilmişi streçleyip buzdolabında 3-4 gün sakla."
+  },
+  {
+    "name": "kavun",
+    "category": "sebze_meyve"
+  },
+  {
+    "name": "nar",
+    "category": "sebze_meyve",
+    "choose": "Ağır, kabuğu gergin ve hafif köşeli narlar daha sulu ve olgundur.",
+    "store": "Serin yerde 2-3 hafta dayanır. Tanelenmiş narı kapalı kapta buzdolabında 4-5 gün sakla."
+  },
+  {
+    "name": "kivi",
+    "category": "sebze_meyve"
+  },
+  {
+    "name": "ananas",
+    "category": "sebze_meyve"
+  },
+  {
+    "name": "mango",
+    "category": "sebze_meyve"
+  },
+  {
+    "name": "avokado",
+    "category": "sebze_meyve",
+    "choose": "Hemen yiyeceksen hafifçe bastırınca yumuşak gelen, birkaç gün bekleyecekse sert olanı seç.",
+    "store": "Olgunlaşana kadar tezgahta beklet. Kesilmiş yarısını çekirdeğiyle, limon sürüp streçleyerek buzdolabında sakla."
+  },
+  {
+    "name": "hurma",
+    "category": "sebze_meyve"
+  },
+  {
+    "name": "trabzon hurması",
+    "category": "sebze_meyve"
+  },
+  {
+    "name": "dut",
+    "category": "sebze_meyve"
+  },
+  {
+    "name": "yaban mersini",
+    "category": "sebze_meyve"
+  },
+  {
+    "name": "ahududu",
+    "category": "sebze_meyve"
+  },
+  {
+    "name": "böğürtlen",
+    "category": "sebze_meyve"
+  },
+  {
+    "name": "kestane",
+    "category": "sebze_meyve"
+  },
+  {
+    "name": "tavuk",
+    "category": "et_tavuk",
+    "choose": "Pembe renkli, kokusuz ve parlak tavuk seç; ambalajında fazla su birikmemiş olmalı. Son tüketim tarihine bak.",
+    "store": "Buzdolabının en alt rafında, en fazla 1-2 gün sakla. Dondurucuda 6 aya kadar dayanır; çözdürmeyi buzdolabında yap."
+  },
+  {
+    "name": "tavuk but",
+    "category": "et_tavuk",
+    "choose": "Derisi bütün, eti pembe ve kokusuz butları seç; but göğüse göre daha sulu kalır.",
+    "store": "Buzdolabında 1-2 gün, dondurucuda 6 ay dayanır."
+  },
+  {
+    "name": "kıyma",
+    "category": "et_tavuk",
+    "choose": "Rengi canlı kırmızı, yağ oranı göz kararı %15-20 olan kıyma köfte ve yemek için idealdir. Mümkünse önünde çektir.",
+    "store": "Kıyma çok çabuk bozulur: buzdolabında en fazla 1 gün tut. Yassı poşetlerde dondurursan hızla çözülür."
+  },
+  {
+    "name": "sucuk",
+    "category": "et_tavuk",
+    "choose": "Kurumuş, sert ve kesiti parlak olan sucuk iyi olgunlaşmıştır.",
+    "store": "Açılmış sucuğu kesik yüzünü streçleyerek buzdolabında 1-2 hafta sakla."
+  },
+  {
+    "name": "balık",
+    "category": "balik_deniz",
+    "choose": "Gözleri parlak ve dolgun, solungaçları kırmızı, eti sert ve deniz gibi kokan balığı seç.",
+    "store": "Temizleyip kuruladıktan sonra buzdolabının en soğuk yerinde 1 gün sakla; dondurucuda 3 ay dayanır."
+  },
+  {
+    "name": "ton balığı",
+    "category": "balik_deniz",
+    "choose": "Zeytinyağlı konserveler daha lezzetlidir; kutunun şişmemiş ve ezilmemiş olmasına dikkat et.",
+    "store": "Açılan konserveyi cam ya da plastik kaba aktarıp buzdolabında 2-3 gün içinde tüket."
+  },
+  {
+    "name": "süt",
+    "category": "sut_urunleri",
+    "choose": "Pastörize süt kısa, UHT süt uzun ömürlüdür; tarihine ve ambalajın sağlam olmasına bak.",
+    "store": "Açılmış sütü buzdolabının kapağında değil iç rafında sakla, 3-4 gün içinde tüket."
+  },
+  {
+    "name": "yoğurt",
+    "category": "sut_urunleri",
+    "choose": "Yemekte kesilmesin diye tam yağlı yoğurt tercih et; tarihi taze olsun.",
+    "store": "Kapağı kapalı, buzdolabında sakla. Yüzeyde biriken suyu dökme; içine karıştır."
+  },
+  {
+    "name": "beyaz peynir",
+    "category": "sut_urunleri",
+    "choose": "Olgunlaşmış (eski kaşar gibi tuzlu ve sert) ya da taze (yumuşak) beyaz peynir arasında yemeğe göre seçim yap.",
+    "store": "Tuzlu suyunun (salamura) içinde, kapalı kapta buzdolabında haftalarca dayanır."
+  },
+  {
+    "name": "kaşar peyniri",
+    "category": "sut_urunleri",
+    "choose": "Taze kaşar daha iyi erir; eski kaşar daha keskin tatlıdır.",
+    "store": "Kesik yüzünü streçle sarıp buzdolabında sakla; rendelenmiş kaşarı dondurup fırın yemeklerinde kullanabilirsin."
+  },
+  {
+    "name": "tereyağı",
+    "category": "sut_urunleri",
+    "choose": "Rengi açık sarı, kokusu temiz ve tuzsuz olanı yemekte tercih et.",
+    "store": "Buzdolabında kapalı kapta 1 ay, dondurucuda 6 ay dayanır. Kokuları çabuk çeker; ağzı açık bırakma."
+  },
+  {
+    "name": "yumurta",
+    "category": "kahvaltilik",
+    "choose": "Kabuğu temiz ve çatlaksız yumurtaları seç; kabuğundaki kodda üretim yöntemi ve tarih yazar.",
+    "store": "Kendi kutusunda, buzdolabının iç rafında sivri ucu aşağıda sakla. Suya koyduğunda dibe yatıyorsa tazedir."
+  },
+  {
+    "name": "zeytin",
+    "category": "kahvaltilik",
+    "choose": "Sert dokulu, aşırı tuzlu olmayan zeytinleri tadarak seç.",
+    "store": "Açılmış zeytini kendi salamurasında ya da üstü zeytinyağıyla örtülü kavanozda buzdolabında sakla."
+  },
+  {
+    "name": "bal",
+    "category": "kahvaltilik",
+    "choose": "Güvendiğin bir üreticiden al. Kristalleşmek balın sahte olduğunu göstermez.",
+    "store": "Ağzı kapalı kavanozda oda sıcaklığında sakla; kristalleşirse kavanozu ılık suda beklet."
+  },
+  {
+    "name": "ekmek",
+    "category": "firin",
+    "choose": "Kabuğu çıtır, içi esnek ve hafif ekşimsi kokan ekmekleri seç.",
+    "store": "Bez torbada oda sıcaklığında 2 gün sakla; buzdolabı ekmeği bayatlatır. Dilimleyip dondurursan kızartarak kullanırsın."
+  },
+  {
+    "name": "pirinç",
+    "category": "kuru_gida",
+    "choose": "Pilav için baldo ya da osmancık, sütlaç için kırık pirinç uygundur. Taneleri kırıksız ve tozsuz olsun.",
+    "store": "Kapaklı kavanozda serin ve kuru yerde 1 yıl dayanır. Böceklenmemesi için kavanoza bir defne yaprağı koy."
+  },
+  {
+    "name": "bulgur",
+    "category": "kuru_gida",
+    "choose": "Pilav için iri (pilavlık), kısır ve köfte için ince (köftelik) bulgur al.",
+    "store": "Kapaklı kapta serin ve kuru yerde 6-12 ay dayanır."
+  },
+  {
+    "name": "makarna",
+    "category": "kuru_gida",
+    "choose": "Yüzeyi mat ve pürüzlü (bronz kalıp) makarnalar sosu daha iyi tutar.",
+    "store": "Açılan paketi kapaklı kavanoza aktar; serin ve kuru yerde 1-2 yıl dayanır."
+  },
+  {
+    "name": "şehriye",
+    "category": "kuru_gida"
+  },
+  {
+    "name": "un",
+    "category": "kuru_gida",
+    "choose": "Kek ve kurabiye için genel amaçlı un, ekmek ve mayalı hamur için protein oranı yüksek ekmeklik un daha iyi sonuç verir.",
+    "store": "Ağzı kapalı kapta serin ve kuru yerde sakla. Yazın böceklenmemesi için buzdolabında da tutabilirsin."
+  },
+  {
+    "name": "irmik",
+    "category": "kuru_gida"
+  },
+  {
+    "name": "yulaf",
+    "category": "kuru_gida",
+    "choose": "Kahvaltı için ince, granola ve kurabiye için iri yulaf ezmesi seç.",
+    "store": "Kapaklı kavanozda serin ve kuru yerde 6-12 ay dayanır."
+  },
+  {
+    "name": "kırmızı mercimek",
+    "category": "bakliyat",
+    "choose": "Taneleri parlak turuncu, tozsuz ve taşsız mercimeği seç.",
+    "store": "Kapaklı kavanozda serin ve kuru yerde 1 yıl dayanır. Pişirmeden önce suyu berraklaşana kadar yıka."
+  },
+  {
+    "name": "kuru fasulye",
+    "category": "bakliyat",
+    "choose": "Taneleri dolgun, parlak ve aynı boyda olan, son hasat fasulyeyi seç; eski fasulye zor pişer.",
+    "store": "Kapaklı kapta serin ve kuru yerde sakla, 1 yıl içinde kullan."
+  },
+  {
+    "name": "nohut",
+    "category": "bakliyat",
+    "choose": "İri, dolgun ve aynı renkte taneleri seç; buruşmuş olanları ayıkla.",
+    "store": "Kapaklı kapta serin yerde 1 yıl dayanır. Haşlanmış nohutu suyuyla dondurabilirsin."
+  },
+  {
+    "name": "ceviz",
+    "category": "atistirmalik",
+    "choose": "İçi açık renkli, dolgun ve acılaşmamış cevizleri seç; tadına bakarak al.",
+    "store": "Ceviz içi yağlıdır, çabuk acılaşır: kapalı kapta buzdolabında 6 ay, dondurucuda 1 yıl dayanır."
+  },
+  {
+    "name": "fındık",
+    "category": "atistirmalik",
+    "choose": "Dolgun, kokusu taze ve kırık olmayan fındıkları seç.",
+    "store": "Kapalı kavanozda serin yerde sakla; uzun süre için buzdolabına koy."
+  },
+  {
+    "name": "şeker",
+    "category": "temel_malzemeler",
+    "choose": "Tatlılar için toz şeker, krema ve kurabiye için pudra şekeri kullan.",
+    "store": "Ağzı kapalı kapta kuru yerde süresiz dayanır; nem alırsa topaklanır."
+  },
+  {
+    "name": "kakao",
+    "category": "tatli_malzemeleri",
+    "choose": "Şekersiz, koyu renkli ve yoğun kokulu kakaoyu seç.",
+    "store": "Kapalı kavanozda serin ve kuru yerde sakla."
+  },
+  {
+    "name": "sıvı yağ",
+    "category": "temel_malzemeler",
+    "choose": "Kızartma için ayçiçek veya mısırözü yağı, salata için zeytinyağı tercih et.",
+    "store": "Işık almayan, serin bir dolapta, ocaktan uzakta sakla."
+  },
+  {
+    "name": "zeytinyağı",
+    "category": "temel_malzemeler",
+    "choose": "Salata ve zeytinyağlılar için natürel sızma, kızartma için riviera zeytinyağı daha uygundur. Hasat tarihine bak.",
+    "store": "Koyu renkli şişede, ışıktan ve ocaktan uzak, serin yerde sakla. Açıldıktan sonra birkaç ay içinde tüket."
+  },
+  {
+    "name": "domates salçası",
+    "category": "temel_malzemeler",
+    "choose": "Koyu kırmızı, parlak ve yoğun kokulu salçayı seç.",
+    "store": "Açılmış salçanın üstüne ince bir kat zeytinyağı dök ve buzdolabında sakla; küf oluşmasını geciktirir."
+  },
+  {
+    "name": "biber salçası",
+    "category": "temel_malzemeler",
+    "choose": "Tatlı ya da acı çeşidini damak zevkine göre seç; ev yapımı güneş salçası daha yoğundur.",
+    "store": "Üstüne zeytinyağı dökerek buzdolabında sakla, temiz kaşık kullan."
+  },
+  {
+    "name": "pul biber",
+    "category": "temel_malzemeler",
+    "choose": "Parlak kırmızı, hafif yağlı ve kokulu pul biberi seç; rengi solmuşsa bayattır.",
+    "store": "Kapalı kavanozda serin ve karanlık yerde sakla; buzdolabında rengi daha uzun korunur."
+  },
+  {
+    "name": "kimyon",
+    "category": "temel_malzemeler",
+    "choose": "Tane kimyon alıp ihtiyaç kadar dövmek aromayı en iyi korur.",
+    "store": "Kapalı kavanozda, ocaktan uzak sakla; toz kimyonu 6 ay içinde kullan."
+  },
+  {
+    "name": "turşu",
+    "category": "diger"
+  }
+]

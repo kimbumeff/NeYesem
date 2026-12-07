@@ -29,8 +29,8 @@ public struct UsageLimits: Equatable, Sendable {
     /// Premium: "unlimited" in the UI, with a fair-use cap of 200 each to protect the
     /// shared Gemini quota.
     public static let standard = UsageLimits(
-        free: [.photoScan: 5, .chef: 5],
-        premium: [.photoScan: 200, .chef: 200]
+        free: [.photoScan: 5, .chef: 5, .receiptScan: 5, .recipeImport: 10, .mealPlan: 2, .chefChat: 20, .dishAnalysis: 5],
+        premium: [.photoScan: 200, .chef: 200, .receiptScan: 200, .recipeImport: 300, .mealPlan: 60, .chefChat: 1000, .dishAnalysis: 200]
     )
 }
 
