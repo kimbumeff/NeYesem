@@ -1,0 +1,175 @@
+import AuthenticationServices
+import SwiftUI
+
+/// Profile section for the optional account: Sign in with Apple, sync status, sign-out, deletion.
+struct AccountSection: View {
+    @Environment(KitchenStore.self) private var store
+    @Environment(AccountService.self) private var account
+    @Environment(\.colorScheme) private var colorScheme
+    @State private var isConfirmingSignOut = false
+    @State private var isConfirmingDeletion = false
+
+    var body: some View {
+        Section {
+            switch account.state {
+            case .unavailable:
+                LabeledContent("Verilerin", value: "Bu cihazda saklanıyor")
+            case .signedOut:
+                signedOutContent
+            case let .signedIn(user):
+                signedInContent(user)
+            }
+        } header: {
+            // Presentations hang off the header: modifiers on a Section would be copied to every row.
+            Text("Hesap")
+                .alert(
+                    "Bir sorun oluştu",
+                    isPresented: Binding(
+                        get: { account.errorMessage != nil && !isConfirmingDeletion },
+                        set: { if !$0 { account.errorMessage = nil } }
+                    ),
+                    actions: { Button("Tamam", role: .cancel) {} },
+                    message: { Text(account.errorMessage ?? "") }
+                )
+                .confirmationDialog("Çıkış yapılsın mı?", isPresented: $isConfirmingSignOut, titleVisibility: .visible) {
+                    Button("Çıkış yap", role: .destructive) { account.signOut() }
+                    Button("Vazgeç", role: .cancel) {}
+                } message: {
+                    Text(signOutMessage)
+                }
+                .sheet(isPresented: $isConfirmingDeletion) {
+                    DeleteAccountSheet()
+                }
+        } footer: {
+            footer
+        }
+        .disabled(account.isWorking)
+    }
+
+    private var signOutMessage: String {
+        store.syncStatus == .on
+            ? "Verilerin hesabında kalır ve bu cihazdan kaldırılır. Tekrar giriş yapınca geri gelir."
+            : "Senkron tamamlanmadığı için verilerin bu cihazda kalacak."
+    }
+
+    private var signedOutContent: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Giriş yaparsan dolabın, alışveriş listen ve tercihlerin hesabına yedeklenir; telefon değiştirsen de kaybolmaz.")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            SignInWithAppleButton(.signIn) { request in
+                account.prepare(request)
+            } onCompletion: { result in
+                Task { await account.signIn(with: result) }
+            }
+            .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
+            .frame(height: 48)
+            .accessibilityIdentifier("sign_in_apple")
+        }
+        .padding(.vertical, 4)
+    }
+
+    @ViewBuilder
+    private func signedInContent(_ user: AccountUser) -> some View {
+        LabeledContent("Giriş", value: user.email ?? user.displayName ?? "Apple hesabı")
+        HStack {
+            Text("Senkron")
+            Spacer()
+            syncLabel
+        }
+        if store.syncStatus == .failed {
+            Button("Senkronu yeniden dene") {
+                Task { await CloudSession.userChanged(from: nil, to: user.uid, store: store) }
+            }
+        }
+        Button("Çıkış yap") { isConfirmingSignOut = true }
+        Button("Hesabı sil", role: .destructive) { isConfirmingDeletion = true }
+    }
+
+    @ViewBuilder
+    private var syncLabel: some View {
+        switch store.syncStatus {
+        case .on:
+            Label("Açık", systemImage: "checkmark.icloud").foregroundStyle(.green)
+        case .connecting:
+            HStack(spacing: 6) { ProgressView(); Text("Bağlanıyor") }.foregroundStyle(.secondary)
+        case .failed:
+            Label("Sorun var", systemImage: "exclamationmark.icloud").foregroundStyle(.orange)
+        case .off:
+            Text("Kapalı").foregroundStyle(.secondary)
+        }
+    }
+
+    @ViewBuilder
+    private var footer: some View {
+        switch account.state {
+        case .unavailable:
+            Text("Bu sürümde hesap ve bulut yedekleme kapalı.")
+        case .signedOut:
+            Text("Giriş isteğe bağlı. Girmezsen her şey bu cihazda kalır.")
+        case .signedIn:
+            Text("Değişiklikler internet yokken de kaydedilir, bağlantı gelince eşitlenir.")
+        }
+    }
+}
+
+/// Account deletion requires a fresh Apple verification; the button doubles as the confirmation.
+private struct DeleteAccountSheet: View {
+    @Environment(KitchenStore.self) private var store
+    @Environment(AccountService.self) private var account
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        NavigationStack {
+            VStack(alignment: .leading, spacing: 16) {
+                Label("Bu işlem geri alınamaz", systemImage: "exclamationmark.triangle.fill")
+                    .font(.headline)
+                    .foregroundStyle(.red)
+                Text("Hesabın ve buluttaki tüm verilerin (dolabın, alışveriş listen, alerji ve tercihlerin) kalıcı olarak silinir. Devam etmek için Apple ile kimliğini doğrula.")
+                    .foregroundStyle(.secondary)
+                if let message = account.errorMessage {
+                    Text(message).font(.footnote).foregroundStyle(.red)
+                }
+                Spacer()
+                if account.isWorking {
+                    ProgressView("Siliniyor…").frame(maxWidth: .infinity)
+                } else {
+                    SignInWithAppleButton(.continue) { request in
+                        account.prepare(request)
+                    } onCompletion: { result in
+                        Task { await delete(with: result) }
+                    }
+                    .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
+                    .frame(height: 48)
+                }
+            }
+            .padding()
+            .navigationTitle("Hesabı sil")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Vazgeç") { dismiss() }.disabled(account.isWorking)
+                }
+            }
+        }
+        .presentationDetents([.medium])
+        .interactiveDismissDisabled(account.isWorking)
+        .onDisappear { account.errorMessage = nil }
+    }
+
+    private func delete(with result: Result<ASAuthorization, Error>) async {
+        guard let uid = account.signedInUID else { return }
+        let deleted = await account.deleteAccount(with: result) {
+            // Stop syncing first so no pending write re-creates documents while they are deleted.
+            store.disconnectCloud(clearingLocalData: false)
+            try await FirestoreKitchenSync(uid: uid).deleteAll()
+        }
+        if deleted {
+            dismiss()
+        } else if store.syncStatus == .off, account.signedInUID == uid {
+            // Deletion failed after sync was stopped: resume syncing the still-existing account.
+            await CloudSession.userChanged(from: nil, to: uid, store: store)
+        }
+    }
+}

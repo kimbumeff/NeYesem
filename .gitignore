@@ -20,3 +20,8 @@ GoogleService-Info.plist
 Thumbs.db
 *.exe
 App/Info.plist
+
+node_modules/
+firebase-debug.log
+firestore-debug.log
+App/Resources/GoogleService-Info.plist

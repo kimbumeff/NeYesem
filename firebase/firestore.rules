@@ -1,0 +1,57 @@
+rules_version = '2';
+
+// Ne Yesem v0.2: every user owns exactly their own subtree. Nothing else is readable or writable.
+//   users/{uid}/inventory/{itemId}
+//   users/{uid}/shopping/{itemId}
+//   users/{uid}/settings/preferences
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function shortString(value) {
+      return value is string && value.size() > 0 && value.size() <= 200;
+    }
+
+    function optionalNumber(data, key) {
+      return !(key in data) || data[key] == null || (data[key] is number && data[key] >= 0 && data[key] < 1000000);
+    }
+
+    // Shared shape checks for pantry and shopping items. The id field must match the document id.
+    function validItem(itemId) {
+      let data = request.resource.data;
+      return data.id == itemId
+        && shortString(data.normalizedName)
+        && shortString(data.displayName)
+        && optionalNumber(data, 'quantity')
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{uid}/inventory/{itemId} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && validItem(itemId)
+        && request.resource.data.keys().hasOnly(['id', 'normalizedName', 'displayName', 'quantity', 'unit',
+             'category', 'brand', 'source', 'createdAt', 'updatedAt']);
+    }
+
+    match /users/{uid}/shopping/{itemId} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && validItem(itemId)
+        && request.resource.data.isChecked is bool
+        && request.resource.data.keys().hasOnly(['id', 'normalizedName', 'displayName', 'quantity', 'unit',
+             'isChecked', 'source', 'recipeTitle', 'createdAt', 'updatedAt']);
+    }
+
+    match /users/{uid}/settings/preferences {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['allergies', 'dislikedIngredients', 'defaultServings'])
+        && request.resource.data.allergies is list && request.resource.data.allergies.size() <= 20
+        && request.resource.data.dislikedIngredients is list && request.resource.data.dislikedIngredients.size() <= 200
+        && request.resource.data.defaultServings is int;
+    }
+  }
+}

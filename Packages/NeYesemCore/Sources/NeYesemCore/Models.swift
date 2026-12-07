@@ -367,6 +367,8 @@ public struct ShoppingItem: Identifiable, Codable, Hashable, Sendable {
     public let source: ShoppingSource
     public let recipeTitle: String?
     public let createdAt: Date
+    /// Last change time; resolves conflicts between devices (newest wins).
+    public let updatedAt: Date
 
     public init(
         id: UUID = UUID(),
@@ -377,7 +379,8 @@ public struct ShoppingItem: Identifiable, Codable, Hashable, Sendable {
         isChecked: Bool = false,
         source: ShoppingSource,
         recipeTitle: String? = nil,
-        createdAt: Date
+        createdAt: Date,
+        updatedAt: Date? = nil
     ) {
         self.id = id
         self.normalizedName = normalizedName
@@ -388,9 +391,31 @@ public struct ShoppingItem: Identifiable, Codable, Hashable, Sendable {
         self.source = source
         self.recipeTitle = recipeTitle
         self.createdAt = createdAt
+        self.updatedAt = updatedAt ?? createdAt
     }
 
-    public func toggled() -> ShoppingItem {
+    private enum CodingKeys: String, CodingKey {
+        case id, normalizedName, displayName, quantity, unit, isChecked, source, recipeTitle, createdAt, updatedAt
+    }
+
+    /// Tolerates data written before `updatedAt` existed (v0.1 local files).
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            id: try c.decode(UUID.self, forKey: .id),
+            normalizedName: try c.decode(String.self, forKey: .normalizedName),
+            displayName: try c.decode(String.self, forKey: .displayName),
+            quantity: try c.decodeIfPresent(Double.self, forKey: .quantity),
+            unit: try c.decodeIfPresent(MeasureUnit.self, forKey: .unit),
+            isChecked: try c.decodeIfPresent(Bool.self, forKey: .isChecked) ?? false,
+            source: try c.decodeIfPresent(ShoppingSource.self, forKey: .source) ?? .manual,
+            recipeTitle: try c.decodeIfPresent(String.self, forKey: .recipeTitle),
+            createdAt: try c.decode(Date.self, forKey: .createdAt),
+            updatedAt: try c.decodeIfPresent(Date.self, forKey: .updatedAt)
+        )
+    }
+
+    public func toggled(at date: Date) -> ShoppingItem {
         ShoppingItem(
             id: id,
             normalizedName: normalizedName,
@@ -400,7 +425,8 @@ public struct ShoppingItem: Identifiable, Codable, Hashable, Sendable {
             isChecked: !isChecked,
             source: source,
             recipeTitle: recipeTitle,
-            createdAt: createdAt
+            createdAt: createdAt,
+            updatedAt: date
         )
     }
 }

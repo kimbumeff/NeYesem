@@ -9,13 +9,16 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "0.1.0"
-    CURRENT_PROJECT_VERSION: "1"
+    MARKETING_VERSION: "0.2.0"
+    CURRENT_PROJECT_VERSION: "2"
     DEVELOPMENT_TEAM: C4VK6K2BT8
 
 packages:
   NeYesemCore:
     path: Packages/NeYesemCore
+  Firebase:
+    url: https://github.com/firebase/firebase-ios-sdk
+    from: "13.0.0"
 
 targets:
   NeYesem:
@@ -26,6 +29,12 @@ targets:
       - path: App/Resources
     dependencies:
       - package: NeYesemCore
+      - package: Firebase
+        product: FirebaseCore
+      - package: Firebase
+        product: FirebaseAuth
+      - package: Firebase
+        product: FirebaseFirestore
     info:
       path: App/Info.plist
       properties:
@@ -45,6 +54,7 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         ENABLE_PREVIEWS: YES
+        CODE_SIGN_ENTITLEMENTS: App/NeYesem.entitlements
 
   NeYesemUITests:
     type: bundle.ui-testing

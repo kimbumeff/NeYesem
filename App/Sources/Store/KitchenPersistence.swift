@@ -1,16 +1,7 @@
 import Foundation
 import NeYesemCore
 
-/// Everything the user owns, persisted as one snapshot.
-struct KitchenSnapshot: Codable, Equatable {
-    var inventory: [InventoryItem]
-    var shopping: [ShoppingItem]
-    var preferences: UserPreferences
-
-    static let empty = KitchenSnapshot(inventory: [], shopping: [], preferences: .empty)
-}
-
-/// Storage abstraction so the backing store (local file today, Firestore later) can be swapped.
+/// Storage abstraction so the backing store (local file; the cloud copy syncs on top of it) can be swapped.
 protocol KitchenPersistence: Sendable {
     func load() throws -> KitchenSnapshot
     func save(_ snapshot: KitchenSnapshot) throws

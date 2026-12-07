@@ -9,6 +9,8 @@ struct ProfileView: View {
     var body: some View {
         NavigationStack {
             Form {
+                AccountSection()
+
                 Section {
                     ForEach(Allergen.allCases, id: \.self) { allergen in
                         Toggle(allergen.displayName, isOn: Binding(
@@ -43,7 +45,6 @@ struct ProfileView: View {
 
                 Section("Hakkında") {
                     LabeledContent("Sürüm", value: Bundle.main.appVersion)
-                    LabeledContent("Verilerin", value: "Bu cihazda saklanıyor")
                 }
             }
             .navigationTitle("Profil")

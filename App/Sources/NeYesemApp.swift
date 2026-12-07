@@ -3,11 +3,29 @@ import SwiftUI
 @main
 struct NeYesemApp: App {
     @State private var store = KitchenStore.makeDefault()
+    @State private var account = AccountService(isAvailable: AccountService.configureFirebaseIfPossible())
 
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environment(store)
+                .environment(account)
+                .task { account.start() }
+                .onChange(of: account.signedInUID) { oldUID, newUID in
+                    Task { await CloudSession.userChanged(from: oldUID, to: newUID, store: store) }
+                }
+        }
+    }
+}
+
+/// Connects the store to the signed-in user's cloud copy, or detaches it on sign-out.
+@MainActor
+enum CloudSession {
+    static func userChanged(from oldUID: String?, to newUID: String?, store: KitchenStore) async {
+        if let newUID {
+            await store.connectCloud(FirestoreKitchenSync(uid: newUID))
+        } else {
+            store.disconnectCloud(clearingLocalData: oldUID != nil)
         }
     }
 }

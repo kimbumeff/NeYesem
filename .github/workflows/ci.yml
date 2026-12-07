@@ -33,16 +33,54 @@ jobs:
           name: core
           path: ci-out/
 
+  rules-tests:
+    name: Firestore rules (emulator)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: firebase/rules-tests/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Install
+        working-directory: firebase/rules-tests
+        run: npm ci --no-audit --no-fund
+      - name: Run rules tests in the emulator
+        working-directory: firebase
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p "$GITHUB_WORKSPACE/ci-out"
+          npx --yes firebase-tools@15 emulators:exec --only firestore --project demo-neyesem \
+            "npm --prefix rules-tests test" 2>&1 | tee "$GITHUB_WORKSPACE/ci-out/rules-tests.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rules
+          path: ci-out/
+
   ios:
     name: iOS build + UI tests (macOS)
-    runs-on: macos-15
-    timeout-minutes: 45
+    runs-on: macos-26
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - name: Tooling
         run: |
           xcodebuild -version
           brew install xcodegen
+      - name: Cache Swift packages
+        uses: actions/cache@v4
+        with:
+          path: SourcePackages
+          key: spm-${{ runner.os }}-${{ hashFiles('project.yml') }}
+          restore-keys: spm-${{ runner.os }}-
       - name: Generate Xcode project
         run: xcodegen generate
       - name: Pick simulator
@@ -69,6 +107,9 @@ jobs:
             -scheme NeYesem \
             -destination "id=$SIM_ID" \
             -resultBundlePath build/Results.xcresult \
+            -clonedSourcePackagesDirPath SourcePackages \
+            -skipPackagePluginValidation \
+            -skipMacroValidation \
             CODE_SIGNING_ALLOWED=NO \
             2>&1 | tee ci-out/ios-full.log
       - name: Collect diagnostics
@@ -90,7 +131,7 @@ jobs:
 
   publish-results:
     name: Publish results to ci-results branch
-    needs: [core-tests, ios]
+    needs: [core-tests, rules-tests, ios]
     if: always()
     runs-on: ubuntu-latest
     permissions:
@@ -110,6 +151,7 @@ jobs:
             echo "- commit: ${GITHUB_SHA}"
             echo "- run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
             echo "- core-tests: ${{ needs.core-tests.result }}"
+            echo "- rules-tests: ${{ needs.rules-tests.result }}"
             echo "- ios: ${{ needs.ios.result }}"
           } > SUMMARY.md
           git init -q -b ci-results

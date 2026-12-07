@@ -71,7 +71,7 @@ struct ShoppingView: View {
             isInputFocused = false
             let wasPending = !item.isChecked
             store.toggleShopping(item)
-            if wasPending { justPurchased = item.toggled() }
+            if wasPending { justPurchased = item.toggled(at: Date()) }
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: item.isChecked ? "checkmark.circle.fill" : "circle")

@@ -103,6 +103,16 @@ final class CoreLoopUITests: XCTestCase {
             .waitForExistence(timeout: 5))
     }
 
+    func test06_profileWorksWithoutAccount() {
+        app.buttons["Profil ve tercihler"].tap()
+        XCTAssertTrue(app.navigationBars["Profil"].waitForExistence(timeout: 5))
+        // UI tests run without Firebase, so the app must stay fully usable offline.
+        XCTAssertTrue(app.staticTexts["Bu cihazda saklanıyor"].exists)
+        let gluten = app.switches["Gluten"]
+        XCTAssertTrue(gluten.exists)
+        snapshot("11-profil")
+    }
+
     // MARK: - Screenshots
 
     private func snapshot(_ name: String) {
