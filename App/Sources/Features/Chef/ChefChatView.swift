@@ -7,6 +7,8 @@ import SwiftUI
 struct ChefChatView: View {
     @Environment(AIClient.self) private var ai
     @Environment(KitchenStore.self) private var store
+    /// Optional so the view still works where no monitor is injected (previews).
+    @Environment(NetworkMonitor.self) private var network: NetworkMonitor?
     @AppStorage("preferences.dietTags") private var onboardingDietTagsRaw = ""
 
     @State private var messages: [ChefChatMessage] = []
@@ -41,7 +43,11 @@ struct ChefChatView: View {
                         ChefTypingIndicator()
                             .transition(.opacity)
                     }
-                    if let failure { errorCard(failure) }
+                    if let failure {
+                        errorCard(failure)
+                    } else if !isOnline {
+                        OfflineNoticeCard()
+                    }
                     Color.clear.frame(height: 1).id(Self.bottomAnchor)
                 }
                 .padding(.horizontal, 16)
@@ -99,14 +105,23 @@ struct ChefChatView: View {
         .accessibilityIdentifier("chef_chat_welcome")
     }
 
+    @ViewBuilder
     private func errorCard(_ error: AIServiceError) -> some View {
+        if error.isLikelyOffline(isOnline: isOnline) {
+            OfflineNoticeCard()
+        } else {
+            onlineErrorCard(error)
+        }
+    }
+
+    private func onlineErrorCard(_ error: AIServiceError) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Label(error.message, systemImage: "exclamationmark.triangle.fill")
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(Color.tomato)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("chef_chat_error")
-            if case .unavailable = error, let code = AIDiagnostics.lastFailure {
+            if case .unavailable = error, isOnline, let code = AIDiagnostics.lastFailure {
                 Text("Kod: \(code)")
                     .font(.caption2.monospaced())
                     .foregroundStyle(Color.inkSoft)
@@ -115,7 +130,7 @@ struct ChefChatView: View {
             if case .quotaExceeded = error {
                 Button("Planlara göz at") { showsPaywall = true }
                     .buttonStyle(SecondaryButtonStyle())
-            } else if messages.last?.role == .user {
+            } else if messages.last?.role == .user, isOnline {
                 Button("Tekrar dene", action: resend)
                     .buttonStyle(SecondaryButtonStyle())
                     .accessibilityIdentifier("chef_chat_retry")
@@ -196,7 +211,7 @@ struct ChefChatView: View {
                             .overlay(Capsule().strokeBorder(Color.plum.opacity(0.25), lineWidth: 1))
                     }
                     .buttonStyle(PressableCardStyle())
-                    .disabled(isSending)
+                    .disabled(isSending || !isOnline)
                     .accessibilityIdentifier("chef_chat_suggestion_\(index)")
                 }
             }
@@ -211,8 +226,11 @@ struct ChefChatView: View {
     }
 
     private var canSend: Bool {
-        !isSending && !trimmedDraft.isEmpty
+        isOnline && !isSending && !trimmedDraft.isEmpty
     }
+
+    /// Treated as online when no monitor is injected.
+    private var isOnline: Bool { network?.isOnline ?? true }
 
     private var allergyNames: String {
         store.preferences.allergies.map(\.displayName).sorted().joined(separator: ", ")

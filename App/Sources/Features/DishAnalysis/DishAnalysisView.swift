@@ -11,6 +11,8 @@ import UIKit
 struct DishAnalysisView: View {
     @Environment(AIClient.self) private var ai
     @Environment(KitchenStore.self) private var store
+    /// Optional so the view still works where no monitor is injected (previews).
+    @Environment(NetworkMonitor.self) private var network: NetworkMonitor?
     @Environment(\.dismiss) private var dismiss
 
     @State private var history: DishAnalysisHistory
@@ -259,8 +261,10 @@ struct DishAnalysisView: View {
                 loadingCard
             case let .failed(error):
                 errorCard(error)
+                if !isOnline, !error.isLikelyOffline(isOnline: isOnline) { OfflineNoticeCard() }
                 analyzeButton
             case .idle:
+                if !isOnline { OfflineNoticeCard() }
                 analyzeButton
             }
             Text(remainingText)
@@ -285,7 +289,7 @@ struct DishAnalysisView: View {
             Label(analysis == nil ? "Analiz et" : "Yeniden analiz et", systemImage: "sparkles")
         }
         .buttonStyle(PrimaryButtonStyle(color: .tomato))
-        .disabled(photo == nil || isLoading)
+        .disabled(photo == nil || isLoading || !isOnline)
         .accessibilityIdentifier("dish_analyze")
     }
 
@@ -315,14 +319,23 @@ struct DishAnalysisView: View {
         .transition(.opacity.combined(with: .move(edge: .bottom)))
     }
 
+    @ViewBuilder
     private func errorCard(_ error: AIServiceError) -> some View {
+        if error.isLikelyOffline(isOnline: isOnline) {
+            OfflineNoticeCard()
+        } else {
+            onlineErrorCard(error)
+        }
+    }
+
+    private func onlineErrorCard(_ error: AIServiceError) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Label(errorMessage(error), systemImage: "exclamationmark.triangle.fill")
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(Color.tomato)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("dish_error")
-            if case .unavailable = error, let code = AIDiagnostics.lastFailure {
+            if case .unavailable = error, isOnline, let code = AIDiagnostics.lastFailure {
                 Text("Kod: \(code)")
                     .font(.caption2.monospaced())
                     .foregroundStyle(Color.inkSoft)
@@ -355,6 +368,9 @@ struct DishAnalysisView: View {
         if case .loading = phase { return true }
         return false
     }
+
+    /// Treated as online when no monitor is injected.
+    private var isOnline: Bool { network?.isOnline ?? true }
 
     private var cameraAvailable: Bool {
         UIImagePickerController.isSourceTypeAvailable(.camera)

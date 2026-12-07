@@ -9,6 +9,8 @@ import SwiftUI
 /// `initialText` pre-fills the field (e.g. text or a link handed over from a share sheet).
 struct RecipeImportView: View {
     @Environment(AIClient.self) private var ai
+    /// Optional so the view still works where no monitor is injected (previews).
+    @Environment(NetworkMonitor.self) private var network: NetworkMonitor?
     @Environment(\.dismiss) private var dismiss
 
     @State private var input: String
@@ -165,8 +167,10 @@ struct RecipeImportView: View {
                 loadingCard(stage)
             case let .failed(failure):
                 errorCard(failure)
+                if !isOnline, offlineMessage(for: failure) == nil { OfflineNoticeCard() }
                 submitButton
             case .idle:
+                if !isOnline { OfflineNoticeCard() }
                 submitButton
             }
             Text(remainingText)
@@ -222,14 +226,36 @@ struct RecipeImportView: View {
         .transition(.opacity.combined(with: .move(edge: .bottom)))
     }
 
+    @ViewBuilder
     private func errorCard(_ failure: RecipeImportFailure) -> some View {
+        if let offlineText = offlineMessage(for: failure) {
+            OfflineNoticeCard(message: offlineText)
+        } else {
+            onlineErrorCard(failure)
+        }
+    }
+
+    /// Calm offline text when the failure is most likely just the missing connection, else nil.
+    private func offlineMessage(for failure: RecipeImportFailure) -> String? {
+        guard !isOnline else { return nil }
+        switch failure {
+        case .fetchFailed:
+            return OfflineCopy.recipeImport
+        case let .ai(error) where error.isLikelyOffline(isOnline: isOnline):
+            return OfflineCopy.ai
+        default:
+            return nil
+        }
+    }
+
+    private func onlineErrorCard(_ failure: RecipeImportFailure) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Label(failure.message, systemImage: "exclamationmark.triangle.fill")
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(Color.tomato)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("import_error")
-            if case .ai(.unavailable) = failure, let code = AIDiagnostics.lastFailure {
+            if case .ai(.unavailable) = failure, isOnline, let code = AIDiagnostics.lastFailure {
                 Text("Kod: \(code)")
                     .font(.caption2.monospaced())
                     .foregroundStyle(Color.inkSoft)
@@ -256,8 +282,11 @@ struct RecipeImportView: View {
         return false
     }
 
+    /// Treated as online when no monitor is injected.
+    private var isOnline: Bool { network?.isOnline ?? true }
+
     private var canSubmit: Bool {
-        !isLoading && !input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        isOnline && !isLoading && !input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     private var remainingText: String {

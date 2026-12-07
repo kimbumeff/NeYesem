@@ -12,6 +12,8 @@ struct MealPlannerView: View {
     @Environment(MealPlanStore.self) private var plans
     @Environment(AIClient.self) private var ai
     @Environment(AppAnalytics.self) private var analytics
+    /// Optional so the view still works where no monitor is injected (previews).
+    @Environment(NetworkMonitor.self) private var network: NetworkMonitor?
 
     @State private var selectedDay: Int?
     @State private var isRefining = false
@@ -19,6 +21,9 @@ struct MealPlannerView: View {
     @State private var feedbackTrigger = 0
 
     init() {}
+
+    /// Treated as online when no monitor is injected.
+    private var isOnline: Bool { network?.isOnline ?? true }
 
     private var planner: MealPlanner {
         MealPlanner(recipes: store.allRecipes, pantry: store.inventory, preferences: store.preferences)
@@ -100,6 +105,10 @@ struct MealPlannerView: View {
             dayPager(plan, recipes: recipes)
             dayDots(plan)
             if ai.isAvailable {
+                if !isOnline {
+                    OfflineNoticeCard()
+                        .padding(.horizontal, 20)
+                }
                 aiButton(plan)
                     .padding(.horizontal, 20)
             }
@@ -194,7 +203,8 @@ struct MealPlannerView: View {
             .background(Color.plum.opacity(0.11), in: RoundedRectangle(cornerRadius: Theme.buttonRadius, style: .continuous))
         }
         .buttonStyle(PressableCardStyle())
-        .disabled(isRefining)
+        .disabled(isRefining || !isOnline)
+        .opacity(isOnline ? 1 : 0.45)
         .accessibilityHint("Seçimleri yalnızca listedeki tariflerden dengeler")
         .accessibilityIdentifier("planner_ai_refine")
     }
@@ -284,10 +294,11 @@ struct MealPlannerView: View {
                 feedbackTrigger += 1
             } catch {
                 let aiError = (error as? AIServiceError) ?? .unavailable
+                let isOffline = aiError.isLikelyOffline(isOnline: isOnline)
                 banner = PlannerBanner(
-                    text: "\(aiError.message) Menün olduğu gibi duruyor.",
-                    symbol: "exclamationmark.triangle.fill",
-                    tint: .tomato
+                    text: "\(aiError.offlineAwareMessage(isOnline: isOnline)) Menün olduğu gibi duruyor.",
+                    symbol: isOffline ? "wifi.slash" : "exclamationmark.triangle.fill",
+                    tint: isOffline ? .amber : .tomato
                 )
             }
             isRefining = false

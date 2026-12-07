@@ -11,6 +11,8 @@ private let scanLogger = Logger(subsystem: "com.neyesem.app", category: "Scan")
 /// Nothing is written to the pantry from here.
 struct ScanFlowView: View {
     @Environment(AIClient.self) private var aiClient
+    /// Optional so the view still works where no monitor is injected (previews).
+    @Environment(NetworkMonitor.self) private var network: NetworkMonitor?
     let mode: ScanMode
     let onDone: () -> Void
 
@@ -195,7 +197,8 @@ struct ScanFlowView: View {
         if let photoNotice {
             noticeCard(photoNotice, symbol: "photo")
         }
-        if case let .failed(error) = phase {
+        // Offline, a failed request shows the calm offline card below instead of a provider error.
+        if case let .failed(error) = phase, !error.isLikelyOffline(isOnline: isOnline) {
             VStack(alignment: .leading, spacing: 6) {
                 noticeCard(error.message, symbol: "exclamationmark.circle")
                 if error == .signInRequired {
@@ -204,6 +207,9 @@ struct ScanFlowView: View {
                         .foregroundStyle(Color.inkSoft)
                 }
             }
+        }
+        if !isOnline {
+            OfflineNoticeCard()
         }
         if !aiClient.isAvailable {
             noticeCard(AIServiceError.notConfigured.message, symbol: "info.circle")
@@ -272,8 +278,11 @@ struct ScanFlowView: View {
     }
 
     private var canScan: Bool {
-        !photos.isEmpty && !isScanning && aiClient.isAvailable
+        !photos.isEmpty && !isScanning && aiClient.isAvailable && isOnline
     }
+
+    /// Treated as online when no monitor is injected.
+    private var isOnline: Bool { network?.isOnline ?? true }
 
     // MARK: Photos
 

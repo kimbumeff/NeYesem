@@ -54,7 +54,8 @@ final class KitchenStore {
             userMessage = "Tarifler şu anda yüklenemedi. Uygulamayı yeniden başlatmayı dene."
         }
         do {
-            replaceState(with: try persistence.load())
+            // The catalog just changed, so rank even if the saved kitchen equals the empty default.
+            replaceState(with: try persistence.load(), forceRerank: true)
         } catch {
             logger.error("Kitchen load failed: \(String(describing: error), privacy: .public)")
             userMessage = "Kayıtlı verilerin okunamadı. Yeni eklediklerin güvenle kaydedilecek."
@@ -68,12 +69,22 @@ final class KitchenStore {
         }
     }
 
-    private func replaceState(with snapshot: KitchenSnapshot) {
+    /// Matching depends only on the pantry and the recipe list (catalog + saved AI recipes);
+    /// allergy/dislike filtering also on preferences. Shopping-list changes need neither.
+    private func replaceState(with snapshot: KitchenSnapshot, forceRerank: Bool = false) {
+        let needsMatching = forceRerank
+            || snapshot.inventory != inventory
+            || snapshot.savedRecipes != savedRecipes
+        let needsFiltering = needsMatching || snapshot.preferences != preferences
         inventory = snapshot.inventory
         shopping = snapshot.shopping
         preferences = snapshot.preferences
         savedRecipes = snapshot.savedRecipes
-        rerank()
+        if needsMatching {
+            rerank()
+        } else if needsFiltering {
+            refilter()
+        }
     }
 
     private func persistLocally() {
@@ -196,13 +207,20 @@ final class KitchenStore {
     private func applyRemote(_ update: CloudUpdate, generation: Int) {
         guard generation == cloudGeneration else { return }
         // Firestore returns documents by id; keep the order the user added things in.
+        // Only re-match / re-filter when the update can change the recipe matches.
         switch update {
-        case let .inventory(items): inventory = items.sorted { $0.createdAt < $1.createdAt }
-        case let .shopping(items): shopping = items.sorted { $0.createdAt < $1.createdAt }
-        case let .preferences(value): preferences = value
-        case let .savedRecipes(items): savedRecipes = items.sorted { $0.createdAt < $1.createdAt }
+        case let .inventory(items):
+            inventory = items.sorted { $0.createdAt < $1.createdAt }
+            rerank()
+        case let .shopping(items):
+            shopping = items.sorted { $0.createdAt < $1.createdAt }
+        case let .preferences(value):
+            preferences = value
+            refilter()
+        case let .savedRecipes(items):
+            savedRecipes = items.sorted { $0.createdAt < $1.createdAt }
+            rerank()
         }
-        rerank()
         persistLocally()
         markSynced()
     }
@@ -228,6 +246,11 @@ final class KitchenStore {
 
     private func rerank() {
         rankedMatches = matcher.rank(allRecipes, inventory: inventory)
+        refilter()
+    }
+
+    /// Re-applies allergy/dislike filtering to the cached `rankedMatches` (preferences changed).
+    private func refilter() {
         safeMatches = RecipeFilter().apply(rankedMatches, preferences: preferences)
         cookableNow = safeMatches.filter { $0.tier == .canCookNow }
     }

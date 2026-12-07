@@ -9,6 +9,8 @@ struct ChefView: View {
     @Environment(KitchenStore.self) private var store
     @Environment(AppAnalytics.self) private var analytics
     @Environment(RemoteFlags.self) private var flags
+    /// Optional so the view still works where no monitor is injected (previews).
+    @Environment(NetworkMonitor.self) private var network: NetworkMonitor?
     @Environment(\.dismiss) private var dismiss
     /// Diets picked during onboarding (comma-separated `DietaryTag` raw values); preselected here.
     @AppStorage("preferences.dietTags") private var onboardingDietTagsRaw = ""
@@ -280,8 +282,10 @@ struct ChefView: View {
                 loadingCard
             case let .failed(error):
                 errorCard(error)
+                if !isOnline, !error.isLikelyOffline(isOnline: isOnline) { OfflineNoticeCard() }
                 generateButton
             case .idle:
+                if !isOnline { OfflineNoticeCard() }
                 generateButton
             }
             Text(remainingText)
@@ -339,14 +343,24 @@ struct ChefView: View {
         .transition(.opacity.combined(with: .move(edge: .bottom)))
     }
 
+    @ViewBuilder
     private func errorCard(_ error: AIServiceError) -> some View {
+        if error.isLikelyOffline(isOnline: isOnline) {
+            // Calm offline note instead of a red provider error; retry comes back with the connection.
+            OfflineNoticeCard()
+        } else {
+            onlineErrorCard(error)
+        }
+    }
+
+    private func onlineErrorCard(_ error: AIServiceError) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             Label(error.message, systemImage: "exclamationmark.triangle.fill")
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(Color.tomato)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("chef_error")
-            if case .unavailable = error, let code = AIDiagnostics.lastFailure {
+            if case .unavailable = error, isOnline, let code = AIDiagnostics.lastFailure {
                 Text("Kod: \(code)")
                     .font(.caption2.monospaced())
                     .foregroundStyle(Color.inkSoft)
@@ -377,6 +391,9 @@ struct ChefView: View {
         return false
     }
 
+    /// Treated as online when no monitor is injected.
+    private var isOnline: Bool { network?.isOnline ?? true }
+
     /// Newest first, so what was just bought is easy to reach.
     private var pantryItems: [InventoryItem] {
         store.inventory.sorted { $0.createdAt > $1.createdAt }
@@ -405,7 +422,7 @@ struct ChefView: View {
     }
 
     private var canGenerate: Bool {
-        !isLoading && (!selectedNames.isEmpty || !trimmedNote.isEmpty || !activeLeftovers.isEmpty)
+        isOnline && !isLoading && (!selectedNames.isEmpty || !trimmedNote.isEmpty || !activeLeftovers.isEmpty)
     }
 
     private var activeLeftovers: [String] {

@@ -45,8 +45,8 @@ struct RecipeBrowserView: View {
     @State private var isFilterSheetPresented = false
     /// Owned by RootView so the Home CTA can open the right view.
     @Binding var mode: DiscoveryMode
-    @State private var searchText = ""
-    /// `searchText` after a short pause, so filtering does not run on every keystroke.
+    /// The search field text after a short pause (see `DebouncedRecipeSearch`). The raw text lives
+    /// in that modifier, so a keystroke does not re-run this body or the filtering below.
     @State private var appliedSearch = ""
     @State private var filters = DiscoveryFilters.empty
 
@@ -59,13 +59,15 @@ struct RecipeBrowserView: View {
     /// Safe recipes that pass the search text and every filter, in the current mode.
     private func results(for filters: DiscoveryFilters) -> [RecipeMatch] {
         let search = filters.search
-        // RecipeFilter keeps allergy/dislike filtering and the Turkish-insensitive text search
+        // RecipeFilter keeps dislike filtering and the Turkish-insensitive text search
         // (title and ingredient names); RecipeSearchFilter adds the catalog metadata.
+        // `store.safeMatches` is already allergy-filtered and cached, so the allergy scan is not
+        // repeated here (same result: RecipeFilter is a pure, order-preserving conjunction).
         let base = RecipeFilter(
             searchText: trimmedSearch,
-            excludeAllergens: true,
+            excludeAllergens: false,
             excludeDisliked: filters.excludeDisliked
-        ).apply(store.rankedMatches, preferences: store.preferences)
+        ).apply(store.safeMatches, preferences: store.preferences)
         return base.filter { match in
             search.accepts(match.recipe)
                 && (!search.onlyCookable || match.tier == .canCookNow)
@@ -93,11 +95,12 @@ struct RecipeBrowserView: View {
             if title.contains(query) { return 1 }
             return 2
         }
-        return results.sorted { lhs, rhs in
-            let left = rank(lhs)
-            let right = rank(rhs)
-            return left == right ? mode.areInIncreasingOrder(lhs, rhs) : left < right
+        // Fold each title once, not inside the comparator.
+        let keyed = results.map { (match: $0, rank: rank($0)) }
+        return keyed.sorted { lhs, rhs in
+            lhs.rank == rhs.rank ? mode.areInIncreasingOrder(lhs.match, rhs.match) : lhs.rank < rhs.rank
         }
+        .map { $0.match }
     }
 
     var body: some View {
@@ -137,17 +140,8 @@ struct RecipeBrowserView: View {
             .sensoryFeedback(.selection, trigger: mode)
             .sensoryFeedback(.selection, trigger: filters.categories)
             .navigationTitle("Tarifler")
-            .searchable(text: $searchText,
-                        placement: .navigationBarDrawer(displayMode: .always),
-                        prompt: "Tarif veya malzeme ara")
+            .modifier(DebouncedRecipeSearch(appliedText: $appliedSearch))
             .autocorrectionDisabled()
-            .task(id: searchText) {
-                if !searchText.isEmpty {
-                    try? await Task.sleep(for: .milliseconds(250))
-                    guard !Task.isCancelled else { return }
-                }
-                appliedSearch = searchText
-            }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { chefButton }
                 ToolbarItem(placement: .topBarTrailing) { filterButton }
@@ -445,5 +439,27 @@ private struct CategorySectionHeader: View {
         .padding(.bottom, 4)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Owns the raw search field text so typing only re-runs this small modifier, not
+/// `RecipeBrowserView.body`. Publishes the text after a 250 ms pause (`task(id:)` cancels the
+/// pending update on the next keystroke); clearing the field applies at once.
+private struct DebouncedRecipeSearch: ViewModifier {
+    @Binding var appliedText: String
+    @State private var text = ""
+
+    func body(content: Content) -> some View {
+        content
+            .searchable(text: $text,
+                        placement: .navigationBarDrawer(displayMode: .always),
+                        prompt: "Tarif veya malzeme ara")
+            .task(id: text) {
+                if !text.isEmpty {
+                    try? await Task.sleep(for: .milliseconds(250))
+                    guard !Task.isCancelled else { return }
+                }
+                appliedText = text
+            }
     }
 }

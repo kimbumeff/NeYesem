@@ -159,7 +159,7 @@ extension XCTestCase {
         line: UInt = #line
     ) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-uiTesting"] + arguments
+        app.launchArguments = ["-uiTesting", "-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR"] + arguments
         for (key, value) in environment {
             app.launchEnvironment[key] = value
         }
