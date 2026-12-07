@@ -282,7 +282,7 @@ struct RecipeDetailView: View {
     }
 
     /// Known swaps for a missing ingredient, or nil when there are none.
-    private func substitutionTarget(for ingredient: RecipeIngredient, pantry: Set<String>) -> SubstitutionTarget? {
+    private func makeSubstitutionTarget(for ingredient: RecipeIngredient, pantry: Set<String>) -> SubstitutionTarget? {
         let substitutions = Substitutions.substitutes(for: ingredient.name)
         guard !substitutions.isEmpty else { return nil }
         return SubstitutionTarget(ingredient: ingredient, substitutions: substitutions, pantry: pantry)
