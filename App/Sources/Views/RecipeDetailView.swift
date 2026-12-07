@@ -233,9 +233,15 @@ struct RecipeDetailView: View {
 
     private func state(of ingredient: RecipeIngredient) -> IngredientRow.Availability {
         if ingredient.isOptional { return .optional }
-        if ingredient.name == "su" { return .assumed }
-        return match.isOwned(ingredient) ? .owned : .missing
+        if match.isOwned(ingredient) { return .owned }
+        // Water and salt are assumed in every kitchen (RecipeMatcher.alwaysAvailable).
+        let name = TextNormalizer.normalizeIngredient(ingredient.name)
+        return Self.assumedNames.contains(name) ? .assumed : .missing
     }
+}
+
+extension RecipeDetailView {
+    static let assumedNames: Set<String> = Set(RecipeMatcher().alwaysAvailable.map(TextNormalizer.normalizeIngredient))
 }
 
 struct IngredientRow: View {

@@ -4,32 +4,43 @@
 
 Ürün ve teknik kararlar: [docs/PRODUCT_BRIEF.md](docs/PRODUCT_BRIEF.md), [docs/TECHNICAL_SPEC.md](docs/TECHNICAL_SPEC.md), [docs/AI_SPEC.md](docs/AI_SPEC.md).
 
-## Durum: v0.2 (çekirdek döngü + hesap ve bulut senkronu)
+## Durum: v1.0
 
-Çalışanlar (CI'da test ediliyor):
+Çalışanlar (CI'da test ediliyor: 185 çekirdek testi, 46 Firestore kural testi, 8 iOS UI testi):
 
-- **Dolabım**: elle ekle/düzenle/sil, kategoriye göre gruplama, "2L süt" gibi yazımları miktar+birime çevirme. Miktar bilinmiyorsa uydurulmaz.
-- **Tarif keşfi**: "Dolabımdakilerle", "1 Malzeme Al", "Tüm Tarifler"; kategori/süre/tercih filtreleri, arama. Eşleştirme deterministik, AI çağrısı yok.
-- **Alerji ve sevilmeyenler**: alerjen içeren tarifler gizlenir (malzeme listesine göre, deterministik).
-- **Tarif detayı**: var/eksik malzemeler, eksikleri listeye ekleme, adım adım pişirme modu (zamanlayıcı, ekran kapanmaz).
-- **Alışveriş**: ekle, işaretle, "Dolabına ekleyelim mi?", alınanları dolaba aktarma.
-- 27 orijinal tarif (`Packages/NeYesemCore/Sources/NeYesemCore/Resources/recipes.json`).
-- **Hesap (isteğe bağlı)**: Apple ile giriş, dolap/alışveriş/tercihlerin Firestore'a senkronu (çevrimdışı da çalışır), çıkış, uygulama içinden hesap silme. Giriş yapılmazsa her şey cihazda kalır.
+- **Dolabım**: elle ekle/düzenle/sil, kategoriye göre gruplama, "2L süt" / "Pınar süt" gibi yazımları ürün+miktar+birime çevirme, Türkçe arama ve sıralama. Miktar bilinmiyorsa uydurulmaz.
+- **Fotoğrafla tarama (AI)**: 5 fotoğrafa kadar; bulunanlar onay ekranında düzeltilir, onaylamadan hiçbir şey eklenmez.
+- **AI Şef**: dolaptaki malzemelerle tarif üretir; alerji kontrolü modelden bağımsız, deterministik yapılır; beğenilen tarif kaydedilir.
+- **Tarif keşfi**: "Dolabımdakilerle", "1 Malzeme Al", "Tüm Tarifler", filtreler, favoriler. Eşleştirme deterministik (malzeme aileleri: "mercimek" → "kırmızı mercimek").
+- **Alerji**: Türkçe ekleri tanıyan alerjen eşleştirme; güvenli alternatifi olan tarifte "X yerine Y kullan" önerisi.
+- **Tarif detayı + pişirme modu**: zamanlayıcı arka planda da doğru sayar, bitince titreşim/ses.
+- **Alışveriş**: ekle, işaretle, alınanları dolaba aktarma.
+- **Hesap (isteğe bağlı)**: Apple ile giriş, Firestore senkronu (çevrimdışı çalışır, silinenler geri gelmez), hesap silme.
+- **Evim (hane paylaşımı)**: davet koduyla ortak dolap ve alışveriş listesi; alerjiler kişisel kalır.
+- **Premium (StoreKit 2)**: ücretsiz planda ayda 5 tarama + 5 AI Şef; Premium sınırsız (adil kullanım 200).
+- **Bildirimler (yerel)**: "Bunları bitirelim", akşam yemeği, haftalık alışveriş hatırlatması; izin yalnızca açınca istenir.
 
-Bilerek sonraya bırakılanlar: hane paylaşımı, AI fotoğraf tarama, AI Chef, abonelik.
+## AI nasıl çalışır (ücretsiz)
+
+Firebase AI Logic + Gemini Developer API (Spark planı, ücretsiz kota). API anahtarı uygulamada yok; istekleri App Check korur. Model adları Remote Config'ten gelir (`ai_vision_model`, `ai_chef_model`), model emekliye ayrılırsa uygulama güncellemeden değiştirilir. Kod: `App/Sources/AI/`, yanıt ayrıştırma ve doğrulama: `NeYesemCore/AIResponseParsing.swift`.
 
 ## Bulut senkronu nasıl çalışır
 
-- Veri yolu: `users/{uid}/inventory/{id}`, `users/{uid}/shopping/{id}`, `users/{uid}/settings/preferences`. Kurallar: [firebase/firestore.rules](firebase/firestore.rules) (yalnızca kendi verine erişim + alan doğrulama), CI'da emülatörle test edilir.
-- İlk girişte cihazdaki ve buluttaki veriler birleştirilir (aynı kayıtta en yeni düzenleme kazanır; alerjiler hiçbir zaman düşürülmez). Bu mantık `NeYesemCore/Sync.swift` içinde ve Linux'ta test ediliyor.
-- Çıkışta cihazdaki kopya silinir; veriler hesapta kalır.
+- Veri yolu: `users/{uid}/…` ya da hanede `households/{id}/…`; tercihler her zaman `users/{uid}/settings/preferences`. Kurallar: [firebase/firestore.rules](firebase/firestore.rules), CI'da emülatörle test edilir.
+- İlk girişte cihaz ve bulut birleştirilir (en yeni düzenleme kazanır, alerjiler düşmez); son senkron zamanı tutulduğu için başka cihazda silinen kayıt geri gelmez.
 
-### Gerçek cihazda açmak için (bir kerelik)
+### Yayına almak için (bir kerelik, senin yapman gerekenler)
 
-1. `GoogleService-Info.plist` dosyasını `App/Resources/` içine koy (repoya girmez, `.gitignore`'da). Dosya yoksa uygulama hesapsız modda çalışır.
-2. Firebase Console → Authentication → Sign-in method → **Apple**'ı etkinleştir.
-3. Apple Developer → Identifiers → `com.neyesem.app` → **Sign In with Apple** yeteneğini aç.
-4. Kuralları yayınla: `cd firebase && npx firebase-tools deploy --only firestore:rules`
+1. `GoogleService-Info.plist` → `App/Resources/` (repoya girmez). Yoksa uygulama hesapsız ve AI'sız çalışır.
+2. Firebase Console:
+   - Authentication → **Apple** sağlayıcısını aç.
+   - **AI Logic** → Get started → **Gemini Developer API** (Spark yeter).
+   - **App Check** → iOS uygulamasını **App Attest** ile kaydet (yedek: DeviceCheck). Simülatör/debug için konsola düşen debug token'ı "Manage debug tokens"a ekle.
+   - **Remote Config** → `ai_vision_model`, `ai_chef_model` (varsayılanlar kodda).
+   - Kuralları yayınla: `cd firebase && npx firebase-tools deploy --only firestore:rules`
+3. Apple Developer → `com.neyesem.app`: **Sign In with Apple** ve **App Attest** yeteneklerini aç.
+4. App Store Connect: Ücretli Uygulamalar sözleşmesi; "Ne Yesem Premium" grubu altında `com.neyesem.premium.monthly` ve `com.neyesem.premium.yearly`. Test için `App/NeYesem.storekit` hazır.
+5. Gizlilik politikası adresini (`PremiumConfig.privacyURL`) gerçek sayfayla değiştir.
 
 ## Yapı
 
