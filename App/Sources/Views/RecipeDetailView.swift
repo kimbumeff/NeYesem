@@ -13,23 +13,19 @@ struct RecipeDetailView: View {
     }
 
     var body: some View {
-        List {
-            header
-            if !allergenConflicts.isEmpty {
-                Section {
-                    Label(
-                        "Bu tarif alerjen listendeki şunları içeriyor: "
-                            + allergenConflicts.map(\.displayName).sorted().joined(separator: ", "),
-                        systemImage: "exclamationmark.triangle.fill"
-                    )
-                    .foregroundStyle(.red)
-                }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 28) {
+                header
+                if !allergenConflicts.isEmpty { allergenWarning }
+                ingredientsSection
+                stepsSection
             }
-            ingredientsSection
-            stepsSection
+            .padding(.horizontal, 20)
+            .padding(.bottom, 24)
         }
+        .paperBackground()
         .navigationTitle(recipe.title)
-        .navigationBarTitleDisplayMode(.large)
+        .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom) {
             if !recipe.steps.isEmpty { startCookingButton }
         }
@@ -48,46 +44,96 @@ struct RecipeDetailView: View {
         Button {
             isCooking = true
         } label: {
-            Label("Pişirmeye Başla", systemImage: "flame.fill")
-                .font(.headline)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 6)
+            Label("Pişirmeye başla", systemImage: "flame")
         }
-        .buttonStyle(.borderedProminent)
-        .padding()
-        .background(.bar)
+        .buttonStyle(PrimaryButtonStyle(color: .tomato))
+        .padding(.horizontal, 20)
+        .padding(.top, 12)
+        .padding(.bottom, 8)
+        .background(Color.paper.opacity(0.96).ignoresSafeArea())
         .accessibilityIdentifier("start_cooking")
     }
 
     private var header: some View {
-        Section {
-            VStack(alignment: .leading, spacing: 12) {
-                Text(recipe.summary)
-                    .foregroundStyle(.secondary)
-                HStack(spacing: 16) {
-                    Label("\(recipe.cookingTimeMinutes) dk", systemImage: "clock")
-                    Label("\(recipe.servings) kişilik", systemImage: "person.2")
-                    Label(recipe.difficulty.displayName, systemImage: "chart.bar")
-                }
-                .font(.subheadline)
-                if !recipe.dietaryTags.isEmpty {
-                    HStack { ForEach(recipe.dietaryTags, id: \.self) { TagChip(text: $0.displayName) } }
-                }
-                if recipe.isAiGenerated {
-                    Label("AI tarafından oluşturuldu", systemImage: "sparkles")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(alignment: .center, spacing: 14) {
+                RecipeThumbnail(recipe: recipe, size: 64)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(recipe.category.displayName.uppercased(with: Locale(identifier: "tr_TR")))
+                        .font(.eyebrow)
+                        .foregroundStyle(recipe.category.tint)
+                    Text(recipe.title)
+                        .font(.display(30, weight: .bold))
+                        .foregroundStyle(Color.ink)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .padding(.vertical, 4)
+            Text(recipe.summary)
+                .font(.body)
+                .foregroundStyle(Color.inkSoft)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 0) {
+                stat("\(recipe.cookingTimeMinutes)", "dakika")
+                Divider().frame(height: 32).overlay(Color.rule)
+                stat("\(recipe.servings)", "kişilik")
+                Divider().frame(height: 32).overlay(Color.rule)
+                stat(recipe.difficulty.displayName, "zorluk")
+            }
+            .padding(.vertical, 12)
+            .cardSurface()
+            if !recipe.dietaryTags.isEmpty || recipe.isAiGenerated {
+                HStack(spacing: 8) {
+                    ForEach(recipe.dietaryTags, id: \.self) { TagChip(text: $0.displayName) }
+                    if recipe.isAiGenerated {
+                        Text("AI tarifi")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(Color.inkSoft)
+                    }
+                }
+            }
         }
+        .padding(.top, 8)
+    }
+
+    private func stat(_ value: String, _ label: String) -> some View {
+        VStack(spacing: 2) {
+            Text(value)
+                .font(.display(20))
+                .monospacedDigit()
+                .foregroundStyle(Color.ink)
+            Text(label)
+                .font(.caption)
+                .foregroundStyle(Color.inkSoft)
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var allergenWarning: some View {
+        Label(
+            "Alerjen listendekileri içeriyor: "
+                + allergenConflicts.map(\.displayName).sorted().joined(separator: ", "),
+            systemImage: "exclamationmark.triangle.fill"
+        )
+        .font(.subheadline.weight(.semibold))
+        .foregroundStyle(Color.tomato)
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.tomato.opacity(0.1), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
     private var ingredientsSection: some View {
-        Section {
-            ForEach(recipe.ingredients, id: \.self) { ingredient in
-                IngredientRow(ingredient: ingredient, state: state(of: ingredient))
+        VStack(alignment: .leading, spacing: 12) {
+            SectionHeading(title: "Malzemeler", trailing: match.summaryText)
+            VStack(spacing: 0) {
+                ForEach(Array(recipe.ingredients.enumerated()), id: \.offset) { index, ingredient in
+                    if index > 0 { Divider().overlay(Color.rule).padding(.leading, 48) }
+                    IngredientRow(ingredient: ingredient, state: state(of: ingredient))
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 11)
+                }
             }
+            .cardSurface()
             if !match.missing.isEmpty {
                 Button {
                     let added = store.addMissingToShopping(match)
@@ -95,29 +141,41 @@ struct RecipeDetailView: View {
                         ? "\(added) malzeme alışveriş listene eklendi."
                         : "Eksik malzemeler zaten alışveriş listende."
                 } label: {
-                    Label("Eksikleri alışveriş listesine ekle (\(match.missingCount))", systemImage: "cart.badge.plus")
+                    Label("Eksikleri listeye ekle (\(match.missingCount))", systemImage: "cart.badge.plus")
                 }
+                .buttonStyle(SecondaryButtonStyle())
                 .accessibilityIdentifier("add_missing_to_shopping")
             }
-        } header: {
-            Text("Malzemeler")
-        } footer: {
-            Text(match.summaryText)
         }
     }
 
     private var stepsSection: some View {
-        Section("Hazırlanışı") {
-            ForEach(Array(recipe.steps.enumerated()), id: \.offset) { index, step in
-                HStack(alignment: .top, spacing: 12) {
-                    Text("\(index + 1)")
-                        .font(.headline)
-                        .foregroundStyle(Color.accentColor)
-                        .frame(width: 24)
-                    Text(step.instruction)
+        VStack(alignment: .leading, spacing: 12) {
+            SectionHeading(title: "Hazırlanışı", trailing: "\(recipe.steps.count) adım")
+            VStack(alignment: .leading, spacing: 18) {
+                ForEach(Array(recipe.steps.enumerated()), id: \.offset) { index, step in
+                    HStack(alignment: .firstTextBaseline, spacing: 14) {
+                        Text("\(index + 1)")
+                            .font(.display(22, weight: .bold))
+                            .monospacedDigit()
+                            .foregroundStyle(Color.tomato)
+                            .frame(width: 24, alignment: .leading)
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(step.instruction)
+                                .foregroundStyle(Color.ink)
+                                .fixedSize(horizontal: false, vertical: true)
+                            if let seconds = step.timerSeconds {
+                                Label("\(max(1, seconds / 60)) dk", systemImage: "timer")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(Color.inkSoft)
+                            }
+                        }
+                    }
                 }
-                .padding(.vertical, 2)
             }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .cardSurface()
         }
     }
 
@@ -139,17 +197,19 @@ struct IngredientRow: View {
             icon
             VStack(alignment: .leading, spacing: 2) {
                 Text(ingredient.displayName)
+                    .foregroundStyle(state == .missing ? Color.tomato : Color.ink)
                 if !ingredient.alternatives.isEmpty {
                     Text("ya da " + ingredient.alternatives.map(TextNormalizer.capitalizedTurkish).joined(separator: ", "))
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.inkSoft)
                 }
             }
             Spacer()
             if let amount = ingredient.amountText {
                 Text(amount)
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
+                    .foregroundStyle(Color.inkSoft)
             }
         }
         .accessibilityElement(children: .combine)
@@ -158,16 +218,20 @@ struct IngredientRow: View {
 
     @ViewBuilder
     private var icon: some View {
-        switch state {
-        case .owned:
-            Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
-        case .missing:
-            Image(systemName: "cart.circle").foregroundStyle(.orange)
-        case .optional:
-            Image(systemName: "circle.dashed").foregroundStyle(.secondary)
-        case .assumed:
-            Image(systemName: "drop.circle").foregroundStyle(.blue)
+        Group {
+            switch state {
+            case .owned:
+                Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.olive)
+            case .missing:
+                Image(systemName: "circle").foregroundStyle(Color.tomato)
+            case .optional:
+                Image(systemName: "circle.dashed").foregroundStyle(Color.inkSoft)
+            case .assumed:
+                Image(systemName: "drop.circle").foregroundStyle(Color.inkSoft)
+            }
         }
+        .font(.system(size: 20))
+        .frame(width: 22)
     }
 
     private var accessibilityState: String {

@@ -39,6 +39,7 @@ struct AddItemSheet: View {
                     Text("AI ile fotoğraftan ürün tanıma bir sonraki sürümde geliyor. Sonuçlar her zaman önce senin onayına sunulacak.")
                 }
             }
+            .paperBackground()
             .navigationTitle("Dolabına ne eklemek istersin?")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -53,10 +54,11 @@ struct AddItemSheet: View {
         Label {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.body.weight(.medium))
-                Text(subtitle).font(.caption).foregroundStyle(.secondary)
+                Text(subtitle).font(.caption).foregroundStyle(Color.inkSoft)
             }
         } icon: {
             Image(systemName: symbol)
+                .foregroundStyle(Color.tomato)
         }
         .padding(.vertical, 4)
     }
@@ -132,6 +134,7 @@ struct ItemEditorView: View {
                 }
             }
         }
+        .paperBackground()
         .navigationTitle(isEditing ? "Düzenle" : "Elle Ekle")
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
@@ -209,6 +212,7 @@ struct PurchasedItemsView: View {
                 Text("Bu ürünler Dolabım'a eklenecek ve alışveriş listesinden kaldırılacak.")
             }
         }
+        .paperBackground()
         .navigationTitle("Alışverişten Ekle")
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {

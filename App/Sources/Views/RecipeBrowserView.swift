@@ -72,6 +72,8 @@ struct RecipeBrowserView: View {
                             NavigationLink(value: match.recipe) {
                                 RecipeRow(match: match)
                             }
+                            .listRowBackground(Color.card)
+                            .listRowSeparatorTint(Color.rule)
                         }
                     } footer: {
                         if !store.preferences.allergies.isEmpty {
@@ -80,6 +82,7 @@ struct RecipeBrowserView: View {
                     }
                 }
             }
+            .paperBackground()
             .navigationTitle("Tarifler")
             .searchable(text: $searchText, prompt: "Tarif veya malzeme ara")
             .toolbar { filterMenu }
@@ -137,6 +140,9 @@ struct RecipeBrowserView: View {
                 Image(systemName: hasActiveFilters
                       ? "line.3.horizontal.decrease.circle.fill"
                       : "line.3.horizontal.decrease.circle")
+                    .font(.system(size: 20))
+                    .foregroundStyle(hasActiveFilters ? Color.tomato : Color.ink)
+                    .frame(width: 44, height: 44)
             }
             .accessibilityLabel("Filtreler")
         }

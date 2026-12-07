@@ -47,6 +47,7 @@ struct ProfileView: View {
                     LabeledContent("Sürüm", value: Bundle.main.appVersion)
                 }
             }
+            .paperBackground()
             .navigationTitle("Profil")
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {

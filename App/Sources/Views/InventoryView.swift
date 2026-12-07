@@ -40,10 +40,16 @@ struct InventoryView: View {
                     list
                 }
             }
+            .background(Color.paper.ignoresSafeArea())
             .navigationTitle("Dolabım")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button(action: onAddTapped) { Image(systemName: "plus") }
+                    Button(action: onAddTapped) {
+                        Image(systemName: "plus")
+                            .font(.system(size: 18, weight: .semibold))
+                            .foregroundStyle(Color.ink)
+                            .frame(width: 44, height: 44)
+                    }
                         .accessibilityLabel("Malzeme ekle")
                         .accessibilityIdentifier("inventory_add")
                 }
@@ -72,15 +78,19 @@ struct InventoryView: View {
                             InventoryRow(item: item)
                         }
                         .buttonStyle(.plain)
+                        .listRowBackground(Color.card)
+                        .listRowSeparatorTint(Color.rule)
                     }
                     .onDelete { offsets in
                         store.removeInventory(ids: Set(offsets.map { group.items[$0].id }))
                     }
                 } header: {
-                    Label(group.category.displayName, systemImage: group.category.symbolName)
+                    SectionHeading(title: group.category.displayName, trailing: "\(group.items.count)")
+                        .textCase(nil)
                 }
             }
         }
+        .paperBackground()
         .searchable(text: $searchText, prompt: "Dolabında ara")
     }
 }
@@ -91,11 +101,14 @@ struct InventoryRow: View {
     var body: some View {
         HStack {
             Text(item.displayName)
+                .foregroundStyle(Color.ink)
             Spacer()
             Text(item.quantityText ?? "Miktar belirtilmedi")
                 .font(.subheadline)
-                .foregroundStyle(item.quantityText == nil ? .tertiary : .secondary)
+                .monospacedDigit()
+                .foregroundStyle(item.quantityText == nil ? Color.inkSoft.opacity(0.6) : Color.inkSoft)
         }
+        .padding(.vertical, 4)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityHint("Düzenlemek için dokun")

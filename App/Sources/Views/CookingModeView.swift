@@ -15,29 +15,35 @@ struct CookingModeView: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 24) {
-                ProgressView(value: Double(index + 1), total: Double(recipe.steps.count))
-                    .accessibilityLabel("Adım \(index + 1) / \(recipe.steps.count)")
+            VStack(alignment: .leading, spacing: 24) {
+                progress
                 Text("Adım \(index + 1) / \(recipe.steps.count)")
-                    .font(.headline)
-                    .foregroundStyle(.secondary)
+                    .font(.eyebrow)
+                    .monospacedDigit()
+                    .foregroundStyle(Color.tomato)
                 ScrollView {
                     Text(step.instruction)
-                        .font(.system(.largeTitle, design: .rounded).weight(.semibold))
-                        .multilineTextAlignment(.center)
-                        .frame(maxWidth: .infinity)
+                        .font(.display(32))
+                        .lineSpacing(4)
+                        .foregroundStyle(Color.ink)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .id(index)
+                        .transition(.opacity.combined(with: .offset(y: 8)))
                 }
                 if let seconds = step.timerSeconds {
                     timerView(total: seconds)
                 }
                 navigationButtons
             }
-            .padding()
+            .padding(20)
+            .background(Color.paper.ignoresSafeArea())
+            .animation(.easeOut(duration: 0.2), value: index)
             .navigationTitle(recipe.title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Kapat") { dismiss() }
+                        .foregroundStyle(Color.ink)
                 }
             }
         }
@@ -52,40 +58,65 @@ struct CookingModeView: View {
         }
     }
 
+    /// One segment per step, filled up to the current one.
+    private var progress: some View {
+        HStack(spacing: 4) {
+            ForEach(recipe.steps.indices, id: \.self) { position in
+                Capsule()
+                    .fill(position <= index ? Color.tomato : Color.rule)
+                    .frame(height: 4)
+            }
+        }
+        .accessibilityElement()
+        .accessibilityLabel("Adım \(index + 1) / \(recipe.steps.count)")
+    }
+
     private func timerView(total: Int) -> some View {
         let seconds = remainingSeconds ?? total
+        let isRunning = timerTask != nil
         return HStack(spacing: 16) {
             Text(String(format: "%02d:%02d", seconds / 60, seconds % 60))
-                .font(.system(size: 44, weight: .bold, design: .monospaced))
+                .font(.system(size: 44, weight: .semibold, design: .rounded))
+                .monospacedDigit()
+                .foregroundStyle(Color.ink)
+                .contentTransition(.numericText(countsDown: true))
                 .accessibilityLabel("\(seconds / 60) dakika \(seconds % 60) saniye")
-            Button(timerTask == nil ? "Başlat" : "Durdur") {
-                timerTask == nil ? startTimer(from: seconds) : stopTimer()
+            Spacer()
+            Button {
+                isRunning ? stopTimer() : startTimer(from: seconds)
+            } label: {
+                Label(isRunning ? "Durdur" : "Başlat", systemImage: isRunning ? "pause.fill" : "play.fill")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(isRunning ? Color.ink : Color.paper)
+                    .padding(.horizontal, 18)
+                    .frame(height: 44)
+                    .background(isRunning ? Color.card : Color.ink, in: Capsule())
+                    .overlay(Capsule().strokeBorder(isRunning ? Color.rule : Color.clear))
             }
-            .buttonStyle(.bordered)
-            .controlSize(.large)
+            .buttonStyle(PressableCardStyle())
         }
+        .padding(16)
+        .cardSurface()
     }
 
     private var navigationButtons: some View {
-        HStack(spacing: 16) {
+        HStack(spacing: 12) {
             Button {
                 index -= 1
             } label: {
-                Label("Geri", systemImage: "chevron.left").frame(maxWidth: .infinity, minHeight: 44)
+                Label("Geri", systemImage: "chevron.left")
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(SecondaryButtonStyle())
             .disabled(index == 0)
 
             Button {
                 if isLast { dismiss() } else { index += 1 }
             } label: {
                 Label(isLast ? "Afiyet olsun!" : "İleri", systemImage: isLast ? "checkmark" : "chevron.right")
-                    .frame(maxWidth: .infinity, minHeight: 44)
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(PrimaryButtonStyle(color: isLast ? .olive : .ink))
             .accessibilityIdentifier("cooking_next")
         }
-        .controlSize(.large)
     }
 
     private func startTimer(from seconds: Int) {
@@ -94,7 +125,7 @@ struct CookingModeView: View {
             while let remaining = remainingSeconds, remaining > 0 {
                 try? await Task.sleep(for: .seconds(1))
                 if Task.isCancelled { return }
-                remainingSeconds = remaining - 1
+                withAnimation { remainingSeconds = remaining - 1 }
             }
             timerTask = nil
         }

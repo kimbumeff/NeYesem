@@ -15,7 +15,8 @@ final class CoreLoopUITests: XCTestCase {
     func test01_homeShowsCookableRecipes() {
         XCTAssertTrue(app.navigationBars["Ne Yesem?"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.buttons["home_cta"].exists)
-        XCTAssertTrue(app.staticTexts["Dolabındakilerle yapabileceklerin"].exists)
+        XCTAssertTrue(app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label == 'Dolabındakilerle yapabileceklerin'")).firstMatch.exists)
         snapshot("01-ana-sayfa")
     }
 
@@ -99,6 +100,11 @@ final class CoreLoopUITests: XCTestCase {
         addToPantry.tap()
 
         app.tabBars.buttons["Dolabım"].tap()
+        // The pantry list is lazy; search instead of relying on the row being on screen.
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        search.typeText("Mercimek")
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Mercimek'")).firstMatch
             .waitForExistence(timeout: 5))
     }
@@ -107,7 +113,8 @@ final class CoreLoopUITests: XCTestCase {
         app.buttons["Profil ve tercihler"].tap()
         XCTAssertTrue(app.navigationBars["Profil"].waitForExistence(timeout: 5))
         // UI tests run without Firebase, so the app must stay fully usable offline.
-        XCTAssertTrue(app.staticTexts["Bu cihazda saklanıyor"].exists)
+        XCTAssertTrue(app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS 'Bu cihazda saklanıyor'")).firstMatch.exists)
         let gluten = app.switches["Gluten"]
         XCTAssertTrue(gluten.exists)
         snapshot("11-profil")

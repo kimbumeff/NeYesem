@@ -22,11 +22,18 @@ struct ShoppingView: View {
                             .onSubmit(addItem)
                             .accessibilityIdentifier("shopping_input")
                         Button(action: addItem) {
-                            Image(systemName: "plus.circle.fill").font(.title2)
+                            Image(systemName: "plus")
+                                .font(.system(size: 16, weight: .bold))
+                                .foregroundStyle(Color.paper)
+                                .frame(width: 32, height: 32)
+                                .background(Color.ink, in: Circle())
+                                .frame(width: 44, height: 44)
                         }
+                        .buttonStyle(.plain)
                         .disabled(newItemText.trimmingCharacters(in: .whitespaces).isEmpty)
                         .accessibilityLabel("Listeye ekle")
                     }
+                    .listRowBackground(Color.card)
                 }
                 if store.shopping.isEmpty {
                     EmptyStateView(
@@ -37,22 +44,32 @@ struct ShoppingView: View {
                     .listRowBackground(Color.clear)
                 }
                 if !pending.isEmpty {
-                    Section("Alınacaklar") {
+                    Section {
                         ForEach(pending) { row($0) }
                             .onDelete { delete($0, from: pending) }
+                    } header: {
+                        SectionHeading(title: "Alınacaklar", trailing: "\(pending.count)").textCase(nil)
                     }
                 }
                 if !purchased.isEmpty {
                     Section {
                         ForEach(purchased) { row($0) }
                             .onDelete { delete($0, from: purchased) }
-                        Button("Alınanları dolabıma ekle") { store.moveToInventory(purchased) }
-                            .accessibilityIdentifier("move_purchased")
+                        Button {
+                            store.moveToInventory(purchased)
+                        } label: {
+                            Label("Alınanları dolabıma ekle", systemImage: "arrow.down.to.line")
+                                .font(.body.weight(.semibold))
+                                .foregroundStyle(Color.tomato)
+                        }
+                        .listRowBackground(Color.card)
+                        .accessibilityIdentifier("move_purchased")
                     } header: {
-                        Text("Alındı")
+                        SectionHeading(title: "Alındı", trailing: "\(purchased.count)").textCase(nil)
                     }
                 }
             }
+            .paperBackground()
             .navigationTitle("Alışveriş")
             .confirmationDialog(
                 "Dolabına ekleyelim mi?",
@@ -75,24 +92,29 @@ struct ShoppingView: View {
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: item.isChecked ? "checkmark.circle.fill" : "circle")
-                    .foregroundStyle(item.isChecked ? Color.green : Color.secondary)
-                    .font(.title3)
+                    .foregroundStyle(item.isChecked ? Color.olive : Color.inkSoft.opacity(0.6))
+                    .font(.system(size: 22))
+                    .contentTransition(.symbolEffect(.replace))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(item.displayName)
-                        .strikethrough(item.isChecked)
+                        .foregroundStyle(item.isChecked ? Color.inkSoft : Color.ink)
+                        .strikethrough(item.isChecked, color: Color.inkSoft)
                     if let title = item.recipeTitle {
-                        Text(title).font(.caption).foregroundStyle(.secondary)
+                        Text(title).font(.caption).foregroundStyle(Color.inkSoft)
                     }
                 }
                 Spacer()
                 if let amount = item.quantityText {
-                    Text(amount).foregroundStyle(.secondary)
+                    Text(amount).monospacedDigit().foregroundStyle(Color.inkSoft)
                 }
             }
+            .padding(.vertical, 2)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityValue(item.isChecked ? "Alındı" : "Alınacak")
+        .listRowBackground(Color.card)
+        .listRowSeparatorTint(Color.rule)
         .accessibilityIdentifier("shopping_row")
     }
 

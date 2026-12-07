@@ -5,6 +5,10 @@ struct NeYesemApp: App {
     @State private var store = KitchenStore.makeDefault()
     @State private var account = AccountService(isAvailable: AccountService.configureFirebaseIfPossible())
 
+    init() {
+        Theme.applyAppearance()
+    }
+
     var body: some Scene {
         WindowGroup {
             RootView()

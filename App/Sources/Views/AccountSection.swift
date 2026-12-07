@@ -90,11 +90,11 @@ struct AccountSection: View {
     private var syncLabel: some View {
         switch store.syncStatus {
         case .on:
-            Label("Açık", systemImage: "checkmark.icloud").foregroundStyle(.green)
+            Label("Açık", systemImage: "checkmark.icloud").foregroundStyle(Color.olive)
         case .connecting:
             HStack(spacing: 6) { ProgressView(); Text("Bağlanıyor") }.foregroundStyle(.secondary)
         case .failed:
-            Label("Sorun var", systemImage: "exclamationmark.icloud").foregroundStyle(.orange)
+            Label("Sorun var", systemImage: "exclamationmark.icloud").foregroundStyle(Color.tomato)
         case .off:
             Text("Kapalı").foregroundStyle(.secondary)
         }
@@ -125,11 +125,11 @@ private struct DeleteAccountSheet: View {
             VStack(alignment: .leading, spacing: 16) {
                 Label("Bu işlem geri alınamaz", systemImage: "exclamationmark.triangle.fill")
                     .font(.headline)
-                    .foregroundStyle(.red)
+                    .foregroundStyle(Color.tomato)
                 Text("Hesabın ve buluttaki tüm verilerin (dolabın, alışveriş listen, alerji ve tercihlerin) kalıcı olarak silinir. Devam etmek için Apple ile kimliğini doğrula.")
                     .foregroundStyle(.secondary)
                 if let message = account.errorMessage {
-                    Text(message).font(.footnote).foregroundStyle(.red)
+                    Text(message).font(.footnote).foregroundStyle(Color.tomato)
                 }
                 Spacer()
                 if account.isWorking {
