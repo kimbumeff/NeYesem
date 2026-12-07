@@ -69,6 +69,7 @@ final class GeminiAIService: AIService {
             return result.recipe
         } catch {
             logger.error("Chef answer unusable: \(String(describing: error), privacy: .public)")
+            AIDiagnostics.lastFailure = "parse"
             // The model refused (allergy conflict) — surface it as a safety outcome, not an outage.
             if case AIResponseParsingError.refused = error, !request.allergies.isEmpty {
                 throw AIServiceError.unsafeRecipe(Array(request.allergies))
@@ -97,6 +98,7 @@ final class GeminiAIService: AIService {
             } catch {
                 let failure = GeminiFailure(error)
                 logger.error("\(feature.rawValue, privacy: .public) attempt \(attempt, privacy: .public) failed: \(failure.logDescription, privacy: .public)")
+                AIDiagnostics.lastFailure = failure.shortCode
                 if failure.isTransient, attempt < Self.maxAttempts, !Task.isCancelled {
                     attempt += 1
                     try? await Task.sleep(nanoseconds: Self.retryDelayNanoseconds)
@@ -127,6 +129,13 @@ final class GeminiAIService: AIService {
 
 struct GeminiTimeoutError: Error {}
 
+/// Last AI failure in a form testers can read back to us; shown small under AI error messages.
+@MainActor
+enum AIDiagnostics {
+    nonisolated static let maxDetailLength = 160
+    static var lastFailure: String?
+}
+
 /// Classifies provider errors without exposing them to the UI.
 struct GeminiFailure {
     enum Kind: String {
@@ -156,7 +165,13 @@ struct GeminiFailure {
         }
         kind = blocked ? .blocked : Self.classify(underlying)
         logDescription = "\(kind.rawValue): \(String(describing: underlying))"
+        let nsError = underlying as NSError
+        let detail = String(String(describing: underlying).prefix(AIDiagnostics.maxDetailLength))
+        shortCode = "\(kind.rawValue) \(nsError.domain.split(separator: ".").last ?? "") \(nsError.code) · \(detail)"
     }
+
+    /// Short, non-sensitive code shown under the error so testers can report it ("configuration 403").
+    let shortCode: String
 
     var isTransient: Bool {
         switch kind {

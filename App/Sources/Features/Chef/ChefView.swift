@@ -264,6 +264,12 @@ struct ChefView: View {
                 .foregroundStyle(Color.tomato)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("chef_error")
+            if case .unavailable = error, let code = AIDiagnostics.lastFailure {
+                Text("Kod: \(code)")
+                    .font(.caption2.monospaced())
+                    .foregroundStyle(Color.inkSoft)
+                    .textSelection(.enabled)
+            }
             if case .quotaExceeded = error {
                 Button("Planlara göz at") { showsPaywall = true }
                     .buttonStyle(SecondaryButtonStyle())
@@ -376,6 +382,7 @@ struct ChefView: View {
     }
 
     private func generate(_ request: ChefRequest) async {
+        AIDiagnostics.lastFailure = nil
         do {
             let recipe = try await ai.chefRecipe(for: request)
             guard !Task.isCancelled else { return }
