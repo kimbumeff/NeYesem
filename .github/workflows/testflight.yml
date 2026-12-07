@@ -1,0 +1,131 @@
+name: TestFlight
+
+# Builds a signed release and uploads it to TestFlight. Run it from the Actions tab
+# ("Run workflow") once these repository secrets exist:
+#   ASC_KEY_ID          App Store Connect API key id (e.g. 7VH43JA65X), role Admin or App Manager
+#   ASC_ISSUER_ID       App Store Connect issuer id (Users and Access → Integrations)
+#   ASC_KEY_P8_BASE64   the .p8 file, base64-encoded
+#   GOOGLE_SERVICE_INFO_PLIST_BASE64   App/Resources/GoogleService-Info.plist, base64-encoded
+# Signing is cloud-managed: xcodebuild creates/fetches the distribution certificate and
+# profile with the API key, so no certificate needs to live in the repo.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: testflight
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    name: Archive and upload
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check secrets
+        env:
+          P8: ${{ secrets.ASC_KEY_P8_BASE64 }}
+          PLIST: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST_BASE64 }}
+        run: |
+          missing=""
+          [ -n "$ASC_KEY_ID" ] || missing="$missing ASC_KEY_ID"
+          [ -n "$ASC_ISSUER_ID" ] || missing="$missing ASC_ISSUER_ID"
+          [ -n "$P8" ] || missing="$missing ASC_KEY_P8_BASE64"
+          [ -n "$PLIST" ] || missing="$missing GOOGLE_SERVICE_INFO_PLIST_BASE64"
+          if [ -n "$missing" ]; then echo "Missing secrets:$missing" | tee testflight.log; exit 1; fi
+      - name: Install secrets
+        env:
+          P8: ${{ secrets.ASC_KEY_P8_BASE64 }}
+          PLIST: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST_BASE64 }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/keys"
+          echo "$P8" | base64 --decode > "$RUNNER_TEMP/keys/AuthKey_${ASC_KEY_ID}.p8"
+          echo "$PLIST" | base64 --decode > App/Resources/GoogleService-Info.plist
+          plutil -lint App/Resources/GoogleService-Info.plist
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+          xcodebuild -version
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        run: |
+          BUILD_NUMBER=$((100 + GITHUB_RUN_NUMBER))
+          echo "BUILD_NUMBER=$BUILD_NUMBER" >> "$GITHUB_ENV"
+          sed -i '' "s/CURRENT_PROJECT_VERSION: \".*\"/CURRENT_PROJECT_VERSION: \"$BUILD_NUMBER\"/" project.yml
+          xcodegen generate
+      - name: Archive
+        run: |
+          set -o pipefail
+          xcodebuild archive \
+            -project NeYesem.xcodeproj \
+            -scheme NeYesem \
+            -configuration Release \
+            -destination "generic/platform=iOS" \
+            -archivePath build/NeYesem.xcarchive \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_${ASC_KEY_ID}.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            -skipPackagePluginValidation \
+            -skipMacroValidation \
+            CODE_SIGN_STYLE=Automatic \
+            2>&1 | tee archive.log | grep -E "error:|warning: .*signing|\*\* ARCHIVE" || true
+          test -d build/NeYesem.xcarchive
+      - name: Upload to TestFlight
+        run: |
+          set -o pipefail
+          cat > ExportOptions.plist <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>teamID</key><string>C4VK6K2BT8</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          EOF
+          xcodebuild -exportArchive \
+            -archivePath build/NeYesem.xcarchive \
+            -exportOptionsPlist ExportOptions.plist \
+            -exportPath build/export \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_${ASC_KEY_ID}.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            2>&1 | tee export.log | grep -E "error:|Upload|EXPORT" || true
+          grep -q "EXPORT SUCCEEDED\|Upload succeeded\|Uploaded" export.log
+      - name: Clean up keys
+        if: always()
+        run: |
+          rm -rf "$RUNNER_TEMP/keys" App/Resources/GoogleService-Info.plist
+      - name: Publish log
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p out
+          {
+            echo "# TestFlight"
+            echo "- commit: ${GITHUB_SHA}"
+            echo "- build: ${BUILD_NUMBER:-?}"
+            echo "- result: ${{ job.status }}"
+          } > out/SUMMARY.md
+          for f in testflight.log archive.log export.log; do
+            [ -f "$f" ] && grep -E "error|Error|ERROR|SUCCEEDED|FAILED|Upload|Missing" "$f" | grep -v "AuthKey" | tail -n 80 > "out/$f" || true
+          done
+          cd out
+          git init -q -b testflight-results
+          git config user.name "ci-bot"
+          git config user.email "ci-bot@users.noreply.github.com"
+          git add -A
+          git commit -q -m "TestFlight ${GITHUB_SHA}"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" testflight-results
