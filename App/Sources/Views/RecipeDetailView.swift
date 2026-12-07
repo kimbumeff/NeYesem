@@ -93,8 +93,16 @@ struct RecipeDetailView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 14) {
+            if let name = Illustration.recipe(recipe) {
+                IllustrationTile(name: name, cornerRadius: Theme.cornerRadius)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 220)
+                    .padding(.bottom, 4)
+            }
             HStack(spacing: 10) {
-                RecipeThumbnail(recipe: recipe, size: 32)
+                if Illustration.recipe(recipe) == nil {
+                    RecipeThumbnail(recipe: recipe, size: 32)
+                }
                 Text(recipe.category.displayName)
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(Color.inkSoft)

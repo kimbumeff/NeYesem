@@ -101,7 +101,8 @@ struct InventoryRow: View {
     let item: InventoryItem
 
     var body: some View {
-        HStack {
+        HStack(spacing: 12) {
+            IngredientThumbnail(normalizedName: item.normalizedName, category: item.category)
             Text(item.displayName)
                 .foregroundStyle(Color.ink)
             Spacer()

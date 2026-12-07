@@ -89,7 +89,7 @@ struct RecipeRow: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            RecipeThumbnail(recipe: match.recipe)
+            RecipeThumbnail(recipe: match.recipe, size: 64)
             VStack(alignment: .leading, spacing: 3) {
                 Text(match.recipe.title)
                     .font(.body.weight(.semibold))
@@ -125,15 +125,20 @@ struct RecipeThumbnail: View {
     var size: CGFloat = 44
 
     var body: some View {
-        RoundedRectangle(cornerRadius: size * 0.26, style: .continuous)
-            .fill(recipe.category.tint.opacity(0.14))
-            .frame(width: size, height: size)
-            .overlay {
-                Image(systemName: recipe.category.symbolName)
-                    .font(.system(size: size * 0.44, weight: .medium))
-                    .foregroundStyle(recipe.category.tint)
-            }
-            .accessibilityHidden(true)
+        if let name = Illustration.recipe(recipe) {
+            IllustrationTile(name: name, cornerRadius: size * 0.22)
+                .frame(width: size, height: size)
+        } else {
+            RoundedRectangle(cornerRadius: size * 0.26, style: .continuous)
+                .fill(recipe.category.tint.opacity(0.14))
+                .frame(width: size, height: size)
+                .overlay {
+                    Image(systemName: recipe.category.symbolName)
+                        .font(.system(size: size * 0.44, weight: .medium))
+                        .foregroundStyle(recipe.category.tint)
+                }
+                .accessibilityHidden(true)
+        }
     }
 }
 

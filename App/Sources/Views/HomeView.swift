@@ -210,20 +210,33 @@ struct RecipeCard: View {
     let match: RecipeMatch
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            RecipeThumbnail(recipe: match.recipe, size: 40)
-            Text(match.recipe.title)
-                .font(.headline)
-                .foregroundStyle(Color.ink)
-                .multilineTextAlignment(.leading)
-                .lineLimit(2, reservesSpace: true)
-            Text("\(match.recipe.cookingTimeMinutes) dk · \(match.recipe.difficulty.displayName)")
-                .font(.subheadline)
-                .monospacedDigit()
-                .foregroundStyle(Color.inkSoft)
+        VStack(alignment: .leading, spacing: 0) {
+            if let name = Illustration.recipe(match.recipe) {
+                Image(name)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: 168, height: 120)
+                    .clipped()
+                    .accessibilityHidden(true)
+            }
+            VStack(alignment: .leading, spacing: 10) {
+                if Illustration.recipe(match.recipe) == nil {
+                    RecipeThumbnail(recipe: match.recipe, size: 40)
+                }
+                Text(match.recipe.title)
+                    .font(.headline)
+                    .foregroundStyle(Color.ink)
+                    .multilineTextAlignment(.leading)
+                    .lineLimit(2, reservesSpace: true)
+                Text("\(match.recipe.cookingTimeMinutes) dk · \(match.recipe.difficulty.displayName)")
+                    .font(.subheadline)
+                    .monospacedDigit()
+                    .foregroundStyle(Color.inkSoft)
+            }
+            .padding(14)
         }
-        .padding(14)
         .frame(width: 168, alignment: .leading)
+        .clipShape(RoundedRectangle(cornerRadius: Theme.cornerRadius, style: .continuous))
         .cardSurface()
         .accessibilityElement(children: .combine)
     }
