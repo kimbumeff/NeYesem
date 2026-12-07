@@ -34,7 +34,7 @@ struct BarcodeScanView: View {
                 if !session.pendingCodes.isEmpty { pendingRow }
                 PantryTrayList(
                     tray: session.tray,
-                    emptyHint: "Okuttuğun ürünler burada birikir. Miktarı − / + ile ayarla, sonra hepsini tek seferde ekle.",
+                    emptyHint: String(localized: "Okuttuğun ürünler burada birikir. Miktarı − / + ile ayarla, sonra hepsini tek seferde ekle."),
                     onStep: { id, steps in session.step(id, by: steps) },
                     onRemove: { id in session.remove(id) }
                 )
@@ -122,8 +122,8 @@ struct BarcodeScanView: View {
                 .font(.display(20))
                 .foregroundStyle(Color.ink)
             Text(BarcodeCameraView.isSupported
-                 ? "Kamera izni kapalı olabilir. Ayarlar > Ne Yesem? bölümünden izin verebilir ya da barkodu aşağıya yazabilirsin."
-                 : "Barkodun altındaki rakamları aşağıya yazman yeterli, gerisini biz hallederiz.")
+                 ? String(localized: "Kamera izni kapalı olabilir. Ayarlar > Ne Yesem? bölümünden izin verebilir ya da barkodu aşağıya yazabilirsin.")
+                 : String(localized: "Barkodun altındaki rakamları aşağıya yazman yeterli, gerisini biz hallederiz."))
                 .font(.subheadline)
                 .foregroundStyle(Color.inkSoft)
                 .fixedSize(horizontal: false, vertical: true)
@@ -208,7 +208,7 @@ struct BarcodeScanView: View {
             manualError = nil
             manualFocused = false
         } else {
-            manualError = "Barkod 8, 12 ya da 13 rakamdan oluşur."
+            manualError = String(localized: "Barkod 8, 12 ya da 13 rakamdan oluşur.")
         }
     }
 

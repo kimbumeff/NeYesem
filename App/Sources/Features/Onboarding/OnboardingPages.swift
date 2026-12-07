@@ -11,7 +11,7 @@ private struct OnboardingHeader: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(eyebrow.uppercased(with: Locale(identifier: "tr_TR")))
+            Text(eyebrow.uppercased(with: Locale(identifier: Bundle.main.preferredLocalizations.first ?? "tr")))
                 .font(.eyebrow)
                 .foregroundStyle(Color.tomato)
             Text(title)
@@ -75,15 +75,15 @@ struct OnboardingWelcomePage: View {
                 FoodHopAnimation(size: 22)
                     .staggeredAppear(1)
                 OnboardingHeader(
-                    eyebrow: "Ne Yesem?'e hoş geldin",
-                    title: "Dolabındakilerle ne pişireceğini bul",
-                    message: "Evdeki malzemeleri ekle, hemen yapabileceğin tarifleri görelim. Eksik bir şey varsa tek dokunuşla alışveriş listene ekleriz."
+                    eyebrow: String(localized: "Ne Yesem?'e hoş geldin"),
+                    title: String(localized: "Dolabındakilerle ne pişireceğini bul"),
+                    message: String(localized: "Evdeki malzemeleri ekle, hemen yapabileceğin tarifleri görelim. Eksik bir şey varsa tek dokunuşla alışveriş listene ekleriz.")
                 )
                 .staggeredAppear(2)
                 VStack(alignment: .leading, spacing: 12) {
-                    benefit("refrigerator.fill", tint: .olive, text: "Dolabını saniyeler içinde doldur")
-                    benefit("fork.knife", tint: .tomato, text: "Elindekilerle yapabileceğin tarifler")
-                    benefit("cart.fill", tint: .saffron, text: "Eksikler reyon reyon alışveriş listende")
+                    benefit("refrigerator.fill", tint: .olive, text: String(localized: "Dolabını saniyeler içinde doldur"))
+                    benefit("fork.knife", tint: .tomato, text: String(localized: "Elindekilerle yapabileceğin tarifler"))
+                    benefit("cart.fill", tint: .saffron, text: String(localized: "Eksikler reyon reyon alışveriş listende"))
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .staggeredAppear(3)
@@ -150,17 +150,17 @@ struct OnboardingPreferencesPage: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 OnboardingHeader(
-                    eyebrow: "Sana göre tarifler",
-                    title: "Neye dikkat edelim?",
-                    message: "Alerjilerini seçersen bu malzemeleri içeren tarifleri sana hiç göstermeyiz. İstediğin zaman Profil'den değiştirebilirsin."
+                    eyebrow: String(localized: "Sana göre tarifler"),
+                    title: String(localized: "Neye dikkat edelim?"),
+                    message: String(localized: "Alerjilerini seçersen bu malzemeleri içeren tarifleri sana hiç göstermeyiz. İstediğin zaman Profil'den değiştirebilirsin.")
                 )
                 .staggeredAppear(0)
 
-                section(title: "Alerjiler", symbol: "exclamationmark.shield.fill", tint: .tomato) {
+                section(title: String(localized: "Alerjiler"), symbol: "exclamationmark.shield.fill", tint: .tomato) {
                     LazyVGrid(columns: columns, spacing: 10) {
                         ForEach(Allergen.allCases, id: \.self) { allergen in
                             OnboardingChip(
-                                title: allergen.displayName,
+                                title: allergen.displayName.localizedKey,
                                 isSelected: store.preferences.allergies.contains(allergen),
                                 identifier: "onboarding_allergy_\(allergen.rawValue)",
                                 action: {
@@ -172,11 +172,11 @@ struct OnboardingPreferencesPage: View {
                 }
                 .staggeredAppear(1)
 
-                section(title: "Beslenme tarzı", symbol: "leaf.fill", tint: .olive) {
+                section(title: String(localized: "Beslenme tarzı"), symbol: "leaf.fill", tint: .olive) {
                     LazyVGrid(columns: columns, spacing: 10) {
                         ForEach(Self.diets, id: \.self) { diet in
                             OnboardingChip(
-                                title: diet.displayName,
+                                title: diet.displayName.localizedKey,
                                 isSelected: selectedDiets.contains(diet),
                                 tint: .olive,
                                 identifier: "onboarding_diet_\(diet.rawValue)",
@@ -228,15 +228,15 @@ struct OnboardingPantryPage: View {
 
     private let columns = [GridItem(.adaptive(minimum: 96), spacing: 12)]
     private var allSelected: Bool { selection.count == StarterPack.items.count }
-    private var toggleAllTitle: String { allSelected ? "Temizle" : "Hepsini seç" }
+    private var toggleAllTitle: String { allSelected ? String(localized: "Temizle") : String(localized: "Hepsini seç") }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 OnboardingHeader(
-                    eyebrow: "Hızlı başlangıç",
-                    title: "Dolabını hızlıca doldur",
-                    message: "Evde olanlara dokun, hepsini tek seferde dolabına ekleyelim. Miktarları sonra Dolabım'dan ayarlayabilirsin."
+                    eyebrow: String(localized: "Hızlı başlangıç"),
+                    title: String(localized: "Dolabını hızlıca doldur"),
+                    message: String(localized: "Evde olanlara dokun, hepsini tek seferde dolabına ekleyelim. Miktarları sonra Dolabım'dan ayarlayabilirsin.")
                 )
                 .staggeredAppear(0)
 
@@ -343,15 +343,15 @@ struct OnboardingRemindersPage: View {
                     .padding(.top, 24)
                     .staggeredAppear(0)
                 OnboardingHeader(
-                    eyebrow: "İsteğe bağlı",
-                    title: "Hiçbir şey çöpe gitmesin",
-                    message: "Dolabında uzun süredir bekleyen taze ürünler olduğunda akşamüstü kısa bir hatırlatma gönderelim. Ne zaman ve hangi bildirimlerin geleceğini Profil'den seçebilirsin."
+                    eyebrow: String(localized: "İsteğe bağlı"),
+                    title: String(localized: "Hiçbir şey çöpe gitmesin"),
+                    message: String(localized: "Dolabında uzun süredir bekleyen taze ürünler olduğunda akşamüstü kısa bir hatırlatma gönderelim. Ne zaman ve hangi bildirimlerin geleceğini Profil'den seçebilirsin.")
                 )
                 .staggeredAppear(1)
                 VStack(alignment: .leading, spacing: 12) {
-                    point("leaf.fill", tint: .olive, text: "Bekleyen sebze ve süt ürünleri için “Bunları bitirelim”")
-                    point("clock.fill", tint: .saffron, text: "Günde en fazla bir bildirim, reklam yok")
-                    point("hand.raised.fill", tint: .plum, text: "İzni istediğin an kapatabilirsin")
+                    point("leaf.fill", tint: .olive, text: String(localized: "Bekleyen sebze ve süt ürünleri için “Bunları bitirelim”"))
+                    point("clock.fill", tint: .saffron, text: String(localized: "Günde en fazla bir bildirim, reklam yok"))
+                    point("hand.raised.fill", tint: .plum, text: String(localized: "İzni istediğin an kapatabilirsin"))
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .staggeredAppear(2)

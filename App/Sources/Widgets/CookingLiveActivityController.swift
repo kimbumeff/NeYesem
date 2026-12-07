@@ -99,7 +99,7 @@ final class CookingLiveActivityController {
             }
             return
         }
-        let label = "Adım \(current.stepIndex + 1) / \(max(totalSteps, current.stepIndex + 1))"
+        let label = String(localized: "Adım \(current.stepIndex + 1) / \(Int(max(totalSteps, current.stepIndex + 1)))")
         let text = Self.shortened(current.stepText)
         let endDate = current.endDate ?? Date().addingTimeInterval(TimeInterval(current.pausedRemaining))
         if activity == nil {

@@ -9,9 +9,14 @@ struct IngredientDetailView: View {
     let guide: IngredientGuide
     @State private var addedToShopping = false
 
-    private static let monthLetters = ["O", "Ş", "M", "N", "M", "H", "T", "A", "E", "E", "K", "A"]
-    private static let monthNames = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz",
-                                     "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
+    private static let monthNames = [
+        String(localized: "Ocak"), String(localized: "Şubat"), String(localized: "Mart"),
+        String(localized: "Nisan"), String(localized: "Mayıs"), String(localized: "Haziran"),
+        String(localized: "Temmuz"), String(localized: "Ağustos"), String(localized: "Eylül"),
+        String(localized: "Ekim"), String(localized: "Kasım"), String(localized: "Aralık")
+    ]
+    /// First letter of each month name (Turkish: O Ş M N M H T A E E K A).
+    private static let monthLetters = monthNames.map { String($0.prefix(1)) }
     private static let recipeLimit = 10
 
     var body: some View {
@@ -61,9 +66,9 @@ struct IngredientDetailView: View {
                 .font(.display(32))
                 .foregroundStyle(Color.ink)
             HStack(spacing: 8) {
-                MetaPill(symbol: guide.category.symbolName, text: guide.category.displayName, tint: .olive)
+                MetaPill(symbol: guide.category.symbolName, text: guide.category.displayName.localizedKey, tint: .olive)
                 if isInSeasonNow {
-                    MetaPill(symbol: "leaf.fill", text: "Tam mevsimi", tint: .saffron)
+                    MetaPill(symbol: "leaf.fill", text: String(localized: "Tam mevsimi"), tint: .saffron)
                 }
             }
         }
@@ -126,11 +131,11 @@ struct IngredientDetailView: View {
     }
 
     private func pantryDetail(_ items: [InventoryItem]) -> String {
-        guard let item = items.first else { return "Listene ekleyip bir sonraki alışverişte alabilirsin." }
+        guard let item = items.first else { return String(localized: "Listene ekleyip bir sonraki alışverişte alabilirsin.") }
         var parts: [String] = []
         if let quantity = item.quantityText { parts.append(quantity) }
-        if let left = store.daysLeft(item) { parts.append(ShelfLife.badgeText(daysLeft: left)) }
-        if items.count > 1 { parts.append("\(items.count) kayıt") }
+        if let left = store.daysLeft(item) { parts.append(ShelfLife.localizedBadgeText(daysLeft: left)) }
+        if items.count > 1 { parts.append(String(localized: "\(items.count) kayıt")) }
         return parts.isEmpty ? item.displayName : parts.joined(separator: " · ")
     }
 
@@ -139,10 +144,10 @@ struct IngredientDetailView: View {
     private var notesSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             if let choose = guide.choose {
-                noteCard(title: "Nasıl seçilir?", symbol: "hand.point.up.left.fill", tint: .tomato, text: choose)
+                noteCard(title: String(localized: "Nasıl seçilir?"), symbol: "hand.point.up.left.fill", tint: .tomato, text: choose)
             }
             if let storeText = guide.store {
-                noteCard(title: "Nasıl saklanır?", symbol: "archivebox.fill", tint: .plum, text: storeText)
+                noteCard(title: String(localized: "Nasıl saklanır?"), symbol: "archivebox.fill", tint: .plum, text: storeText)
             }
         }
     }
@@ -170,7 +175,7 @@ struct IngredientDetailView: View {
         if let months = SeasonalProduce.months(for: guide.name) {
             let current = SeasonalProduce.month(of: .now, in: Calendar.current)
             VStack(alignment: .leading, spacing: 12) {
-                SectionHeading(title: "Mevsimi", symbol: "calendar", tint: .saffron)
+                SectionHeading(title: String(localized: "Mevsimi"), symbol: "calendar", tint: .saffron)
                 HStack(spacing: 4) {
                     ForEach(1...12, id: \.self) { month in
                         let active = months.contains(month)
@@ -206,7 +211,7 @@ struct IngredientDetailView: View {
     private var shelfLifeSection: some View {
         if let rule = ShelfLife.rule(for: guide.name, category: guide.category) {
             VStack(alignment: .leading, spacing: 12) {
-                SectionHeading(title: "Ne kadar dayanır?", symbol: "clock.fill", tint: .amber)
+                SectionHeading(title: String(localized: "Ne kadar dayanır?"), symbol: "clock.fill", tint: .amber)
                 HStack(spacing: 10) {
                     ForEach(StorageLocation.allCases, id: \.self) { storage in
                         shelfCell(storage: storage, days: rule.days(in: storage),
@@ -226,7 +231,7 @@ struct IngredientDetailView: View {
                 .font(.system(size: 18, weight: .semibold))
                 .foregroundStyle(isRecommended ? Color.olive : Color.inkSoft)
                 .accessibilityHidden(true)
-            Text(storage.displayName)
+            Text(storage.displayName.localizedKey)
                 .font(.system(.caption, design: .rounded, weight: .semibold))
                 .foregroundStyle(Color.inkSoft)
             Text(days.map(KnowledgeFormat.shelfLife(days:)) ?? "—")
@@ -246,8 +251,9 @@ struct IngredientDetailView: View {
                 .strokeBorder(isRecommended ? Color.olive.opacity(0.6) : Color.clear, lineWidth: 1.5)
         )
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(storage.displayName)
-        .accessibilityValue("\(days.map(KnowledgeFormat.shelfLife(days:)) ?? "Önerilmez")\(isRecommended ? ", önerilen" : "")")
+        .accessibilityLabel(storage.displayName.localizedKey)
+        .accessibilityValue((days.map(KnowledgeFormat.shelfLife(days:)) ?? String(localized: "Önerilmez"))
+                            + (isRecommended ? String(localized: ", önerilen") : ""))
     }
 
     private static func symbol(for storage: StorageLocation) -> String {
@@ -265,7 +271,7 @@ struct IngredientDetailView: View {
         let swaps = Substitutions.substitutes(for: guide.name)
         if !swaps.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
-                SectionHeading(title: "Yoksa ne kullanırım?", symbol: "arrow.triangle.swap", tint: .plum)
+                SectionHeading(title: String(localized: "Yoksa ne kullanırım?"), symbol: "arrow.triangle.swap", tint: .plum)
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(Array(swaps.enumerated()), id: \.offset) { index, swap in
                         if index > 0 { Divider().overlay(Color.rule) }
@@ -303,7 +309,7 @@ struct IngredientDetailView: View {
         let matches = store.safeMatches.filter { recipeIds.contains($0.recipe.id) }
         if !matches.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
-                SectionHeading(title: "Bu malzemeyle yapılabilecek tarifler", trailing: "\(matches.count)",
+                SectionHeading(title: String(localized: "Bu malzemeyle yapılabilecek tarifler"), trailing: "\(matches.count)",
                                symbol: "fork.knife", tint: .tomato)
                 ScrollView(.horizontal, showsIndicators: false) {
                     LazyHStack(spacing: 14) {
@@ -335,7 +341,7 @@ struct IngredientDetailView: View {
         let guides = KnowledgeContent.techniques.filter { $0.mentions(ingredient: guide.name) }
         if !guides.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
-                SectionHeading(title: "Püf noktaları", symbol: "graduationcap.fill", tint: .plum)
+                SectionHeading(title: String(localized: "Püf noktaları"), symbol: "graduationcap.fill", tint: .plum)
                 ForEach(guides.prefix(3)) { technique in
                     NavigationLink {
                         TechniqueGuideDetailView(guide: technique)

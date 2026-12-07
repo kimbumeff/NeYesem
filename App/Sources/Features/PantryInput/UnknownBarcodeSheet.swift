@@ -76,7 +76,7 @@ struct UnknownBarcodeSheet: View {
                         .keyboardType(.decimalPad)
                         .accessibilityIdentifier("barcode_unknown_quantity")
                     Picker("Birim", selection: $unit) {
-                        ForEach(MeasureUnit.pantryUnits, id: \.self) { Text($0.displayName).tag($0) }
+                        ForEach(MeasureUnit.pantryUnits, id: \.self) { Text($0.displayName.localizedKey).tag($0) }
                     }
                     .disabled(parsedQuantity == nil)
                 } header: {

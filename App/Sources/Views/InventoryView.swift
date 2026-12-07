@@ -36,7 +36,7 @@ struct InventoryView: View {
         let soonIds = Set(soon.map(\.id))
         let rest = store.inventory.filter { !soonIds.contains($0.id) && matchesSearch($0) }
         let soonGroup = soon.isEmpty ? [] : [ItemGroup(
-            id: "soon", title: "Yakında bozulacaklar", items: soon, symbol: "clock.badge.exclamationmark", tint: .amber
+            id: "soon", title: String(localized: "Yakında bozulacaklar"), items: soon, symbol: "clock.badge.exclamationmark", tint: .amber
         )]
         return soonGroup + (sortByExpiry ? byExpiry(rest) : byCategory(rest))
     }
@@ -47,7 +47,7 @@ struct InventoryView: View {
             guard let items = byCategory[category], !items.isEmpty else { return nil }
             return ItemGroup(
                 id: category.rawValue,
-                title: category.displayName,
+                title: category.displayName.localizedKey,
                 items: items.sorted { TurkishCollation.areInIncreasingOrder($0.displayName, $1.displayName) }
             )
         }
@@ -67,7 +67,7 @@ struct InventoryView: View {
                 }
             }
             .map { $0.item }
-        return [ItemGroup(id: "byExpiry", title: "Son kullanma tarihine göre", items: sorted, symbol: "calendar")]
+        return [ItemGroup(id: "byExpiry", title: String(localized: "Son kullanma tarihine göre"), items: sorted, symbol: "calendar")]
     }
 
     var body: some View {
@@ -76,9 +76,9 @@ struct InventoryView: View {
                 if store.inventory.isEmpty {
                     EmptyStateView(
                         symbol: "refrigerator",
-                        title: "Dolabın boş",
-                        message: "Evdeki malzemeleri ekle, sana uygun tarifleri bulalım.",
-                        actionTitle: "Malzeme ekle",
+                        title: String(localized: "Dolabın boş"),
+                        message: String(localized: "Evdeki malzemeleri ekle, sana uygun tarifleri bulalım."),
+                        actionTitle: String(localized: "Malzeme ekle"),
                         action: onAddTapped
                     )
                 } else {
@@ -256,11 +256,11 @@ struct InventoryAmountStepper: View {
 
     var body: some View {
         HStack(spacing: 2) {
-            button("minus", label: "\(item.displayName) azalt", id: "inventory_minus_\(slug)", action: onMinus)
+            button("minus", label: String(localized: "\(item.displayName) azalt"), id: "inventory_minus_\(slug)", action: onMinus)
                 .opacity(item.quantity == nil ? 0 : 1)
                 .disabled(item.quantity == nil)
                 .accessibilityHidden(item.quantity == nil)
-            button("plus", label: "\(item.displayName) artır", id: "inventory_plus_\(slug)", action: onPlus)
+            button("plus", label: String(localized: "\(item.displayName) artır"), id: "inventory_plus_\(slug)", action: onPlus)
         }
     }
 

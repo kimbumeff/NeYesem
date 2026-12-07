@@ -35,25 +35,25 @@ struct PlannerSetupCard: View {
                 .font(.display(19))
                 .foregroundStyle(Color.ink)
             stepperRow(
-                title: "Kaç gün?", value: "\(options.days) gün", symbol: "calendar",
+                title: String(localized: "Kaç gün?"), value: String(localized: "\(options.days) gün"), symbol: "calendar",
                 binding: Binding(get: { options.days }, set: { options = options.with(days: $0) }),
                 range: MealPlanOptions.dayRange, identifier: "planner_days"
             )
             mealPicker
             stepperRow(
-                title: "Kaç kişilik?", value: "\(options.servings) kişi", symbol: "person.2.fill",
+                title: String(localized: "Kaç kişilik?"), value: String(localized: "\(Int(options.servings)) kişi"), symbol: "person.2.fill",
                 binding: Binding(get: { options.servings }, set: { options = options.with(servings: $0) }),
                 range: MealPlanOptions.servingsRange, identifier: "planner_servings"
             )
             Divider().overlay(Color.rule)
-            toggleRow("Bütçe dostu", detail: "Ekonomik tarifler öne çıksın", symbol: "turkishlirasign.circle.fill",
+            toggleRow(String(localized: "Bütçe dostu"), detail: String(localized: "Ekonomik tarifler öne çıksın"), symbol: "turkishlirasign.circle.fill",
                       tint: .olive, isOn: Binding(get: { options.budgetFriendly },
                                                   set: { options = options.with(budgetFriendly: $0) }),
                       identifier: "planner_budget")
-            toggleRow("Hafif", detail: "Daha az kalorili, hafif tabaklar", symbol: "leaf.fill",
+            toggleRow(String(localized: "Hafif"), detail: String(localized: "Daha az kalorili, hafif tabaklar"), symbol: "leaf.fill",
                       tint: .olive, isOn: Binding(get: { options.light }, set: { options = options.with(light: $0) }),
                       identifier: "planner_light")
-            toggleRow("Dolaptakileri öncele", detail: "Daha az eksik, daha kısa alışveriş", symbol: "refrigerator.fill",
+            toggleRow(String(localized: "Dolaptakileri öncele"), detail: String(localized: "Daha az eksik, daha kısa alışveriş"), symbol: "refrigerator.fill",
                       tint: .tomato, isOn: Binding(get: { options.preferPantry },
                                                    set: { options = options.with(preferPantry: $0) }),
                       identifier: "planner_pantry")
@@ -86,7 +86,7 @@ struct PlannerSetupCard: View {
                     }
                     .buttonStyle(PressableCardStyle())
                     .disabled(isLastOne)
-                    .accessibilityLabel(time.displayName)
+                    .accessibilityLabel(time.displayName.localizedKey)
                     .accessibilityValue(isOn ? "Seçili" : "Seçili değil")
                     .accessibilityAddTraits(isOn ? .isSelected : [])
                     .accessibilityIdentifier("planner_meal_\(time.rawValue)")
@@ -100,7 +100,7 @@ struct PlannerSetupCard: View {
             Image(systemName: time.symbolName)
                 .font(.system(size: 12, weight: .bold))
                 .accessibilityHidden(true)
-            Text(time.displayName)
+            Text(time.displayName.localizedKey)
                 .font(.system(.subheadline, design: .rounded, weight: .semibold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
@@ -177,6 +177,12 @@ struct PlannerDayCard: View {
     let onSwap: (MealPlanSlotKey) -> Void
     let onToggleLock: (MealPlanSlotKey) -> Void
 
+    /// Dates follow the app language (`tr_TR` when Turkish, as before).
+    private static var dateLocale: Locale {
+        let language = Bundle.main.preferredLocalizations.first ?? "tr"
+        return Locale(identifier: language == "tr" ? "tr_TR" : language)
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             header
@@ -217,13 +223,13 @@ struct PlannerDayCard: View {
                     .font(.eyebrow)
                     .tracking(1)
                     .foregroundStyle(Color.tomato)
-                Text(date.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(Locale(identifier: "tr_TR"))))
+                Text(date.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(Self.dateLocale)))
                     .font(.display(21))
                     .foregroundStyle(Color.ink)
             }
             Spacer()
             if let kcal {
-                MetaPill(symbol: "bolt.heart.fill", text: "≈ \(kcal) kcal", tint: .tomato)
+                MetaPill(symbol: "bolt.heart.fill", text: String(localized: "≈ \(kcal) kcal"), tint: .tomato)
                     .accessibilityLabel("Günlük yaklaşık \(kcal) kilokalori, kişi başı")
             }
         }
@@ -259,7 +265,7 @@ struct PlannerSlotRow: View {
                 iconButton(
                     symbol: slot.isLocked ? "lock.fill" : "lock.open",
                     tint: slot.isLocked ? .olive : .inkSoft,
-                    label: slot.isLocked ? "Kilidi aç" : "Kilitle",
+                    label: slot.isLocked ? String(localized: "Kilidi aç") : String(localized: "Kilitle"),
                     identifier: "planner_lock_\(slot.id)",
                     action: onToggleLock
                 )
@@ -267,7 +273,7 @@ struct PlannerSlotRow: View {
                 iconButton(
                     symbol: "arrow.triangle.2.circlepath",
                     tint: .tomato,
-                    label: "Değiştir",
+                    label: String(localized: "Değiştir"),
                     identifier: "planner_swap_\(slot.id)",
                     action: onSwap
                 )
@@ -314,12 +320,12 @@ struct PlannerSlotRow: View {
                 .foregroundStyle(Color.tomato)
         } else {
             HStack(spacing: 6) {
-                MetaPill(symbol: "clock.fill", text: "\(recipe.cookingTimeMinutes) dk", tint: .saffron)
+                MetaPill(symbol: "clock.fill", text: String(localized: "\(recipe.cookingTimeMinutes) dk"), tint: .saffron)
                 if let match {
                     if match.missingCount == 0 {
-                        MetaPill(symbol: "checkmark.circle.fill", text: "Hazır", tint: .olive)
+                        MetaPill(symbol: "checkmark.circle.fill", text: String(localized: "Hazır"), tint: .olive)
                     } else {
-                        MetaPill(symbol: "cart.fill", text: "\(match.missingCount) eksik", tint: .tomato)
+                        MetaPill(symbol: "cart.fill", text: String(localized: "\(match.missingCount) eksik"), tint: .tomato)
                     }
                 }
             }
@@ -327,7 +333,7 @@ struct PlannerSlotRow: View {
     }
 
     private var mealLabel: some View {
-        Label(slot.key.time.displayName, systemImage: slot.key.time.symbolName)
+        Label(slot.key.time.displayName.localizedKey, systemImage: slot.key.time.symbolName)
             .font(.system(.caption, design: .rounded, weight: .bold))
             .foregroundStyle(slot.key.time.tint)
             .labelStyle(.titleAndIcon)
@@ -389,8 +395,8 @@ struct PlannerShoppingCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             SectionHeading(
-                title: "Menü için eksikler",
-                trailing: items.isEmpty ? nil : "\(items.count) malzeme",
+                title: String(localized: "Menü için eksikler"),
+                trailing: items.isEmpty ? nil : String(localized: "\(items.count) malzeme"),
                 symbol: "cart.fill"
             )
             if items.isEmpty {
@@ -475,8 +481,8 @@ struct MealPlannerEntryCard: View {
 
     private var subtitle: String {
         guard let plan = plans.plan, !plan.isEmpty else {
-            return "Dolabına ve bütçene göre bir haftalık plan çıkaralım"
+            return String(localized: "Dolabına ve bütçene göre bir haftalık plan çıkaralım")
         }
-        return "\(plan.days.count) günlük menün hazır · \(plan.recipeIds.count) öğün"
+        return String(localized: "\(plan.days.count) günlük menün hazır · \(plan.recipeIds.count) öğün")
     }
 }

@@ -33,7 +33,9 @@ struct OfflineBanner: View {
         .padding(.horizontal, 16)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(OfflineCopy.banner)
-        .accessibilityHint(isCollapsed ? "Ayrıntıyı göstermek için dokun" : "Küçültmek için dokun")
+        .accessibilityHint(isCollapsed
+            ? String(localized: "Ayrıntıyı göstermek için dokun")
+            : String(localized: "Küçültmek için dokun"))
         .accessibilityIdentifier("offline_banner")
     }
 }
@@ -57,7 +59,7 @@ private struct OfflineBannerModifier: ViewModifier {
             }
             .animation(reduceMotion ? .easeOut(duration: 0.2) : .spring(response: 0.45, dampingFraction: 0.85), value: isOffline)
             .onChange(of: isOffline) { _, offline in
-                let text = offline ? OfflineCopy.banner : "Tekrar çevrimiçisin."
+                let text = offline ? OfflineCopy.banner : String(localized: "Tekrar çevrimiçisin.")
                 AccessibilityNotification.Announcement(text).post()
             }
     }

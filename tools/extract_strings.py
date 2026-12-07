@@ -8,7 +8,9 @@ Source language is Turkish (tr). English translations live in tools/strings_en.j
     python tools/extract_strings.py --check    # report missing translations / skipped strings, no writes
 
 The scanner mimics what Xcode's compiler-based extraction produces for literals that SwiftUI
-types as LocalizedStringKey: Text("…"), Button("…"), .navigationTitle("…") and so on.
+types as LocalizedStringKey: Text("…"), Button("…"), .navigationTitle("…") and so on, plus
+String(localized: "…") in app code and the literals of NeYesemCore's `displayName` / `title` /
+`message` properties (Core has no resources; the app localizes them via `String.localizedKey`).
 Interpolations become format specifiers the way Xcode writes them:
 Int -> %lld, Double/CGFloat -> %lf, Float -> %f, String/Text/Image/formatted values -> %@,
 `\\(x, specifier: "%.1f")` -> the given specifier. When an interpolated expression's type
@@ -25,9 +27,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 TRANSLATIONS = ROOT / "tools" / "strings_en.json"
 
+APP_CATALOG = ROOT / "App" / "Resources" / "Localizable.xcstrings"
 # catalog path -> source folders scanned for it
 CATALOGS = {
-    ROOT / "App" / "Resources" / "Localizable.xcstrings": [ROOT / "App" / "Sources", ROOT / "Widgets" / "Shared"],
+    APP_CATALOG: [ROOT / "App" / "Sources", ROOT / "Widgets" / "Shared"],
     ROOT / "Widgets" / "Sources" / "Localizable.xcstrings": [ROOT / "Widgets" / "Sources", ROOT / "Widgets" / "Shared"],
 }
 # folders used only to resolve the types of interpolated expressions
@@ -41,7 +44,7 @@ TYPE_INDEX_DIRS = [
 VIEW_INITS = (
     "Text|Label|Button|Toggle|Section|NavigationLink|TextField|SecureField|Picker|Menu|"
     "LabeledContent|Stepper|ContentUnavailableView|DisclosureGroup|Link|GroupBox|ProgressView|"
-    "ShareLink|Tab|ControlGroup"
+    "ShareLink|Tab|ControlGroup|DatePicker"
 )
 MODIFIERS = (
     "navigationTitle|alert|confirmationDialog|accessibilityLabel|accessibilityHint|accessibilityValue|"
@@ -49,10 +52,17 @@ MODIFIERS = (
 )
 CALL_RE = re.compile(
     r"(?<![\w.])(?:" + VIEW_INITS + r")\(\s*(?=[\"(!\w])"
-    r"|\.(?:" + MODIFIERS + r")\(\s*(?=\")"
+    r"|\.(?:" + MODIFIERS + r")\(\s*(?=[\"(!\w])"
     r"|\bprompt:\s*(?=\")"
     r"|\bstatic\s+(?:var|let)\s+(?:title|description)\s*:\s*(?:LocalizedStringResource|IntentDescription)\s*=\s*(?=\")"
+    r"|(?<![\w.])String\(\s*localized:\s*(?=[\"(!\w])"
 )
+
+# NeYesemCore (no resources, Swift 6, built on Linux) returns Turkish display strings that the app
+# localizes at display time (`String.localizedKey`). Every literal inside these computed properties
+# of Core is a catalog key.
+CORE_DIR = ROOT / "Packages" / "NeYesemCore" / "Sources"
+CORE_KEY_PROPS = re.compile(r"\bvar\s+(?:displayName|title|message)\s*:\s*String\s*\{")
 
 INT_TYPES = {"Int", "Int64", "Int32", "Int16", "Int8"}
 DOUBLE_TYPES = {"Double", "CGFloat", "TimeInterval"}
@@ -308,6 +318,9 @@ def literals_in_first_arg(src: str, start: int):
     depth, k = 0, j
     while k < len(src):
         c = src[k]
+        if c == '"' and not src.startswith('"""', k):
+            k = skip_literal(src, k)
+            continue
         if c in "([":
             depth += 1
         elif c in ")]":
@@ -320,11 +333,28 @@ def literals_in_first_arg(src: str, start: int):
             break
         k += 1
     segment = src[j:k]
-    m = re.fullmatch(r'[^"?]*\?\s*"([^"\\]*)"\s*:\s*"([^"\\]*)"\s*', segment)
+    m = re.fullmatch(r'[^"?]*\?\s*("(?:[^"\\]|\\.)*")\s*:\s*("(?:[^"\\]|\\.)*")\s*', segment, re.S)
     if m:
-        first = j + segment.index('"')
-        yield first
-        yield j + segment.index('"', segment.index(":", first - j))
+        yield j + m.start(1)
+        yield j + m.start(2)
+
+
+def skip_literal(src: str, i: int) -> int:
+    """Offset just past the single-line string literal starting at src[i] == '"'."""
+    j = i + 1
+    while j < len(src) and src[j] not in '"\n':
+        if src[j] == "\\" and src.startswith("\\(", j):
+            depth, j = 1, j + 2
+            while j < len(src) and depth:
+                if src[j] == '"':
+                    j = skip_literal(src, j)
+                    continue
+                depth += src[j] == "("
+                depth -= src[j] == ")"
+                j += 1
+            continue
+        j += 2 if src[j] == "\\" else 1
+    return j + 1
 
 
 def preview_cutoff(src: str) -> int:
@@ -367,6 +397,32 @@ def scan(dirs: list[Path], index: TypeIndex):
                         continue
                     keys.setdefault(key, []).append(f"{rel}:{line_no}")
     return keys, skipped
+
+
+def scan_core(index: TypeIndex, keys: "OrderedDict[str, list[str]]", skipped: list) -> None:
+    """Add the literals of Core display properties (CORE_KEY_PROPS) to `keys`."""
+    for f in sorted(CORE_DIR.rglob("*.swift")):
+        src = f.read_text(encoding="utf-8")
+        file_index = TypeIndex([], [src], fallback=index)
+        rel = f.relative_to(ROOT).as_posix()
+        for m in CORE_KEY_PROPS.finditer(src):
+            depth, k = 1, m.end()
+            while k < len(src) and depth:
+                if src[k] == '"':
+                    lit_start = k
+                    k = skip_literal(src, k)
+                    key, _, err = parse_literal(src, lit_start, file_index)
+                    line_no = src.count("\n", 0, lit_start) + 1
+                    if key is None or not has_letters(key):
+                        continue
+                    if err:
+                        skipped.append((f"{rel}:{line_no}", key, err))
+                        continue
+                    keys.setdefault(key, []).append(f"{rel}:{line_no}")
+                    continue
+                depth += src[k] == "{"
+                depth -= src[k] == "}"
+                k += 1
 
 
 SPEC_RE = re.compile(r"%(?:(\d+)\$)?([-+ 0#]*\d*(?:\.\d+)?(?:lld|ld|lf|llu|[@dfisu]))|%%")
@@ -412,6 +468,9 @@ def build_catalog(keys, translations, existing: dict) -> dict:
 
 
 def main() -> int:
+    if "--help" in sys.argv or "-h" in sys.argv:
+        print(__doc__)
+        return 0
     check_only = "--check" in sys.argv
     index = TypeIndex(TYPE_INDEX_DIRS)
     translations = json.loads(TRANSLATIONS.read_text(encoding="utf-8")) if TRANSLATIONS.exists() else {}
@@ -419,6 +478,8 @@ def main() -> int:
     all_keys: set[str] = set()
     for catalog_path, dirs in CATALOGS.items():
         keys, skipped = scan(dirs, index)
+        if catalog_path == APP_CATALOG:
+            scan_core(index, keys, skipped)
         all_keys.update(keys)
         missing = [k for k in keys if k not in translations]
         mismatched = [k for k in keys if k in translations

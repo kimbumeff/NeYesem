@@ -8,7 +8,7 @@ struct FreshnessBadge: View {
     private var freshness: Freshness { ShelfLife.freshness(daysLeft: daysLeft) }
 
     var body: some View {
-        Text(ShelfLife.badgeText(daysLeft: daysLeft))
+        Text(ShelfLife.localizedBadgeText(daysLeft: daysLeft))
             .font(.system(.caption2, design: .rounded, weight: .bold))
             .monospacedDigit()
             .foregroundStyle(freshness.badgeTint)
@@ -16,6 +16,17 @@ struct FreshnessBadge: View {
             .padding(.vertical, 3)
             .background(freshness.badgeTint.opacity(0.13), in: Capsule())
             .fixedSize()
+    }
+}
+
+extension ShelfLife {
+    /// `badgeText(daysLeft:)` from the catalog: NeYesemCore has no resources and stays Turkish,
+    /// so the same Turkish texts are the catalog keys here.
+    static func localizedBadgeText(daysLeft: Int) -> String {
+        if daysLeft < 0 { return String(localized: "Geçti") }
+        if daysLeft == 0 { return String(localized: "Bugün") }
+        if daysLeft == 1 { return String(localized: "Yarın") }
+        return String(localized: "\(daysLeft) gün kaldı")
     }
 }
 

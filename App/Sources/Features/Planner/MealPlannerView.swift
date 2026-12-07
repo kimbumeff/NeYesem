@@ -95,8 +95,8 @@ struct MealPlannerView: View {
         return VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 8) {
                 SectionHeading(
-                    title: "Menün",
-                    trailing: "\(plan.days.count) gün · \(plan.recipeIds.count) öğün",
+                    title: String(localized: "Menün"),
+                    trailing: String(localized: "\(plan.days.count) gün · \(plan.recipeIds.count) öğün"),
                     symbol: "calendar"
                 )
                 planBadges(plan)
@@ -124,11 +124,11 @@ struct MealPlannerView: View {
         if plans.hasPendingOptionChanges || plan.isAIRefined {
             HStack(spacing: 8) {
                 if plan.isAIRefined {
-                    MetaPill(symbol: "sparkles", text: "AI ile dengelendi", tint: .plum)
+                    MetaPill(symbol: "sparkles", text: String(localized: "AI ile dengelendi"), tint: .plum)
                         .accessibilityIdentifier("planner_ai_badge")
                 }
                 if plans.hasPendingOptionChanges {
-                    MetaPill(symbol: "slider.horizontal.3", text: "Ayarlar değişti, yeniden oluştur", tint: .saffron)
+                    MetaPill(symbol: "slider.horizontal.3", text: String(localized: "Ayarlar değişti, yeniden oluştur"), tint: .saffron)
                 }
             }
         }
@@ -212,8 +212,8 @@ struct MealPlannerView: View {
     private var notYetState: some View {
         EmptyStateView(
             symbol: "fork.knife.circle",
-            title: "Menün burada belirecek",
-            message: "Ayarları seç, \"Menüyü oluştur\"a dokun. Beğenmediğin öğünü tek dokunuşla değiştirebilirsin.",
+            title: String(localized: "Menün burada belirecek"),
+            message: String(localized: "Ayarları seç, \"Menüyü oluştur\"a dokun. Beğenmediğin öğünü tek dokunuşla değiştirebilirsin."),
             tint: .saffron
         )
         .accessibilityIdentifier("planner_empty")
@@ -222,8 +222,8 @@ struct MealPlannerView: View {
     private var noRecipesState: some View {
         EmptyStateView(
             symbol: "exclamationmark.magnifyingglass",
-            title: "Uygun tarif bulamadık",
-            message: "Alerji ve sevmediklerin tüm tarifleri eledi. Profil'den tercihlerini gözden geçirmeyi dene.",
+            title: String(localized: "Uygun tarif bulamadık"),
+            message: String(localized: "Alerji ve sevmediklerin tüm tarifleri eledi. Profil'den tercihlerini gözden geçirmeyi dene."),
             tint: .tomato
         )
         .accessibilityIdentifier("planner_no_recipes")
@@ -262,7 +262,7 @@ struct MealPlannerView: View {
         let filled = plans.generate(with: planner)
         selectedDay = 0
         banner = filled ? nil : PlannerBanner(
-            text: "Bu ayarlarla uygun tarif bulamadık.", symbol: "exclamationmark.circle.fill", tint: .tomato
+            text: String(localized: "Bu ayarlarla uygun tarif bulamadık."), symbol: "exclamationmark.circle.fill", tint: .tomato
         )
         if filled { feedbackTrigger += 1 }
     }
@@ -271,7 +271,7 @@ struct MealPlannerView: View {
         guard !isRefining else { return }
         guard plans.swap(key, with: planner) else {
             banner = PlannerBanner(
-                text: "Bu öğün için başka uygun tarif kalmadı.", symbol: "info.circle.fill", tint: .saffron
+                text: String(localized: "Bu öğün için başka uygun tarif kalmadı."), symbol: "info.circle.fill", tint: .saffron
             )
             return
         }
@@ -290,13 +290,13 @@ struct MealPlannerView: View {
                     return
                 }
                 plans.applyRefined(refined)
-                banner = PlannerBanner(text: "AI menünü dengeledi, günlerin notlarına göz at.", symbol: "sparkles", tint: .plum)
+                banner = PlannerBanner(text: String(localized: "AI menünü dengeledi, günlerin notlarına göz at."), symbol: "sparkles", tint: .plum)
                 feedbackTrigger += 1
             } catch {
                 let aiError = (error as? AIServiceError) ?? .unavailable
                 let isOffline = aiError.isLikelyOffline(isOnline: isOnline)
                 banner = PlannerBanner(
-                    text: "\(aiError.offlineAwareMessage(isOnline: isOnline)) Menün olduğu gibi duruyor.",
+                    text: String(localized: "\(aiError.offlineAwareMessage(isOnline: isOnline)) Menün olduğu gibi duruyor."),
                     symbol: isOffline ? "wifi.slash" : "exclamationmark.triangle.fill",
                     tint: isOffline ? .amber : .tomato
                 )
@@ -318,7 +318,8 @@ struct MealPlannerView: View {
             feedbackTrigger += 1
         }
         banner = PlannerBanner(
-            text: added > 0 ? "\(added) malzeme alışveriş listene eklendi." : "Hepsi zaten alışveriş listende.",
+            text: added > 0 ? String(localized: "\(added) malzeme alışveriş listene eklendi.")
+                : String(localized: "Hepsi zaten alışveriş listende."),
             symbol: "cart.fill.badge.plus",
             tint: .olive
         )

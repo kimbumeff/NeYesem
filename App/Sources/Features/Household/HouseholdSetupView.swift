@@ -48,8 +48,8 @@ struct HouseholdSetupView: View {
                 Text("Yeni ev kur")
             } footer: {
                 Text(moveOnCreate
-                     ? "Dolabın ve alışveriş listen evin ortak listelerine kopyalanır. Kişisel dolabın hesabında olduğu gibi kalır."
-                     : "Ev boş bir dolapla başlar. Kişisel dolabın hesabında olduğu gibi kalır; evden ayrılınca geri döner.")
+                     ? String(localized: "Dolabın ve alışveriş listen evin ortak listelerine kopyalanır. Kişisel dolabın hesabında olduğu gibi kalır.")
+                     : String(localized: "Ev boş bir dolapla başlar. Kişisel dolabın hesabında olduğu gibi kalır; evden ayrılınca geri döner."))
             }
 
             Section {
@@ -70,8 +70,8 @@ struct HouseholdSetupView: View {
                 Text("Bir eve katıl")
             } footer: {
                 Text(moveOnJoin
-                     ? "Dolabındakiler evin ortak dolabına eklenir. Kişisel dolabın hesabında olduğu gibi kalır."
-                     : "Evin dolabını görürsün. Kişisel dolabın hesabında saklı kalır; evden ayrılınca geri döner.")
+                     ? String(localized: "Dolabındakiler evin ortak dolabına eklenir. Kişisel dolabın hesabında olduğu gibi kalır.")
+                     : String(localized: "Evin dolabını görürsün. Kişisel dolabın hesabında saklı kalır; evden ayrılınca geri döner."))
             }
         }
         .paperBackground()

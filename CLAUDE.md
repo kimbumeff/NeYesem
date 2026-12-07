@@ -64,7 +64,7 @@ Facts that bite:
 - `project.yml` currently ships **iPhone only, portrait only** (`TARGETED_DEVICE_FAMILY: "1"`).
   iPad runs it in compatibility mode. A native iPad layout is an owner decision.
 - New Swift files under `App/Sources` are picked up automatically (folder source); no project edit.
-- Illustrations: `Assets.xcassets/Illustrations` has 171 `recipe-<id>` and 114 `ing-<slug>` image
+- Illustrations: `Assets.xcassets/Illustrations` has 305 `recipe-<id>` (every recipe) and 114 `ing-<slug>` image
   sets (flat style, generated locally with ComfyUI Flux; samples in `docs/illustration-samples/`).
   Recipes without artwork fall back to the category symbol/tint (`Illustration` in Illustrations.swift).
 - `docs/DESIGN.md` describes v1.2 "Sade iOS" and is **stale**: the live tokens in `Theme.swift`

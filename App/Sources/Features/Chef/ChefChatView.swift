@@ -20,9 +20,9 @@ struct ChefChatView: View {
     @FocusState private var isInputFocused: Bool
 
     static let suggestions = [
-        "Bu akşam ne pişirsem?",
-        "Yumurtanın yerine ne kullanırım?",
-        "Pirinç nasıl tane tane olur?"
+        String(localized: "Bu akşam ne pişirsem?"),
+        String(localized: "Yumurtanın yerine ne kullanırım?"),
+        String(localized: "Pirinç nasıl tane tane olur?")
     ]
     private static let maxDraftLength = ChefChatPrompts.maxMessageLength
     private static let bottomAnchor = "chef_chat_bottom"
@@ -233,13 +233,13 @@ struct ChefChatView: View {
     private var isOnline: Bool { network?.isOnline ?? true }
 
     private var allergyNames: String {
-        store.preferences.allergies.map(\.displayName).sorted().joined(separator: ", ")
+        store.preferences.allergies.map(\.displayName.localizedKey).sorted().joined(separator: ", ")
     }
 
     private var remainingText: String {
-        guard let remaining = ai.remainingUses(.chefChat) else { return "Sınırsız soru hakkın var" }
-        if remaining <= 0 { return "Bu ayki soru hakkın doldu" }
-        return "Bu ay \(remaining) soru hakkın kaldı"
+        guard let remaining: Int = ai.remainingUses(.chefChat) else { return String(localized: "Sınırsız soru hakkın var") }
+        if remaining <= 0 { return String(localized: "Bu ayki soru hakkın doldu") }
+        return String(localized: "Bu ay \(remaining) soru hakkın kaldı")
     }
 
     /// Pantry names (items going off first), allergies, dislikes and onboarding diets.
@@ -344,7 +344,7 @@ private struct ChefChatBubble: View {
         }
         .frame(maxWidth: .infinity, alignment: isUser ? .trailing : .leading)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(isUser ? "Sen: \(message.text)" : "Şef: \(message.text)")
+        .accessibilityLabel(isUser ? String(localized: "Sen: \(message.text)") : String(localized: "Şef: \(message.text)"))
         .accessibilityIdentifier(isUser ? "chef_chat_message_user" : "chef_chat_message_chef")
     }
 

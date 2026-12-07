@@ -49,7 +49,7 @@ struct KitchenConverterView: View {
 
     private var ingredientPicker: some View {
         VStack(alignment: .leading, spacing: 10) {
-            SectionHeading(title: "Malzeme", symbol: "basket.fill", tint: .olive)
+            SectionHeading(title: String(localized: "Malzeme"), symbol: "basket.fill", tint: .olive)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(KitchenConverter.commonIngredients, id: \.self) { name in
@@ -81,7 +81,7 @@ struct KitchenConverterView: View {
     private var converterCard: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 10) {
-                stepButton(symbol: "minus", label: "Azalt") { adjust(by: -Self.step) }
+                stepButton(symbol: "minus", label: String(localized: "Azalt")) { adjust(by: -Self.step) }
                 TextField("Miktar", text: $amountText)
                     .keyboardType(.decimalPad)
                     .focused($isAmountFocused)
@@ -93,11 +93,11 @@ struct KitchenConverterView: View {
                     .background(Color.well, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .accessibilityLabel("Miktar")
                     .accessibilityIdentifier("converter.amount")
-                stepButton(symbol: "plus", label: "Artır") { adjust(by: Self.step) }
+                stepButton(symbol: "plus", label: String(localized: "Artır")) { adjust(by: Self.step) }
             }
 
             HStack(spacing: 8) {
-                unitMenu(title: "Birimden", selection: $source, identifier: "converter.from")
+                unitMenu(title: String(localized: "Birimden"), selection: $source, identifier: "converter.from")
                 Button {
                     let previous = source
                     source = target
@@ -112,7 +112,7 @@ struct KitchenConverterView: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("Birimleri değiştir")
                 .accessibilityIdentifier("converter.swap")
-                unitMenu(title: "Birime", selection: $target, identifier: "converter.to")
+                unitMenu(title: String(localized: "Birime"), selection: $target, identifier: "converter.to")
             }
 
             resultView
@@ -137,12 +137,12 @@ struct KitchenConverterView: View {
         Menu {
             Picker(title, selection: selection) {
                 ForEach(KitchenConverterUnit.allCases) { unit in
-                    Text(unit.displayName).tag(unit)
+                    Text(unit.displayName.localizedKey).tag(unit)
                 }
             }
         } label: {
             HStack(spacing: 4) {
-                Text(selection.wrappedValue.displayName)
+                Text(selection.wrappedValue.displayName.localizedKey)
                     .font(.system(.subheadline, design: .rounded, weight: .semibold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
@@ -155,7 +155,7 @@ struct KitchenConverterView: View {
             .background(Color.well, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
         .accessibilityLabel(title)
-        .accessibilityValue(selection.wrappedValue.displayName)
+        .accessibilityValue(selection.wrappedValue.displayName.localizedKey)
         .accessibilityIdentifier(identifier)
     }
 
@@ -164,10 +164,10 @@ struct KitchenConverterView: View {
         let name = TextNormalizer.capitalizedTurkish(ingredient)
         if let amount, let result = KitchenConverter.convert(amount, from: source, to: target, ingredient: ingredient) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("\(KnowledgeFormat.number(amount)) \(source.displayName) \(name.lowercased(with: Locale(identifier: "tr_TR")))")
+                Text("\(KnowledgeFormat.number(amount)) \(source.displayName.localizedKey) \(name.lowercased(with: Locale(identifier: "tr_TR")))")
                     .font(.subheadline)
                     .foregroundStyle(Color.inkSoft)
-                Text("≈ \(KnowledgeFormat.number(result)) \(target.displayName)")
+                Text("≈ \(KnowledgeFormat.number(result)) \(target.displayName.localizedKey)")
                     .font(.display(32))
                     .foregroundStyle(Color.tomato)
                     .monospacedDigit()
@@ -181,8 +181,8 @@ struct KitchenConverterView: View {
             .accessibilityIdentifier("converter.result")
         } else {
             let message: String = amount == nil
-                ? "Geçerli bir miktar yaz."
-                : "Bu dönüşüm için \(name) yoğunluğunu bilmiyoruz."
+                ? String(localized: "Geçerli bir miktar yaz.")
+                : String(localized: "Bu dönüşüm için \(name) yoğunluğunu bilmiyoruz.")
             Label(message, systemImage: "exclamationmark.circle")
                 .font(.subheadline)
                 .foregroundStyle(Color.inkSoft)
@@ -199,18 +199,18 @@ struct KitchenConverterView: View {
 
     private var referenceTable: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionHeading(title: "Hızlı bakış", trailing: TextNormalizer.capitalizedTurkish(ingredient),
+            SectionHeading(title: String(localized: "Hızlı bakış"), trailing: TextNormalizer.capitalizedTurkish(ingredient),
                            symbol: "tablecells.fill", tint: .saffron)
             Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 10) {
                 GridRow {
-                    headerCell("Ölçü")
-                    headerCell("Hacim")
-                    headerCell("Ağırlık")
+                    headerCell(String(localized: "Ölçü"))
+                    headerCell(String(localized: "Hacim"))
+                    headerCell(String(localized: "Ağırlık"))
                 }
                 Divider().overlay(Color.rule)
                 ForEach(KitchenConverterUnit.householdMeasures) { unit in
                     GridRow {
-                        Text("1 \(unit.displayName)")
+                        Text("1 \(unit.displayName.localizedKey)")
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(Color.ink)
                         Text(volumeText(unit))
@@ -250,14 +250,14 @@ struct KitchenConverterView: View {
 
     private var ovenTable: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionHeading(title: "Fırın dereceleri", trailing: "Turbo: −20 °C", symbol: "flame.fill", tint: .tomato)
+            SectionHeading(title: String(localized: "Fırın dereceleri"), trailing: String(localized: "Turbo: −20 °C"), symbol: "flame.fill", tint: .tomato)
             Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 10) {
                 GridRow {
                     headerCell("°C")
-                    headerCell("Turbo")
+                    headerCell(String(localized: "Turbo"))
                     headerCell("°F")
-                    headerCell("Gaz")
-                    headerCell("Ne için?")
+                    headerCell(String(localized: "Gaz"))
+                    headerCell(String(localized: "Ne için?"))
                 }
                 Divider().overlay(Color.rule)
                 ForEach(OvenTemperatures.table) { row in

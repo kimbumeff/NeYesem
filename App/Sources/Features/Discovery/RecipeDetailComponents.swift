@@ -38,8 +38,8 @@ struct RecipeServingsStepper: View {
                 }
             }
             Spacer(minLength: 0)
-            stepButton(symbol: "minus", delta: -1, identifier: "servings_minus", label: "Porsiyonu azalt")
-            stepButton(symbol: "plus", delta: 1, identifier: "servings_plus", label: "Porsiyonu artır")
+            stepButton(symbol: "minus", delta: -1, identifier: "servings_minus", label: String(localized: "Porsiyonu azalt"))
+            stepButton(symbol: "plus", delta: 1, identifier: "servings_plus", label: String(localized: "Porsiyonu artır"))
         }
         .padding(12)
         .background(Color.olive.opacity(0.1), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
@@ -103,10 +103,10 @@ struct RecipeNutritionCard: View {
                     .foregroundStyle(Color.inkSoft)
             }
             HStack(spacing: 8) {
-                macro("Protein", nutrition.protein, tint: .plum)
-                macro("Karbonhidrat", nutrition.carbs, tint: .saffron)
-                macro("Yağ", nutrition.fat, tint: .amber)
-                macro("Lif", nutrition.fiber, tint: .olive)
+                macro(String(localized: "Protein"), nutrition.protein, tint: .plum)
+                macro(String(localized: "Karbonhidrat"), nutrition.carbs, tint: .saffron)
+                macro(String(localized: "Yağ"), nutrition.fat, tint: .amber)
+                macro(String(localized: "Lif"), nutrition.fiber, tint: .olive)
             }
             Text(footnote)
                 .font(.caption)
@@ -122,7 +122,7 @@ struct RecipeNutritionCard: View {
 
     private var footnote: String {
         let total = nutrition.kcal * max(servings, 1)
-        return "Yaklaşık değerler. \(servings) porsiyonun tamamı ≈ \(total) kcal."
+        return String(localized: "Yaklaşık değerler. \(servings) porsiyonun tamamı ≈ \(total) kcal.")
     }
 
     private func macro(_ title: String, _ grams: Double, tint: Color) -> some View {

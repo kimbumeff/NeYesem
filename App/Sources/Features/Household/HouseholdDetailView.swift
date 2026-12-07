@@ -31,7 +31,7 @@ struct HouseholdDetailView: View {
         .paperBackground()
         .disabled(household.isWorking)
         .confirmationDialog(
-            "\(memberToRemove.map { displayName($0) } ?? "Üye") evden çıkarılsın mı?",
+            "\(memberToRemoveName) evden çıkarılsın mı?",
             isPresented: Binding(get: { memberToRemove != nil }, set: { if !$0 { memberToRemove = nil } }),
             titleVisibility: .visible,
             presenting: memberToRemove
@@ -149,7 +149,7 @@ struct HouseholdDetailView: View {
                 .background(member.role == .owner ? Color.olive : Color.inkSoft, in: Circle())
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(member.uid == info.currentUID ? "\(displayName(member)) (sen)" : displayName(member))
+                Text(member.uid == info.currentUID ? String(localized: "\(displayName(member)) (sen)") : displayName(member))
                     .foregroundStyle(Color.ink)
                 if member.role == .owner {
                     Text("Ev sahibi")
@@ -161,13 +161,17 @@ struct HouseholdDetailView: View {
         }
         .padding(.vertical, 2)
         .accessibilityElement(children: .combine)
-        .accessibilityHint(canRemove(member) ? "Evden çıkarmak için işlemleri aç." : "")
+        .accessibilityHint(canRemove(member) ? String(localized: "Evden çıkarmak için işlemleri aç.") : "")
+    }
+
+    private var memberToRemoveName: String {
+        memberToRemove.map { displayName($0) } ?? String(localized: "Üye")
     }
 
     private func displayName(_ member: HouseholdMember) -> String {
         if let name = member.displayName, !name.isEmpty { return name }
-        if member.uid == info.currentUID { return "Sen" }
-        return member.role == .owner ? "Ev sahibi" : "Ev üyesi"
+        if member.uid == info.currentUID { return String(localized: "Sen") }
+        return member.role == .owner ? String(localized: "Ev sahibi") : String(localized: "Ev üyesi")
     }
 
     private func canRemove(_ member: HouseholdMember) -> Bool {
@@ -185,18 +189,18 @@ struct HouseholdDetailView: View {
                 .accessibilityIdentifier("household_leave")
         } footer: {
             Text(ownerBlocked
-                 ? "Önce diğer üyeleri çıkar. Ev sahibi, evde başka üye varken ayrılamaz."
-                 : "Kişisel dolabın hesabında olduğu gibi duruyor; ayrılınca ona dönersin.")
+                 ? String(localized: "Önce diğer üyeleri çıkar. Ev sahibi, evde başka üye varken ayrılamaz.")
+                 : String(localized: "Kişisel dolabın hesabında olduğu gibi duruyor; ayrılınca ona dönersin."))
         }
     }
 
-    private var leaveButtonTitle: String { info.isOwner ? "Evi kapat" : "Evden ayrıl" }
+    private var leaveButtonTitle: String { info.isOwner ? String(localized: "Evi kapat") : String(localized: "Evden ayrıl") }
 
-    private var leaveTitle: String { info.isOwner ? "Ev kapatılsın mı?" : "Evden ayrılmak istiyor musun?" }
+    private var leaveTitle: String { info.isOwner ? String(localized: "Ev kapatılsın mı?") : String(localized: "Evden ayrılmak istiyor musun?") }
 
     private var leaveMessage: String {
         info.isOwner
-            ? "Evin ortak dolabı, alışveriş listesi ve davet kodu kalıcı olarak silinir. Kişisel dolabına dönersin."
-            : "Ortak dolaba erişimin kalkar. Kişisel dolabına dönersin."
+            ? String(localized: "Evin ortak dolabı, alışveriş listesi ve davet kodu kalıcı olarak silinir. Kişisel dolabına dönersin.")
+            : String(localized: "Ortak dolaba erişimin kalkar. Kişisel dolabına dönersin.")
     }
 }

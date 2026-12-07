@@ -47,19 +47,19 @@ private struct PantryInputHubContent: View {
 
         var title: String {
             switch self {
-            case .photo: return "Fotoğraf"
-            case .barcode: return "Barkod"
-            case .receipt: return "Fiş"
-            case .voice: return "Sesle"
+            case .photo: return String(localized: "Fotoğraf")
+            case .barcode: return String(localized: "Barkod")
+            case .receipt: return String(localized: "Fiş")
+            case .voice: return String(localized: "Sesle")
             }
         }
 
         var subtitle: String {
             switch self {
-            case .photo: return "Dolabın ya da tezgahın fotoğrafı"
-            case .barcode: return "Paketleri art arda okut"
-            case .receipt: return "Market fişini çek, hepsi gelsin"
-            case .voice: return "“İki kilo domates…” de, yeter"
+            case .photo: return String(localized: "Dolabın ya da tezgahın fotoğrafı")
+            case .barcode: return String(localized: "Paketleri art arda okut")
+            case .receipt: return String(localized: "Market fişini çek, hepsi gelsin")
+            case .voice: return String(localized: "“İki kilo domates…” de, yeter")
             }
         }
 

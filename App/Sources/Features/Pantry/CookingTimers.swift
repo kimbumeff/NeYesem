@@ -18,7 +18,7 @@ struct CookingTimer: Identifiable, Equatable {
     var isRunning: Bool { endDate != nil && !isFinished }
 
     /// "Adım 3"
-    var title: String { "Adım \(id + 1)" }
+    var title: String { String(localized: "Adım \(id + 1)") }
 
     func remaining(at now: Date) -> Int {
         if isFinished { return 0 }
@@ -168,8 +168,8 @@ final class CookingTimers {
         let interval = endDate.timeIntervalSinceNow
         guard interval >= 1 else { return }
         let content = UNMutableNotificationContent()
-        content.title = "Süre doldu"
-        content.body = "\(recipeTitle): \(timer.title) için zamanlayıcı bitti."
+        content.title = String(localized: "Süre doldu")
+        content.body = String(localized: "\(recipeTitle): \(timer.title) için zamanlayıcı bitti.")
         content.sound = .default
         content.threadIdentifier = "cooking"
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: interval, repeats: false)

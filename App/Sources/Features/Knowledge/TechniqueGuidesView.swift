@@ -12,8 +12,8 @@ struct TechniqueGuidesView: View {
                 if guides.isEmpty {
                     EmptyStateView(
                         symbol: "magnifyingglass",
-                        title: "Rehber bulunamadı",
-                        message: "Farklı bir kelime dene; örneğin “pilav”, “hamur” ya da “yoğurt”.",
+                        title: String(localized: "Rehber bulunamadı"),
+                        message: String(localized: "Farklı bir kelime dene; örneğin “pilav”, “hamur” ya da “yoğurt”."),
                         tint: .saffron
                     )
                 }
@@ -21,7 +21,7 @@ struct TechniqueGuidesView: View {
                     let items = guides.filter { $0.group == group }
                     if !items.isEmpty {
                         VStack(alignment: .leading, spacing: 12) {
-                            SectionHeading(title: group.displayName, trailing: "\(items.count) rehber",
+                            SectionHeading(title: group.displayName.localizedKey, trailing: String(localized: "\(items.count) rehber"),
                                            symbol: group.symbolName, tint: group.tint)
                             ForEach(items) { guide in
                                 NavigationLink {
@@ -68,7 +68,7 @@ struct TechniqueGuideRow: View {
                     .foregroundStyle(Color.inkSoft)
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
-                MetaPill(symbol: "list.number", text: "\(guide.steps.count) adım", tint: guide.group.tint)
+                MetaPill(symbol: "list.number", text: String(localized: "\(guide.steps.count) adım"), tint: guide.group.tint)
             }
             Spacer(minLength: 0)
             Image(systemName: "chevron.right")
@@ -113,7 +113,8 @@ struct TechniqueGuideDetailView: View {
                     .background(Color.white.opacity(0.25), in: Circle())
                     .accessibilityHidden(true)
                 Spacer()
-                Text(guide.group.displayName.uppercased(with: Locale(identifier: "tr_TR")))
+                Text(guide.group.displayName.localizedKey
+                        .uppercased(with: Locale(identifier: Bundle.main.preferredLocalizations.first ?? "tr")))
                     .font(.eyebrow)
                     .foregroundStyle(Color.white)
                     .padding(.horizontal, 10)
@@ -143,7 +144,7 @@ struct TechniqueGuideDetailView: View {
 
     private var stepsSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionHeading(title: "Adım adım", trailing: "\(guide.steps.count) adım",
+            SectionHeading(title: String(localized: "Adım adım"), trailing: String(localized: "\(guide.steps.count) adım"),
                            symbol: "list.number", tint: guide.group.tint)
             ForEach(Array(guide.steps.enumerated()), id: \.offset) { index, step in
                 TechniqueStepCard(number: index + 1, step: step, tint: guide.group.tint)
@@ -153,7 +154,7 @@ struct TechniqueGuideDetailView: View {
 
     private var mistakesSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionHeading(title: "Sık yapılan hatalar", symbol: "exclamationmark.triangle.fill", tint: .tomato)
+            SectionHeading(title: String(localized: "Sık yapılan hatalar"), symbol: "exclamationmark.triangle.fill", tint: .tomato)
             VStack(alignment: .leading, spacing: 12) {
                 ForEach(guide.mistakes, id: \.self) { mistake in
                     HStack(alignment: .top, spacing: 10) {
@@ -176,7 +177,7 @@ struct TechniqueGuideDetailView: View {
 
     private var ingredientsSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionHeading(title: "İlgili malzemeler", symbol: "basket.fill", tint: .olive)
+            SectionHeading(title: String(localized: "İlgili malzemeler"), symbol: "basket.fill", tint: .olive)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 10) {
                     ForEach(guide.relatedIngredients, id: \.self) { name in
@@ -242,7 +243,7 @@ struct TechniqueStepCard: View {
         .cardSurface()
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Adım \(number)")
-        .accessibilityValue(step.tip.map { "\(step.text). İpucu: \($0)" } ?? step.text)
+        .accessibilityValue(step.tip.map { (tip: String) in String(localized: "\(step.text). İpucu: \(tip)") } ?? step.text)
     }
 }
 
@@ -295,7 +296,7 @@ struct RecipeTechniqueSection: View {
         let guides = TechniqueGuideLink.relevant(for: recipe)
         if !guides.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
-                SectionHeading(title: "Nasıl yapılır?", symbol: "graduationcap.fill", tint: .plum)
+                SectionHeading(title: String(localized: "Nasıl yapılır?"), symbol: "graduationcap.fill", tint: .plum)
                 ForEach(guides) { guide in
                     NavigationLink {
                         TechniqueGuideDetailView(guide: guide)

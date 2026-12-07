@@ -105,7 +105,7 @@ final class WatchSyncService {
                 name: item.displayName,
                 amount: item.quantityText,
                 aisleRank: aisle.rawValue,
-                aisleTitle: aisle.title,
+                aisleTitle: aisle.title.localizedKey,
                 isChecked: item.isChecked
             )
         }

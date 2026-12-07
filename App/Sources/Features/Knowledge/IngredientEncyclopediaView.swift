@@ -21,8 +21,8 @@ struct IngredientEncyclopediaView: View {
                 if visible.isEmpty {
                     EmptyStateView(
                         symbol: "leaf",
-                        title: "Malzeme bulunamadı",
-                        message: "Başka bir isim dene ya da filtreyi kaldır.",
+                        title: String(localized: "Malzeme bulunamadı"),
+                        message: String(localized: "Başka bir isim dene ya da filtreyi kaldır."),
                         tint: .olive
                     )
                 } else {
@@ -53,11 +53,11 @@ struct IngredientEncyclopediaView: View {
     private func categoryFilter(_ categories: [FoodCategory]) -> some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                filterChip(title: "Tümü", symbol: "square.grid.2x2.fill", isSelected: category == nil) {
+                filterChip(title: String(localized: "Tümü"), symbol: "square.grid.2x2.fill", isSelected: category == nil) {
                     category = nil
                 }
                 ForEach(categories, id: \.self) { item in
-                    filterChip(title: item.displayName, symbol: item.symbolName, isSelected: category == item) {
+                    filterChip(title: item.displayName.localizedKey, symbol: item.symbolName, isSelected: category == item) {
                         category = category == item ? nil : item
                     }
                 }

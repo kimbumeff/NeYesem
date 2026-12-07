@@ -66,7 +66,9 @@ struct TimerRing: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(isFinished ? "Süre doldu" : "\(remaining / 60) dakika \(remaining % 60) saniye")
+        .accessibilityLabel(isFinished
+            ? String(localized: "Süre doldu")
+            : String(localized: "\(remaining / 60) dakika \(Int(remaining % 60)) saniye"))
     }
 }
 
@@ -100,6 +102,8 @@ struct CookingProgressBar: View {
 struct StepIngredientStrip: View {
     let ingredients: [RecipeIngredient]
 
+    private var ingredientNames: String { ingredients.map(\.displayName).joined(separator: ", ") }
+
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
@@ -130,7 +134,7 @@ struct StepIngredientStrip: View {
             }
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Bu adımda: " + ingredients.map(\.displayName).joined(separator: ", "))
+        .accessibilityLabel(String(localized: "Bu adımda: \(ingredientNames)"))
     }
 }
 
@@ -189,9 +193,9 @@ struct StepTimerCard: View {
     let onReset: () -> Void
 
     private var status: String {
-        if isFinished { return "Süre doldu!" }
-        if isRunning { return "Pişiyor…" }
-        return canReset ? "Duraklatıldı" : "Zamanlayıcı"
+        if isFinished { return String(localized: "Süre doldu!") }
+        if isRunning { return String(localized: "Pişiyor…") }
+        return canReset ? String(localized: "Duraklatıldı") : String(localized: "Zamanlayıcı")
     }
 
     var body: some View {
@@ -205,7 +209,8 @@ struct StepTimerCard: View {
                 HStack(spacing: 8) {
                     Button(action: onToggle) {
                         Label(
-                            isRunning ? "Durdur" : (isFinished ? "Yeniden" : "Başlat"),
+                            isRunning ? String(localized: "Durdur")
+                                : (isFinished ? String(localized: "Yeniden") : String(localized: "Başlat")),
                             systemImage: isRunning ? "pause.fill" : "play.fill"
                         )
                         .font(.system(.subheadline, design: .rounded, weight: .bold))
@@ -270,7 +275,7 @@ struct RunningTimersStrip: View {
     }
 
     private func chip(_ timer: CookingTimer) -> some View {
-        let left = timer.remaining(at: now)
+        let left: Int = timer.remaining(at: now)
         let tint: Color = timer.isFinished ? .tomato : (timer.isRunning ? .olive : .inkSoft)
         return HStack(spacing: 6) {
             Image(systemName: timer.isFinished ? "bell.fill" : (timer.isRunning ? "timer" : "pause.fill"))
@@ -279,7 +284,7 @@ struct RunningTimersStrip: View {
             Text(timer.title)
                 .font(.system(.caption, design: .rounded, weight: .semibold))
                 .foregroundStyle(Color.ink)
-            Text(timer.isFinished ? "Bitti" : Self.clock(left))
+            Text(timer.isFinished ? String(localized: "Bitti") : Self.clock(left))
                 .font(.system(.caption, design: .rounded, weight: .bold))
                 .monospacedDigit()
                 .foregroundStyle(tint)
@@ -289,7 +294,9 @@ struct RunningTimersStrip: View {
         .background(Color.card, in: Capsule())
         .overlay(Capsule().strokeBorder(timer.id == currentStep ? tint : Color.rule, lineWidth: timer.id == currentStep ? 1.5 : 0.5))
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(timer.title), " + (timer.isFinished ? "süre doldu" : "\(left / 60) dakika \(left % 60) saniye"))
+        .accessibilityLabel("\(timer.title), " + (timer.isFinished
+            ? String(localized: "süre doldu")
+            : String(localized: "\(left / 60) dakika \(Int(left % 60)) saniye")))
         .accessibilityHint("Adıma git")
     }
 

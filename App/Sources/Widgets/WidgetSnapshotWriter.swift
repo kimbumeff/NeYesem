@@ -128,7 +128,7 @@ final class WidgetSnapshotWriter {
                     title: recipe.title,
                     minutes: recipe.cookingTimeMinutes,
                     categoryKey: recipe.category.rawValue,
-                    categoryName: recipe.category.displayName,
+                    categoryName: recipe.category.displayName.localizedKey,
                     missingCount: match.missingCount,
                     artFileName: Illustration.recipe(recipe).flatMap { self.exportArt(named: $0) }
                 )

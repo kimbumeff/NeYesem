@@ -123,13 +123,13 @@ final class SubscriptionStore {
             return await handlePurchased(verification)
         case .pending:
             logger.info("Purchase pending for \(product.id, privacy: .public)")
-            message = "Satın alman onay bekliyor. Onaylandığında Premium kendiliğinden açılacak."
+            message = String(localized: "Satın alman onay bekliyor. Onaylandığında Premium kendiliğinden açılacak.")
             return false
         case .userCancelled:
             return false
         @unknown default:
             logger.error("Unknown purchase result for \(product.id, privacy: .public)")
-            message = "Satın alma tamamlanamadı. Lütfen biraz sonra tekrar dene."
+            message = String(localized: "Satın alma tamamlanamadı. Lütfen biraz sonra tekrar dene.")
             return false
         }
     }
@@ -144,13 +144,13 @@ final class SubscriptionStore {
         } catch {
             if let storeError = error as? StoreKitError, case .userCancelled = storeError { return }
             logger.error("AppStore.sync failed: \(error.localizedDescription, privacy: .public)")
-            message = "Satın alımlar şu anda geri yüklenemedi. İnternet bağlantını kontrol edip tekrar dene."
+            message = String(localized: "Satın alımlar şu anda geri yüklenemedi. İnternet bağlantını kontrol edip tekrar dene.")
             return
         }
         await refreshEntitlements()
         message = isPremium
-            ? "Premium aboneliğin geri yüklendi."
-            : "Bu Apple hesabında etkin bir Premium abonelik bulamadık."
+            ? String(localized: "Premium aboneliğin geri yüklendi.")
+            : String(localized: "Bu Apple hesabında etkin bir Premium abonelik bulamadık.")
     }
 
     /// Recomputes `isPremium` from the verified current entitlements.
@@ -224,12 +224,12 @@ final class SubscriptionStore {
             await transaction.finish()
             if !isPremium {
                 logger.error("Verified purchase did not grant premium: \(transaction.productID, privacy: .public)")
-                message = "Satın alma alındı ama Premium henüz açılmadı. Biraz sonra \"Satın alımları geri yükle\"yi dene."
+                message = String(localized: "Satın alma alındı ama Premium henüz açılmadı. Biraz sonra \"Satın alımları geri yükle\"yi dene.")
             }
             return isPremium
         case .unverified:
             logUnverified(verification)
-            message = "Satın alma doğrulanamadı, bu yüzden Premium açılmadı. Ücret alındıysa \"Satın alımları geri yükle\"yi dene."
+            message = String(localized: "Satın alma doğrulanamadı, bu yüzden Premium açılmadı. Ücret alındıysa \"Satın alımları geri yükle\"yi dene.")
             return false
         }
     }
@@ -254,9 +254,9 @@ final class SubscriptionStore {
             case .userCancelled:
                 return nil
             case .networkError:
-                return "İnternet bağlantısı yok gibi görünüyor. Bağlantını kontrol edip tekrar dene."
+                return String(localized: "İnternet bağlantısı yok gibi görünüyor. Bağlantını kontrol edip tekrar dene.")
             case .notAvailableInStorefront:
-                return "Premium, bu ülkenin App Store'unda henüz satışta değil."
+                return String(localized: "Premium, bu ülkenin App Store'unda henüz satışta değil.")
             default:
                 break
             }
@@ -264,13 +264,13 @@ final class SubscriptionStore {
         if let purchaseError = error as? Product.PurchaseError {
             switch purchaseError {
             case .purchaseNotAllowed:
-                return "Bu cihazda satın alma kapalı. Ekran Süresi ayarlarındaki kısıtlamaları kontrol edebilirsin."
+                return String(localized: "Bu cihazda satın alma kapalı. Ekran Süresi ayarlarındaki kısıtlamaları kontrol edebilirsin.")
             case .productUnavailable:
-                return "Bu abonelik şu anda satın alınamıyor. Premium çok yakında; lütfen daha sonra tekrar dene."
+                return String(localized: "Bu abonelik şu anda satın alınamıyor. Premium çok yakında; lütfen daha sonra tekrar dene.")
             default:
                 break
             }
         }
-        return "Satın alma tamamlanamadı. Lütfen biraz sonra tekrar dene."
+        return String(localized: "Satın alma tamamlanamadı. Lütfen biraz sonra tekrar dene.")
     }
 }

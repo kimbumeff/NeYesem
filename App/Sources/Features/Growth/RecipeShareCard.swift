@@ -65,7 +65,7 @@ struct RecipeShareCard: View {
                 .font(.system(size: 52, weight: .bold, design: .serif))
                 .foregroundStyle(Palette.ink)
             Spacer(minLength: 0)
-            Text("\(recipe.category.emoji) \(recipe.category.displayName)")
+            Text("\(recipe.category.emoji) \(recipe.category.displayName.localizedKey)")
                 .font(.system(size: 30, weight: .bold, design: .rounded))
                 .foregroundStyle(Palette.ink)
                 .padding(.horizontal, 24)
@@ -100,9 +100,10 @@ struct RecipeShareCard: View {
     }
 
     private var stats: some View {
-        HStack(spacing: 18) {
-            stat(symbol: "clock.fill", text: "\(recipe.cookingTimeMinutes) dk", tint: Palette.saffron)
-            stat(symbol: "person.2.fill", text: "\(recipe.servings) kişilik", tint: Palette.olive)
+        let servingCount: Int = recipe.servings
+        return HStack(spacing: 18) {
+            stat(symbol: "clock.fill", text: String(localized: "\(recipe.cookingTimeMinutes) dk"), tint: Palette.saffron)
+            stat(symbol: "person.2.fill", text: String(localized: "\(servingCount) kişilik"), tint: Palette.olive)
             if let kcal = recipe.nutrition?.kcal, kcal > 0 {
                 stat(symbol: "flame.fill", text: "\(kcal) kcal", tint: Palette.tomato)
             }
@@ -166,8 +167,9 @@ enum RecipeShareRenderer {
 
     /// "Mercimek Çorbası — 30 dk, 4 kişilik…" plus the recipe link.
     static func message(for recipe: Recipe) -> String {
-        let link = GrowthLinks.recipe(id: recipe.id).absoluteString
-        return "\(recipe.title) — \(recipe.cookingTimeMinutes) dk, \(recipe.servings) kişilik. "
-            + "Ne Yesem? ile dolabındakilerle pişir 🍳\n\(link)"
+        let link: String = GrowthLinks.recipe(id: recipe.id).absoluteString
+        let recipeTitle: String = recipe.title
+        let servingCount: Int = recipe.servings
+        return String(localized: "\(recipeTitle) — \(recipe.cookingTimeMinutes) dk, \(servingCount) kişilik. Ne Yesem? ile dolabındakilerle pişir 🍳\n\(link)")
     }
 }

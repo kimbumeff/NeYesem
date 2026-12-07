@@ -77,9 +77,9 @@ struct RecipeImportPreviewView: View {
     }
 
     private var sourceDetail: String {
-        let check = "Kaydetmeden önce miktarlara ve adımlara bir göz at."
-        guard let host = imported.sourceHost else { return check }
-        return "Kaynak: \(host). \(check)"
+        let check: String = String(localized: "Kaydetmeden önce miktarlara ve adımlara bir göz at.")
+        guard let host: String = imported.sourceHost else { return check }
+        return String(localized: "Kaynak: \(host). \(check)")
     }
 
     private var allergySection: some View {
@@ -89,7 +89,7 @@ struct RecipeImportPreviewView: View {
                     .font(.system(.subheadline, design: .rounded, weight: .bold))
                     .foregroundStyle(Color.tomato)
                 ForEach(allergyConflicts, id: \.allergen) { conflict in
-                    Text("\(conflict.allergen.displayName): \(conflict.ingredients.joined(separator: ", "))")
+                    Text("\(conflict.allergen.displayName.localizedKey): \(conflict.ingredients.joined(separator: ", "))")
                         .font(.footnote)
                         .foregroundStyle(Color.ink)
                 }
@@ -114,22 +114,32 @@ struct RecipeImportPreviewView: View {
         }
     }
 
+    private var timeValue: String {
+        let timeMinutes: Int = draft.cookingTimeMinutes
+        return String(localized: "\(timeMinutes) dk")
+    }
+
+    private var servingsValue: String {
+        let servingCount: Int = draft.servings
+        return String(localized: "\(servingCount) kişilik")
+    }
+
     private var detailsSection: some View {
         Section("Detaylar") {
             Picker("Kategori", selection: $draft.category) {
                 ForEach(RecipeCategory.allCases, id: \.self) { category in
-                    Text("\(category.emoji) \(category.displayName)").tag(category)
+                    Text("\(category.emoji) \(category.displayName.localizedKey)").tag(category)
                 }
             }
             Stepper(value: $draft.cookingTimeMinutes, in: CustomRecipeDraft.timeRange, step: 5) {
-                LabeledContent("Süre", value: "\(draft.cookingTimeMinutes) dk")
+                LabeledContent("Süre", value: timeValue)
             }
             Stepper(value: $draft.servings, in: CustomRecipeDraft.servingsRange) {
-                LabeledContent("Porsiyon", value: "\(draft.servings) kişilik")
+                LabeledContent("Porsiyon", value: servingsValue)
             }
             Picker("Zorluk", selection: $draft.difficulty) {
                 ForEach(Difficulty.allCases, id: \.self) { difficulty in
-                    Text(difficulty.displayName).tag(difficulty)
+                    Text(difficulty.displayName.localizedKey).tag(difficulty)
                 }
             }
             .pickerStyle(.segmented)
@@ -265,7 +275,7 @@ private struct ImportIngredientRow: View {
                 Picker("Birim", selection: $ingredient.unit) {
                     Text("Birim yok").tag(MeasureUnit?.none)
                     ForEach(MeasureUnit.allCases, id: \.self) { unit in
-                        Text(unit.displayName).tag(MeasureUnit?.some(unit))
+                        Text(unit.displayName.localizedKey).tag(MeasureUnit?.some(unit))
                     }
                 }
                 .pickerStyle(.menu)

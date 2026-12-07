@@ -171,7 +171,7 @@ final class HouseholdService {
     /// shopping list into it when the store connects.
     func create(name: String, memberName: String? = nil, movePantry: Bool = true) async {
         guard isAvailable, let uid, state == .none else { return }
-        await perform(fallback: "Ev kurulamadı. Lütfen tekrar dene.") {
+        await perform(fallback: String(localized: "Ev kurulamadı. Lütfen tekrar dene.")) {
             try await self.requireOnline(uid: uid)
             let householdID = self.db.collection("households").document().documentID
             let code = InviteCode.generate()
@@ -197,7 +197,7 @@ final class HouseholdService {
             errorMessage = HouseholdError.invalidCode.message
             return
         }
-        await perform(fallback: "Eve katılamadın. Lütfen tekrar dene.") {
+        await perform(fallback: String(localized: "Eve katılamadın. Lütfen tekrar dene.")) {
             let invite = try await self.inviteRef(code).getDocument(source: .server)
             guard invite.exists, let householdID = invite.get("householdId") as? String else {
                 throw HouseholdError.inviteNotFound
@@ -225,7 +225,7 @@ final class HouseholdService {
             errorMessage = HouseholdError.ownerHasMembers.message
             return
         }
-        await perform(fallback: "Evden çıkılamadı. Lütfen tekrar dene.") {
+        await perform(fallback: String(localized: "Evden çıkılamadı. Lütfen tekrar dene.")) {
             try await self.leaveCurrentHousehold()
         }
     }
@@ -240,7 +240,7 @@ final class HouseholdService {
     /// Owner only: replaces the invite code; the old one stops working immediately.
     func rotateCode() async {
         guard let uid, case let .member(info) = state, info.isOwner else { return }
-        await perform(fallback: "Yeni kod oluşturulamadı. Lütfen tekrar dene.") {
+        await perform(fallback: String(localized: "Yeni kod oluşturulamadı. Lütfen tekrar dene.")) {
             try await self.requireOnline(uid: uid)
             var newCode = InviteCode.generate()
             while newCode == info.inviteCode { newCode = InviteCode.generate() }
@@ -259,7 +259,7 @@ final class HouseholdService {
     func remove(memberUID: String) async {
         guard let uid, memberUID != uid, case let .member(info) = state, info.isOwner,
               info.members.contains(where: { $0.uid == memberUID }) else { return }
-        await perform(fallback: "Üye çıkarılamadı. Lütfen tekrar dene.") {
+        await perform(fallback: String(localized: "Üye çıkarılamadı. Lütfen tekrar dene.")) {
             try await self.requireOnline(uid: uid)
             try await self.memberRef(info.id, memberUID).delete()
         }
@@ -272,7 +272,7 @@ final class HouseholdService {
         if let error {
             logger.error("Household pointer failed: \(String(describing: error), privacy: .public)")
             if !isResolved {
-                state = .failed("Ev bilgilerin alınamadı. İnternet bağlantını kontrol edip tekrar dene.")
+                state = .failed(String(localized: "Ev bilgilerin alınamadı. İnternet bağlantını kontrol edip tekrar dene."))
             }
             return
         }
@@ -366,7 +366,7 @@ final class HouseholdService {
             // Reading requires membership: we were removed, or the household was deleted.
             lostAccess(to: householdID)
         } else if !isResolved {
-            state = .failed("Ev bilgilerin alınamadı. İnternet bağlantını kontrol edip tekrar dene.")
+            state = .failed(String(localized: "Ev bilgilerin alınamadı. İnternet bağlantını kontrol edip tekrar dene."))
         }
     }
 
@@ -375,7 +375,7 @@ final class HouseholdService {
         detachHousehold()
         lostHouseholdIDs.insert(householdID)
         state = .none
-        notice = "Artık bu evin üyesi değilsin. Kendi dolabına döndün; kişisel dolabın olduğu gibi duruyor."
+        notice = String(localized: "Artık bu evin üyesi değilsin. Kendi dolabına döndün; kişisel dolabın olduğu gibi duruyor.")
         guard let uid else { return }
         let pointer = pointerRef(uid)
         Task { [logger = self.logger] in
@@ -568,7 +568,7 @@ final class HouseholdService {
         if let householdError = error as? HouseholdError { return householdError.message }
         let nsError = error as NSError
         if nsError.domain == FirestoreErrorDomain, nsError.code == FirestoreErrorCode.Code.unavailable.rawValue {
-            return "İnternet bağlantısı yok gibi görünüyor. Bağlanınca tekrar dene."
+            return String(localized: "İnternet bağlantısı yok gibi görünüyor. Bağlanınca tekrar dene.")
         }
         return fallback
     }
@@ -619,11 +619,11 @@ enum HouseholdError: Error, Equatable {
 
     var message: String {
         switch self {
-        case .invalidCode: return "Kod 8 karakter olmalı, örneğin ABCD-EFGH."
-        case .inviteNotFound: return "Bu kodla bir ev bulamadık. Kodu kontrol edip tekrar dene."
-        case .inviteExpired: return "Bu kodun süresi dolmuş. Ev sahibinden yeni bir kod iste."
-        case .inviteNoLongerValid: return "Bu kod artık geçerli değil. Ev sahibinden yeni bir kod iste."
-        case .ownerHasMembers: return "Önce diğer üyeleri çıkar. Ev sahibi, evde başka üye varken ayrılamaz."
+        case .invalidCode: return String(localized: "Kod 8 karakter olmalı, örneğin ABCD-EFGH.")
+        case .inviteNotFound: return String(localized: "Bu kodla bir ev bulamadık. Kodu kontrol edip tekrar dene.")
+        case .inviteExpired: return String(localized: "Bu kodun süresi dolmuş. Ev sahibinden yeni bir kod iste.")
+        case .inviteNoLongerValid: return String(localized: "Bu kod artık geçerli değil. Ev sahibinden yeni bir kod iste.")
+        case .ownerHasMembers: return String(localized: "Önce diğer üyeleri çıkar. Ev sahibi, evde başka üye varken ayrılamaz.")
         }
     }
 }

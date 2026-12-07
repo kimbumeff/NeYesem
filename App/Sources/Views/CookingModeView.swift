@@ -35,9 +35,9 @@ struct CookingModeView: View {
                 } else {
                     EmptyStateView(
                         symbol: "list.bullet.rectangle",
-                        title: "Bu tarifin adımları yok",
-                        message: "Malzemelere bakarak kendi yöntemini izleyebilirsin.",
-                        actionTitle: "Pişirdim",
+                        title: String(localized: "Bu tarifin adımları yok"),
+                        message: String(localized: "Malzemelere bakarak kendi yöntemini izleyebilirsin."),
+                        actionTitle: String(localized: "Pişirdim"),
                         action: { showsCookReview = true }
                     )
                 }
@@ -47,7 +47,7 @@ struct CookingModeView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbarContent }
         }
-        .celebration(isPresented: $showsCelebration, message: "Afiyet olsun! Harika iş çıkardın 🎉")
+        .celebration(isPresented: $showsCelebration, message: String(localized: "Afiyet olsun! Harika iş çıkardın 🎉"))
         .sheet(isPresented: $showsIngredients) {
             CookingIngredientsSheet(recipe: recipe)
                 .presentationDetents([.medium, .large])

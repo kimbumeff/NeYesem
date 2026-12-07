@@ -17,24 +17,24 @@ enum ScanMode: Equatable, Sendable {
 
     var navigationTitle: String {
         switch self {
-        case .photo: return "Fotoğrafla Tara"
-        case .receipt: return "Fişten Ekle"
+        case .photo: return String(localized: "Fotoğrafla Tara")
+        case .receipt: return String(localized: "Fişten Ekle")
         }
     }
 
     var headline: String {
         switch self {
-        case .photo: return "Fotoğraftan ekle"
-        case .receipt: return "Fişi okut, gerisini bize bırak"
+        case .photo: return String(localized: "Fotoğraftan ekle")
+        case .receipt: return String(localized: "Fişi okut, gerisini bize bırak")
         }
     }
 
     var intro: String {
         switch self {
         case .photo:
-            return "Dolabının, buzdolabının ya da market poşetinin fotoğrafını çek. Ürünleri biz bulalım, eklemeden önce sen kontrol et."
+            return String(localized: "Dolabının, buzdolabının ya da market poşetinin fotoğrafını çek. Ürünleri biz bulalım, eklemeden önce sen kontrol et.")
         case .receipt:
-            return "Market fişinin fotoğrafını çek. Gıda satırlarını okuyup miktarlarıyla listeleriz; deterjan, poşet gibi şeyleri atlarız."
+            return String(localized: "Market fişinin fotoğrafını çek. Gıda satırlarını okuyup miktarlarıyla listeleriz; deterjan, poşet gibi şeyleri atlarız.")
         }
     }
 
@@ -61,15 +61,15 @@ enum ScanMode: Equatable, Sendable {
 
     var limitNote: String {
         switch self {
-        case .photo: return "En fazla \(maxPhotos) fotoğraf. Etiketler okunur olursa miktarları da doldururuz."
-        case .receipt: return "Uzun fişi en fazla \(maxPhotos) parçada çekebilirsin. Fiş düz ve aydınlık olursa daha iyi okuruz."
+        case .photo: return String(localized: "En fazla \(maxPhotos) fotoğraf. Etiketler okunur olursa miktarları da doldururuz.")
+        case .receipt: return String(localized: "Uzun fişi en fazla \(maxPhotos) parçada çekebilirsin. Fiş düz ve aydınlık olursa daha iyi okuruz.")
         }
     }
 
     var scanningText: String {
         switch self {
-        case .photo: return "Fotoğraflar inceleniyor…"
-        case .receipt: return "Fiş okunuyor…"
+        case .photo: return String(localized: "Fotoğraflar inceleniyor…")
+        case .receipt: return String(localized: "Fiş okunuyor…")
         }
     }
 
@@ -82,8 +82,8 @@ enum ScanMode: Equatable, Sendable {
 
     func startTitle(photoCount: Int) -> String {
         switch self {
-        case .photo: return photoCount == 0 ? "Tara" : "\(photoCount) fotoğrafı tara"
-        case .receipt: return photoCount <= 1 ? "Fişi oku" : "\(photoCount) parçayı oku"
+        case .photo: return photoCount == 0 ? String(localized: "Tara") : String(localized: "\(photoCount) fotoğrafı tara")
+        case .receipt: return photoCount <= 1 ? String(localized: "Fişi oku") : String(localized: "\(photoCount) parçayı oku")
         }
     }
 }

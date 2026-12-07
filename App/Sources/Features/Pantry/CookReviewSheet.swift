@@ -135,7 +135,8 @@ struct CookReviewSheet: View {
                     .foregroundStyle(Color.tomato)
             }
             Spacer()
-            Text(usedUp ? "Bitecek" : "Kalan: " + (QuantityFormatter.format(deduction.remaining, deduction.unit) ?? ""))
+            Text(usedUp ? String(localized: "Bitecek")
+                 : String(localized: "Kalan: \(QuantityFormatter.format(deduction.remaining, deduction.unit) ?? "")"))
                 .font(.subheadline)
                 .monospacedDigit()
                 .foregroundStyle(usedUp ? Color.amber : Color.inkSoft)
@@ -159,7 +160,8 @@ struct CookReviewSheet: View {
 
     @ViewBuilder
     private func manualRow(_ check: ManualCheck, item: InventoryItem) -> some View {
-        let reason = check.reason == .incompatibleUnits ? "Birimler uyuşmuyor" : "Miktar bilinmiyor"
+        let reason = check.reason == .incompatibleUnits
+            ? String(localized: "Birimler uyuşmuyor") : String(localized: "Miktar bilinmiyor")
         if let quantity = item.quantity {
             let left = manualRemaining[item.id] ?? quantity
             Stepper(onIncrement: {
@@ -170,7 +172,8 @@ struct CookReviewSheet: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(item.displayName)
                         .foregroundStyle(Color.ink)
-                    Text(left <= 0 ? "Bitti" : "Kalan: " + (QuantityFormatter.format(left, item.unit) ?? ""))
+                    Text(left <= 0 ? String(localized: "Bitti")
+                         : String(localized: "Kalan: \(QuantityFormatter.format(left, item.unit) ?? "")"))
                         .font(.footnote.weight(.semibold))
                         .monospacedDigit()
                         .foregroundStyle(left <= 0 ? Color.amber : Color.inkSoft)

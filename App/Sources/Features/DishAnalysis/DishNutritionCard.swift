@@ -16,13 +16,13 @@ struct DishNutritionCard: View {
                 DishCalorieRing(analysis: analysis)
                     .frame(width: 128, height: 128)
                 VStack(spacing: 10) {
-                    MacroBar(title: "Protein", grams: analysis.nutrition.protein,
+                    MacroBar(title: String(localized: "Protein"), grams: analysis.nutrition.protein,
                              reference: Self.references.protein, color: .olive)
-                    MacroBar(title: "Karbonhidrat", grams: analysis.nutrition.carbs,
+                    MacroBar(title: String(localized: "Karbonhidrat"), grams: analysis.nutrition.carbs,
                              reference: Self.references.carbs, color: .saffron)
-                    MacroBar(title: "Yağ", grams: analysis.nutrition.fat,
+                    MacroBar(title: String(localized: "Yağ"), grams: analysis.nutrition.fat,
                              reference: Self.references.fat, color: .tomato)
-                    MacroBar(title: "Lif", grams: analysis.nutrition.fiber,
+                    MacroBar(title: String(localized: "Lif"), grams: analysis.nutrition.fiber,
                              reference: Self.references.fiber, color: .plum)
                 }
             }
@@ -43,8 +43,8 @@ struct DishNutritionCard: View {
                 .accessibilityIdentifier("dish_name")
             HStack(spacing: 6) {
                 MetaPill(symbol: "fork.knife", text: analysis.portion, tint: .saffron)
-                MetaPill(symbol: confidenceSymbol, text: analysis.confidenceLevel.displayName, tint: confidenceTint)
-                    .accessibilityLabel("\(analysis.confidenceLevel.displayName), yüzde \(Int((analysis.confidence * 100).rounded()))")
+                MetaPill(symbol: confidenceSymbol, text: analysis.confidenceLevel.displayName.localizedKey, tint: confidenceTint)
+                    .accessibilityLabel("\(analysis.confidenceLevel.displayName.localizedKey), yüzde \(Int((analysis.confidence * 100).rounded()))")
             }
         }
     }

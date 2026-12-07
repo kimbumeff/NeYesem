@@ -37,7 +37,7 @@ struct VoiceAddView: View {
                 typeSection
                 PantryTrayList(
                     tray: tray,
-                    emptyHint: "Söylediklerin burada listelenir. Yanlış duyduysak − / + ile düzelt ya da basılı tutup çıkar.",
+                    emptyHint: String(localized: "Söylediklerin burada listelenir. Yanlış duyduysak − / + ile düzelt ya da basılı tutup çıkar."),
                     onStep: { id, steps in tray = tray.stepping(id, by: steps) },
                     onRemove: { id in tray = tray.removing(id) }
                 )
@@ -143,11 +143,11 @@ struct VoiceAddView: View {
 
     private var micCaption: String {
         switch transcriber.state {
-        case .listening: return "Dinliyorum… bırakınca eklerim"
-        case .finishing: return "Bir saniye…"
-        case .denied: return "Mikrofon ya da konuşma izni kapalı. Ayarlar > Ne Yesem? bölümünden açabilir ya da aşağıya yazabilirsin."
-        case .unavailable: return "Ses tanıma şu an kullanılamıyor. Aşağıya yazabilirsin."
-        case .idle: return "Basılı tut ve konuş"
+        case .listening: return String(localized: "Dinliyorum… bırakınca eklerim")
+        case .finishing: return String(localized: "Bir saniye…")
+        case .denied: return String(localized: "Mikrofon ya da konuşma izni kapalı. Ayarlar > Ne Yesem? bölümünden açabilir ya da aşağıya yazabilirsin.")
+        case .unavailable: return String(localized: "Ses tanıma şu an kullanılamıyor. Aşağıya yazabilirsin.")
+        case .idle: return String(localized: "Basılı tut ve konuş")
         }
     }
 
@@ -251,14 +251,14 @@ struct VoiceAddView: View {
     private func ingest(_ sentence: String) -> Bool {
         let text = sentence.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else {
-            notice = "Bir şey duyamadık. Biraz daha yakından, tane tane söyler misin?"
+            notice = String(localized: "Bir şey duyamadık. Biraz daha yakından, tane tane söyler misin?")
             missTick += 1
             return false
         }
         lastHeard = text
         let items = SpokenPantryParser.parse(text)
         guard !items.isEmpty else {
-            notice = "Ürünleri seçemedik. “2 kilo domates ve süt” gibi söylemeyi dene."
+            notice = String(localized: "Ürünleri seçemedik. “2 kilo domates ve süt” gibi söylemeyi dene.")
             missTick += 1
             return false
         }

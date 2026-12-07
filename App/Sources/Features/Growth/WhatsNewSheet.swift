@@ -14,22 +14,22 @@ struct WhatsNewSheet: View {
     }
 
     static let highlights: [Highlight] = [
-        Highlight(symbol: "bolt.fill", tint: .saffron, title: "Hızlı ekleme",
-                  text: "Sık kullandıklarını tek dokunuşla dolabına ekle."),
-        Highlight(symbol: "calendar.badge.clock", tint: .tomato, title: "Son kullanma takibi",
-                  text: "Bozulmak üzere olanları zamanında hatırlatırız, israf azalır."),
-        Highlight(symbol: "barcode.viewfinder", tint: .plum, title: "Barkod, fiş ve sesle ekleme",
-                  text: "Barkodu okut, market fişini çek ya da söylemen yeter."),
-        Highlight(symbol: "sparkles", tint: .plum, title: "AI Şef'e sor",
-                  text: "Mutfakta aklına takılanı sor; dolabına göre cevap versin."),
-        Highlight(symbol: "calendar", tint: .olive, title: "Haftalık menü",
-                  text: "Haftanın yemeklerini birkaç dokunuşla planla."),
-        Highlight(symbol: "heart.fill", tint: .tomato, title: "Favoriler ve koleksiyonlar",
-                  text: "Sevdiğin tarifleri kaydet, kendi koleksiyonlarını oluştur."),
-        Highlight(symbol: "square.grid.2x2.fill", tint: .amber, title: "Widget'lar",
-                  text: "Ana ekrandan bugün ne pişirebileceğini gör."),
-        Highlight(symbol: "square.and.arrow.up", tint: .olive, title: "Tarif paylaşma",
-                  text: "Tarifleri şık bir kartla arkadaşlarına gönder."),
+        Highlight(symbol: "bolt.fill", tint: .saffron, title: String(localized: "Hızlı ekleme"),
+                  text: String(localized: "Sık kullandıklarını tek dokunuşla dolabına ekle.")),
+        Highlight(symbol: "calendar.badge.clock", tint: .tomato, title: String(localized: "Son kullanma takibi"),
+                  text: String(localized: "Bozulmak üzere olanları zamanında hatırlatırız, israf azalır.")),
+        Highlight(symbol: "barcode.viewfinder", tint: .plum, title: String(localized: "Barkod, fiş ve sesle ekleme"),
+                  text: String(localized: "Barkodu okut, market fişini çek ya da söylemen yeter.")),
+        Highlight(symbol: "sparkles", tint: .plum, title: String(localized: "AI Şef'e sor"),
+                  text: String(localized: "Mutfakta aklına takılanı sor; dolabına göre cevap versin.")),
+        Highlight(symbol: "calendar", tint: .olive, title: String(localized: "Haftalık menü"),
+                  text: String(localized: "Haftanın yemeklerini birkaç dokunuşla planla.")),
+        Highlight(symbol: "heart.fill", tint: .tomato, title: String(localized: "Favoriler ve koleksiyonlar"),
+                  text: String(localized: "Sevdiğin tarifleri kaydet, kendi koleksiyonlarını oluştur.")),
+        Highlight(symbol: "square.grid.2x2.fill", tint: .amber, title: String(localized: "Widget'lar"),
+                  text: String(localized: "Ana ekrandan bugün ne pişirebileceğini gör.")),
+        Highlight(symbol: "square.and.arrow.up", tint: .olive, title: String(localized: "Tarif paylaşma"),
+                  text: String(localized: "Tarifleri şık bir kartla arkadaşlarına gönder.")),
     ]
 
     var body: some View {

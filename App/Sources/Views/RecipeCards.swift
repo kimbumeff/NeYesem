@@ -59,7 +59,7 @@ struct RegionBadge: View {
     var body: some View {
         HStack(spacing: 4) {
             Text(region.emoji).font(.system(size: 11))
-            Text(region.displayName)
+            Text(region.displayName.localizedKey)
                 .font(.system(.caption2, design: .rounded, weight: .bold))
                 .foregroundStyle(Color.white)
                 .lineLimit(1)
@@ -68,7 +68,7 @@ struct RegionBadge: View {
         .padding(.vertical, 4)
         .background(Color.black.opacity(0.38), in: Capsule())
         .overlay(Capsule().strokeBorder(Color.white.opacity(0.2), lineWidth: 0.5))
-        .accessibilityLabel("\(region.displayName) mutfağı")
+        .accessibilityLabel("\(region.displayName.localizedKey) mutfağı")
     }
 }
 
@@ -79,7 +79,7 @@ struct CategoryTag: View {
     var body: some View {
         HStack(spacing: 4) {
             Text(category.emoji).font(.system(size: 11))
-            Text(category.displayName)
+            Text(category.displayName.localizedKey)
                 .font(.system(.caption2, design: .rounded, weight: .bold))
                 .foregroundStyle(Color.white)
         }
@@ -152,9 +152,9 @@ struct HomeHeroCard: View {
                     .shadow(color: .black.opacity(0.45), radius: 8, y: 2)
             }
             HStack(spacing: 8) {
-                HeroStat(value: ready, label: "hazır tarif", tint: .olive)
-                HeroStat(value: oneAway, label: "1 malzeme uzakta", tint: .saffron)
-                HeroStat(value: pantryCount, label: "ürün dolabında", tint: .tomato)
+                HeroStat(value: ready, label: String(localized: "hazır tarif"), tint: .olive)
+                HeroStat(value: oneAway, label: String(localized: "1 malzeme uzakta"), tint: .saffron)
+                HeroStat(value: pantryCount, label: String(localized: "ürün dolabında"), tint: .tomato)
             }
         }
     }
@@ -202,9 +202,9 @@ struct WaitingItemRow: View {
 
     private var note: String {
         switch days {
-        case 7...: return "hemen kullan"
-        case 5..<7: return "bu hafta"
-        default: return "taze"
+        case 7...: return String(localized: "hemen kullan")
+        case 5..<7: return String(localized: "bu hafta")
+        default: return String(localized: "taze")
         }
     }
 

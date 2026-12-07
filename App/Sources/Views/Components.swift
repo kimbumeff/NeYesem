@@ -114,8 +114,8 @@ struct AvailabilityBadge: View {
     private var color: Color { match.missing.isEmpty ? .olive : .tomato }
 
     private var text: String {
-        guard match.missing.count == 1, let missing = match.missing.first else { return match.summaryText }
-        return "\(match.summaryText): \(missing.displayName)"
+        guard match.missing.count == 1, let missing = match.missing.first else { return match.localizedSummary }
+        return "\(match.localizedSummary): \(missing.displayName)"
     }
 }
 
@@ -148,11 +148,20 @@ struct RecipeMeta: View {
     let recipe: Recipe
 
     var body: some View {
-        Text("\(recipe.cookingTimeMinutes) dk · \(recipe.difficulty.displayName) · \(recipe.category.displayName)")
+        Text("\(recipe.cookingTimeMinutes) dk · \(recipe.difficulty.displayName.localizedKey) · \(recipe.category.displayName.localizedKey)")
             .font(.subheadline)
             .monospacedDigit()
             .foregroundStyle(Color.inkSoft)
             .lineLimit(1)
+    }
+}
+
+extension RecipeMatch {
+    /// `summaryText` in the user's language (NeYesemCore keeps it Turkish).
+    var localizedSummary: String {
+        if missing.isEmpty { return String(localized: "Tüm malzemeler dolabında") }
+        if owned.isEmpty { return String(localized: "\(missing.count) malzeme eksik") }
+        return String(localized: "\(owned.count) malzemen var · \(missing.count) malzeme eksik")
     }
 }
 
@@ -166,7 +175,7 @@ struct RecipePills: View {
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 6) {
                     basePills
-                    MetaPill(symbol: "bolt.heart.fill", text: "\(kcal) kcal", tint: .tomato)
+                    MetaPill(symbol: "bolt.heart.fill", text: String(localized: "\(Int(kcal)) kcal"), tint: .tomato)
                 }
                 HStack(spacing: 6) { basePills }
             }
@@ -177,8 +186,8 @@ struct RecipePills: View {
 
     @ViewBuilder
     private var basePills: some View {
-        MetaPill(symbol: "clock.fill", text: "\(recipe.cookingTimeMinutes) dk", tint: .saffron)
-        MetaPill(symbol: recipe.difficulty.symbolName, text: recipe.difficulty.displayName,
+        MetaPill(symbol: "clock.fill", text: String(localized: "\(recipe.cookingTimeMinutes) dk"), tint: .saffron)
+        MetaPill(symbol: recipe.difficulty.symbolName, text: recipe.difficulty.displayName.localizedKey,
                  tint: recipe.difficulty.tint)
     }
 }

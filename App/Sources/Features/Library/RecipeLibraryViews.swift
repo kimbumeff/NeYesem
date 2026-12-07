@@ -43,7 +43,7 @@ struct RecipeLibraryToolbarItems: View {
             .accessibilityIdentifier("add_to_collection")
         }
         .sheet(isPresented: $isCreatingCollection) {
-            CollectionEditorSheet(title: "Yeni koleksiyon", initialName: "", initialEmoji: RecipeCollection.defaultEmoji) { name, emoji in
+            CollectionEditorSheet(title: String(localized: "Yeni koleksiyon"), initialName: "", initialEmoji: RecipeCollection.defaultEmoji) { name, emoji in
                 _ = library.createCollection(name: name, emoji: emoji, adding: recipe)
             }
         }
@@ -55,7 +55,7 @@ struct RecipeLibraryToolbarItems: View {
             Button {
                 library.toggleFavorite(recipe)
             } label: {
-                checkLabel(RecipeLibrarySnapshot.favoritesName, emoji: "❤️", isOn: library.isFavorite(recipe))
+                checkLabel(RecipeLibrarySnapshot.favoritesName.localizedKey, emoji: "❤️", isOn: library.isFavorite(recipe))
             }
             ForEach(library.collections) { collection in
                 Button {
@@ -98,7 +98,7 @@ struct RecipeNoteSection: View {
         let note = library.note(for: recipe)
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
-                SectionHeading(title: "Notlarım", symbol: "note.text", tint: .plum)
+                SectionHeading(title: String(localized: "Notlarım"), symbol: "note.text", tint: .plum)
                 Button(note == nil ? "Not ekle" : "Düzenle") {
                     isEditing = true
                 }

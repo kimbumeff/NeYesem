@@ -44,8 +44,8 @@ struct HouseholdView: View {
             centered {
                 EmptyStateView(
                     symbol: "person.crop.circle",
-                    title: "Önce giriş yap",
-                    message: "Evini paylaşmak için Profil'deki Hesap bölümünden Apple ile giriş yap. Böylece dolabın ve alışveriş listen evdekilerle anında eşitlenir."
+                    title: String(localized: "Önce giriş yap"),
+                    message: String(localized: "Evini paylaşmak için Profil'deki Hesap bölümünden Apple ile giriş yap. Böylece dolabın ve alışveriş listen evdekilerle anında eşitlenir.")
                 )
             }
         case let .signedIn(user):
@@ -68,9 +68,9 @@ struct HouseholdView: View {
             centered {
                 EmptyStateView(
                     symbol: "exclamationmark.icloud",
-                    title: "Bağlanamadık",
+                    title: String(localized: "Bağlanamadık"),
                     message: message,
-                    actionTitle: "Tekrar dene",
+                    actionTitle: String(localized: "Tekrar dene"),
                     action: { household.retry() }
                 )
             }
@@ -85,8 +85,8 @@ struct HouseholdView: View {
         centered {
             EmptyStateView(
                 symbol: "house",
-                title: "Evim bu sürümde kapalı",
-                message: "Ev paylaşımı bulut hesabı gerektiriyor. Bu sürümde verilerin yalnızca bu cihazda."
+                title: String(localized: "Evim bu sürümde kapalı"),
+                message: String(localized: "Ev paylaşımı bulut hesabı gerektiriyor. Bu sürümde verilerin yalnızca bu cihazda.")
             )
         }
     }

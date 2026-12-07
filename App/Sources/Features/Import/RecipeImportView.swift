@@ -71,7 +71,7 @@ struct RecipeImportView: View {
 
     private var inputCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionHeading(title: "Bağlantı ya da metin", symbol: "link", tint: .olive)
+            SectionHeading(title: String(localized: "Bağlantı ya da metin"), symbol: "link", tint: .olive)
             ZStack(alignment: .topLeading) {
                 if input.isEmpty {
                     Text("https://… ya da tarifin kendisi: malzemeler ve yapılışı")
@@ -125,13 +125,13 @@ struct RecipeImportView: View {
 
     private var sourcesCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionHeading(title: "Neleri okuyabilirim?", symbol: "sparkles", tint: .saffron)
-            ImportSourceRow(symbol: "globe", tint: .olive, title: "Tarif siteleri",
-                            detail: "Bağlantıyı yapıştır; sayfadaki tarifi doğrudan okurum.")
-            ImportSourceRow(symbol: "play.rectangle.fill", tint: .tomato, title: "Instagram ve YouTube",
-                            detail: "Açıklamadaki tarifi kopyalayıp yapıştırman en iyisi.")
-            ImportSourceRow(symbol: "note.text", tint: .plum, title: "Notların",
-                            detail: "Defterindeki ya da mesajdaki tarifi olduğu gibi yapıştır.")
+            SectionHeading(title: String(localized: "Neleri okuyabilirim?"), symbol: "sparkles", tint: .saffron)
+            ImportSourceRow(symbol: "globe", tint: .olive, title: String(localized: "Tarif siteleri"),
+                            detail: String(localized: "Bağlantıyı yapıştır; sayfadaki tarifi doğrudan okurum."))
+            ImportSourceRow(symbol: "play.rectangle.fill", tint: .tomato, title: String(localized: "Instagram ve YouTube"),
+                            detail: String(localized: "Açıklamadaki tarifi kopyalayıp yapıştırman en iyisi."))
+            ImportSourceRow(symbol: "note.text", tint: .plum, title: String(localized: "Notların"),
+                            detail: String(localized: "Defterindeki ya da mesajdaki tarifi olduğu gibi yapıştır."))
             Text("Kaydetmeden önce her şeyi düzenleyebilirsin.")
                 .font(.footnote)
                 .foregroundStyle(Color.inkSoft)
@@ -290,10 +290,10 @@ struct RecipeImportView: View {
     }
 
     private var remainingText: String {
-        let base = "Tarif sitelerindeki bağlantılar hakkından düşmez."
-        guard let remaining = ai.remainingUses(.recipeImport) else { return base }
-        if remaining <= 0 { return "Bu ayki ücretsiz AI düzenleme hakkın doldu. \(base)" }
-        return "Bu ay \(remaining) ücretsiz AI düzenleme hakkın kaldı."
+        let base: String = String(localized: "Tarif sitelerindeki bağlantılar hakkından düşmez.")
+        guard let remaining: Int = ai.remainingUses(.recipeImport) else { return base }
+        if remaining <= 0 { return String(localized: "Bu ayki ücretsiz AI düzenleme hakkın doldu. \(base)") }
+        return String(localized: "Bu ay \(remaining) ücretsiz AI düzenleme hakkın kaldı.")
     }
 
     // MARK: Actions

@@ -81,10 +81,10 @@ enum MealSlot {
 
     var readyHeadline: String {
         switch self {
-        case .breakfast: return "Kahvaltıya hazır"
-        case .lunch: return "Öğle yemeğine hazır"
-        case .dinner: return "Akşam yemeğine hazır"
-        case .lateNight: return "Gece için hafif bir şey"
+        case .breakfast: return String(localized: "Kahvaltıya hazır")
+        case .lunch: return String(localized: "Öğle yemeğine hazır")
+        case .dinner: return String(localized: "Akşam yemeğine hazır")
+        case .lateNight: return String(localized: "Gece için hafif bir şey")
         }
     }
 }
@@ -161,7 +161,9 @@ struct IngredientAmountText: Equatable {
 
     var accessibilityText: String {
         guard let secondary else { return primary }
-        return "\(primary), yaklaşık \(secondary.replacingOccurrences(of: "≈ ", with: ""))"
+        let main: String = primary
+        let metric: String = secondary.replacingOccurrences(of: "≈ ", with: "")
+        return String(localized: "\(main), yaklaşık \(metric)")
     }
 }
 
@@ -181,12 +183,13 @@ extension IngredientSubstitution {
     /// recipe gives no amount.
     func usageText(for ingredient: RecipeIngredient) -> String {
         if let quantity = ingredient.quantity,
-           let original = QuantityFormatter.format(quantity, ingredient.unit),
-           let replacement = QuantityFormatter.format(substituteQuantity(for: quantity), ingredient.unit) {
-            return "\(original) \(ingredient.name) yerine \(replacement) \(substitute)"
+           let original: String = QuantityFormatter.format(quantity, ingredient.unit),
+           let replacement: String = QuantityFormatter.format(substituteQuantity(for: quantity), ingredient.unit) {
+            let ingredientName: String = ingredient.name
+            return String(localized: "\(original) \(ingredientName) yerine \(replacement) \(substitute)")
         }
-        if ratio == 1 { return "Birebir kullanabilirsin" }
-        return "1 ölçü yerine \(TurkishNumber.format(ratio)) ölçü"
+        if ratio == 1 { return String(localized: "Birebir kullanabilirsin") }
+        return String(localized: "1 ölçü yerine \(TurkishNumber.format(ratio)) ölçü")
     }
 }
 

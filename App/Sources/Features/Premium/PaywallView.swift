@@ -145,7 +145,7 @@ struct PaywallLayoutA: View {
 
     private var plans: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionHeading(title: "Plan seç")
+            SectionHeading(title: String(localized: "Plan seç"))
             PaywallPlanStates {
                 VStack(spacing: 10) {
                     ForEach(subscriptions.products, id: \.id) { product in
@@ -179,13 +179,13 @@ extension AIFeature {
     /// Turkish name of the AI feature in premium/usage screens.
     var premiumTitle: String {
         switch self {
-        case .photoScan: return "AI fotoğraf tarama"
-        case .chef: return "AI Şef"
-        case .receiptScan: return "Fiş okuma"
-        case .recipeImport: return "Tarif içe aktarma"
-        case .mealPlan: return "Haftalık menü"
-        case .chefChat: return "Şefe sor"
-        case .dishAnalysis: return "Tabak analizi"
+        case .photoScan: return String(localized: "AI fotoğraf tarama")
+        case .chef: return String(localized: "AI Şef")
+        case .receiptScan: return String(localized: "Fiş okuma")
+        case .recipeImport: return String(localized: "Tarif içe aktarma")
+        case .mealPlan: return String(localized: "Haftalık menü")
+        case .chefChat: return String(localized: "Şefe sor")
+        case .dishAnalysis: return String(localized: "Tabak analizi")
         }
     }
 
@@ -207,8 +207,8 @@ extension Product {
     /// "Yıllık" / "Aylık", falling back to the App Store display name.
     var planTitle: String {
         switch subscription?.subscriptionPeriod.unit {
-        case .year?: return "Yıllık"
-        case .month?: return "Aylık"
+        case .year?: return String(localized: "Yıllık")
+        case .month?: return String(localized: "Aylık")
         default: return displayName
         }
     }
@@ -217,10 +217,10 @@ extension Product {
     var periodSuffix: String {
         guard let period = subscription?.subscriptionPeriod, period.value == 1 else { return "" }
         switch period.unit {
-        case .year: return " / yıl"
-        case .month: return " / ay"
-        case .week: return " / hafta"
-        case .day: return " / gün"
+        case .year: return String(localized: " / yıl")
+        case .month: return String(localized: " / ay")
+        case .week: return String(localized: " / hafta")
+        case .day: return String(localized: " / gün")
         @unknown default: return ""
         }
     }
@@ -229,7 +229,7 @@ extension Product {
     var monthlyEquivalentText: String? {
         guard let period = subscription?.subscriptionPeriod, period.unit == .year, period.value == 1 else { return nil }
         let monthly = price / 12
-        return "Aylık yaklaşık \(monthly.formatted(priceFormatStyle))"
+        return String(localized: "Aylık yaklaşık \(monthly.formatted(priceFormatStyle))")
     }
 
     /// Whole-percent saving of this yearly plan over twelve months of `monthly`;

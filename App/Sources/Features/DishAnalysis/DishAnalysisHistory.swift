@@ -161,7 +161,7 @@ final class DishAnalysisHistory {
             records = try persistence.load().sorted { $0.createdAt > $1.createdAt }
         } catch {
             logger.error("Dish history load failed: \(String(describing: error), privacy: .public)")
-            userMessage = "Geçmiş analizlerin okunamadı. Yenileri güvenle kaydedilecek."
+            userMessage = String(localized: "Geçmiş analizlerin okunamadı. Yenileri güvenle kaydedilecek.")
         }
     }
 
@@ -211,7 +211,7 @@ final class DishAnalysisHistory {
             try persistence.save(newRecords)
         } catch {
             logger.error("Dish history save failed: \(String(describing: error), privacy: .public)")
-            userMessage = "Analiz geçmişe kaydedilemedi."
+            userMessage = String(localized: "Analiz geçmişe kaydedilemedi.")
         }
     }
 }

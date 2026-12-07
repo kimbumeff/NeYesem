@@ -150,7 +150,9 @@ struct ProfileView: View {
 
     private var allergyCountText: String {
         let count = store.preferences.allergies.count
-        return count == 0 ? "Seçilmedi" : "\(count) / \(Allergen.allCases.count) seçili"
+        return count == 0
+            ? String(localized: "Seçilmedi")
+            : String(localized: "\(count) / \(Allergen.allCases.count) seçili")
     }
 
     private func addDisliked() {
@@ -216,7 +218,7 @@ private struct AllergenChip: View {
                     Text(allergen.emoji)
                         .font(.title3)
                         .accessibilityHidden(true)
-                    Text(allergen.displayName)
+                    Text(allergen.displayName.localizedKey)
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Color.ink)
                         .lineLimit(2)
@@ -250,7 +252,7 @@ private struct AllergenChip: View {
         .buttonStyle(.plain)
         .animation(.easeOut(duration: 0.15), value: isSelected)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(allergen.displayName)
+        .accessibilityLabel(allergen.displayName.localizedKey)
         .accessibilityHint(allergen.hint)
         .accessibilityAddTraits(.isButton)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
@@ -263,10 +265,10 @@ private enum AllergenGroup: CaseIterable {
 
     var title: String {
         switch self {
-        case .common: return "TEMEL"
-        case .nutsAndSeeds: return "KURUYEMİŞ VE TOHUMLAR"
-        case .seafood: return "DENİZ ÜRÜNLERİ"
-        case .other: return "DİĞER"
+        case .common: return String(localized: "TEMEL")
+        case .nutsAndSeeds: return String(localized: "KURUYEMİŞ VE TOHUMLAR")
+        case .seafood: return String(localized: "DENİZ ÜRÜNLERİ")
+        case .other: return String(localized: "DİĞER")
         }
     }
 
@@ -310,20 +312,20 @@ private extension Allergen {
     /// Short examples of what the filter catches (mirrors `AllergyGuard` keywords).
     var hint: String {
         switch self {
-        case .gluten: return "Buğday, arpa, çavdar, yulaf; un, ekmek, makarna"
-        case .sut: return "Süt, yoğurt, peynir, tereyağı, krema"
-        case .yumurta: return "Yumurta, mayonez"
-        case .soya: return "Soya sosu, tofu, edamame"
-        case .yerfistigi: return "Yer fıstığı, fıstık ezmesi, fıstık yağı"
-        case .kuruyemis: return "Fındık, ceviz, badem, antep fıstığı; yer fıstığı da"
-        case .susam: return "Susam, tahin, simit"
-        case .hardal: return "Hardal, hardal tohumu, mayonez"
-        case .acibakla: return "Acı bakla (termiye), lupin unu"
-        case .balik: return "Somon, hamsi, ton balığı ve diğer balıklar"
-        case .kabuklu: return "Karides, yengeç, ıstakoz; midye, kalamar da"
-        case .yumusakca: return "Midye, kalamar, ahtapot, istiridye"
-        case .kereviz: return "Kereviz sapı ve kökü, bulyon"
-        case .sulfit: return "Şarap, sirke, kuru kayısı, limon sosu"
+        case .gluten: return String(localized: "Buğday, arpa, çavdar, yulaf; un, ekmek, makarna")
+        case .sut: return String(localized: "Süt, yoğurt, peynir, tereyağı, krema")
+        case .yumurta: return String(localized: "Yumurta, mayonez")
+        case .soya: return String(localized: "Soya sosu, tofu, edamame")
+        case .yerfistigi: return String(localized: "Yer fıstığı, fıstık ezmesi, fıstık yağı")
+        case .kuruyemis: return String(localized: "Fındık, ceviz, badem, antep fıstığı; yer fıstığı da")
+        case .susam: return String(localized: "Susam, tahin, simit")
+        case .hardal: return String(localized: "Hardal, hardal tohumu, mayonez")
+        case .acibakla: return String(localized: "Acı bakla (termiye), lupin unu")
+        case .balik: return String(localized: "Somon, hamsi, ton balığı ve diğer balıklar")
+        case .kabuklu: return String(localized: "Karides, yengeç, ıstakoz; midye, kalamar da")
+        case .yumusakca: return String(localized: "Midye, kalamar, ahtapot, istiridye")
+        case .kereviz: return String(localized: "Kereviz sapı ve kökü, bulyon")
+        case .sulfit: return String(localized: "Şarap, sirke, kuru kayısı, limon sosu")
         }
     }
 }

@@ -147,7 +147,7 @@ struct QuickAddView<Header: View>: View {
                     }
                 }
                 if !cart.isEmpty {
-                    chip("Seçtiklerin (\(cart.count))", isSelected: showsPickedOnly, id: "quick_filter_picked") {
+                    chip(String(localized: "Seçtiklerin (\(cart.count))"), isSelected: showsPickedOnly, id: "quick_filter_picked") {
                         showsPickedOnly = true
                     }
                     .transition(.scale.combined(with: .opacity))
@@ -292,7 +292,7 @@ struct QuickAddTile: View {
             }
             .buttonStyle(PressableCardStyle())
             .accessibilityLabel(product.displayName)
-            .accessibilityValue(selection?.amountText ?? "Eklenmedi")
+            .accessibilityValue(selection?.amountText ?? String(localized: "Eklenmedi"))
             .accessibilityHint("Dokununca \(portion.stepText) ekler")
             .accessibilityIdentifier("quick_\(product.slug)")
 
@@ -313,7 +313,7 @@ struct QuickAddTile: View {
     private var stepper: some View {
         if let selection {
             HStack(spacing: 0) {
-                stepButton("minus", label: "\(product.displayName) azalt", id: "quick_minus_\(product.slug)", action: onMinus)
+                stepButton("minus", label: String(localized: "\(product.displayName) azalt"), id: "quick_minus_\(product.slug)", action: onMinus)
                 Text(selection.amountText)
                     .font(.footnote.weight(.semibold))
                     .monospacedDigit()
@@ -323,7 +323,7 @@ struct QuickAddTile: View {
                     .frame(maxWidth: .infinity)
                     .contentTransition(.numericText())
                     .accessibilityHidden(true)
-                stepButton("plus", label: "\(product.displayName) artır", id: "quick_plus_\(product.slug)", action: onPlus)
+                stepButton("plus", label: String(localized: "\(product.displayName) artır"), id: "quick_plus_\(product.slug)", action: onPlus)
             }
             .background(Color.tomato.opacity(0.1), in: Capsule())
             .transition(.scale(scale: 0.85).combined(with: .opacity))

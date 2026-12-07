@@ -45,7 +45,7 @@ struct PaywallLayoutB: View {
 
     private var plans: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionHeading(title: "Planını seç")
+            SectionHeading(title: String(localized: "Planını seç"))
             PaywallPlanStates {
                 VStack(spacing: 12) {
                     ForEach(subscriptions.products, id: \.id) { product in
@@ -225,7 +225,7 @@ struct PaywallBenefitList: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            SectionHeading(title: "Premium'da neler var?")
+            SectionHeading(title: String(localized: "Premium'da neler var?"))
             ForEach(AIFeature.allCases, id: \.self) { feature in
                 PaywallBenefitRow(
                     feature: feature,
@@ -276,8 +276,8 @@ private struct PaywallBenefitRow: View {
     }
 
     private var quotaText: String {
-        let free = freeLimit > 0 ? "Ücretsiz: ayda \(freeLimit)" : "Yalnızca Premium"
-        return "\(free) · Premium: ayda \(premiumLimit)"
+        let free: String = freeLimit > 0 ? String(localized: "Ücretsiz: ayda \(freeLimit)") : String(localized: "Yalnızca Premium")
+        return String(localized: "\(free) · Premium: ayda \(premiumLimit)")
     }
 
     private var tint: Color {
@@ -292,19 +292,19 @@ private struct PaywallBenefitRow: View {
     private var summary: String {
         switch feature {
         case .photoScan:
-            return "Buzdolabının ya da market poşetinin fotoğrafını çek, ürünler listeye gelsin. Sen onaylamadan hiçbir şey eklenmez."
+            return String(localized: "Buzdolabının ya da market poşetinin fotoğrafını çek, ürünler listeye gelsin. Sen onaylamadan hiçbir şey eklenmez.")
         case .chef:
-            return "Elindeki malzemelere, alerjilerine ve vaktine göre sana özel tarif."
+            return String(localized: "Elindeki malzemelere, alerjilerine ve vaktine göre sana özel tarif.")
         case .receiptScan:
-            return "Market fişini okut, aldıkların dolabına eklensin."
+            return String(localized: "Market fişini okut, aldıkların dolabına eklensin.")
         case .recipeImport:
-            return "Beğendiğin tarifleri kendi tarif kitabına aktar."
+            return String(localized: "Beğendiğin tarifleri kendi tarif kitabına aktar.")
         case .mealPlan:
-            return "Dolabına ve damak tadına göre haftalık menü planla."
+            return String(localized: "Dolabına ve damak tadına göre haftalık menü planla.")
         case .chefChat:
-            return "Pişirirken aklına takılanı Şef'e sor: ikame, süre, püf noktası."
+            return String(localized: "Pişirirken aklına takılanı Şef'e sor: ikame, süre, püf noktası.")
         case .dishAnalysis:
-            return "Tabağının fotoğrafını çek, besin değerlerine ve benzer tariflere göz at."
+            return String(localized: "Tabağının fotoğrafını çek, besin değerlerine ve benzer tariflere göz at.")
         }
     }
 }

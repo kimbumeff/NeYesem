@@ -30,8 +30,8 @@ struct ShoppingView: View {
                 if store.shopping.isEmpty {
                     EmptyStateView(
                         symbol: "cart",
-                        title: "Listen boş",
-                        message: "Ürünleri buradan ekleyebilir ya da bir tarifin eksiklerini tek dokunuşla listeye atabilirsin.",
+                        title: String(localized: "Listen boş"),
+                        message: String(localized: "Ürünleri buradan ekleyebilir ya da bir tarifin eksiklerini tek dokunuşla listeye atabilirsin."),
                         tint: .olive
                     )
                     .listRowBackground(Color.clear)
@@ -52,7 +52,7 @@ struct ShoppingView: View {
                             ForEach(pending) { row($0) }
                                 .onDelete { delete($0, from: pending) }
                         } header: {
-                            SectionHeading(title: "Alınacaklar", trailing: "\(pending.count)",
+                            SectionHeading(title: String(localized: "Alınacaklar"), trailing: "\(pending.count)",
                                            symbol: "cart.fill", tint: .tomato)
                                 .textCase(nil)
                         }
@@ -64,7 +64,7 @@ struct ShoppingView: View {
                             .onDelete { delete($0, from: purchased) }
                         moveButton
                     } header: {
-                        SectionHeading(title: "Alındı", trailing: "\(purchased.count)",
+                        SectionHeading(title: String(localized: "Alındı"), trailing: "\(purchased.count)",
                                        symbol: "checkmark.seal.fill", tint: .olive)
                             .textCase(nil)
                     }
@@ -77,7 +77,7 @@ struct ShoppingView: View {
             .onChange(of: purchased.count) { old, new in
                 if new > old, new > 0, new == store.shopping.count { showsListDone = true }
             }
-            .celebration(isPresented: $showsListDone, message: "Liste tamam! Hepsini aldın 🛒")
+            .celebration(isPresented: $showsListDone, message: String(localized: "Liste tamam! Hepsini aldın 🛒"))
             .reviewPromptOpportunity(trigger: showsListDone, when: { !$0 })
             .toolbar {
                 ToolbarItemGroup(placement: .topBarTrailing) {
@@ -114,7 +114,7 @@ struct ShoppingView: View {
             Image(systemName: groupByAisle ? "square.grid.2x2" : "clock")
         }
         .accessibilityLabel("Sıralama")
-        .accessibilityValue(groupByAisle ? "Reyona göre" : "Eklenme sırası")
+        .accessibilityValue(groupByAisle ? String(localized: "Reyona göre") : String(localized: "Eklenme sırası"))
         .accessibilityIdentifier("shopping_order")
     }
 
@@ -201,7 +201,7 @@ struct ShoppingView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityValue(item.isChecked ? "Alındı" : "Alınacak")
+        .accessibilityValue(item.isChecked ? String(localized: "Alındı") : String(localized: "Alınacak"))
         .listRowBackground(Color.card)
         .listRowSeparatorTint(Color.rule)
         .accessibilityIdentifier("shopping_row")
@@ -270,7 +270,7 @@ private struct AisleHeading: View {
                 .frame(width: 30, height: 30)
                 .background(Circle().fill(aisle.tint.opacity(0.16)))
                 .accessibilityHidden(true)
-            Text(aisle.title)
+            Text(aisle.title.localizedKey)
                 .font(.display(19))
                 .foregroundStyle(Color.ink)
             Spacer()
@@ -283,7 +283,7 @@ private struct AisleHeading: View {
                 .background(aisle.tint.opacity(0.12), in: Capsule())
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(aisle.title)
+        .accessibilityLabel(aisle.title.localizedKey)
         .accessibilityValue("\(count) ürün")
         .accessibilityAddTraits(.isHeader)
         .accessibilityIdentifier("aisle_\(aisle.key)")
@@ -344,9 +344,9 @@ enum ShoppingShareText {
     /// "🛒 Alışveriş listesi\n\nManav\n• 3 adet domates\n…"
     static func text(for items: [ShoppingItem]) -> String {
         let blocks = sections(items).map { section in
-            ([section.title] + section.items.map(line)).joined(separator: "\n")
+            ([section.title.localizedKey] + section.items.map(line)).joined(separator: "\n")
         }
-        return (["🛒 Alışveriş listesi"] + blocks).joined(separator: "\n\n")
+        return ([String(localized: "🛒 Alışveriş listesi")] + blocks).joined(separator: "\n\n")
     }
 
     private static func line(_ item: ShoppingItem) -> String {

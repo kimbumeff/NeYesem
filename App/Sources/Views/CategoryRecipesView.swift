@@ -21,8 +21,8 @@ struct CategoryRecipesView: View {
                 if matches.isEmpty {
                     EmptyStateView(
                         symbol: category.symbolName,
-                        title: "Bu kategoride tarif yok",
-                        message: "Alerjilerine ya da tercihlerine uyan bir tarif bulamadık.",
+                        title: String(localized: "Bu kategoride tarif yok"),
+                        message: String(localized: "Alerjilerine ya da tercihlerine uyan bir tarif bulamadık."),
                         tint: category.tint
                     )
                 } else {
@@ -43,7 +43,7 @@ struct CategoryRecipesView: View {
             .padding(.bottom, 32)
         }
         .paperBackground()
-        .navigationTitle(category.displayName)
+        .navigationTitle(category.displayName.localizedKey)
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -54,7 +54,7 @@ struct CategoryRecipesView: View {
                 .frame(width: 76, height: 76)
                 .background(Color.white.opacity(0.25), in: Circle())
             VStack(alignment: .leading, spacing: 4) {
-                Text(category.displayName)
+                Text(category.displayName.localizedKey)
                     .font(.display(28))
                     .foregroundStyle(Color.white)
                 Text("\(count) tarif")

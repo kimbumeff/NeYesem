@@ -148,7 +148,7 @@ struct ScanFlowView: View {
 
     private var photoStrip: some View {
         VStack(alignment: .leading, spacing: 10) {
-            SectionHeading(title: "Seçilen fotoğraflar", trailing: "\(photos.count) / \(maxPhotos)",
+            SectionHeading(title: String(localized: "Seçilen fotoğraflar"), trailing: "\(photos.count) / \(maxPhotos)",
                            symbol: "photo.stack.fill", tint: .saffron)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 12) {
@@ -238,10 +238,10 @@ struct ScanFlowView: View {
             if isScanning {
                 scanningState
             } else {
-                if let remaining = aiClient.remainingUses(mode.feature) {
+                if let remaining: Int = aiClient.remainingUses(mode.feature) {
                     Text(mode == .receipt
-                         ? "Bu dönem \(remaining) ücretsiz fiş okuma hakkın var."
-                         : "Bu dönem \(remaining) ücretsiz tarama hakkın var.")
+                         ? String(localized: "Bu dönem \(remaining) ücretsiz fiş okuma hakkın var.")
+                         : String(localized: "Bu dönem \(remaining) ücretsiz tarama hakkın var."))
                         .font(.footnote)
                         .foregroundStyle(Color.inkSoft)
                 }
@@ -318,7 +318,7 @@ struct ScanFlowView: View {
                 failures += 1
             }
         }
-        photoNotice = failures > 0 ? "Bazı fotoğraflar açılamadı. Başka bir fotoğraf seçebilirsin." : nil
+        photoNotice = failures > 0 ? String(localized: "Bazı fotoğraflar açılamadı. Başka bir fotoğraf seçebilirsin.") : nil
         addPhotos(loaded)
     }
 

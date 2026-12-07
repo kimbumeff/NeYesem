@@ -76,10 +76,10 @@ enum KnowledgeFormat {
 
     /// "3 gün", "≈ 2 ay", "≈ 1 yıl".
     static func shelfLife(days: Int) -> String {
-        if days >= 360 { return "≈ \(days / 360) yıl" }
-        if days >= 60 { return "≈ \(days / 30) ay" }
-        if days >= 14, days % 7 == 0 { return "\(days / 7) hafta" }
-        return "\(days) gün"
+        if days >= 360 { return String(localized: "≈ \(days / 360) yıl") }
+        if days >= 60 { return String(localized: "≈ \(days / 30) ay") }
+        if days >= 14, days % 7 == 0 { return String(localized: "\(days / 7) hafta") }
+        return String(localized: "\(days) gün")
     }
 }
 

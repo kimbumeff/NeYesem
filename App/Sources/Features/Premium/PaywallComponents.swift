@@ -50,26 +50,26 @@ struct PaywallFeatureList: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            SectionHeading(title: "Premium ile")
+            SectionHeading(title: String(localized: "Premium ile"))
             PaywallBullet(
                 symbol: AIFeature.chef.premiumSymbol,
-                title: "Sınırsız \(AIFeature.chef.premiumTitle)",
-                text: "Elindeki malzemelere, alerjilerine ve vaktine göre sana özel tarif."
+                title: String(localized: "Sınırsız \(AIFeature.chef.premiumTitle)"),
+                text: String(localized: "Elindeki malzemelere, alerjilerine ve vaktine göre sana özel tarif.")
             )
             PaywallBullet(
                 symbol: AIFeature.photoScan.premiumSymbol,
-                title: "Sınırsız \(AIFeature.photoScan.premiumTitle)",
-                text: "Buzdolabının ya da market poşetinin fotoğrafını çek, ürünler listeye gelsin. Sen onaylamadan hiçbir şey eklenmez."
+                title: String(localized: "Sınırsız \(AIFeature.photoScan.premiumTitle)"),
+                text: String(localized: "Buzdolabının ya da market poşetinin fotoğrafını çek, ürünler listeye gelsin. Sen onaylamadan hiçbir şey eklenmez.")
             )
             PaywallBullet(
                 symbol: "plus.circle",
-                title: "Ve dahası",
-                text: "\(Self.moreFeatures) de Premium'da rahatça kullanılır."
+                title: String(localized: "Ve dahası"),
+                text: String(localized: "\(Self.moreFeatures) de Premium'da rahatça kullanılır.")
             )
             PaywallBullet(
                 symbol: "calendar.badge.clock",
-                title: "Ay sonunu bekleme",
-                text: "Aylık ücretsiz hak sayısı yerine dilediğin kadar kullan (adil kullanım: her biri için ayda \(UsageLimits.standard.limit(for: .photoScan, tier: .premium)))."
+                title: String(localized: "Ay sonunu bekleme"),
+                text: String(localized: "Aylık ücretsiz hak sayısı yerine dilediğin kadar kullan (adil kullanım: her biri için ayda \(UsageLimits.standard.limit(for: .photoScan, tier: .premium))).")
             )
         }
         .padding(18)
@@ -87,11 +87,11 @@ struct PaywallFreeList: View {
         self.limits = limits
     }
 
-    private let freeFeatures = ["Dolabım ve manuel ekleme", "Tarif keşfi ve favoriler", "Alışveriş listesi", "Ev grubu", "Alerji filtresi"]
+    private let freeFeatures = [String(localized: "Dolabım ve manuel ekleme"), String(localized: "Tarif keşfi ve favoriler"), String(localized: "Alışveriş listesi"), String(localized: "Ev grubu"), String(localized: "Alerji filtresi")]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            SectionHeading(title: "Ücretsiz kalanlar")
+            SectionHeading(title: String(localized: "Ücretsiz kalanlar"))
             ForEach(freeFeatures, id: \.self) { feature in
                 Label(feature, systemImage: "checkmark")
                     .font(.subheadline)
@@ -314,7 +314,7 @@ struct PaywallPlanStates<Loaded: View>: View {
 
     var body: some View {
         if !subscriptions.isEnabled {
-            PaywallNotice(text: "Satın alma bu sürümde kapalı.")
+            PaywallNotice(text: String(localized: "Satın alma bu sürümde kapalı."))
         } else {
             switch subscriptions.productsState {
             case .idle, .loading:

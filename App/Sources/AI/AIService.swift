@@ -21,18 +21,18 @@ enum AIServiceError: Error, Equatable {
     var message: String {
         switch self {
         case .notConfigured:
-            return "AI özellikleri bu sürümde kapalı."
+            return String(localized: "AI özellikleri bu sürümde kapalı.")
         case .signInRequired:
-            return "AI özelliklerini kullanmak için Profil'den Apple ile giriş yap."
+            return String(localized: "AI özelliklerini kullanmak için Profil'den Apple ile giriş yap.")
         case .quotaExceeded:
-            return "Bu ayki ücretsiz kullanım hakkın doldu."
+            return String(localized: "Bu ayki ücretsiz kullanım hakkın doldu.")
         case .nothingFound:
-            return "Fotoğrafları tam okuyamadık. Daha aydınlık veya daha yakın bir fotoğraf deneyebilirsin."
+            return String(localized: "Fotoğrafları tam okuyamadık. Daha aydınlık veya daha yakın bir fotoğraf deneyebilirsin.")
         case let .unsafeRecipe(allergens):
-            let names = allergens.map(\.displayName).sorted().joined(separator: ", ")
-            return "Oluşan tarif alerjen listendekileri (\(names)) içeriyordu, bu yüzden göstermedik. Tekrar dene."
+            let names: String = allergens.map(\.displayName.localizedKey).sorted().joined(separator: ", ")
+            return String(localized: "Oluşan tarif alerjen listendekileri (\(names)) içeriyordu, bu yüzden göstermedik. Tekrar dene.")
         case .unavailable:
-            return "Şu anda AI'a ulaşamıyoruz. Lütfen biraz sonra tekrar dene."
+            return String(localized: "Şu anda AI'a ulaşamıyoruz. Lütfen biraz sonra tekrar dene.")
         }
     }
 }

@@ -62,19 +62,19 @@ struct PremiumStatusView: View {
     }
 
     private var planName: String {
-        guard subscriptions.isPremium else { return "Ücretsiz" }
-        guard let product = subscriptions.activeProduct else { return "Premium" }
-        return "Premium · \(product.planTitle)"
+        guard subscriptions.isPremium else { return String(localized: "Ücretsiz") }
+        guard let product = subscriptions.activeProduct else { return String(localized: "Premium") }
+        return String(localized: "Premium · \(product.planTitle)")
     }
 
     private var footerText: String {
         if subscriptions.isPremium {
-            let fairUse = "Adil kullanım: her biri için ayda \(UsageLimits.standard.limit(for: .chef, tier: .premium))."
+            let fairUse: String = String(localized: "Adil kullanım: her biri için ayda \(UsageLimits.standard.limit(for: .chef, tier: .premium)).")
             guard let end = subscriptions.currentPeriodEnd else { return fairUse }
-            let date = end.formatted(.dateTime.day().month(.wide).year().locale(Locale(identifier: "tr_TR")))
-            return "Mevcut dönem \(date) tarihinde biter; iptal etmediysen otomatik yenilenir. \(fairUse)"
+            let date: String = end.formatted(.dateTime.day().month(.wide).year().locale(Locale(identifier: "tr_TR")))
+            return String(localized: "Mevcut dönem \(date) tarihinde biter; iptal etmediysen otomatik yenilenir. \(fairUse)")
         }
-        return "Ücretsiz AI hakların her ayın başında yenilenir. Premium'da sınır yok."
+        return String(localized: "Ücretsiz AI hakların her ayın başında yenilenir. Premium'da sınır yok.")
     }
 }
 
@@ -105,8 +105,8 @@ private struct UsageMeterRow: View {
     }
 
     private var valueText: String {
-        guard let remaining else { return "Sınırsız" }
-        return "\(remaining)/\(freeLimit) kaldı"
+        guard let remaining else { return String(localized: "Sınırsız") }
+        return String(localized: "\(remaining)/\(freeLimit) kaldı")
     }
 
     private var valueColor: Color {

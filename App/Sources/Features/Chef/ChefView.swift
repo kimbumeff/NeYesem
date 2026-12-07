@@ -158,8 +158,8 @@ struct ChefView: View {
     private var ingredientsSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             SectionHeading(
-                title: "Malzemeler",
-                trailing: selectedIds.isEmpty ? nil : "\(selectedNames.count) seçili",
+                title: String(localized: "Malzemeler"),
+                trailing: selectedIds.isEmpty ? nil : String(localized: "\(selectedNames.count) seçili"),
                 symbol: "basket.fill",
                 tint: .olive
             )
@@ -189,8 +189,8 @@ struct ChefView: View {
                     Text("Sadece dolabımdakilerle")
                         .foregroundStyle(Color.ink)
                     Text(onlyWhatIHave
-                         ? "Tuz, su gibi temel şeyler dışında eksik malzeme önermez."
-                         : "Gerekirse birkaç eksik malzeme önerebilir.")
+                         ? String(localized: "Tuz, su gibi temel şeyler dışında eksik malzeme önermez.")
+                         : String(localized: "Gerekirse birkaç eksik malzeme önerebilir."))
                         .font(.caption)
                         .foregroundStyle(Color.inkSoft)
                 }
@@ -204,13 +204,13 @@ struct ChefView: View {
 
     private var constraintsSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionHeading(title: "Süre", symbol: "clock.fill", tint: .saffron)
+            SectionHeading(title: String(localized: "Süre"), symbol: "clock.fill", tint: .saffron)
             ChefFlowLayout(spacing: 8) {
                 ForEach(ChefTimeOption.allCases) { option in
                     ChefChip(title: option.title, isSelected: time == option) { time = option }
                 }
             }
-            SectionHeading(title: "Kaç kişilik", symbol: "person.2.fill", tint: .olive)
+            SectionHeading(title: String(localized: "Kaç kişilik"), symbol: "person.2.fill", tint: .olive)
                 .padding(.top, 6)
             Stepper(value: $servings, in: 1...12) {
                 Text("\(servings) kişilik")
@@ -227,10 +227,10 @@ struct ChefView: View {
 
     private var dietSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionHeading(title: "Diyet", symbol: "leaf.fill", tint: .olive)
+            SectionHeading(title: String(localized: "Diyet"), symbol: "leaf.fill", tint: .olive)
             ChefFlowLayout(spacing: 8) {
                 ForEach(DietaryTag.allCases, id: \.self) { tag in
-                    ChefChip(title: tag.displayName, isSelected: dietTags.contains(tag)) {
+                    ChefChip(title: tag.displayName.localizedKey, isSelected: dietTags.contains(tag)) {
                         if dietTags.contains(tag) { dietTags.remove(tag) } else { dietTags.insert(tag) }
                     }
                 }
@@ -240,7 +240,7 @@ struct ChefView: View {
 
     private var noteSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionHeading(title: "Not", trailing: "\(note.count)/\(ChefRequest.maxNoteLength)",
+            SectionHeading(title: String(localized: "Not"), trailing: "\(note.count)/\(ChefRequest.maxNoteLength)",
                            symbol: "text.bubble.fill", tint: .plum)
             TextField("Örn. hafif bir akşam yemeği olsun", text: $note, axis: .vertical)
                 .lineLimit(2...5)
@@ -460,7 +460,7 @@ struct ChefView: View {
     }
 
     private var allergyNames: String {
-        store.preferences.allergies.map(\.displayName).sorted().joined(separator: ", ")
+        store.preferences.allergies.map(\.displayName.localizedKey).sorted().joined(separator: ", ")
     }
 
     private var dislikedNames: String {
@@ -472,9 +472,9 @@ struct ChefView: View {
     }
 
     private var remainingText: String {
-        guard let remaining = ai.remainingUses(.chef) else { return "Sınırsız tarif hakkın var." }
-        if remaining <= 0 { return "Bu ayki ücretsiz tarif hakkın doldu." }
-        return "Bu ay \(remaining) ücretsiz tarif hakkın kaldı."
+        guard let remaining: Int = ai.remainingUses(.chef) else { return String(localized: "Sınırsız tarif hakkın var.") }
+        if remaining <= 0 { return String(localized: "Bu ayki ücretsiz tarif hakkın doldu.") }
+        return String(localized: "Bu ay \(remaining) ücretsiz tarif hakkın kaldı.")
     }
 
     // MARK: Actions
@@ -608,10 +608,10 @@ private enum ChefTimeOption: CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .fifteen: return "15 dk"
-        case .thirty: return "30 dk"
-        case .fortyFive: return "45 dk"
-        case .any: return "Fark etmez"
+        case .fifteen: return String(localized: "15 dk")
+        case .thirty: return String(localized: "30 dk")
+        case .fortyFive: return String(localized: "45 dk")
+        case .any: return String(localized: "Fark etmez")
         }
     }
 }

@@ -8,9 +8,9 @@ enum DiscoveryMode: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .canCookNow: return "Dolabımdakilerle"
-        case .oneMissing: return "1 Malzeme Al"
-        case .all: return "Tüm Tarifler"
+        case .canCookNow: return String(localized: "Dolabımdakilerle")
+        case .oneMissing: return String(localized: "1 Malzeme Al")
+        case .all: return String(localized: "Tüm Tarifler")
         }
     }
 
@@ -178,7 +178,7 @@ struct RecipeBrowserView: View {
                 Button {
                     filters.categories = []
                 } label: {
-                    CategoryChip(title: "Tümü", emoji: "🍽️", tint: .tomato,
+                    CategoryChip(title: String(localized: "Tümü"), emoji: "🍽️", tint: .tomato,
                                  gradient: Theme.tomatoGradient, isSelected: filters.categories.isEmpty,
                                  emojiSize: 20)
                 }
@@ -188,7 +188,7 @@ struct RecipeBrowserView: View {
                     Button {
                         filters.categories = isSelected ? [] : [item]
                     } label: {
-                        CategoryChip(title: item.displayName, emoji: item.emoji, tint: item.tint,
+                        CategoryChip(title: item.displayName.localizedKey, emoji: item.emoji, tint: item.tint,
                                      gradient: item.gradient, isSelected: isSelected, emojiSize: 20)
                     }
                     .buttonStyle(PressableCardStyle())
@@ -226,8 +226,10 @@ struct RecipeBrowserView: View {
     }
 
     private func summaryText(count: Int) -> String {
-        let filterCount = filters.activeCount
-        return filterCount == 0 ? "\(count) tarif" : "\(count) tarif · \(filterCount) filtre"
+        let filterCount: Int = filters.activeCount
+        return filterCount == 0
+            ? String(localized: "\(count) tarif")
+            : String(localized: "\(count) tarif · \(filterCount) filtre")
     }
 
     private func searchSection(_ matches: [RecipeMatch]) -> some View {
@@ -354,7 +356,7 @@ struct RecipeBrowserView: View {
                 }
         }
         .accessibilityLabel("Filtreler")
-        .accessibilityValue(count > 0 ? "\(count) filtre etkin" : "Filtre yok")
+        .accessibilityValue(count > 0 ? String(localized: "\(count) filtre etkin") : String(localized: "Filtre yok"))
         .accessibilityIdentifier("filter_button")
     }
 
@@ -363,10 +365,10 @@ struct RecipeBrowserView: View {
         if isSearching || !filters.isEmpty {
             EmptyStateView(
                 symbol: "magnifyingglass",
-                title: "Sonuç yok",
+                title: String(localized: "Sonuç yok"),
                 message: mode == .all
-                    ? "Filtreleri gevşetmeyi ya da başka bir kelime aramayı dene."
-                    : "\"\(mode.title)\" görünümünde eşleşen tarif yok. Tüm tariflerde aramayı dene.",
+                    ? String(localized: "Filtreleri gevşetmeyi ya da başka bir kelime aramayı dene.")
+                    : String(localized: "\"\(mode.title)\" görünümünde eşleşen tarif yok. Tüm tariflerde aramayı dene."),
                 actionTitle: noResultsAction?.title,
                 action: noResultsAction?.action,
                 tint: .saffron
@@ -376,19 +378,19 @@ struct RecipeBrowserView: View {
             case .canCookNow:
                 EmptyStateView(
                     symbol: "refrigerator",
-                    title: "Şimdilik tarif yok",
+                    title: String(localized: "Şimdilik tarif yok"),
                     message: store.inventory.isEmpty
-                        ? "Dolabına malzeme ekledikçe burada hemen yapabileceğin tarifler çıkacak."
-                        : "Tüm malzemeleri dolabında olan bir tarif bulamadık. \"1 Malzeme Al\" sekmesine bak.",
-                    actionTitle: "1 Malzeme Al",
+                        ? String(localized: "Dolabına malzeme ekledikçe burada hemen yapabileceğin tarifler çıkacak.")
+                        : String(localized: "Tüm malzemeleri dolabında olan bir tarif bulamadık. \"1 Malzeme Al\" sekmesine bak."),
+                    actionTitle: String(localized: "1 Malzeme Al"),
                     action: { mode = .oneMissing },
                     tint: .olive
                 )
             case .oneMissing, .all:
                 EmptyStateView(
                     symbol: "magnifyingglass",
-                    title: "Sonuç yok",
-                    message: "Bu görünümde gösterecek tarif yok.",
+                    title: String(localized: "Sonuç yok"),
+                    message: String(localized: "Bu görünümde gösterecek tarif yok."),
                     tint: .saffron
                 )
             }
@@ -398,10 +400,10 @@ struct RecipeBrowserView: View {
     /// What the "Sonuç yok" state offers: widen the mode first, then drop the filters.
     private var noResultsAction: (title: String, action: () -> Void)? {
         if mode != .all {
-            return (title: "Tüm tariflerde ara", action: { mode = .all })
+            return (title: String(localized: "Tüm tariflerde ara"), action: { mode = .all })
         }
         if !filters.isEmpty {
-            return (title: "Filtreleri temizle", action: clearFilters)
+            return (title: String(localized: "Filtreleri temizle"), action: clearFilters)
         }
         return nil
     }
@@ -422,7 +424,7 @@ private struct CategorySectionHeader: View {
                 .font(.system(size: 22))
                 .frame(width: 38, height: 38)
                 .background(Circle().fill(category.tintLight.opacity(0.35)))
-            Text(category.displayName)
+            Text(category.displayName.localizedKey)
                 .font(.display(20))
                 .foregroundStyle(Color.ink)
             Text("\(count)")

@@ -105,8 +105,8 @@ struct PantryTrayList: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             SectionHeading(
-                title: "Eklenecekler",
-                trailing: tray.isEmpty ? nil : "\(tray.count) ürün",
+                title: String(localized: "Eklenecekler"),
+                trailing: tray.isEmpty ? nil : String(localized: "\(tray.count) ürün"),
                 symbol: "tray.full.fill",
                 tint: .olive
             )
@@ -148,14 +148,14 @@ private struct PantryTrayRow: View {
                     .font(.display(18))
                     .foregroundStyle(Color.ink)
                     .lineLimit(2)
-                Text(item.category.displayName)
+                Text(item.category.displayName.localizedKey)
                     .font(.caption)
                     .foregroundStyle(Color.inkSoft)
             }
             .accessibilityElement(children: .combine)
             Spacer(minLength: 4)
             HStack(spacing: 0) {
-                stepButton("minus", label: "\(item.displayName) azalt", id: "tray_minus_\(item.slug)", action: onMinus)
+                stepButton("minus", label: String(localized: "\(item.displayName) azalt"), id: "tray_minus_\(item.slug)", action: onMinus)
                 Text(item.amountText)
                     .font(.footnote.weight(.semibold))
                     .monospacedDigit()
@@ -165,7 +165,7 @@ private struct PantryTrayRow: View {
                     .frame(minWidth: 52)
                     .contentTransition(.numericText())
                     .accessibilityIdentifier("tray_amount_\(item.slug)")
-                stepButton("plus", label: "\(item.displayName) artır", id: "tray_plus_\(item.slug)", action: onPlus)
+                stepButton("plus", label: String(localized: "\(item.displayName) artır"), id: "tray_plus_\(item.slug)", action: onPlus)
             }
             .background(Color.tomato.opacity(0.1), in: Capsule())
         }

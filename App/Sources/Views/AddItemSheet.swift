@@ -21,7 +21,7 @@ struct AddItemSheet: View {
             NavigationLink {
                 ItemEditorView(mode: .add) { dismiss() }
             } label: {
-                option("Elle Ekle", "Yazarak ekle", "square.and.pencil")
+                option(String(localized: "Elle Ekle"), String(localized: "Yazarak ekle"), "square.and.pencil")
             }
             .buttonStyle(PressableCardStyle())
             .accessibilityIdentifier("add_manual")
@@ -30,8 +30,10 @@ struct AddItemSheet: View {
                 PurchasedItemsView { dismiss() }
             } label: {
                 option(
-                    "Alışverişten",
-                    store.purchasedItems.isEmpty ? "Bekleyen yok" : "\(store.purchasedItems.count) ürün bekliyor",
+                    String(localized: "Alışverişten"),
+                    store.purchasedItems.isEmpty
+                        ? String(localized: "Bekleyen yok")
+                        : String(localized: "\(store.purchasedItems.count) ürün bekliyor"),
                     "cart"
                 )
             }
@@ -43,7 +45,7 @@ struct AddItemSheet: View {
             NavigationLink {
                 ScanFlowView { dismiss() }
             } label: {
-                option("Fotoğrafla Tara", "Dolap ya da fiş", "camera")
+                option(String(localized: "Fotoğrafla Tara"), String(localized: "Dolap ya da fiş"), "camera")
             }
             .buttonStyle(PressableCardStyle())
             .accessibilityIdentifier("add_scan")
@@ -159,7 +161,7 @@ struct ItemEditorView: View {
                     .keyboardType(.decimalPad)
                     .accessibilityIdentifier("item_quantity")
                 Picker("Birim", selection: $unit) {
-                    ForEach(MeasureUnit.pantryUnits, id: \.self) { Text($0.displayName).tag($0) }
+                    ForEach(MeasureUnit.pantryUnits, id: \.self) { Text($0.displayName.localizedKey).tag($0) }
                 }
                 .disabled(parsedQuantity == nil)
             } header: {
@@ -174,13 +176,13 @@ struct ItemEditorView: View {
                     get: { category },
                     set: { category = $0; categoryTouched = true; refreshFreshnessEstimate() }
                 )) {
-                    ForEach(FoodCategory.allCases, id: \.self) { Text($0.displayName).tag($0) }
+                    ForEach(FoodCategory.allCases, id: \.self) { Text($0.displayName.localizedKey).tag($0) }
                 }
             }
             freshnessSection
         }
         .paperBackground()
-        .navigationTitle(isEditing ? "Düzenle" : "Elle Ekle")
+        .navigationTitle(isEditing ? String(localized: "Düzenle") : String(localized: "Elle Ekle"))
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button("Kaydet", action: save)
@@ -201,7 +203,7 @@ struct ItemEditorView: View {
             )) {
                 Text("Bilinmiyor").tag(StorageLocation?.none)
                 ForEach(StorageLocation.allCases, id: \.self) { place in
-                    Label(place.displayName, systemImage: place.storageSymbol).tag(StorageLocation?.some(place))
+                    Label(place.displayName.localizedKey, systemImage: place.storageSymbol).tag(StorageLocation?.some(place))
                 }
             }
             .accessibilityIdentifier("item_storage")

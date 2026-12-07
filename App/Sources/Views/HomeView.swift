@@ -89,10 +89,10 @@ struct HomeView: View {
 
     private static func salutation(for date: Date) -> String {
         switch Calendar.current.component(.hour, from: date) {
-        case 5..<11: return "Günaydın, kahvaltıya ne dersin? ☀️"
-        case 11..<16: return "Öğle için güzel bir şeyler 🥗"
-        case 16..<22: return "Akşam yemeği vakti 🍲"
-        default: return "Gece atıştırmalığı? 🌙"
+        case 5..<11: return String(localized: "Günaydın, kahvaltıya ne dersin? ☀️")
+        case 11..<16: return String(localized: "Öğle için güzel bir şeyler 🥗")
+        case 16..<22: return String(localized: "Akşam yemeği vakti 🍲")
+        default: return String(localized: "Gece atıştırmalığı? 🌙")
         }
     }
 
@@ -109,9 +109,9 @@ struct HomeView: View {
         if featured?.tier == .canCookNow {
             headline = MealSlot(hour: hour).readyHeadline
         } else if ready == 0 {
-            headline = "Bir malzemeyle neler yapabileceğine bak"
+            headline = String(localized: "Bir malzemeyle neler yapabileceğine bak")
         } else {
-            headline = "Şimdi pişirebileceklerin"
+            headline = String(localized: "Şimdi pişirebileceklerin")
         }
         return Button(action: onShowRecipes) {
             HomeHeroCard(
@@ -164,7 +164,7 @@ struct HomeView: View {
 
     private var categorySection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionHeading(title: "Kategoriler", symbol: "square.grid.2x2.fill", tint: .saffron)
+            SectionHeading(title: String(localized: "Kategoriler"), symbol: "square.grid.2x2.fill", tint: .saffron)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top, spacing: 8) {
                     ForEach(RecipeCategory.allCases, id: \.self) { category in
@@ -210,7 +210,7 @@ struct HomeView: View {
             NavigationLink {
                 KitchenGuideHub(remoteJSON: flags.curatedCollectionsJSON)
             } label: {
-                HomeToolTile(title: "Mutfak rehberi", subtitle: "Teknikler, ölçüler", symbol: "book.pages.fill", tint: .olive)
+                HomeToolTile(title: String(localized: "Mutfak rehberi"), subtitle: String(localized: "Teknikler, ölçüler"), symbol: "book.pages.fill", tint: .olive)
             }
             .buttonStyle(PressableCardStyle())
             .accessibilityIdentifier("home_kitchen_guide")
@@ -218,7 +218,7 @@ struct HomeView: View {
                 NavigationLink {
                     ChefChatView()
                 } label: {
-                    HomeToolTile(title: "Şefe sor", subtitle: "Aklına takılanı sor", symbol: "bubble.left.and.bubble.right.fill", tint: .plum)
+                    HomeToolTile(title: String(localized: "Şefe sor"), subtitle: String(localized: "Aklına takılanı sor"), symbol: "bubble.left.and.bubble.right.fill", tint: .plum)
                 }
                 .buttonStyle(PressableCardStyle())
                 .accessibilityIdentifier("home_chef_chat")
@@ -232,7 +232,7 @@ struct HomeView: View {
     private var cookNowSection: some View {
         let cookable = store.cookableNow
         if !cookable.isEmpty {
-            rail(title: "Dolabındakilerle yapabileceklerin", symbol: "flame.fill", tint: .tomato,
+            rail(title: String(localized: "Dolabındakilerle yapabileceklerin"), symbol: "flame.fill", tint: .tomato,
                  matches: Array(cookable.prefix(8)))
         }
     }
@@ -241,7 +241,7 @@ struct HomeView: View {
     private var favoritesSection: some View {
         let favorites = store.favoriteMatches
         if !favorites.isEmpty {
-            rail(title: "Favorilerin", symbol: "heart.fill", tint: .plum, matches: Array(favorites.prefix(10)))
+            rail(title: String(localized: "Favorilerin"), symbol: "heart.fill", tint: .plum, matches: Array(favorites.prefix(10)))
         }
     }
 
@@ -275,7 +275,7 @@ struct HomeView: View {
         let waiting = store.waitingItems.filter { store.daysInPantry($0) >= 3 }
         if !waiting.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
-                SectionHeading(title: "Bunları bitirelim", trailing: "en uzun bekleyenler",
+                SectionHeading(title: String(localized: "Bunları bitirelim"), trailing: String(localized: "en uzun bekleyenler"),
                                symbol: "leaf.fill", tint: .olive)
                 VStack(spacing: 0) {
                     ForEach(Array(waiting.enumerated()), id: \.element.id) { index, item in
@@ -291,7 +291,7 @@ struct HomeView: View {
 
     private var suggestedSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionHeading(title: "Sana uygun tarifler", symbol: "sparkles", tint: .saffron)
+            SectionHeading(title: String(localized: "Sana uygun tarifler"), symbol: "sparkles", tint: .saffron)
             VStack(spacing: 0) {
                 ForEach(Array(store.safeMatches.prefix(5).enumerated()), id: \.element.id) { index, match in
                     if index > 0 { Divider().overlay(Color.rule).padding(.leading, 104) }

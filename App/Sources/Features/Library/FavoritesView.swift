@@ -11,9 +11,9 @@ struct FavoritesView: View {
 
         var title: String {
             switch self {
-            case .favorites: return "Favoriler"
-            case .collections: return "Koleksiyonlar"
-            case .custom: return "Tariflerim"
+            case .favorites: return String(localized: "Favoriler")
+            case .collections: return String(localized: "Koleksiyonlar")
+            case .custom: return String(localized: "Tariflerim")
             }
         }
     }
@@ -56,13 +56,13 @@ struct FavoritesView: View {
         .toolbar { toolbarContent }
         .animation(.easeOut(duration: 0.2), value: tab)
         .sheet(isPresented: $isCreatingCollection) {
-            CollectionEditorSheet(title: "Yeni koleksiyon", initialName: "", initialEmoji: RecipeCollection.defaultEmoji) { name, emoji in
+            CollectionEditorSheet(title: String(localized: "Yeni koleksiyon"), initialName: "", initialEmoji: RecipeCollection.defaultEmoji) { name, emoji in
                 _ = library.createCollection(name: name, emoji: emoji)
             }
         }
         .sheet(item: $renaming) { collection in
             CollectionEditorSheet(
-                title: "Koleksiyonu düzenle",
+                title: String(localized: "Koleksiyonu düzenle"),
                 initialName: collection.name,
                 initialEmoji: collection.emoji,
                 excludedID: collection.id
@@ -142,8 +142,8 @@ struct FavoritesView: View {
         if favorites.isEmpty {
             EmptyStateView(
                 symbol: "heart",
-                title: "Henüz favorin yok",
-                message: "Beğendiğin bir tarifte kalbe dokun, burada seni beklesin.",
+                title: String(localized: "Henüz favorin yok"),
+                message: String(localized: "Beğendiğin bir tarifte kalbe dokun, burada seni beklesin."),
                 tint: .tomato
             )
         } else {
@@ -166,7 +166,7 @@ struct FavoritesView: View {
             } label: {
                 CollectionRow(
                     emoji: "❤️",
-                    name: RecipeLibrarySnapshot.favoritesName,
+                    name: RecipeLibrarySnapshot.favoritesName.localizedKey,
                     count: library.favoriteIDs.count,
                     previews: Array(library.favoriteRecipes.prefix(3))
                 )
@@ -204,9 +204,9 @@ struct FavoritesView: View {
             if library.collections.isEmpty {
                 EmptyStateView(
                     symbol: "books.vertical",
-                    title: "Kendi listelerini oluştur",
-                    message: "\"Hafta içi akşam\", \"Misafir sofrası\" gibi koleksiyonlarla tariflerini düzenle.",
-                    actionTitle: "Koleksiyon oluştur",
+                    title: String(localized: "Kendi listelerini oluştur"),
+                    message: String(localized: "\"Hafta içi akşam\", \"Misafir sofrası\" gibi koleksiyonlarla tariflerini düzenle."),
+                    actionTitle: String(localized: "Koleksiyon oluştur"),
                     action: { isCreatingCollection = true },
                     tint: .plum
                 )
@@ -222,9 +222,9 @@ struct FavoritesView: View {
         if recipes.isEmpty {
             EmptyStateView(
                 symbol: "square.and.pencil",
-                title: "Kendi tarifini yaz",
-                message: "Annenden kalan tarifler, kendi buluşların… Hepsi burada, dolabınla eşleşsin.",
-                actionTitle: "Yeni tarif yaz",
+                title: String(localized: "Kendi tarifini yaz"),
+                message: String(localized: "Annenden kalan tarifler, kendi buluşların… Hepsi burada, dolabınla eşleşsin."),
+                actionTitle: String(localized: "Yeni tarif yaz"),
                 action: { isCreatingRecipe = true },
                 tint: .olive
             )
@@ -336,8 +336,8 @@ private struct FavoriteCollectionDetailView: View {
                 if favorites.isEmpty {
                     EmptyStateView(
                         symbol: "heart",
-                        title: "Henüz favorin yok",
-                        message: "Beğendiğin bir tarifte kalbe dokun, burada seni beklesin."
+                        title: String(localized: "Henüz favorin yok"),
+                        message: String(localized: "Beğendiğin bir tarifte kalbe dokun, burada seni beklesin.")
                     )
                 } else {
                     LibraryRecipeGrid(recipes: favorites) { recipe in
@@ -352,7 +352,7 @@ private struct FavoriteCollectionDetailView: View {
             .padding(20)
         }
         .paperBackground()
-        .navigationTitle("❤️ \(RecipeLibrarySnapshot.favoritesName)")
+        .navigationTitle("❤️ \(RecipeLibrarySnapshot.favoritesName.localizedKey)")
         .navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -369,7 +369,8 @@ private struct CollectionDetailView: View {
         if let collection = library.collection(id: collectionID) {
             content(collection)
         } else {
-            EmptyStateView(symbol: "books.vertical", title: "Koleksiyon bulunamadı", message: "Bu koleksiyon silinmiş olabilir.")
+            EmptyStateView(symbol: "books.vertical", title: String(localized: "Koleksiyon bulunamadı"),
+                           message: String(localized: "Bu koleksiyon silinmiş olabilir."))
                 .paperBackground()
         }
     }
@@ -381,8 +382,8 @@ private struct CollectionDetailView: View {
                 if recipes.isEmpty {
                     EmptyStateView(
                         symbol: "text.badge.plus",
-                        title: "Bu koleksiyon boş",
-                        message: "Bir tarifi açıp üst menüden \"Koleksiyona ekle\"yi seç.",
+                        title: String(localized: "Bu koleksiyon boş"),
+                        message: String(localized: "Bir tarifi açıp üst menüden \"Koleksiyona ekle\"yi seç."),
                         tint: .plum
                     )
                 } else {
@@ -423,7 +424,7 @@ private struct CollectionDetailView: View {
         }
         .sheet(isPresented: $isRenaming) {
             CollectionEditorSheet(
-                title: "Koleksiyonu düzenle",
+                title: String(localized: "Koleksiyonu düzenle"),
                 initialName: collection.name,
                 initialEmoji: collection.emoji,
                 excludedID: collection.id

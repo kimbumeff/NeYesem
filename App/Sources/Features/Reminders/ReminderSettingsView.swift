@@ -68,8 +68,8 @@ struct ReminderSettingsView: View {
         Section {
             reminderToggle(
                 .finishUp,
-                title: "Bunları bitirelim",
-                subtitle: "Birkaç gündür bekleyen taze ürünler"
+                title: String(localized: "Bunları bitirelim"),
+                subtitle: String(localized: "Birkaç gündür bekleyen taze ürünler")
             )
             if scheduler.settings.finishUpEnabled {
                 timePicker(.finishUp)
@@ -102,8 +102,8 @@ struct ReminderSettingsView: View {
         Section {
             reminderToggle(
                 .dinner,
-                title: "Akşam ne pişirsem?",
-                subtitle: "Dolabındakilerle yapabileceklerin"
+                title: String(localized: "Akşam ne pişirsem?"),
+                subtitle: String(localized: "Dolabındakilerle yapabileceklerin")
             )
             if scheduler.settings.dinnerEnabled {
                 timePicker(.dinner)
@@ -119,8 +119,8 @@ struct ReminderSettingsView: View {
         Section {
             reminderToggle(
                 .shopping,
-                title: "Alışveriş listesi",
-                subtitle: "Haftada bir hatırlatma"
+                title: String(localized: "Alışveriş listesi"),
+                subtitle: String(localized: "Haftada bir hatırlatma")
             )
             if scheduler.settings.shoppingEnabled {
                 Picker("Gün", selection: weekdayBinding) {

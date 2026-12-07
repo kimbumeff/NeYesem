@@ -41,7 +41,7 @@ struct CuratedCollectionEntry: Identifiable {
 struct CuratedCollectionsRail: View {
     @Environment(KitchenStore.self) private var store
     var remoteJSON: String?
-    var title = "Koleksiyonlar"
+    var title = String(localized: "Koleksiyonlar")
 
     var body: some View {
         let items = CuratedCollectionResolver.nonEmpty(remoteJSON: remoteJSON, store: store)
@@ -148,8 +148,8 @@ struct CuratedCollectionView: View {
                 if matches.isEmpty {
                     EmptyStateView(
                         symbol: "square.stack.3d.up.slash",
-                        title: "Bu koleksiyonda sana uygun tarif yok",
-                        message: "Alerjilerine ya da tercihlerine uyan bir tarif bulamadık.",
+                        title: String(localized: "Bu koleksiyonda sana uygun tarif yok"),
+                        message: String(localized: "Alerjilerine ya da tercihlerine uyan bir tarif bulamadık."),
                         tint: .plum
                     )
                 } else {

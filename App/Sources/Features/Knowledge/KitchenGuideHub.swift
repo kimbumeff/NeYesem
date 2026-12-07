@@ -18,8 +18,8 @@ struct KitchenGuideHub: View {
                     NavigationLink {
                         TechniqueGuidesView()
                     } label: {
-                        HubTile(emoji: "👩‍🍳", title: "Teknikler",
-                                subtitle: "\(KnowledgeContent.techniques.count) adım adım rehber", tint: .tomato)
+                        HubTile(emoji: "👩‍🍳", title: String(localized: "Teknikler"),
+                                subtitle: String(localized: "\(KnowledgeContent.techniques.count) adım adım rehber"), tint: .tomato)
                     }
                     .buttonStyle(PressableCardStyle())
                     .accessibilityIdentifier("hub.techniques")
@@ -27,8 +27,8 @@ struct KitchenGuideHub: View {
                     NavigationLink {
                         KitchenConverterView()
                     } label: {
-                        HubTile(emoji: "⚖️", title: "Ölçü çevirici",
-                                subtitle: "Bardak, kaşık, gram, fırın", tint: .saffron)
+                        HubTile(emoji: "⚖️", title: String(localized: "Ölçü çevirici"),
+                                subtitle: String(localized: "Bardak, kaşık, gram, fırın"), tint: .saffron)
                     }
                     .buttonStyle(PressableCardStyle())
                     .accessibilityIdentifier("hub.converter")
@@ -36,8 +36,8 @@ struct KitchenGuideHub: View {
                     NavigationLink {
                         IngredientEncyclopediaView()
                     } label: {
-                        HubTile(emoji: "🥕", title: "Malzemeler",
-                                subtitle: "\(KnowledgeContent.illustratedIngredients.count) malzeme rehberi", tint: .olive)
+                        HubTile(emoji: "🥕", title: String(localized: "Malzemeler"),
+                                subtitle: String(localized: "\(KnowledgeContent.illustratedIngredients.count) malzeme rehberi"), tint: .olive)
                     }
                     .buttonStyle(PressableCardStyle())
                     .accessibilityIdentifier("hub.encyclopedia")
@@ -45,14 +45,14 @@ struct KitchenGuideHub: View {
                     NavigationLink {
                         CuratedCollectionsListView(remoteJSON: remoteJSON)
                     } label: {
-                        HubTile(emoji: "📚", title: "Koleksiyonlar",
-                                subtitle: "Seçilmiş tarif listeleri", tint: .plum)
+                        HubTile(emoji: "📚", title: String(localized: "Koleksiyonlar"),
+                                subtitle: String(localized: "Seçilmiş tarif listeleri"), tint: .plum)
                     }
                     .buttonStyle(PressableCardStyle())
                     .accessibilityIdentifier("hub.collections")
                 }
                 techniqueOfTheDay
-                CuratedCollectionsRail(remoteJSON: remoteJSON, title: "Öne çıkan koleksiyonlar")
+                CuratedCollectionsRail(remoteJSON: remoteJSON, title: String(localized: "Öne çıkan koleksiyonlar"))
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 36)
@@ -77,7 +77,7 @@ struct KitchenGuideHub: View {
             let day = Calendar.current.ordinality(of: .day, in: .year, for: .now) ?? 1
             let guide = guides[day % guides.count]
             VStack(alignment: .leading, spacing: 12) {
-                SectionHeading(title: "Günün püf noktası", symbol: "lightbulb.fill", tint: .saffron)
+                SectionHeading(title: String(localized: "Günün püf noktası"), symbol: "lightbulb.fill", tint: .saffron)
                 NavigationLink {
                     TechniqueGuideDetailView(guide: guide)
                 } label: {

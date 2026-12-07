@@ -25,8 +25,8 @@ struct CookHistoryView: View {
             if store.cookLog.isEmpty {
                 EmptyStateView(
                     symbol: "frying.pan",
-                    title: "Henüz bir şey pişirmedin",
-                    message: "Pişirme modunu bitirip \"Pişirdim\" dediğinde yemeklerin burada birikir."
+                    title: String(localized: "Henüz bir şey pişirmedin"),
+                    message: String(localized: "Pişirme modunu bitirip \"Pişirdim\" dediğinde yemeklerin burada birikir.")
                 )
             } else {
                 list
@@ -116,9 +116,11 @@ struct CookHistoryView: View {
     /// "Bugün", "Dün", or "8 Aralık Salı".
     private static func dayTitle(_ day: Date) -> String {
         let calendar = Calendar.current
-        if calendar.isDateInToday(day) { return "Bugün" }
-        if calendar.isDateInYesterday(day) { return "Dün" }
-        return day.formatted(.dateTime.day().month(.wide).weekday(.wide).locale(Locale(identifier: "tr_TR")))
+        if calendar.isDateInToday(day) { return String(localized: "Bugün") }
+        if calendar.isDateInYesterday(day) { return String(localized: "Dün") }
+        let language = Bundle.main.preferredLocalizations.first ?? "tr"
+        let locale = Locale(identifier: language == "tr" ? "tr_TR" : language)
+        return day.formatted(.dateTime.day().month(.wide).weekday(.wide).locale(locale))
     }
 }
 

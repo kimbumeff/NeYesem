@@ -3,7 +3,7 @@ import SwiftUI
 /// "Arkadaşını davet et": an honest invite (no rewards, no tracking codes) that shares the
 /// landing page with a personal note. A referral/rewards backend can be added later.
 struct InviteFriendsCard: View {
-    static let inviteMessage = "Akşam \"ne yesem\" derdine son 🍲 Ne Yesem? dolabındakilerle yapabileceğin tarifleri gösteriyor, eksikleri alışveriş listesine ekliyor. Bence sen de seveceksin:"
+    static let inviteMessage = String(localized: "Akşam \"ne yesem\" derdine son 🍲 Ne Yesem? dolabındakilerle yapabileceğin tarifleri gösteriyor, eksikleri alışveriş listesine ekliyor. Bence sen de seveceksin:")
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {

@@ -25,7 +25,7 @@ struct ScanReviewView: View {
     }
 
     private var confirmTitle: String {
-        selectedDrafts.isEmpty ? "Eklemek için ürün seç" : "\(selectedDrafts.count) ürünü dolabıma ekle"
+        selectedDrafts.isEmpty ? String(localized: "Eklemek için ürün seç") : String(localized: "\(selectedDrafts.count) ürünü dolabıma ekle")
     }
 
     var body: some View {
@@ -67,8 +67,8 @@ struct ScanReviewView: View {
                 .foregroundStyle(Color.inkSoft)
                 .fixedSize(horizontal: false, vertical: true)
             Text(source == .receipt
-                 ? "Miktarları fişteki satırlardan okuduk; tartılı ürünlerde kiloyu aynen aldık."
-                 : "Miktarı yalnızca pakette okunabildiyse doldurduk.")
+                 ? String(localized: "Miktarları fişteki satırlardan okuduk; tartılı ürünlerde kiloyu aynen aldık.")
+                 : String(localized: "Miktarı yalnızca pakette okunabildiyse doldurduk."))
                 .font(.footnote)
                 .foregroundStyle(Color.inkSoft)
                 .fixedSize(horizontal: false, vertical: true)
@@ -77,8 +77,8 @@ struct ScanReviewView: View {
     }
 
     private var headline: String {
-        if isPartial { return "Bazı ürünleri bulduk. Eklemek istediklerini kontrol et." }
-        return source == .receipt ? "Fişte \(drafts.count) gıda ürünü bulduk" : "\(drafts.count) ürün bulduk"
+        if isPartial { return String(localized: "Bazı ürünleri bulduk. Eklemek istediklerini kontrol et.") }
+        return source == .receipt ? String(localized: "Fişte \(drafts.count) gıda ürünü bulduk") : String(localized: "\(drafts.count) ürün bulduk")
     }
 
     private var confirmBar: some View {
@@ -202,7 +202,7 @@ private struct ScanReviewRow: View {
                     .accessibilityLabel("\(draft.name) miktarı")
 
                 Picker("Birim", selection: $draft.unit) {
-                    ForEach(draft.unitOptions, id: \.self) { Text($0.displayName).tag($0) }
+                    ForEach(draft.unitOptions, id: \.self) { Text($0.displayName.localizedKey).tag($0) }
                 }
                 .pickerStyle(.menu)
                 .tint(Color.ink)
@@ -226,7 +226,7 @@ private struct ScanReviewRow: View {
                     .font(.footnote)
                     .foregroundStyle(Color.inkSoft)
                 Picker("Kategori", selection: $draft.category) {
-                    ForEach(FoodCategory.allCases, id: \.self) { Text($0.displayName).tag($0) }
+                    ForEach(FoodCategory.allCases, id: \.self) { Text($0.displayName.localizedKey).tag($0) }
                 }
                 .pickerStyle(.menu)
                 .tint(Color.ink)

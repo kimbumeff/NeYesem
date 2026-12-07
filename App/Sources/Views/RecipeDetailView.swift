@@ -184,10 +184,10 @@ struct RecipeDetailView: View {
                 .foregroundStyle(Color.inkSoft)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 10) {
-                StatTile(symbol: "clock.fill", value: "\(recipe.cookingTimeMinutes) dk", label: "Süre", tint: .saffron)
-                StatTile(symbol: "person.2.fill", value: "\(servings) kişi", label: "Porsiyon", tint: .olive)
+                StatTile(symbol: "clock.fill", value: String(localized: "\(recipe.cookingTimeMinutes) dk"), label: String(localized: "Süre"), tint: .saffron)
+                StatTile(symbol: "person.2.fill", value: String(localized: "\(servings) kişi"), label: String(localized: "Porsiyon"), tint: .olive)
                 StatTile(symbol: recipe.difficulty.symbolName, value: recipe.difficulty.displayName,
-                         label: "Zorluk", tint: recipe.difficulty.tint)
+                         label: String(localized: "Zorluk"), tint: recipe.difficulty.tint)
             }
             let tags = RecipeTagCloud(recipe: recipe)
             if !tags.isEmpty { tags }
@@ -198,8 +198,7 @@ struct RecipeDetailView: View {
         let substitutions = AllergyGuard.substitutions(in: recipe, avoiding: store.preferences.allergies)
         return VStack(alignment: .leading, spacing: 8) {
             Label(
-                "Alerjen listendekileri içeriyor: "
-                    + allergenConflicts.map(\.displayName).sorted().joined(separator: ", "),
+                String(localized: "Alerjen listendekileri içeriyor: \(allergenConflictNames)"),
                 systemImage: "exclamationmark.triangle.fill"
             )
             .font(.subheadline.weight(.semibold))
@@ -218,12 +217,16 @@ struct RecipeDetailView: View {
         )
     }
 
+    private var allergenConflictNames: String {
+        allergenConflicts.map(\.displayName.localizedKey).sorted().joined(separator: ", ")
+    }
+
     private func substitutionText(_ item: AllergenSubstitution) -> String {
-        let name = TextNormalizer.capitalizedTurkish(item.ingredient)
+        let name: String = TextNormalizer.capitalizedTurkish(item.ingredient)
         if let alternative = item.alternative {
-            return "\(name) yerine \(alternative) kullanabilirsin."
+            return String(localized: "\(name) yerine \(alternative) kullanabilirsin.")
         }
-        return "\(name) isteğe bağlı; koymadan yapabilirsin."
+        return String(localized: "\(name) isteğe bağlı; koymadan yapabilirsin.")
     }
 
     // MARK: Ingredients
@@ -233,7 +236,7 @@ struct RecipeDetailView: View {
         let ingredients = match.recipe.ingredients
         let pantry = Set(store.inventory.map(\.normalizedName))
         return VStack(alignment: .leading, spacing: 12) {
-            SectionHeading(title: "Malzemeler", trailing: match.summaryText, symbol: "basket.fill", tint: .olive)
+            SectionHeading(title: String(localized: "Malzemeler"), trailing: match.localizedSummary, symbol: "basket.fill", tint: .olive)
             PantryProgressBar(owned: match.ownedCount, total: match.ownedCount + match.missingCount)
             RecipeServingsStepper(servings: servingsBinding, originalServings: recipe.servings)
             VStack(spacing: 0) {
@@ -255,10 +258,10 @@ struct RecipeDetailView: View {
             .cardSurface()
             if !match.missing.isEmpty {
                 Button {
-                    let added = store.addMissingToShopping(match)
+                    let added: Int = store.addMissingToShopping(match)
                     addedMessage = added > 0
-                        ? "\(added) malzeme alışveriş listene eklendi."
-                        : "Eksik malzemeler zaten alışveriş listende."
+                        ? String(localized: "\(added) malzeme alışveriş listene eklendi.")
+                        : String(localized: "Eksik malzemeler zaten alışveriş listende.")
                 } label: {
                     Label("Eksikleri listeye ekle (\(match.missingCount))", systemImage: "cart.badge.plus")
                 }
@@ -272,7 +275,7 @@ struct RecipeDetailView: View {
 
     private var stepsSection: some View {
         VStack(alignment: .leading, spacing: 14) {
-            SectionHeading(title: "Hazırlanışı", trailing: "\(recipe.steps.count) adım",
+            SectionHeading(title: String(localized: "Hazırlanışı"), trailing: String(localized: "\(recipe.steps.count) adım"),
                            symbol: "list.number", tint: .tomato)
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(recipe.steps.enumerated()), id: \.offset) { index, step in
@@ -428,7 +431,7 @@ private struct StepPreviewRow: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 4)
                 if let seconds = step.timerSeconds {
-                    MetaPill(symbol: "timer", text: "\(max(1, seconds / 60)) dk", tint: .saffron)
+                    MetaPill(symbol: "timer", text: String(localized: "\(Int(max(1, seconds / 60))) dk"), tint: .saffron)
                 }
             }
             .padding(.bottom, isLast ? 0 : 18)
@@ -490,7 +493,8 @@ struct IngredientRow: View {
         var parts: [String] = []
         if let note = ingredient.note, !note.isEmpty { parts.append(note) }
         if !ingredient.alternatives.isEmpty {
-            parts.append("ya da " + ingredient.alternatives.map(TextNormalizer.capitalizedTurkish).joined(separator: ", "))
+            let alternatives: String = ingredient.alternatives.map(TextNormalizer.capitalizedTurkish).joined(separator: ", ")
+            parts.append(String(localized: "ya da \(alternatives)"))
         }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
@@ -525,10 +529,10 @@ struct IngredientRow: View {
 
     private var accessibilityState: String {
         switch state {
-        case .owned: return "Dolabında var"
-        case .missing: return "Eksik"
-        case .optional: return "İsteğe bağlı"
-        case .assumed: return "Mutfağında var sayılır"
+        case .owned: return String(localized: "Dolabında var")
+        case .missing: return String(localized: "Eksik")
+        case .optional: return String(localized: "İsteğe bağlı")
+        case .assumed: return String(localized: "Mutfağında var sayılır")
         }
     }
 }

@@ -12,10 +12,10 @@ struct RecipeFilterSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 26) {
-                    group("Kategori", symbol: "square.grid.2x2.fill", tint: .saffron) {
+                    group(String(localized: "Kategori"), symbol: "square.grid.2x2.fill", tint: .saffron) {
                         ForEach(RecipeCategory.allCases, id: \.self) { category in
                             DiscoveryFilterChip(
-                                title: category.displayName, emoji: category.emoji, tint: category.tint,
+                                title: category.displayName.localizedKey, emoji: category.emoji, tint: category.tint,
                                 isSelected: filters.categories.contains(category)
                             ) {
                                 filters.categories = DiscoveryFilters.toggling(filters.categories, category)
@@ -23,10 +23,10 @@ struct RecipeFilterSheet: View {
                             .accessibilityIdentifier("filter_category_\(category.rawValue)")
                         }
                     }
-                    group("Ne zaman, kimin için?", symbol: "sparkles", tint: .plum) {
+                    group(String(localized: "Ne zaman, kimin için?"), symbol: "sparkles", tint: .plum) {
                         ForEach(RecipeOccasion.allCases, id: \.self) { occasion in
                             DiscoveryFilterChip(
-                                title: occasion.displayName, emoji: occasion.emoji, tint: .plum,
+                                title: occasion.displayName.localizedKey, emoji: occasion.emoji, tint: .plum,
                                 isSelected: filters.occasions.contains(occasion)
                             ) {
                                 filters.occasions = DiscoveryFilters.toggling(filters.occasions, occasion)
@@ -34,23 +34,23 @@ struct RecipeFilterSheet: View {
                             .accessibilityIdentifier("filter_occasion_\(occasion.rawValue)")
                         }
                     }
-                    group("Süre", symbol: "clock.fill", tint: .saffron) {
-                        DiscoveryFilterChip(title: "Farketmez", tint: .saffron, isSelected: filters.maxMinutes == nil) {
+                    group(String(localized: "Süre"), symbol: "clock.fill", tint: .saffron) {
+                        DiscoveryFilterChip(title: String(localized: "Farketmez"), tint: .saffron, isSelected: filters.maxMinutes == nil) {
                             filters.maxMinutes = nil
                         }
                         .accessibilityIdentifier("filter_time_any")
                         ForEach(DiscoveryFilters.timeOptions, id: \.self) { minutes in
-                            DiscoveryFilterChip(title: "≤ \(minutes) dk", tint: .saffron,
+                            DiscoveryFilterChip(title: String(localized: "≤ \(minutes) dk"), tint: .saffron,
                                                 isSelected: filters.maxMinutes == minutes) {
                                 filters.maxMinutes = filters.maxMinutes == minutes ? nil : minutes
                             }
                             .accessibilityIdentifier("filter_time_\(minutes)")
                         }
                     }
-                    group("Zorluk", symbol: "flame.fill", tint: .tomato) {
+                    group(String(localized: "Zorluk"), symbol: "flame.fill", tint: .tomato) {
                         ForEach(Difficulty.allCases, id: \.self) { difficulty in
                             DiscoveryFilterChip(
-                                title: difficulty.displayName, tint: difficulty.tint,
+                                title: difficulty.displayName.localizedKey, tint: difficulty.tint,
                                 isSelected: filters.difficulties.contains(difficulty)
                             ) {
                                 filters.difficulties = DiscoveryFilters.toggling(filters.difficulties, difficulty)
@@ -58,10 +58,10 @@ struct RecipeFilterSheet: View {
                             .accessibilityIdentifier("filter_difficulty_\(difficulty.rawValue)")
                         }
                     }
-                    group("Yöre", symbol: "map.fill", tint: .olive) {
+                    group(String(localized: "Yöre"), symbol: "map.fill", tint: .olive) {
                         ForEach(CuisineRegion.allCases, id: \.self) { region in
                             DiscoveryFilterChip(
-                                title: region.displayName, emoji: region.emoji, tint: region.discoveryTint,
+                                title: region.displayName.localizedKey, emoji: region.emoji, tint: region.discoveryTint,
                                 isSelected: filters.regions.contains(region)
                             ) {
                                 filters.regions = DiscoveryFilters.toggling(filters.regions, region)
@@ -69,10 +69,10 @@ struct RecipeFilterSheet: View {
                             .accessibilityIdentifier("filter_region_\(region.rawValue)")
                         }
                     }
-                    group("Beslenme", symbol: "leaf.fill", tint: .olive) {
+                    group(String(localized: "Beslenme"), symbol: "leaf.fill", tint: .olive) {
                         ForEach(DietaryTag.allCases, id: \.self) { tag in
                             DiscoveryFilterChip(
-                                title: tag.displayName, tint: .olive,
+                                title: tag.displayName.localizedKey, tint: .olive,
                                 isSelected: filters.dietaryTags.contains(tag)
                             ) {
                                 filters.dietaryTags = DiscoveryFilters.toggling(filters.dietaryTags, tag)

@@ -139,18 +139,18 @@ struct CustomRecipeEditor: View {
         Section("Detaylar") {
             Picker("Kategori", selection: $draft.category) {
                 ForEach(RecipeCategory.allCases, id: \.self) { category in
-                    Text("\(category.emoji) \(category.displayName)").tag(category)
+                    Text("\(category.emoji) \(category.displayName.localizedKey)").tag(category)
                 }
             }
             Stepper(value: $draft.cookingTimeMinutes, in: CustomRecipeDraft.timeRange, step: 5) {
-                LabeledContent("Süre", value: "\(draft.cookingTimeMinutes) dk")
+                LabeledContent("Süre", value: String(localized: "\(Int(draft.cookingTimeMinutes)) dk"))
             }
             Stepper(value: $draft.servings, in: CustomRecipeDraft.servingsRange) {
-                LabeledContent("Porsiyon", value: "\(draft.servings) kişilik")
+                LabeledContent("Porsiyon", value: String(localized: "\(Int(draft.servings)) kişilik"))
             }
             Picker("Zorluk", selection: $draft.difficulty) {
                 ForEach(Difficulty.allCases, id: \.self) { difficulty in
-                    Text(difficulty.displayName).tag(difficulty)
+                    Text(difficulty.displayName.localizedKey).tag(difficulty)
                 }
             }
             .pickerStyle(.segmented)
@@ -213,7 +213,7 @@ struct CustomRecipeEditor: View {
     private var issuesSection: some View {
         Section {
             ForEach(draft.issues, id: \.self) { issue in
-                Label(issue.message, systemImage: "exclamationmark.circle.fill")
+                Label(issue.localizedMessage, systemImage: "exclamationmark.circle.fill")
                     .foregroundStyle(Color.tomato)
             }
         }
@@ -243,7 +243,7 @@ struct CustomRecipeEditor: View {
             guard let data = try await item.loadTransferable(type: Data.self) else { return }
             let compressed = await ImageCompressor.jpegData(fromImageData: [data])
             guard let jpeg = compressed.first else {
-                library.userMessage = "Bu fotoğraf okunamadı. Başka bir fotoğraf dene."
+                library.userMessage = String(localized: "Bu fotoğraf okunamadı. Başka bir fotoğraf dene.")
                 return
             }
             photoData = jpeg
@@ -251,7 +251,7 @@ struct CustomRecipeEditor: View {
             removesPhoto = false
         } catch {
             Self.logger.error("Photo load failed: \(String(describing: error), privacy: .public)")
-            library.userMessage = "Fotoğraf yüklenemedi. Lütfen tekrar dene."
+            library.userMessage = String(localized: "Fotoğraf yüklenemedi. Lütfen tekrar dene.")
         }
     }
 }
@@ -277,7 +277,7 @@ private struct IngredientDraftRow: View {
                 Picker("Birim", selection: $ingredient.unit) {
                     Text("Birim yok").tag(MeasureUnit?.none)
                     ForEach(MeasureUnit.allCases, id: \.self) { unit in
-                        Text(unit.displayName).tag(MeasureUnit?.some(unit))
+                        Text(unit.displayName.localizedKey).tag(MeasureUnit?.some(unit))
                     }
                 }
                 .pickerStyle(.menu)
@@ -323,7 +323,7 @@ private struct StepDraftRow: View {
             }
             Stepper(value: timerBinding, in: 0...240) {
                 Label(
-                    step.timerMinutes.map { "Zamanlayıcı: \($0) dk" } ?? "Zamanlayıcı yok",
+                    step.timerMinutes.map { (minutes: Int) in String(localized: "Zamanlayıcı: \(minutes) dk") } ?? String(localized: "Zamanlayıcı yok"),
                     systemImage: "timer"
                 )
                 .font(.system(.footnote, design: .rounded, weight: .semibold))
@@ -331,5 +331,17 @@ private struct StepDraftRow: View {
             }
         }
         .padding(.vertical, 4)
+    }
+}
+
+extension CustomRecipeDraft.Issue {
+    /// `message` from the catalog. NeYesemCore stays Turkish, so its texts are the catalog keys;
+    /// the one with an argument is rebuilt here so its key keeps a format specifier.
+    var localizedMessage: String {
+        if case let .invalidAmount(ingredient) = self {
+            let name: String = ingredient
+            return String(localized: "\"\(name)\" için miktar sayı olmalı.")
+        }
+        return message.localizedKey
     }
 }

@@ -122,13 +122,13 @@ struct RecipeTagCloud: View {
     var body: some View {
         DiscoveryFlowLayout(spacing: 6, lineSpacing: 6) {
             if let region = recipe.region {
-                RecipeInfoChip(emoji: region.emoji, text: region.displayName, tint: region.discoveryTint)
+                RecipeInfoChip(emoji: region.emoji, text: region.displayName.localizedKey, tint: region.discoveryTint)
             }
             ForEach(recipe.occasions, id: \.self) { occasion in
-                RecipeInfoChip(emoji: occasion.emoji, text: occasion.displayName, tint: .saffron)
+                RecipeInfoChip(emoji: occasion.emoji, text: occasion.displayName.localizedKey, tint: .saffron)
             }
             ForEach(recipe.dietaryTags, id: \.self) { tag in
-                TagChip(text: tag.displayName)
+                TagChip(text: tag.displayName.localizedKey)
             }
         }
         .accessibilityElement(children: .contain)
@@ -150,7 +150,7 @@ struct RegionTile: View {
                 .frame(width: 50, height: 50)
                 .background(Color.white.opacity(0.28), in: Circle())
             Spacer(minLength: 0)
-            Text(region.displayName)
+            Text(region.displayName.localizedKey)
                 .font(.system(.subheadline, design: .serif, weight: .bold))
                 .foregroundStyle(Color.white)
                 .lineLimit(2)
@@ -168,7 +168,7 @@ struct RegionTile: View {
         )
         .softShadow()
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(region.displayName) mutfağı, \(count) tarif")
+        .accessibilityLabel("\(region.displayName.localizedKey) mutfağı, \(count) tarif")
     }
 }
 
@@ -192,7 +192,7 @@ struct HomeCategoryTile: View {
             }
             .frame(width: 66, height: 66)
             .softShadow()
-            Text(category.displayName)
+            Text(category.displayName.localizedKey)
                 .font(.system(.caption, design: .rounded, weight: .semibold))
                 .foregroundStyle(Color.ink)
                 .lineLimit(1)
@@ -201,7 +201,7 @@ struct HomeCategoryTile: View {
         .frame(width: 78)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(category.displayName)
+        .accessibilityLabel(category.displayName.localizedKey)
         .accessibilityAddTraits(.isButton)
     }
 }

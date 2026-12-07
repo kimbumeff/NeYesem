@@ -51,14 +51,14 @@ final class KitchenStore {
             recipes = try RecipeCatalog.loadBundled()
         } catch {
             logger.error("Recipe catalog failed: \(String(describing: error), privacy: .public)")
-            userMessage = "Tarifler şu anda yüklenemedi. Uygulamayı yeniden başlatmayı dene."
+            userMessage = String(localized: "Tarifler şu anda yüklenemedi. Uygulamayı yeniden başlatmayı dene.")
         }
         do {
             // The catalog just changed, so rank even if the saved kitchen equals the empty default.
             replaceState(with: try persistence.load(), forceRerank: true)
         } catch {
             logger.error("Kitchen load failed: \(String(describing: error), privacy: .public)")
-            userMessage = "Kayıtlı verilerin okunamadı. Yeni eklediklerin güvenle kaydedilecek."
+            userMessage = String(localized: "Kayıtlı verilerin okunamadı. Yeni eklediklerin güvenle kaydedilecek.")
             rerank()
         }
         do {
@@ -92,7 +92,7 @@ final class KitchenStore {
             try persistence.save(snapshot)
         } catch {
             logger.error("Kitchen save failed: \(String(describing: error), privacy: .public)")
-            userMessage = "Değişiklik kaydedilemedi. Lütfen tekrar dene."
+            userMessage = String(localized: "Değişiklik kaydedilemedi. Lütfen tekrar dene.")
         }
     }
 
@@ -153,7 +153,7 @@ final class KitchenStore {
             guard generation == cloudGeneration else { return }
             logger.error("Cloud connect failed: \(String(describing: error), privacy: .public)")
             syncStatus = .failed
-            userMessage = "Bulut senkronu başlatılamadı. Verilerin bu cihazda güvende; bağlantın olunca tekrar dene."
+            userMessage = String(localized: "Bulut senkronu başlatılamadı. Verilerin bu cihazda güvende; bağlantın olunca tekrar dene.")
         }
     }
 
@@ -458,7 +458,7 @@ final class KitchenStore {
             try persistence.saveCookLog(next)
         } catch {
             logger.error("Cook log save failed: \(String(describing: error), privacy: .public)")
-            userMessage = "Pişirdiklerin kaydedilemedi. Lütfen tekrar dene."
+            userMessage = String(localized: "Pişirdiklerin kaydedilemedi. Lütfen tekrar dene.")
         }
     }
 
