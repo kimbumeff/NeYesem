@@ -15,6 +15,13 @@ struct ShoppingView: View {
     @FocusState private var isInputFocused: Bool
     /// Pending items grouped by supermarket aisle (default) or in the order they were added.
     @AppStorage("shopping.groupByAisle") private var groupByAisle = true
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @State private var screenWidth: CGFloat = 0
+
+    /// Wide iPad windows flow the aisles in two columns (shopping.md "iPad": ≥ 1000pt).
+    private var isSpread: Bool {
+        SpreadLayout.isSpread(sizeClass: horizontalSizeClass, width: screenWidth, minimum: Theme.wideSpreadMinWidth)
+    }
 
     private var pending: [ShoppingItem] { store.shopping.filter { !$0.isChecked } }
     private var aisleSections: [AisleSection<ShoppingItem>] { ShoppingShareText.sections(pending) }
@@ -56,7 +63,8 @@ struct ShoppingView: View {
                 }
             }
             .listStyle(.plain)
-            .readableContentWidth()
+            .readableContentWidth(SpreadLayout.contentWidth(isSpread: isSpread))
+            .readsWidth($screenWidth)
             .paperBackground()
             .motion(.settle, value: store.shopping)
             .sensoryFeedback(.selection, trigger: purchased.count)
@@ -83,7 +91,9 @@ struct ShoppingView: View {
     @ViewBuilder
     private var pendingSections: some View {
         if !pending.isEmpty {
-            if groupByAisle {
+            if groupByAisle, isSpread {
+                aisleSpreadRow
+            } else if groupByAisle {
                 ForEach(aisleSections) { section in
                     Section {
                         ForEach(section.items) { row($0) }
@@ -102,6 +112,43 @@ struct ShoppingView: View {
                     ShelfIndexHeader(title: String(localized: "Alınacaklar"), count: pending.count)
                         .shoppingListRow()
                 }
+            }
+        }
+    }
+
+    /// iPad: aisles flow down two columns in one list row (left: Manav, Fırın…; right: Süt…).
+    /// Rows keep their identifiers; delete moves from swipe to each row's context menu.
+    private var aisleSpreadRow: some View {
+        let columns = ShoppingAisleSplit.columns(aisleSections)
+        return SpreadColumns {
+            aisleColumn(columns.leading)
+        } trailing: {
+            aisleColumn(columns.trailing)
+        }
+        .shoppingListRow()
+        .listRowSeparator(.hidden)
+    }
+
+    private func aisleColumn(_ sections: [AisleSection<ShoppingItem>]) -> some View {
+        VStack(alignment: .leading, spacing: Space.s4) {
+            ForEach(sections) { section in
+                VStack(alignment: .leading, spacing: 0) {
+                    ShelfIndexHeader(title: section.aisle.title.localizedKey, count: section.items.count)
+                        .accessibilityIdentifier("aisle_\(section.aisle.key)")
+                    ForEach(section.items) { item in
+                        row(item)
+                            .contextMenu { deleteButton(item) }
+                        Rule(.hair)
+                    }
+                }
+            }
+        }
+    }
+
+    private func deleteButton(_ item: ShoppingItem) -> some View {
+        Button("Sil", role: .destructive) {
+            withAnimation(Motion.settle.animation(reduceMotion: reduceMotion)) {
+                store.removeShopping(ids: [item.id])
             }
         }
     }
@@ -298,6 +345,28 @@ struct ShoppingView: View {
 
     private func delete(_ offsets: IndexSet, from items: [ShoppingItem]) {
         store.removeShopping(ids: Set(offsets.map { items[$0].id }))
+    }
+}
+
+// MARK: - Aisle columns
+
+/// Splits aisle sections into two columns of about the same height, keeping aisle order
+/// (a header counts as one row).
+enum ShoppingAisleSplit {
+    static func columns<Item>(
+        _ sections: [AisleSection<Item>]
+    ) -> (leading: [AisleSection<Item>], trailing: [AisleSection<Item>]) {
+        let total = sections.reduce(0) { $0 + $1.items.count + 1 }
+        var splitIndex = sections.count
+        var running = 0
+        for (index, section) in sections.enumerated() {
+            if running * 2 >= total {
+                splitIndex = index
+                break
+            }
+            running += section.items.count + 1
+        }
+        return (Array(sections[..<splitIndex]), Array(sections[splitIndex...]))
     }
 }
 

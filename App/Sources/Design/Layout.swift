@@ -121,3 +121,74 @@ enum AdaptiveGridColumns {
         return [GridItem(.adaptive(minimum: minimum), spacing: spacing, alignment: alignment)]
     }
 }
+
+// MARK: - Two-page spreads (iPad)
+
+extension Theme {
+    /// Widest content on a regular-width window when a screen shows two columns.
+    static let spreadWidth: CGFloat = 1120
+    /// Narrowest window that gets a two-column spread (home, recipes, recipe detail).
+    static let spreadMinWidth: CGFloat = 760
+    /// Narrowest window for list flows split in two (planner days, shopping aisles).
+    static let wideSpreadMinWidth: CGFloat = 1000
+    /// Gap between the two columns of a spread.
+    static let spreadGutter: CGFloat = Space.s8
+}
+
+/// Whether a screen lays its content out as two columns. Always `false` on compact width, so the
+/// iPhone layout never changes.
+enum SpreadLayout {
+    static func isSpread(
+        sizeClass: UserInterfaceSizeClass?,
+        width: CGFloat,
+        minimum: CGFloat = Theme.spreadMinWidth
+    ) -> Bool {
+        sizeClass == .regular && width >= minimum
+    }
+
+    /// Content column width for `readableContentWidth(_:)`: wide for a spread, the readable
+    /// column otherwise.
+    static func contentWidth(isSpread: Bool) -> CGFloat {
+        isSpread ? Theme.spreadWidth : Theme.readableWidth
+    }
+}
+
+extension View {
+    /// Writes this view's width into `width` (screen-level measurement for `SpreadLayout`).
+    /// Apply it outside `readableContentWidth(_:)` so it reads the whole window width.
+    func readsWidth(_ width: Binding<CGFloat>) -> some View {
+        background {
+            GeometryReader { proxy in
+                Color.clear
+                    .onAppear { width.wrappedValue = proxy.size.width }
+                    .onChange(of: proxy.size.width) { _, newWidth in width.wrappedValue = newWidth }
+            }
+        }
+    }
+}
+
+/// Two top-aligned columns of equal width.
+struct SpreadColumns<Leading: View, Trailing: View>: View {
+    let spacing: CGFloat
+    let leading: Leading
+    let trailing: Trailing
+
+    init(
+        spacing: CGFloat = Theme.spreadGutter,
+        @ViewBuilder leading: () -> Leading,
+        @ViewBuilder trailing: () -> Trailing
+    ) {
+        self.spacing = spacing
+        self.leading = leading()
+        self.trailing = trailing()
+    }
+
+    var body: some View {
+        HStack(alignment: .top, spacing: spacing) {
+            leading
+                .frame(maxWidth: .infinity, alignment: .topLeading)
+            trailing
+                .frame(maxWidth: .infinity, alignment: .topLeading)
+        }
+    }
+}

@@ -19,7 +19,14 @@ struct MealPlannerView: View {
     @State private var banner: PlannerBanner?
     @State private var feedbackTrigger = 0
     @State private var showsSettings = false
+    @State private var screenWidth: CGFloat = 0
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     init() {}
+
+    /// Wide iPad windows show the day blocks in two columns (planner.md "iPad").
+    private var isSpread: Bool {
+        SpreadLayout.isSpread(sizeClass: horizontalSizeClass, width: screenWidth, minimum: Theme.wideSpreadMinWidth)
+    }
 
     /// Treated as online when no monitor is injected.
     private var isOnline: Bool { network?.isOnline ?? true }
@@ -67,7 +74,8 @@ struct MealPlannerView: View {
         // On the scroll view only: on the whole screen it would also rename the bottom bar's
         // buttons (`planner_generate`, `planner_add_shopping`).
         .accessibilityIdentifier("planner_screen")
-        .readableContentWidth()
+        .readableContentWidth(SpreadLayout.contentWidth(isSpread: isSpread))
+        .readsWidth($screenWidth)
         .paperBackground()
         .navigationTitle("Haftalık Menü")
         .navigationBarTitleDisplayMode(.inline)
@@ -131,31 +139,50 @@ struct MealPlannerView: View {
         let items = shoppingItems
         return VStack(alignment: .leading, spacing: Theme.sectionGap) {
             planHeader(plan, missingCount: items.count)
-            VStack(alignment: .leading, spacing: Space.s6) {
-                ForEach(plan.days) { day in
-                    PlannerDayBlock(
-                        day: day,
-                        date: date(of: day, in: plan),
-                        recipes: recipes,
-                        kcal: plan.kcal(ofDay: day.index, recipes: recipes),
-                        match: { store.match(for: $0) },
-                        isUnsafe: { !AllergyGuard.isSafe($0, for: store.preferences) },
-                        onSwap: { swapSlot($0) },
-                        onToggleLock: { key in
-                            guard !isRefining else { return }
-                            plans.toggleLock(key)
-                        }
-                    )
-                }
-            }
-            .accessibilityElement(children: .contain)
-            .accessibilityIdentifier("planner_days_pager")
+            dayBlocks(plan, recipes: recipes)
+                .accessibilityElement(children: .contain)
+                .accessibilityIdentifier("planner_days_pager")
             VStack(alignment: .leading, spacing: Space.s4) {
                 PlannerMissingSection(items: items)
                 if ai.isAvailable {
                     if !isOnline { OfflineNoticeCard() }
                     aiButton(plan)
                 }
+            }
+        }
+    }
+
+    /// Day blocks in one column, or split in two halves (first days left) on wide iPad windows.
+    @ViewBuilder
+    private func dayBlocks(_ plan: MealPlan, recipes: [String: Recipe]) -> some View {
+        if isSpread {
+            let half = (plan.days.count + 1) / 2
+            SpreadColumns {
+                dayColumn(Array(plan.days.prefix(half)), plan: plan, recipes: recipes)
+            } trailing: {
+                dayColumn(Array(plan.days.dropFirst(half)), plan: plan, recipes: recipes)
+            }
+        } else {
+            dayColumn(plan.days, plan: plan, recipes: recipes)
+        }
+    }
+
+    private func dayColumn(_ days: [MealPlanDay], plan: MealPlan, recipes: [String: Recipe]) -> some View {
+        VStack(alignment: .leading, spacing: Space.s6) {
+            ForEach(days) { day in
+                PlannerDayBlock(
+                    day: day,
+                    date: date(of: day, in: plan),
+                    recipes: recipes,
+                    kcal: plan.kcal(ofDay: day.index, recipes: recipes),
+                    match: { store.match(for: $0) },
+                    isUnsafe: { !AllergyGuard.isSafe($0, for: store.preferences) },
+                    onSwap: { swapSlot($0) },
+                    onToggleLock: { key in
+                        guard !isRefining else { return }
+                        plans.toggleLock(key)
+                    }
+                )
             }
         }
     }

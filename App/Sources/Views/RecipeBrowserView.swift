@@ -61,6 +61,13 @@ struct RecipeBrowserView: View {
     /// in that modifier, so a keystroke does not re-run this body or the filtering below.
     @State private var appliedSearch = ""
     @State private var filters = DiscoveryFilters.empty
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @State private var screenWidth: CGFloat = 0
+
+    /// iPad: recipe rows in two columns.
+    private var isSpread: Bool {
+        SpreadLayout.isSpread(sizeClass: horizontalSizeClass, width: screenWidth)
+    }
 
     private var trimmedSearch: String {
         appliedSearch.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -137,7 +144,8 @@ struct RecipeBrowserView: View {
                 }
             }
             .listStyle(.plain)
-            .readableContentWidth()
+            .readableContentWidth(SpreadLayout.contentWidth(isSpread: isSpread))
+            .readsWidth($screenWidth)
             .paperBackground()
             .motion(.appear, value: mode)
             .motion(.appear, value: filters)
@@ -279,9 +287,7 @@ struct RecipeBrowserView: View {
 
     private func searchSection(_ matches: [RecipeMatch]) -> some View {
         Section {
-            ForEach(matches) { match in
-                recipeLink(match)
-            }
+            recipeRows(matches)
         } header: {
             BrowserIndexHeader(title: String(localized: "Arama sonuçları"), count: matches.count, tint: .inkSoft)
         }
@@ -289,15 +295,63 @@ struct RecipeBrowserView: View {
 
     private func categorySection(_ group: RecipeGroup) -> some View {
         Section {
-            ForEach(group.matches) { match in
-                recipeLink(match)
-            }
+            recipeRows(group.matches)
         } header: {
             BrowserIndexHeader(
                 title: group.category.displayName.localizedKey,
                 count: group.matches.count,
                 tint: group.category.tint
             )
+        }
+    }
+
+    /// One row per recipe, or two recipes per row on iPad.
+    @ViewBuilder
+    private func recipeRows(_ matches: [RecipeMatch]) -> some View {
+        if isSpread {
+            ForEach(RecipePair.pairs(matches)) { pair in
+                recipePairRow(pair)
+            }
+        } else {
+            ForEach(matches) { match in
+                recipeLink(match)
+            }
+        }
+    }
+
+    /// Two links side by side in one list row. Each link has its own button style so the row
+    /// is not one tap target; favourites stay in each link's context menu (no row swipe).
+    private func recipePairRow(_ pair: RecipePair) -> some View {
+        HStack(alignment: .top, spacing: Theme.spreadGutter) {
+            pairedLink(pair.first)
+            if let second = pair.second {
+                pairedLink(second)
+            } else {
+                Color.clear
+                    .frame(maxWidth: .infinity, maxHeight: 0)
+                    .accessibilityHidden(true)
+            }
+        }
+        .modifier(BrowserRowInsets())
+        .listRowSeparatorTint(Color.rule)
+    }
+
+    private func pairedLink(_ match: RecipeMatch) -> some View {
+        NavigationLink(value: match.recipe) {
+            RuledRecipeRow(match: match, detail: mode.rowDetail)
+        }
+        .buttonStyle(PressableRowStyle())
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contextMenu { favoriteButton(match) }
+    }
+
+    private func favoriteButton(_ match: RecipeMatch) -> some View {
+        let isFavorite = store.isFavorite(match.recipe)
+        return Button {
+            store.toggleFavorite(match.recipe)
+        } label: {
+            Label(isFavorite ? LocalizedStringKey("Favorilerden çıkar") : LocalizedStringKey("Favorilere ekle"),
+                  systemImage: isFavorite ? "heart.slash" : "heart")
         }
     }
 
@@ -424,6 +478,23 @@ struct RecipeBrowserView: View {
 
     private func clearFilters() {
         filters = .empty
+    }
+}
+
+/// Two recipes that share one list row on iPad; the second is `nil` for an odd count.
+struct RecipePair: Identifiable {
+    let first: RecipeMatch
+    let second: RecipeMatch?
+
+    var id: RecipeMatch.ID { first.id }
+
+    static func pairs(_ matches: [RecipeMatch]) -> [RecipePair] {
+        stride(from: 0, to: matches.count, by: 2).map { index in
+            RecipePair(
+                first: matches[index],
+                second: index + 1 < matches.count ? matches[index + 1] : nil
+            )
+        }
     }
 }
 

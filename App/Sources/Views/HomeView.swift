@@ -10,35 +10,35 @@ struct HomeView: View {
     let onAddTapped: () -> Void
     let onShowRecipes: () -> Void
     var onShowPantry: () -> Void = {}
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var isProfilePresented = false
     @State private var isChefPresented = false
+    @State private var screenWidth: CGFloat = 0
 
     /// Cookable rows under the masthead (spec ⑤: at most 4).
     private static let cookListLimit = 4
+    /// Cookable rows on the iPad right page (home.md "iPad": 8 rows).
+    private static let spreadCookListLimit = 8
+
+    private var isSpread: Bool {
+        SpreadLayout.isSpread(sizeClass: horizontalSizeClass, width: screenWidth)
+    }
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: Theme.sectionGap) {
-                    mastheadSection
-                    if !store.inventory.isEmpty {
-                        HomeCounterShelf(onShowAll: onShowPantry)
-                        cookNowSection
+                Group {
+                    if isSpread {
+                        spreadContent
+                    } else {
+                        columnContent
                     }
-                    categoryIndex
-                        .screenMargin()
-                    if flags.isMealPlannerEnabled {
-                        HomeWeekStatement()
-                            .screenMargin()
-                    }
-                    HomeFeaturedCollection(remoteJSON: flags.curatedCollectionsJSON)
-                    linkList
-                        .screenMargin()
                 }
                 .padding(.bottom, Space.s8)
             }
             .contentMargins(.bottom, Space.s6, for: .scrollContent)
-            .readableContentWidth()
+            .readableContentWidth(SpreadLayout.contentWidth(isSpread: isSpread))
+            .readsWidth($screenWidth)
             .paperBackground()
             .navigationTitle("Ne Yesem?")
             .navigationBarTitleDisplayMode(.inline)
@@ -57,6 +57,59 @@ struct HomeView: View {
             .sheet(isPresented: $isChefPresented) { ChefView() }
             .navigationDestination(for: Recipe.self) { RecipeDetailView(recipe: $0, source: "home") }
             .navigationDestination(for: RecipeCategory.self) { CategoryRecipesView(category: $0) }
+        }
+    }
+
+    // MARK: Layouts
+
+    /// iPhone (and narrow windows): one column in spec order.
+    private var columnContent: some View {
+        VStack(alignment: .leading, spacing: Theme.sectionGap) {
+            mastheadSection
+            if !store.inventory.isEmpty {
+                HomeCounterShelf(onShowAll: onShowPantry)
+                cookNowSection(limit: Self.cookListLimit)
+            }
+            categoryIndex
+                .screenMargin()
+            if flags.isMealPlannerEnabled {
+                HomeWeekStatement()
+                    .screenMargin()
+            }
+            HomeFeaturedCollection(remoteJSON: flags.curatedCollectionsJSON)
+            linkList
+                .screenMargin()
+        }
+    }
+
+    /// iPad: left page masthead, shelf and the collection photo; right page the cookable list,
+    /// the index, this week and the links. Each section keeps its own screen margin, so the
+    /// columns sit side by side without an extra gutter; the left page is clipped so the hero
+    /// plate's bleed stops at the fold instead of running under the right page.
+    private var spreadContent: some View {
+        SpreadColumns(spacing: 0) {
+            VStack(alignment: .leading, spacing: Theme.sectionGap) {
+                mastheadSection
+                if !store.inventory.isEmpty {
+                    HomeCounterShelf(onShowAll: onShowPantry)
+                }
+                HomeFeaturedCollection(remoteJSON: flags.curatedCollectionsJSON)
+            }
+            .clipped()
+        } trailing: {
+            VStack(alignment: .leading, spacing: Theme.sectionGap) {
+                if !store.inventory.isEmpty {
+                    cookNowSection(limit: Self.spreadCookListLimit)
+                }
+                categoryIndex
+                    .screenMargin()
+                if flags.isMealPlannerEnabled {
+                    HomeWeekStatement()
+                        .screenMargin()
+                }
+                linkList
+                    .screenMargin()
+            }
         }
     }
 
@@ -183,13 +236,13 @@ struct HomeView: View {
     // MARK: ⑤ Cookable list
 
     @ViewBuilder
-    private var cookNowSection: some View {
+    private func cookNowSection(limit: Int) -> some View {
         let cookable = store.cookableNow
         if !cookable.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
                 HomeCookListHeader(count: cookable.count, onShowAll: onShowRecipes)
                     .padding(.bottom, Space.s2)
-                ForEach(Array(cookable.prefix(Self.cookListLimit))) { match in
+                ForEach(Array(cookable.prefix(limit))) { match in
                     NavigationLink(value: match.recipe) {
                         RuledRecipeRow(match: match)
                     }

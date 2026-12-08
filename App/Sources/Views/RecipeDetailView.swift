@@ -22,7 +22,14 @@ struct RecipeDetailView: View {
     @State private var chosenServings: Int?
     @State private var substitutionTarget: SubstitutionTarget?
     @State private var hasLoggedOpen = false
+    @State private var screenWidth: CGFloat = 0
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
+    /// iPad "open cookbook": image, title and ingredients left; steps and the rest right.
+    private var isSpread: Bool {
+        SpreadLayout.isSpread(sizeClass: horizontalSizeClass, width: screenWidth)
+    }
 
     private var servings: Int {
         min(max(chosenServings ?? recipe.servings, RecipeServingsStepper.range.lowerBound),
@@ -43,12 +50,17 @@ struct RecipeDetailView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                DetailSofraImage(recipe: recipe, photo: library.photo(for: recipe))
-                content
+            if isSpread {
+                spreadContent
+            } else {
+                VStack(alignment: .leading, spacing: 0) {
+                    DetailSofraImage(recipe: recipe, photo: library.photo(for: recipe))
+                    content
+                }
             }
         }
-        .readableContentWidth()
+        .readableContentWidth(SpreadLayout.contentWidth(isSpread: isSpread))
+        .readsWidth($screenWidth)
         .paperBackground()
         .navigationTitle(recipe.title)
         .navigationBarTitleDisplayMode(.inline)
@@ -81,18 +93,49 @@ struct RecipeDetailView: View {
 
     /// ②–⑬ on paper, screen margins, section gaps; separation by rules only.
     private var content: some View {
-        VStack(alignment: .leading, spacing: Theme.sectionGap) {
-            header
-            if !allergenConflicts.isEmpty { allergenWarning }
-            ingredientsSection
-            stepsSection
-            if let nutrition = recipe.nutrition {
-                RecipeNutritionCard(nutrition: nutrition, servings: servings)
+        sectionColumn {
+            preparationSections
+            cookingSections
+        }
+    }
+
+    /// iPad: ① and ②–⑧ on the left page, ⑨–⑬ on the right page.
+    private var spreadContent: some View {
+        SpreadColumns(spacing: 0) {
+            VStack(alignment: .leading, spacing: 0) {
+                DetailSofraImage(recipe: recipe, photo: library.photo(for: recipe))
+                sectionColumn { preparationSections }
             }
-            RecipeTechniqueSection(recipe: recipe)
-            RecipeNoteSection(recipe: recipe)
-            let tags = RecipeTagCloud(recipe: recipe)
-            if !tags.isEmpty { tags }
+        } trailing: {
+            sectionColumn { cookingSections }
+        }
+    }
+
+    /// ②–⑧ header, allergen warning, ingredients.
+    @ViewBuilder
+    private var preparationSections: some View {
+        header
+        if !allergenConflicts.isEmpty { allergenWarning }
+        ingredientsSection
+    }
+
+    /// ⑨–⑬ steps, nutrition, technique, note, tags.
+    @ViewBuilder
+    private var cookingSections: some View {
+        stepsSection
+        if let nutrition = recipe.nutrition {
+            RecipeNutritionCard(nutrition: nutrition, servings: servings)
+        }
+        RecipeTechniqueSection(recipe: recipe)
+        RecipeNoteSection(recipe: recipe)
+        let tags = RecipeTagCloud(recipe: recipe)
+        if !tags.isEmpty { tags }
+    }
+
+    /// Sections with screen margins and section gaps.
+    private func sectionColumn<Sections: View>(@ViewBuilder _ sections: () -> Sections) -> some View {
+        VStack(alignment: .leading, spacing: Theme.sectionGap) {
+            sections()
         }
         .screenMargin()
         .padding(.top, Space.s5)
