@@ -109,7 +109,7 @@ jobs:
     runs-on: macos-26
     # Light + dark + 6.9-inch store + iPad 13-inch store passes; the job alone was ~57 min before
     # the iPad pass was added.
-    timeout-minutes: 90
+    timeout-minutes: 150
     env:
       # Shared by every xcodebuild call: one DerivedData, packages cloned to SourcePackages
       # (cached), no index store (CI never needs it), only the simulator's architecture.
