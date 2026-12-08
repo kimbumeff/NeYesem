@@ -41,7 +41,9 @@ final class PlannerUITests: XCTestCase {
 
         // Mock AI keeps the recipes and adds a note per day.
         let refine = app.buttons["planner_ai_refine"]
-        scrollTo(refine)
+        // Drag, not swipe: the planner keeps "Eksikleri ekle" in a bottom bar, and a control under
+        // that bar still reports `isHittable` while a tap there lands on the bar.
+        XCTAssertTrue(app.nyDragIntoView(refine), "AI ile dengele should be reachable above the bottom bar")
         XCTAssertTrue(refine.nyTap(revealing: app.descendants(matching: .any)["planner_ai_badge"], timeout: 15),
                       "Mock AI should mark the plan as balanced")
         XCTAssertTrue(app.descendants(matching: .any)["planner_day_note_0"].waitForExistence(timeout: 5))
