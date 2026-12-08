@@ -125,21 +125,24 @@ final class CoreLoopUITests: XCTestCase {
 
     func test07_quickAddAddsSeveralProductsAtOnce() {
         app.nyTab("Ekle").tap()
-        let pepper = app.buttons["quick_sivri-biber"]
-        XCTAssertTrue(app.buttons["quick_domates"].waitForExistence(timeout: 5), "Add sheet should open on illustrated quick-add tiles")
-        // The grid is lazy and the iPad form sheet is short: scroll the pepper tile into view.
-        XCTAssertTrue(app.nyScrollUntilExists(pepper), "Sivri biber tile should be reachable")
+        let tomato = app.buttons["quick_domates"]
+        XCTAssertTrue(tomato.waitForExistence(timeout: 5), "Add sheet should open on illustrated quick-add tiles")
 
         // Tap a tile to add one portion, then fine-tune with − / + on the tile.
-        pepper.tap()
-        pepper.tap()
-        app.buttons["quick_domates"].tap()
+        // Top-row tiles first: the grid is lazy, so scrolling down to the pepper unloads them.
+        tomato.tap()
         let tomatoPlus = app.buttons["quick_plus_domates"]
         XCTAssertTrue(tomatoPlus.waitForExistence(timeout: 5), "A picked tile should show − / +")
         tomatoPlus.tap()
         tomatoPlus.tap()
         app.buttons["quick_minus_domates"].tap()
         app.buttons["quick_salatalik"].tap()
+
+        // The iPad form sheet is short: scroll the pepper tile into view.
+        let pepper = app.buttons["quick_sivri-biber"]
+        XCTAssertTrue(app.nyScrollUntilExists(pepper), "Sivri biber tile should be reachable")
+        pepper.tap()
+        pepper.tap()
 
         let commit = app.buttons["quick_commit"]
         XCTAssertTrue(commit.isEnabled)
