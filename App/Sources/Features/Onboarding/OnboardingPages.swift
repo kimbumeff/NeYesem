@@ -1,26 +1,27 @@
 import NeYesemCore
 import SwiftUI
 
+// Onboarding pages (docs/design/screens/onboarding.md): left-aligned text on paper, plates as the
+// only picture, numbered lines instead of icon bullets, word toggles instead of capsules.
+
 // MARK: - Shared layout
 
-/// Title + subtitle block used at the top of every onboarding page.
+/// Kicker + Archivo display title + New York message at the top of every page.
 private struct OnboardingHeader: View {
     let eyebrow: String
     let title: String
     let message: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(eyebrow.uppercased(with: Locale(identifier: Bundle.main.preferredLocalizations.first ?? "tr")))
-                .font(.eyebrow)
-                .foregroundStyle(Color.tomato)
+        VStack(alignment: .leading, spacing: Space.s2) {
+            Kicker(eyebrow)
             Text(title)
-                .font(.display(30))
+                .typeStyle(.display)
                 .foregroundStyle(Color.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
             Text(message)
-                .font(.body)
+                .typeStyle(.reading)
                 .foregroundStyle(Color.inkSoft)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -28,106 +29,124 @@ private struct OnboardingHeader: View {
     }
 }
 
-/// Selectable capsule used for allergies and diets.
-private struct OnboardingChip: View {
+/// "1  Dolabını saniyeler içinde doldur": Archivo numeral + text; numeral on top at AX sizes.
+private struct OnboardingNumberedLine: View {
+    let number: Int
+    let text: String
+
+    var body: some View {
+        AdaptiveStack(verticalAlignment: .firstTextBaseline, spacing: Space.s3) {
+            Text(verbatim: "\(number)")
+                .typeStyle(.numeralM)
+                .foregroundStyle(Color.inkSoft)
+                .accessibilityHidden(true)
+            Text(text)
+                .typeStyle(.body)
+                .foregroundStyle(Color.ink)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Numbered lines separated by hairlines.
+private struct OnboardingNumberedList: View {
+    let lines: [String]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
+                OnboardingNumberedLine(number: index + 1, text: line)
+                    .padding(.vertical, Space.s3)
+                Rule(.hair)
+            }
+        }
+    }
+}
+
+/// Selectable word (allergy / diet): selected = `ink` semibold, underlined, trailing ✓.
+private struct OnboardingWordToggle: View {
     let title: String
     let isSelected: Bool
-    var tint: Color = .tomato
     let identifier: String
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 6) {
+            HStack(spacing: Space.s1) {
+                Text(title)
+                    .typeStyle(isSelected ? .rowTitle : .body)
+                    .underline(isSelected, color: Color.ink)
+                    .foregroundStyle(isSelected ? Color.ink : Color.inkSoft)
+                    .fixedSize(horizontal: false, vertical: true)
                 if isSelected {
                     Image(systemName: "checkmark")
-                        .scaledFont(size: 12, weight: .heavy, relativeTo: .subheadline)
+                        .imageScale(.small)
+                        .fontWeight(.semibold)
+                        .foregroundStyle(Color.ink)
                         .accessibilityHidden(true)
                 }
-                Text(title)
-                    .font(.system(.subheadline, design: .rounded, weight: .semibold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                Spacer(minLength: 0)
             }
-            .foregroundStyle(isSelected ? tint : Color.ink)
-            .padding(.horizontal, 14)
-            .frame(maxWidth: .infinity, minHeight: 44)
-            .background(isSelected ? tint.opacity(0.14) : Color.card, in: Capsule())
-            .overlay(Capsule().strokeBorder(isSelected ? tint.opacity(0.6) : Color.rule, lineWidth: 1))
-            .contentShape(Capsule())
+            .frame(maxWidth: .infinity, minHeight: Theme.minHit, alignment: .leading)
         }
-        .buttonStyle(PressableCardStyle())
+        .buttonStyle(PressableRowStyle())
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityIdentifier(identifier)
+    }
+}
+
+/// Edge-to-edge row of three plates (the "sofra" until the photo set lands). The middle plate is
+/// centred; the outer ones are cut by the screen edges.
+private struct OnboardingTableScene: View {
+    let assets: [(name: String, title: String)]
+
+    static let plateFraction: CGFloat = 0.46
+    static let maxPlate: CGFloat = 280
+
+    var body: some View {
+        HStack(spacing: Space.s3) {
+            ForEach(Array(assets.enumerated()), id: \.offset) { _, asset in
+                PlateImage(assetName: asset.name, title: asset.title, size: .hero)
+                    .containerRelativeFrame(.horizontal) { width, _ in
+                        min(width * OnboardingTableScene.plateFraction, OnboardingTableScene.maxPlate)
+                    }
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityHidden(true)
     }
 }
 
 // MARK: - (a) Welcome
 
 struct OnboardingWelcomePage: View {
-    private static let artwork = ["recipe-menemen", "recipe-mercimek-corbasi", "recipe-domatesli-makarna"]
+    private static let scene: [(name: String, title: String)] = [
+        ("recipe-mercimek-corbasi", "Mercimek"),
+        ("recipe-menemen", "Menemen"),
+        ("recipe-domatesli-makarna", "Makarna"),
+    ]
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 28) {
-                collage
-                    .padding(.top, 16)
-                    .staggeredAppear(0)
-                FoodHopAnimation(size: 22)
-                    .staggeredAppear(1)
+            VStack(alignment: .leading, spacing: Space.s8) {
+                OnboardingTableScene(assets: Self.scene)
+                    .padding(.top, Space.s2)
                 OnboardingHeader(
                     eyebrow: String(localized: "Ne Yesem?'e hoş geldin"),
                     title: String(localized: "Dolabındakilerle ne pişireceğini bul"),
                     message: String(localized: "Evdeki malzemeleri ekle, hemen yapabileceğin tarifleri görelim. Eksik bir şey varsa tek dokunuşla alışveriş listene ekleriz.")
                 )
-                .staggeredAppear(2)
-                VStack(alignment: .leading, spacing: 12) {
-                    benefit("refrigerator.fill", tint: .olive, text: String(localized: "Dolabını saniyeler içinde doldur"))
-                    benefit("fork.knife", tint: .tomato, text: String(localized: "Elindekilerle yapabileceğin tarifler"))
-                    benefit("cart.fill", tint: .saffron, text: String(localized: "Eksikler reyon reyon alışveriş listende"))
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .staggeredAppear(3)
+                OnboardingNumberedList(lines: [
+                    String(localized: "Dolabını saniyeler içinde doldur"),
+                    String(localized: "Elindekilerle yapabileceğin tarifler"),
+                    String(localized: "Eksikler reyon reyon alışveriş listende"),
+                ])
             }
-            .padding(.horizontal, 24)
-            .padding(.bottom, 12)
+            .screenMargin()
+            .padding(.bottom, Space.s3)
         }
         .scrollBounceBehavior(.basedOnSize)
-    }
-
-    /// Three dish illustrations fanned out like recipe cards on a table.
-    private var collage: some View {
-        ZStack {
-            Circle()
-                .fill(LinearGradient(colors: [Color.saffron.opacity(0.28), Color.tomato.opacity(0.12)],
-                                     startPoint: .topLeading, endPoint: .bottomTrailing))
-                .frame(width: 250, height: 250)
-            ForEach(Array(Self.artwork.enumerated()), id: \.offset) { index, name in
-                IllustrationTile(name: name, cornerRadius: 22)
-                    .frame(width: 140, height: 140)
-                    .softShadow()
-                    .rotationEffect(.degrees(Double(index - 1) * 9))
-                    .offset(x: CGFloat(index - 1) * 74, y: index == 1 ? -14 : 14)
-                    .zIndex(index == 1 ? 1 : 0)
-            }
-        }
-        .frame(height: 250)
-        .frame(maxWidth: .infinity)
-        .accessibilityHidden(true)
-    }
-
-    private func benefit(_ symbol: String, tint: Color, text: String) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: symbol)
-                .font(.system(size: 15, weight: .bold))
-                .foregroundStyle(tint)
-                .frame(width: 34, height: 34)
-                .background(Circle().fill(tint.opacity(0.14)))
-                .accessibilityHidden(true)
-            Text(text)
-                .font(.system(.subheadline, design: .rounded, weight: .medium))
-                .foregroundStyle(Color.ink)
-        }
     }
 }
 
@@ -143,9 +162,12 @@ struct OnboardingPreferencesPage: View {
 
     private static let diets: [DietaryTag] = [.vejetaryen, .vegan, .saglikli, .ekonomik]
 
-    /// Two columns; one at accessibility text sizes so chip titles are not cut off.
+    /// Two columns of words; one at accessibility text sizes.
     private var columns: [GridItem] {
-        Array(repeating: GridItem(.flexible(), spacing: 10), count: dynamicTypeSize.isAccessibilitySize ? 1 : 2)
+        Array(
+            repeating: GridItem(.flexible(), spacing: Space.s4, alignment: .leading),
+            count: dynamicTypeSize.isAccessibilitySize ? 1 : 2
+        )
     }
 
     private var selectedDiets: Set<DietaryTag> {
@@ -154,65 +176,55 @@ struct OnboardingPreferencesPage: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
+            VStack(alignment: .leading, spacing: Space.s8) {
                 OnboardingHeader(
                     eyebrow: String(localized: "Sana göre tarifler"),
                     title: String(localized: "Neye dikkat edelim?"),
                     message: String(localized: "Alerjilerini seçersen bu malzemeleri içeren tarifleri sana hiç göstermeyiz. İstediğin zaman Profil'den değiştirebilirsin.")
                 )
-                .staggeredAppear(0)
-
-                section(title: String(localized: "Alerjiler"), symbol: "exclamationmark.shield.fill", tint: .tomato) {
-                    LazyVGrid(columns: columns, spacing: 10) {
-                        ForEach(Allergen.allCases, id: \.self) { allergen in
-                            OnboardingChip(
-                                title: allergen.displayName.localizedKey,
-                                isSelected: store.preferences.allergies.contains(allergen),
-                                identifier: "onboarding_allergy_\(allergen.rawValue)",
-                                action: {
-                                    store.setAllergy(allergen, enabled: !store.preferences.allergies.contains(allergen))
-                                }
-                            )
-                        }
-                    }
-                }
-                .staggeredAppear(1)
-
-                section(title: String(localized: "Beslenme tarzı"), symbol: "leaf.fill", tint: .olive) {
-                    LazyVGrid(columns: columns, spacing: 10) {
-                        ForEach(Self.diets, id: \.self) { diet in
-                            OnboardingChip(
-                                title: diet.displayName.localizedKey,
-                                isSelected: selectedDiets.contains(diet),
-                                tint: .olive,
-                                identifier: "onboarding_diet_\(diet.rawValue)",
-                                action: { toggle(diet) }
-                            )
-                        }
-                    }
-                }
-                .staggeredAppear(2)
+                allergySection
+                dietSection
             }
-            .padding(.horizontal, 24)
-            .padding(.vertical, 12)
+            .screenMargin()
+            .padding(.vertical, Space.s3)
         }
         .scrollBounceBehavior(.basedOnSize)
         .sensoryFeedback(.selection, trigger: store.preferences.allergies)
         .sensoryFeedback(.selection, trigger: dietTagsRaw)
     }
 
-    private func section<Content: View>(
-        title: String,
-        symbol: String,
-        tint: Color,
-        @ViewBuilder content: () -> Content
-    ) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Label(title, systemImage: symbol)
-                .font(.system(.headline, design: .rounded, weight: .bold))
-                .foregroundStyle(tint)
-                .accessibilityAddTraits(.isHeader)
-            content()
+    private var allergySection: some View {
+        VStack(alignment: .leading, spacing: Space.s2) {
+            SectionHeader(String(localized: "Alerjiler"), count: store.preferences.allergies.count)
+            LazyVGrid(columns: columns, alignment: .leading, spacing: 0) {
+                ForEach(Allergen.allCases, id: \.self) { allergen in
+                    OnboardingWordToggle(
+                        title: allergen.displayName.localizedKey,
+                        isSelected: store.preferences.allergies.contains(allergen),
+                        identifier: "onboarding_allergy_\(allergen.rawValue)",
+                        action: {
+                            store.setAllergy(allergen, enabled: !store.preferences.allergies.contains(allergen))
+                        }
+                    )
+                }
+            }
+        }
+    }
+
+    private var dietSection: some View {
+        VStack(alignment: .leading, spacing: Space.s2) {
+            SectionHeader(String(localized: "Beslenme tarzı"), variant: .inline)
+            Rule(.hair)
+            LazyVGrid(columns: columns, alignment: .leading, spacing: 0) {
+                ForEach(Self.diets, id: \.self) { diet in
+                    OnboardingWordToggle(
+                        title: diet.displayName.localizedKey,
+                        isSelected: selectedDiets.contains(diet),
+                        identifier: "onboarding_diet_\(diet.rawValue)",
+                        action: { toggle(diet) }
+                    )
+                }
+            }
         }
     }
 
@@ -227,61 +239,64 @@ struct OnboardingPreferencesPage: View {
 
 struct OnboardingPantryPage: View {
     @Binding var selection: Set<String>
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(selection: Binding<Set<String>>) {
         _selection = selection
     }
 
-    /// 96pt tiles at the default text size; wider (so fewer per row) as Dynamic Type grows.
+    /// 96pt columns at the default text size (3 on SE); wider as Dynamic Type grows.
     @ScaledMetric(relativeTo: .footnote) private var tileMinimumWidth: CGFloat = 96
-    private var columns: [GridItem] { [GridItem(.adaptive(minimum: tileMinimumWidth), spacing: 12)] }
+    private var columns: [GridItem] {
+        [GridItem(.adaptive(minimum: tileMinimumWidth), spacing: Space.s3, alignment: .top)]
+    }
     private var allSelected: Bool { selection.count == StarterPack.items.count }
     private var toggleAllTitle: String { allSelected ? String(localized: "Temizle") : String(localized: "Hepsini seç") }
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: Space.s5) {
                 OnboardingHeader(
                     eyebrow: String(localized: "Hızlı başlangıç"),
                     title: String(localized: "Dolabını hızlıca doldur"),
                     message: String(localized: "Evde olanlara dokun, hepsini tek seferde dolabına ekleyelim. Miktarları sonra Dolabım'dan ayarlayabilirsin.")
                 )
-                .staggeredAppear(0)
 
-                HStack {
-                    Text("\(selection.count) ürün seçili")
-                        .font(.system(.subheadline, design: .rounded, weight: .semibold))
-                        .foregroundStyle(Color.inkSoft)
-                        .monospacedDigit()
-                    Spacer()
-                    Button(toggleAllTitle) {
-                        withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
-                            selection = allSelected ? [] : Set(StarterPack.items.map(\.name))
+                VStack(alignment: .leading, spacing: 0) {
+                    Rule(.section)
+                    HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
+                        Text("\(selection.count) ürün seçili")
+                            .typeStyle(.meta)
+                            .foregroundStyle(Color.inkSoft)
+                            .countTransition(value: selection.count)
+                        Spacer(minLength: Space.s2)
+                        Button(toggleAllTitle) {
+                            withAnimation(Motion.state.animation(reduceMotion: reduceMotion)) {
+                                selection = allSelected ? [] : Set(StarterPack.items.map(\.name))
+                            }
                         }
+                        .buttonStyle(TextButtonStyle())
+                        .accessibilityIdentifier("starter_toggle_all")
                     }
-                    .font(.system(.subheadline, design: .rounded, weight: .bold))
-                    .foregroundStyle(Color.tomato)
-                    .accessibilityIdentifier("starter_toggle_all")
                 }
 
-                LazyVGrid(columns: columns, spacing: 12) {
-                    ForEach(Array(StarterPack.items.enumerated()), id: \.element.id) { index, item in
-                        StarterTile(item: item, isSelected: selection.contains(item.name)) {
+                LazyVGrid(columns: columns, spacing: Space.s5) {
+                    ForEach(StarterPack.items) { item in
+                        OnboardingStarterTile(item: item, isSelected: selection.contains(item.name)) {
                             toggle(item)
                         }
-                        .staggeredAppear(index + 1)
                     }
                 }
             }
-            .padding(.horizontal, 24)
-            .padding(.vertical, 12)
+            .screenMargin()
+            .padding(.vertical, Space.s3)
         }
         .scrollBounceBehavior(.basedOnSize)
         .sensoryFeedback(.selection, trigger: selection)
     }
 
     private func toggle(_ item: StarterItem) {
-        withAnimation(.spring(response: 0.3, dampingFraction: 0.75)) {
+        withAnimation(Motion.state.animation(reduceMotion: reduceMotion)) {
             if selection.contains(item.name) {
                 selection.remove(item.name)
             } else {
@@ -291,47 +306,45 @@ struct OnboardingPantryPage: View {
     }
 }
 
-/// Illustrated staple tile: picture, name and the amount that will be added.
-private struct StarterTile: View {
+/// Staple on paper: ingredient plate, name and the amount that will be added. Selected = `ink`
+/// ring around the plate + check.
+private struct OnboardingStarterTile: View {
     let item: StarterItem
     let isSelected: Bool
     let action: () -> Void
 
+    static let ringWidth: CGFloat = 2
+
     var body: some View {
         Button(action: action) {
-            VStack(spacing: 6) {
-                IngredientThumbnail(normalizedName: item.name, category: item.category, size: 56)
+            VStack(spacing: Space.s1) {
+                PlateImage(ingredient: item.name, size: .s)
+                    .padding(Space.s1)
+                    .overlay {
+                        if isSelected {
+                            Circle()
+                                .strokeBorder(Color.ink, lineWidth: OnboardingStarterTile.ringWidth)
+                        }
+                    }
                     .overlay(alignment: .topTrailing) {
                         if isSelected {
-                            Image(systemName: "checkmark.circle.fill")
-                                .font(.system(size: 20, weight: .bold))
-                                .foregroundStyle(Color.white, Color.olive)
-                                .offset(x: 8, y: -8)
-                                .transition(.scale.combined(with: .opacity))
+                            CheckCircle(isChecked: true)
+                                .offset(x: Space.s1, y: -Space.s1)
                         }
                     }
                 Text(item.displayName)
-                    .font(.system(.footnote, design: .rounded, weight: .semibold))
+                    .typeStyle(.meta)
                     .foregroundStyle(Color.ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.center)
                 Text(item.amountText)
-                    .font(.system(.caption2, design: .rounded, weight: .medium))
+                    .typeStyle(.numeralS)
                     .foregroundStyle(Color.inkSoft)
-                    .monospacedDigit()
             }
-            .padding(.vertical, 12)
-            .padding(.horizontal, 6)
             .frame(maxWidth: .infinity)
-            .background(isSelected ? Color.olive.opacity(0.12) : Color.card,
-                        in: RoundedRectangle(cornerRadius: Theme.tileRadius + 4, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: Theme.tileRadius + 4, style: .continuous)
-                    .strokeBorder(isSelected ? Color.olive.opacity(0.7) : Color.rule, lineWidth: isSelected ? 1.5 : 0.5)
-            )
-            .contentShape(RoundedRectangle(cornerRadius: Theme.tileRadius + 4, style: .continuous))
+            .padding(.vertical, Space.s1)
         }
-        .buttonStyle(PressableCardStyle())
+        .buttonStyle(PressableRowStyle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(item.displayName), \(item.amountText)")
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
@@ -342,65 +355,46 @@ private struct StarterTile: View {
 // MARK: - (d) Reminders
 
 struct OnboardingRemindersPage: View {
-    @State private var ring = 0
+    static let plateFraction: CGFloat = 0.36
+    static let maxPlate: CGFloat = 220
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 28) {
-                bell
-                    .padding(.top, 24)
-                    .staggeredAppear(0)
+            VStack(alignment: .leading, spacing: Space.s8) {
+                produce
+                    .padding(.top, Space.s4)
                 OnboardingHeader(
                     eyebrow: String(localized: "İsteğe bağlı"),
                     title: String(localized: "Hiçbir şey çöpe gitmesin"),
                     message: String(localized: "Dolabında uzun süredir bekleyen taze ürünler olduğunda akşamüstü kısa bir hatırlatma gönderelim. Ne zaman ve hangi bildirimlerin geleceğini Profil'den seçebilirsin.")
                 )
-                .staggeredAppear(1)
-                VStack(alignment: .leading, spacing: 12) {
-                    point("leaf.fill", tint: .olive, text: String(localized: "Bekleyen sebze ve süt ürünleri için “Bunları bitirelim”"))
-                    point("clock.fill", tint: .saffron, text: String(localized: "Günde en fazla bir bildirim, reklam yok"))
-                    point("hand.raised.fill", tint: .plum, text: String(localized: "İzni istediğin an kapatabilirsin"))
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .staggeredAppear(2)
+                OnboardingNumberedList(lines: [
+                    String(localized: "Bekleyen sebze ve süt ürünleri için “Bunları bitirelim”"),
+                    String(localized: "Günde en fazla bir bildirim, reklam yok"),
+                    String(localized: "İzni istediğin an kapatabilirsin"),
+                ])
             }
-            .padding(.horizontal, 24)
-            .padding(.bottom, 12)
+            .screenMargin()
+            .padding(.bottom, Space.s3)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .onAppear { ring += 1 }
     }
 
-    private var bell: some View {
-        ZStack {
-            Circle()
-                .fill(LinearGradient(colors: [Color.saffron.opacity(0.3), Color.tomato.opacity(0.14)],
-                                     startPoint: .topLeading, endPoint: .bottomTrailing))
-                .frame(width: 150, height: 150)
-            Circle()
-                .fill(Color.card)
-                .frame(width: 104, height: 104)
-                .softShadow()
-            Image(systemName: "bell.badge.fill")
-                .font(.system(size: 44, weight: .semibold))
-                .foregroundStyle(Color.tomato, Color.saffron)
-                .symbolEffect(.bounce, value: ring)
+    /// A yogurt bowl and a tomato on the counter, the tomato bleeding off the trailing edge.
+    private var produce: some View {
+        HStack(alignment: .bottom, spacing: Space.s3) {
+            plate("ing-yogurt", title: "Yoğurt", scale: 0.8)
+            plate("ing-domates", title: "Domates", scale: 1)
         }
+        .frame(maxWidth: .infinity, alignment: .trailing)
+        .padding(.trailing, -Space.s12)
         .accessibilityHidden(true)
     }
 
-    private func point(_ symbol: String, tint: Color, text: String) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: symbol)
-                .font(.system(size: 14, weight: .bold))
-                .foregroundStyle(tint)
-                .frame(width: 30, height: 30)
-                .background(Circle().fill(tint.opacity(0.14)))
-                .accessibilityHidden(true)
-            Text(text)
-                .font(.system(.subheadline, design: .rounded, weight: .medium))
-                .foregroundStyle(Color.ink)
-                .fixedSize(horizontal: false, vertical: true)
-        }
+    private func plate(_ asset: String, title: String, scale: CGFloat) -> some View {
+        PlateImage(assetName: asset, title: title, size: .hero)
+            .containerRelativeFrame(.horizontal) { width, _ in
+                min(width * OnboardingRemindersPage.plateFraction, OnboardingRemindersPage.maxPlate) * scale
+            }
     }
 }

@@ -1,8 +1,9 @@
 import AuthenticationServices
 import SwiftUI
 
-/// Profile section for the optional account: Apple / Google / email sign-in, sync status,
-/// sign-out, deletion.
+/// Profile section for the optional account (profile.md ①): a plain statement block, the system
+/// Sign in with Apple button (HIG), Google and email as secondary choices; signed in: one honest
+/// status line, sync retry, sign-out and the coral "Hesabı sil" text action.
 struct AccountSection: View {
     @Environment(KitchenStore.self) private var store
     @Environment(AccountService.self) private var account
@@ -14,17 +15,8 @@ struct AccountSection: View {
 
     var body: some View {
         Section {
-            switch account.state {
-            case .unavailable:
-                LabeledContent("Verilerin", value: "Bu cihazda saklanıyor")
-            case .signedOut:
-                signedOutContent
-            case let .signedIn(user):
-                signedInContent(user)
-            }
-        } header: {
-            // Presentations hang off the header: modifiers on a Section would be copied to every row.
-            Text("Hesap")
+            // Presentations hang off the head row: modifiers on a Section would be copied to every row.
+            ProfileSectionHead(title: String(localized: "Hesap"))
                 .alert(
                     "Bir sorun oluştu",
                     isPresented: Binding(
@@ -46,10 +38,24 @@ struct AccountSection: View {
                 .sheet(isPresented: $isShowingEmailSignIn) {
                     EmailSignInSheet()
                 }
-        } footer: {
-            footer
+                .profileRow(separator: false)
+            content
+                .disabled(account.isWorking)
+                .padding(.bottom, Space.s2)
+                .profileRow(separator: false)
         }
-        .disabled(account.isWorking)
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        switch account.state {
+        case .unavailable:
+            statement(detail: String(localized: "Bu sürümde hesap ve bulut yedekleme kapalı."))
+        case .signedOut:
+            signedOutContent
+        case let .signedIn(user):
+            signedInContent(user)
+        }
     }
 
     private var signOutMessage: String {
@@ -58,11 +64,25 @@ struct AccountSection: View {
             : "Senkron tamamlanmadığı için verilerin bu cihazda kalacak."
     }
 
+    /// "Bu cihazda saklanıyor." + explanation, one VoiceOver element.
+    private func statement(detail: String) -> some View {
+        VStack(alignment: .leading, spacing: Space.s1) {
+            Text("Bu cihazda saklanıyor.")
+                .typeStyle(.rowTitle)
+                .foregroundStyle(Color.ink)
+            Text(verbatim: detail)
+                .typeStyle(.callout)
+                .foregroundStyle(Color.inkSoft)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, Space.s2)
+        .accessibilityElement(children: .combine)
+    }
+
     private var signedOutContent: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Giriş yaparsan dolabın, alışveriş listen ve tercihlerin hesabına yedeklenir; telefon değiştirsen de kaybolmaz.")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: Space.s3) {
+            statement(detail: String(localized: "Giriş yaparsan dolabın, alışveriş listen ve tercihlerin hesabına yedeklenir; telefon değiştirsen de kaybolmaz."))
             SignInWithAppleButton(.signIn) { request in
                 account.prepare(request)
             } onCompletion: { result in
@@ -77,55 +97,72 @@ struct AccountSection: View {
             Button {
                 isShowingEmailSignIn = true
             } label: {
-                Label("E-posta ile devam et", systemImage: "envelope")
-                    .frame(maxWidth: .infinity, minHeight: 44)
+                HStack(spacing: Space.s1) {
+                    Text("E-posta ile devam et")
+                    Image(systemName: "arrow.right")
+                        .font(.footnote.weight(.semibold))
+                        .accessibilityHidden(true)
+                }
             }
-            .buttonStyle(.borderless)
+            .buttonStyle(TextButtonStyle())
             .accessibilityIdentifier("sign_in_email")
+            Text("Giriş isteğe bağlı. Girmezsen her şey bu cihazda kalır.")
+                .typeStyle(.footnote)
+                .foregroundStyle(Color.inkSoft)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.vertical, 4)
     }
 
-    @ViewBuilder
     private func signedInContent(_ user: AccountUser) -> some View {
-        LabeledContent("Giriş", value: user.email ?? user.displayName ?? "Hesap")
-        HStack {
-            Text("Senkron")
-            Spacer()
-            syncLabel
-        }
-        if store.syncStatus == .failed {
-            Button("Senkronu yeniden dene") {
-                Task { await CloudSession.reconnect(store: store, account: account, household: household) }
+        VStack(alignment: .leading, spacing: Space.s2) {
+            LabeledContent("Giriş", value: user.email ?? user.displayName ?? "Hesap")
+                .typeStyle(.body)
+                .foregroundStyle(Color.ink)
+            HStack(alignment: .firstTextBaseline) {
+                Text("Senkron")
+                    .typeStyle(.body)
+                    .foregroundStyle(Color.ink)
+                Spacer()
+                syncLabel
+                    .typeStyle(.meta)
+            }
+            .accessibilityElement(children: .combine)
+            if store.syncStatus == .failed {
+                Button("Senkronu yeniden dene") {
+                    Task { await CloudSession.reconnect(store: store, account: account, household: household) }
+                }
+                .buttonStyle(TextButtonStyle())
+            }
+            Text("Değişiklikler internet yokken de kaydedilir, bağlantı gelince eşitlenir.")
+                .typeStyle(.footnote)
+                .foregroundStyle(Color.inkSoft)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: Space.s5) {
+                Button("Çıkış yap") { isConfirmingSignOut = true }
+                    .buttonStyle(TextButtonStyle())
+                Button("Hesabı sil", role: .destructive) { isConfirmingDeletion = true }
+                    .buttonStyle(TextButtonStyle(role: .destructive))
             }
         }
-        Button("Çıkış yap") { isConfirmingSignOut = true }
-        Button("Hesabı sil", role: .destructive) { isConfirmingDeletion = true }
+        .padding(.vertical, Space.s2)
     }
 
+    /// Status word (not colour alone): Açık olive, Bağlanıyor inkSoft, Sorun var mustard.
     @ViewBuilder
     private var syncLabel: some View {
         switch store.syncStatus {
         case .on:
-            Label("Açık", systemImage: "checkmark.icloud").foregroundStyle(Color.olive)
+            Text("Açık").foregroundStyle(Color.olive)
         case .connecting:
-            HStack(spacing: 6) { ProgressView(); Text("Bağlanıyor") }.foregroundStyle(.secondary)
+            HStack(spacing: Space.s1) {
+                ProgressView()
+                Text("Bağlanıyor")
+            }
+            .foregroundStyle(Color.inkSoft)
         case .failed:
-            Label("Sorun var", systemImage: "exclamationmark.icloud").foregroundStyle(Color.tomato)
+            Text("Sorun var").foregroundStyle(Color.mustard)
         case .off:
-            Text("Kapalı").foregroundStyle(.secondary)
-        }
-    }
-
-    @ViewBuilder
-    private var footer: some View {
-        switch account.state {
-        case .unavailable:
-            Text("Bu sürümde hesap ve bulut yedekleme kapalı.")
-        case .signedOut:
-            Text("Giriş isteğe bağlı. Girmezsen her şey bu cihazda kalır.")
-        case .signedIn:
-            Text("Değişiklikler internet yokken de kaydedilir, bağlantı gelince eşitlenir.")
+            Text("Kapalı").foregroundStyle(Color.inkSoft)
         }
     }
 }
@@ -141,23 +178,29 @@ private struct DeleteAccountSheet: View {
 
     var body: some View {
         NavigationStack {
-            VStack(alignment: .leading, spacing: 16) {
-                Label("Bu işlem geri alınamaz", systemImage: "exclamationmark.triangle.fill")
-                    .font(.headline)
-                    .foregroundStyle(Color.tomato)
-                Text("Hesabın ve buluttaki tüm verilerin (dolabın, alışveriş listen, alerji ve tercihlerin) kalıcı olarak silinir. \(verifyHint)")
-                    .foregroundStyle(.secondary)
-                if let message = account.errorMessage {
-                    Text(message).font(.footnote).foregroundStyle(Color.tomato)
+            ScrollView {
+                VStack(alignment: .leading, spacing: Space.s4) {
+                    Kicker(String(localized: "Bu işlem geri alınamaz"), color: .accent)
+                    Text("Hesabın ve buluttaki tüm verilerin (dolabın, alışveriş listen, alerji ve tercihlerin) kalıcı olarak silinir. \(verifyHint)")
+                        .typeStyle(.reading)
+                        .foregroundStyle(Color.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if let message = account.errorMessage {
+                        Text(message)
+                            .typeStyle(.footnote)
+                            .foregroundStyle(Color.accent)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    if account.isWorking {
+                        LoadingLine(text: String(localized: "Siliniyor…"))
+                    } else {
+                        verifyButton
+                    }
                 }
-                Spacer()
-                if account.isWorking {
-                    ProgressView("Siliniyor…").frame(maxWidth: .infinity)
-                } else {
-                    verifyButton
-                }
+                .screenMargin()
+                .padding(.vertical, Space.s4)
             }
-            .padding()
+            .background(Color.raised.ignoresSafeArea())
             .navigationTitle("Hesabı sil")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -167,6 +210,8 @@ private struct DeleteAccountSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
+        .presentationBackground(Color.raised)
         .interactiveDismissDisabled(account.isWorking)
         .onDisappear { account.errorMessage = nil }
     }
@@ -195,14 +240,14 @@ private struct DeleteAccountSheet: View {
         case .email:
             SecureField("Şifre", text: $password)
                 .textContentType(.password)
-                .textFieldStyle(.roundedBorder)
+                .typeStyle(.body)
+                .folioField(fill: .paper)
             Button(role: .destructive) {
                 Task { await delete(.password(password)) }
             } label: {
-                Text("Hesabı kalıcı olarak sil").frame(maxWidth: .infinity, minHeight: 44)
+                Text("Hesabı kalıcı olarak sil")
             }
-            .buttonStyle(.borderedProminent)
-            .tint(Color.tomato)
+            .buttonStyle(PrimaryButtonStyle())
             .disabled(password.isEmpty)
         }
     }

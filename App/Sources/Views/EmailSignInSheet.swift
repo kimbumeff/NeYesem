@@ -20,63 +20,21 @@ struct EmailSignInSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section {
+            ScrollView {
+                VStack(alignment: .leading, spacing: Space.s5) {
                     Picker("İşlem", selection: $mode) {
                         ForEach(Mode.allCases) { Text(LocalizedStringKey($0.rawValue)).tag($0) }
                     }
                     .pickerStyle(.segmented)
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
+                    fields
+                    messages
+                    actions
                 }
-                Section {
-                    TextField("E-posta", text: $email)
-                        .textContentType(.emailAddress)
-                        .keyboardType(.emailAddress)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                        .focused($focus, equals: .email)
-                        .submitLabel(.next)
-                        .onSubmit { focus = .password }
-                        .accessibilityIdentifier("email_field")
-                    SecureField("Şifre", text: $password)
-                        .textContentType(mode == .create ? .newPassword : .password)
-                        .focused($focus, equals: .password)
-                        .submitLabel(.go)
-                        .onSubmit(submit)
-                        .accessibilityIdentifier("password_field")
-                } footer: {
-                    if mode == .create {
-                        Text("En az \(AccountService.minimumPasswordLength) karakter. Adresini doğrulaman için bir e-posta göndereceğiz.")
-                    }
-                }
-                if let message = account.errorMessage {
-                    Section { Text(message).foregroundStyle(Color.tomato) }
-                }
-                if let resetSentTo {
-                    Section { Text("Şifre sıfırlama bağlantısı \(resetSentTo) adresine gönderildi.").foregroundStyle(.secondary) }
-                }
-                Section {
-                    Button(action: submit) {
-                        HStack {
-                            Spacer()
-                            if account.isWorking { ProgressView() } else { Text(LocalizedStringKey(mode.rawValue)).bold() }
-                            Spacer()
-                        }
-                    }
-                    .disabled(email.isEmpty || password.isEmpty || account.isWorking)
-                    .accessibilityIdentifier("email_submit")
-                    if mode == .signIn {
-                        Button("Şifremi unuttum") {
-                            Task {
-                                let target = email.trimmingCharacters(in: .whitespacesAndNewlines)
-                                if await account.sendPasswordReset(email: target) { resetSentTo = target }
-                            }
-                        }
-                        .disabled(account.isWorking)
-                    }
-                }
+                .screenMargin()
+                .padding(.vertical, Space.s4)
             }
+            .scrollDismissesKeyboard(.interactively)
+            .background(Color.raised.ignoresSafeArea())
             .navigationTitle("E-posta ile devam et")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -89,7 +47,95 @@ struct EmailSignInSheet: View {
             .onAppear { account.errorMessage = nil; focus = .email }
             .onDisappear { account.errorMessage = nil }
         }
+        .presentationBackground(Color.raised)
+        .presentationDragIndicator(.visible)
         .interactiveDismissDisabled(account.isWorking)
+    }
+
+    /// Labelled fields on `paper` (they stand off the `raised` sheet), SYSTEM.md §5.13 / §5.16.
+    private var fields: some View {
+        VStack(alignment: .leading, spacing: Space.s3) {
+            VStack(alignment: .leading, spacing: Space.s1) {
+                Text("E-posta")
+                    .fontWeight(.semibold)
+                    .typeStyle(.footnote)
+                    .foregroundStyle(Color.ink)
+                    .accessibilityHidden(true)
+                TextField("E-posta", text: $email)
+                    .textContentType(.emailAddress)
+                    .keyboardType(.emailAddress)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .focused($focus, equals: .email)
+                    .submitLabel(.next)
+                    .onSubmit { focus = .password }
+                    .typeStyle(.body)
+                    .folioField(isFocused: focus == .email, fill: .paper)
+                    .accessibilityIdentifier("email_field")
+            }
+            VStack(alignment: .leading, spacing: Space.s1) {
+                Text("Şifre")
+                    .fontWeight(.semibold)
+                    .typeStyle(.footnote)
+                    .foregroundStyle(Color.ink)
+                    .accessibilityHidden(true)
+                SecureField("Şifre", text: $password)
+                    .textContentType(mode == .create ? .newPassword : .password)
+                    .focused($focus, equals: .password)
+                    .submitLabel(.go)
+                    .onSubmit(submit)
+                    .typeStyle(.body)
+                    .folioField(isFocused: focus == .password, fill: .paper)
+                    .accessibilityIdentifier("password_field")
+                if mode == .create {
+                    Text("En az \(AccountService.minimumPasswordLength) karakter. Adresini doğrulaman için bir e-posta göndereceğiz.")
+                        .typeStyle(.footnote)
+                        .foregroundStyle(Color.inkSoft)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var messages: some View {
+        if let message = account.errorMessage {
+            HStack(alignment: .firstTextBaseline, spacing: Space.s1) {
+                Image(systemName: "exclamationmark.circle")
+                    .accessibilityHidden(true)
+                Text(message)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .typeStyle(.footnote)
+            .foregroundStyle(Color.accent)
+        }
+        if let resetSentTo {
+            Text("Şifre sıfırlama bağlantısı \(resetSentTo) adresine gönderildi.")
+                .typeStyle(.footnote)
+                .foregroundStyle(Color.inkSoft)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private var actions: some View {
+        VStack(alignment: .leading, spacing: Space.s2) {
+            Button(action: submit) {
+                Text(LocalizedStringKey(mode.rawValue))
+            }
+            .buttonStyle(PrimaryButtonStyle(isLoading: account.isWorking))
+            .disabled(email.isEmpty || password.isEmpty || account.isWorking)
+            .accessibilityIdentifier("email_submit")
+            if mode == .signIn {
+                Button("Şifremi unuttum") {
+                    Task {
+                        let target = email.trimmingCharacters(in: .whitespacesAndNewlines)
+                        if await account.sendPasswordReset(email: target) { resetSentTo = target }
+                    }
+                }
+                .buttonStyle(TextButtonStyle())
+                .disabled(account.isWorking)
+            }
+        }
     }
 
     private func submit() {
@@ -99,22 +145,21 @@ struct EmailSignInSheet: View {
     }
 }
 
-/// "Google ile devam et" button in the style of the Apple button next to it.
+/// "Google ile devam et": a Secondary (ink outline) button under the system Apple button.
+/// The Apple button itself stays the system `SignInWithAppleButton` (HIG).
 struct GoogleSignInButton: View {
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 8) {
-                Text("G").font(.title3.weight(.bold))
-                Text("Google ile devam et").font(.body.weight(.semibold))
+            HStack(spacing: Space.s2) {
+                Text(verbatim: "G")
+                    .typeStyle(.numeralS)
+                    .accessibilityHidden(true)
+                Text("Google ile devam et")
             }
-            .frame(maxWidth: .infinity, minHeight: 48)
-            .foregroundStyle(.primary)
-            .background(RoundedRectangle(cornerRadius: 8).strokeBorder(Color.secondary.opacity(0.5)))
-            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(SecondaryButtonStyle())
         .accessibilityIdentifier("sign_in_google")
     }
 }

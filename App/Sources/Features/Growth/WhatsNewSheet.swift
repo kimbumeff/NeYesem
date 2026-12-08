@@ -1,68 +1,71 @@
 import Foundation
 import SwiftUI
 
-/// "Yenilikler": highlights of this version, shown once after an update.
+/// "Yenilikler": highlights of this version, shown once after an update. Kicker + Archivo
+/// title, then numbered ruled rows (no icon tiles), one coral primary in the bottom bar.
 struct WhatsNewSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     struct Highlight: Identifiable {
-        let symbol: String
-        let tint: Color
         let title: String
         let text: String
         var id: String { title }
     }
 
     static let highlights: [Highlight] = [
-        Highlight(symbol: "bolt.fill", tint: .saffron, title: String(localized: "Hızlı ekleme"),
+        Highlight(title: String(localized: "Hızlı ekleme"),
                   text: String(localized: "Sık kullandıklarını tek dokunuşla dolabına ekle.")),
-        Highlight(symbol: "calendar.badge.clock", tint: .tomato, title: String(localized: "Son kullanma takibi"),
+        Highlight(title: String(localized: "Son kullanma takibi"),
                   text: String(localized: "Bozulmak üzere olanları zamanında hatırlatırız, israf azalır.")),
-        Highlight(symbol: "barcode.viewfinder", tint: .plum, title: String(localized: "Barkod, fiş ve sesle ekleme"),
+        Highlight(title: String(localized: "Barkod, fiş ve sesle ekleme"),
                   text: String(localized: "Barkodu okut, market fişini çek ya da söylemen yeter.")),
-        Highlight(symbol: "sparkles", tint: .plum, title: String(localized: "AI Şef'e sor"),
+        Highlight(title: String(localized: "AI Şef'e sor"),
                   text: String(localized: "Mutfakta aklına takılanı sor; dolabına göre cevap versin.")),
-        Highlight(symbol: "calendar", tint: .olive, title: String(localized: "Haftalık menü"),
+        Highlight(title: String(localized: "Haftalık menü"),
                   text: String(localized: "Haftanın yemeklerini birkaç dokunuşla planla.")),
-        Highlight(symbol: "heart.fill", tint: .tomato, title: String(localized: "Favoriler ve koleksiyonlar"),
+        Highlight(title: String(localized: "Favoriler ve koleksiyonlar"),
                   text: String(localized: "Sevdiğin tarifleri kaydet, kendi koleksiyonlarını oluştur.")),
-        Highlight(symbol: "square.grid.2x2.fill", tint: .amber, title: String(localized: "Widget'lar"),
+        Highlight(title: String(localized: "Widget'lar"),
                   text: String(localized: "Ana ekrandan bugün ne pişirebileceğini gör.")),
-        Highlight(symbol: "square.and.arrow.up", tint: .olive, title: String(localized: "Tarif paylaşma"),
+        Highlight(title: String(localized: "Tarif paylaşma"),
                   text: String(localized: "Tarifleri şık bir kartla arkadaşlarına gönder.")),
     ]
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
+                VStack(alignment: .leading, spacing: Space.s6) {
                     header
-                    VStack(alignment: .leading, spacing: 18) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Rule(.heavy)
                         ForEach(Array(Self.highlights.enumerated()), id: \.element.id) { index, item in
-                            row(item)
-                                .staggeredAppear(index)
+                            row(item, number: index + 1)
+                            Rule(.hair)
                         }
                     }
                 }
-                .padding(.horizontal, 24)
-                .padding(.top, 12)
-                .padding(.bottom, 24)
+                .screenMargin()
+                .padding(.top, Space.s3)
+                .padding(.bottom, Space.s6)
             }
             .readableContentWidth()
             .paperBackground()
             .safeAreaInset(edge: .bottom) {
-                Button("Hadi başlayalım") { dismiss() }
-                    .buttonStyle(PrimaryButtonStyle())
-                    .padding(.horizontal, 24)
-                    .padding(.vertical, 12)
-                    .background(Color.paper.opacity(0.95))
-                    .accessibilityIdentifier("whatsnew_continue")
-                    .readableContentWidth()
+                VStack(spacing: 0) {
+                    Rule(.hair)
+                    Button("Hadi başlayalım") { dismiss() }
+                        .buttonStyle(PrimaryButtonStyle())
+                        .accessibilityIdentifier("whatsnew_continue")
+                        .screenMargin()
+                        .padding(.vertical, Space.s4)
+                }
+                .background(Color.paper)
+                .readableContentWidth()
             }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Kapat") { dismiss() }
-                        .foregroundStyle(Color.ink)
+                        .buttonStyle(TextButtonStyle())
                 }
             }
         }
@@ -70,37 +73,34 @@ struct WhatsNewSheet: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            FoodHopAnimation(size: 24)
-                .padding(.bottom, 6)
+        VStack(alignment: .leading, spacing: Space.s2) {
+            Kicker(String(localized: "Ne Yesem? \(WhatsNewOnUpdate.currentVersion ?? "") ile gelenler"))
             Text("Mutfağında neler yeni?")
-                .font(.display(32))
+                .typeStyle(.display)
                 .foregroundStyle(Color.ink)
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-            Text("Ne Yesem? \(WhatsNewOnUpdate.currentVersion ?? "") ile gelenler")
-                .font(.subheadline)
-                .foregroundStyle(Color.inkSoft)
         }
     }
 
-    private func row(_ item: Highlight) -> some View {
-        HStack(alignment: .top, spacing: 14) {
-            Image(systemName: item.symbol)
-                .font(.system(size: 20, weight: .semibold))
-                .foregroundStyle(item.tint)
-                .frame(width: 46, height: 46)
-                .background(item.tint.opacity(0.13), in: RoundedRectangle(cornerRadius: Theme.tileRadius, style: .continuous))
+    private func row(_ item: Highlight, number: Int) -> some View {
+        AdaptiveStack(verticalAlignment: .firstTextBaseline, spacing: Space.s3) {
+            Text(verbatim: number < 10 ? "0\(number)" : "\(number)")
+                .typeStyle(.numeralM)
+                .foregroundStyle(Color.inkSoft)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: Space.s1) {
                 Text(item.title)
-                    .font(.headline)
+                    .typeStyle(.rowTitle)
                     .foregroundStyle(Color.ink)
                 Text(item.text)
-                    .font(.subheadline)
+                    .typeStyle(.meta)
                     .foregroundStyle(Color.inkSoft)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            Spacer(minLength: 0)
         }
+        .padding(.vertical, Theme.rowPadding)
         .accessibilityElement(children: .combine)
     }
 }

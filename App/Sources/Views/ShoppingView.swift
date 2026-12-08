@@ -1,11 +1,17 @@
 import NeYesemCore
 import SwiftUI
 
+/// "Alışveriş" (docs/design/screens/shopping.md): a paper note. Big "2/7 alındı" counter with an
+/// ink progress hairline, the add field, aisle index headings with full-width check rows, the
+/// struck-through "Alındı" group and "Alınanları dolabıma ekle". No coral fill on this screen.
 struct ShoppingView: View {
     @Environment(KitchenStore.self) private var store
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var newItemText = ""
-    @State private var justPurchased: ShoppingItem?
-    @State private var showsListDone = false
+    /// Items checked off since the strip appeared ("3 ürün alındı. Dolabına ekleyelim mi?").
+    @State private var recentPurchaseIDs: [UUID] = []
+    /// Restarts the strip's timer on every new check.
+    @State private var stripToken: UUID?
     @FocusState private var isInputFocused: Bool
     /// Pending items grouped by supermarket aisle (default) or in the order they were added.
     @AppStorage("shopping.groupByAisle") private var groupByAisle = true
@@ -14,92 +20,88 @@ struct ShoppingView: View {
     private var aisleSections: [AisleSection<ShoppingItem>] { ShoppingShareText.sections(pending) }
     private var purchased: [ShoppingItem] { store.purchasedItems }
     private var canAdd: Bool { !newItemText.trimmingCharacters(in: .whitespaces).isEmpty }
+    private var isAllDone: Bool { !store.shopping.isEmpty && pending.isEmpty }
+
+    /// Recently checked items that are still checked (and not yet moved to the pantry).
+    private var recentPurchases: [ShoppingItem] {
+        store.shopping.filter { $0.isChecked && recentPurchaseIDs.contains($0.id) }
+    }
 
     var body: some View {
         NavigationStack {
             List {
-                Section {
-                    inputRow
-                        .listRowBackground(Color.card)
-                    if !store.shopping.isEmpty {
-                        ShoppingProgressCard(done: purchased.count, total: store.shopping.count)
-                            .listRowBackground(Color.clear)
-                            .listRowInsets(EdgeInsets(top: 12, leading: 0, bottom: 0, trailing: 0))
-                    }
+                if !store.shopping.isEmpty {
+                    ShoppingCounter(done: purchased.count, total: store.shopping.count)
+                        .shoppingListRow()
+                        .listRowSeparator(.hidden)
                 }
+                inputRow
+                    .shoppingListRow()
+                    .listRowSeparator(.hidden)
                 if store.shopping.isEmpty {
-                    EmptyStateView(
-                        symbol: "cart",
-                        title: String(localized: "Listen boş"),
-                        message: String(localized: "Ürünleri buradan ekleyebilir ya da bir tarifin eksiklerini tek dokunuşla listeye atabilirsin."),
-                        tint: .olive
-                    )
-                    .listRowBackground(Color.clear)
+                    emptyBlock
+                        .shoppingListRow()
+                        .listRowSeparator(.hidden)
                 }
-                if !pending.isEmpty {
-                    if groupByAisle {
-                        ForEach(aisleSections) { section in
-                            Section {
-                                ForEach(section.items) { row($0) }
-                                    .onDelete { delete($0, from: section.items) }
-                            } header: {
-                                AisleHeading(aisle: section.aisle, count: section.items.count)
-                                    .textCase(nil)
-                            }
-                        }
-                    } else {
-                        Section {
-                            ForEach(pending) { row($0) }
-                                .onDelete { delete($0, from: pending) }
-                        } header: {
-                            SectionHeading(title: String(localized: "Alınacaklar"), trailing: "\(pending.count)",
-                                           symbol: "cart.fill", tint: .tomato)
-                                .textCase(nil)
-                        }
-                    }
-                }
+                pendingSections
                 if !purchased.isEmpty {
                     Section {
                         ForEach(purchased) { row($0) }
                             .onDelete { delete($0, from: purchased) }
                         moveButton
                     } header: {
-                        SectionHeading(title: String(localized: "Alındı"), trailing: "\(purchased.count)",
-                                       symbol: "checkmark.seal.fill", tint: .olive)
-                            .textCase(nil)
+                        ShelfIndexHeader(title: String(localized: "Alındı"), count: purchased.count)
+                            .shoppingListRow()
                     }
                 }
             }
+            .listStyle(.plain)
             .readableContentWidth()
             .paperBackground()
-            .animation(.spring(response: 0.4, dampingFraction: 0.85), value: store.shopping)
+            .motion(.settle, value: store.shopping)
             .sensoryFeedback(.selection, trigger: purchased.count)
             .navigationTitle("Alışveriş")
-            .onChange(of: purchased.count) { old, new in
-                if new > old, new > 0, new == store.shopping.count { showsListDone = true }
-            }
-            .celebration(isPresented: $showsListDone, message: String(localized: "Liste tamam! Hepsini aldın 🛒"))
-            .reviewPromptOpportunity(trigger: showsListDone, when: { !$0 })
+            .reviewPromptOpportunity(trigger: isAllDone, when: { $0 })
             .toolbar {
                 ToolbarItemGroup(placement: .topBarTrailing) {
-                    if !pending.isEmpty {
-                        ShareLink(item: ShoppingShareText.text(for: pending)) {
-                            Image(systemName: "square.and.arrow.up")
-                        }
-                        .accessibilityLabel("Listeyi paylaş")
-                        .accessibilityIdentifier("shopping_share")
-                    }
                     orderMenu
+                    ShareLink(item: ShoppingShareText.text(for: pending)) {
+                        Image(systemName: "square.and.arrow.up")
+                    }
+                    .buttonStyle(IconButtonStyle())
+                    .disabled(pending.isEmpty)
+                    .accessibilityLabel("Listeyi paylaş")
+                    .accessibilityIdentifier("shopping_share")
                 }
             }
-            .confirmationDialog(
-                "Dolabına ekleyelim mi?",
-                isPresented: Binding(get: { justPurchased != nil }, set: { if !$0 { justPurchased = nil } }),
-                titleVisibility: .visible,
-                presenting: justPurchased
-            ) { item in
-                Button("\(item.displayName) dolabıma ekle") { store.moveToInventory([item]) }
-                Button("Şimdi değil", role: .cancel) {}
+            .overlay(alignment: .bottom) { purchaseStrip }
+            .motion(.appear, value: stripToken)
+            .task(id: stripToken) { await expireStrip() }
+        }
+    }
+
+    @ViewBuilder
+    private var pendingSections: some View {
+        if !pending.isEmpty {
+            if groupByAisle {
+                ForEach(aisleSections) { section in
+                    Section {
+                        ForEach(section.items) { row($0) }
+                            .onDelete { delete($0, from: section.items) }
+                    } header: {
+                        ShelfIndexHeader(title: section.aisle.title.localizedKey, count: section.items.count)
+                            .accessibilityIdentifier("aisle_\(section.aisle.key)")
+                            .shoppingListRow()
+                    }
+                }
+            } else {
+                Section {
+                    ForEach(pending) { row($0) }
+                        .onDelete { delete($0, from: pending) }
+                } header: {
+                    ShelfIndexHeader(title: String(localized: "Alınacaklar"), count: pending.count)
+                        .shoppingListRow()
+                }
             }
         }
     }
@@ -112,19 +114,22 @@ struct ShoppingView: View {
                 Label("Eklenme sırası", systemImage: "clock").tag(false)
             }
         } label: {
-            Image(systemName: groupByAisle ? "square.grid.2x2" : "clock")
+            Image(systemName: "arrow.up.arrow.down")
+                .fontWeight(.medium)
+                .foregroundStyle(Color.ink)
+                .frame(width: Theme.minHit, height: Theme.minHit)
         }
         .accessibilityLabel("Sıralama")
         .accessibilityValue(groupByAisle ? String(localized: "Reyona göre") : String(localized: "Eklenme sırası"))
         .accessibilityIdentifier("shopping_order")
     }
 
+    /// ② the one container on this screen: a `raised` field; return adds and keeps focus.
     private var inputRow: some View {
-        HStack {
-            Image(systemName: "basket.fill")
-                .foregroundStyle(Color.saffron)
-                .accessibilityHidden(true)
+        HStack(spacing: Space.s2) {
             TextField("Ürün ekle (ör. 2L süt)", text: $newItemText)
+                .typeStyle(.body)
+                .foregroundStyle(Color.ink)
                 .focused($isInputFocused)
                 .autocorrectionDisabled()
                 .submitLabel(.done)
@@ -132,86 +137,161 @@ struct ShoppingView: View {
                 .accessibilityIdentifier("shopping_input")
             Button(action: addItem) {
                 Image(systemName: "plus")
-                    .font(.system(size: 16, weight: .heavy))
-                    .foregroundStyle(Color.white)
-                    .frame(width: 34, height: 34)
-                    .background(Circle().fill(canAdd ? Theme.tomatoGradient : LinearGradient(
-                        colors: [Color.inkSoft.opacity(0.5)], startPoint: .top, endPoint: .bottom
-                    )))
-                    .frame(width: 44, height: 44)
             }
-            .buttonStyle(PressableCardStyle())
+            .buttonStyle(IconButtonStyle())
             .disabled(!canAdd)
             .accessibilityLabel("Listeye ekle")
         }
+        .shelfFieldSurface()
+        .padding(.vertical, Space.s3)
     }
 
+    /// "Listen boş": placeholder plate, Archivo title, reading text; the field above stays usable.
+    private var emptyBlock: some View {
+        VStack(alignment: .leading, spacing: Space.s3) {
+            PlateImage(assetName: nil, title: "", size: .m)
+            Text("Listen boş")
+                .typeStyle(.title1)
+                .foregroundStyle(Color.ink)
+                .accessibilityAddTraits(.isHeader)
+            Text("Ürünleri buradan ekleyebilir ya da bir tarifin eksiklerini tek dokunuşla listeye atabilirsin.")
+                .typeStyle(.reading)
+                .foregroundStyle(Color.inkSoft)
+                .frame(maxWidth: Theme.readingWidth, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.vertical, Space.s8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// ⑥ ink secondary action under the "Alındı" group.
     private var moveButton: some View {
         Button {
-            store.moveToInventory(purchased)
+            withAnimation(Motion.settle.animation(reduceMotion: reduceMotion)) {
+                store.moveToInventory(purchased)
+            }
+            clearStrip()
         } label: {
-            Label("Alınanları dolabıma ekle", systemImage: "refrigerator.fill")
-                .font(.system(.body, design: .rounded, weight: .bold))
-                .foregroundStyle(Color.olive)
+            HStack(spacing: Space.s1) {
+                Text("Alınanları dolabıma ekle")
+                Image(systemName: "arrow.right")
+                    .imageScale(.small)
+                    .accessibilityHidden(true)
+            }
+            .typeStyle(.button)
+            .foregroundStyle(Color.ink)
+            .frame(minHeight: Theme.minHit)
+            .contentShape(Rectangle())
         }
-        .listRowBackground(Color.olive.opacity(0.1))
+        .buttonStyle(PressableRowStyle())
         .accessibilityIdentifier("move_purchased")
+        .shoppingListRow()
+        .listRowSeparator(.hidden)
     }
 
     private func row(_ item: ShoppingItem) -> some View {
         Button {
-            isInputFocused = false
-            let wasPending = !item.isChecked
-            store.toggleShopping(item)
-            if wasPending { justPurchased = item.toggled(at: Date()) }
+            toggle(item)
         } label: {
-            HStack(spacing: 12) {
-                Image(systemName: item.isChecked ? "checkmark.circle.fill" : "circle")
-                    .foregroundStyle(item.isChecked ? Color.olive : Color.inkSoft.opacity(0.6))
-                    .font(.system(size: 24))
-                    .contentTransition(.symbolEffect(.replace))
-                IngredientThumbnail(
-                    normalizedName: item.normalizedName,
-                    category: CategoryGuesser.guess(item.normalizedName),
-                    size: 40
-                )
-                .opacity(item.isChecked ? 0.5 : 1)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(item.displayName)
-                        .font(.body.weight(.medium))
-                        .foregroundStyle(item.isChecked ? Color.inkSoft : Color.ink)
-                        .strikethrough(item.isChecked, color: Color.inkSoft)
-                    if let title = item.recipeTitle {
-                        Label(title, systemImage: "fork.knife")
-                            .font(.caption)
-                            .foregroundStyle(Color.tomato.opacity(item.isChecked ? 0.5 : 0.9))
-                    }
-                }
-                Spacer()
-                if let amount = item.quantityText {
-                    Text(amount)
-                        .font(.system(.subheadline, design: .rounded, weight: .semibold))
-                        .monospacedDigit()
-                        .foregroundStyle(Color.inkSoft)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 3)
-                        .background(Color.well, in: Capsule())
-                }
-            }
-            .padding(.vertical, 3)
-            .contentShape(Rectangle())
+            ShoppingRowLabel(item: item)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressableRowStyle())
+        .accessibilityLabel(Text(verbatim: spokenLabel(item)))
         .accessibilityValue(item.isChecked ? String(localized: "Alındı") : String(localized: "Alınacak"))
-        .listRowBackground(Color.card)
-        .listRowSeparatorTint(Color.rule)
+        .accessibilityHint(Text("İşaretlemek için iki kez dokun"))
         .accessibilityIdentifier("shopping_row")
+        .shoppingListRow()
+    }
+
+    /// "Domates, 1 kg, Menemen için".
+    private func spokenLabel(_ item: ShoppingItem) -> String {
+        var parts = [item.displayName]
+        if let amount = item.quantityText { parts.append(amount) }
+        if let title = item.recipeTitle { parts.append(String(localized: "\(title) için")) }
+        return parts.joined(separator: ", ")
+    }
+
+    // MARK: Purchase strip
+
+    @ViewBuilder
+    private var purchaseStrip: some View {
+        let items = recentPurchases
+        if stripToken != nil, !items.isEmpty {
+            ShelfToast(
+                message: stripMessage(items),
+                primary: ShelfToast.Action(
+                    title: String(localized: "Dolabıma ekle"),
+                    spokenLabel: stripActionLabel(items)
+                ) {
+                    withAnimation(Motion.settle.animation(reduceMotion: reduceMotion)) {
+                        store.moveToInventory(items)
+                    }
+                    clearStrip()
+                },
+                secondary: ShelfToast.Action(title: String(localized: "Şimdi değil")) {
+                    clearStrip()
+                }
+            )
+            .padding(.horizontal, Theme.screenMargin)
+            .padding(.bottom, Space.s3)
+            .readableContentWidth()
+            .shelfToastTransition(reduceMotion: reduceMotion)
+        }
+    }
+
+    private func stripMessage(_ items: [ShoppingItem]) -> String {
+        if items.count == 1, let item = items.first {
+            return String(localized: "\(item.displayName) alındı. Dolabına ekleyelim mi?")
+        }
+        return String(localized: "\(items.count) ürün alındı. Dolabına ekleyelim mi?")
+    }
+
+    /// "Mercimek dolabıma ekle" / "3 ürünü dolabıma ekle" (UI tests look the button up by this).
+    private func stripActionLabel(_ items: [ShoppingItem]) -> String {
+        if items.count == 1, let item = items.first {
+            return String(localized: "\(item.displayName) dolabıma ekle")
+        }
+        return String(localized: "\(items.count) ürünü dolabıma ekle")
+    }
+
+    private func expireStrip() async {
+        guard stripToken != nil else { return }
+        let seconds = ShelfToastTiming.seconds(ShelfToastTiming.shopping)
+        try? await Task.sleep(for: .seconds(seconds))
+        guard !Task.isCancelled else { return }
+        clearStrip()
+    }
+
+    private func clearStrip() {
+        stripToken = nil
+        recentPurchaseIDs = []
+    }
+
+    // MARK: Actions
+
+    private func toggle(_ item: ShoppingItem) {
+        isInputFocused = false
+        let wasPending = !item.isChecked
+        withAnimation(Motion.strike.animation(reduceMotion: reduceMotion)) {
+            store.toggleShopping(item)
+        }
+        if wasPending {
+            recentPurchaseIDs.append(item.id)
+            stripToken = UUID()
+            let message = stripMessage(recentPurchases)
+            AccessibilityNotification.Announcement(message).post()
+        } else {
+            recentPurchaseIDs.removeAll { $0 == item.id }
+            if recentPurchaseIDs.isEmpty { stripToken = nil }
+        }
     }
 
     private func addItem() {
         let text = newItemText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
-        store.addShopping(text: text)
+        withAnimation(Motion.settle.animation(reduceMotion: reduceMotion)) {
+            store.addShopping(text: text)
+        }
         newItemText = ""
         isInputFocused = true
     }
@@ -221,73 +301,118 @@ struct ShoppingView: View {
     }
 }
 
-/// "3 / 5 alındı" with a filling olive bar and an encouraging line.
-private struct ShoppingProgressCard: View {
+// MARK: - Counter
+
+/// ① "2/7" in large condensed numerals, "alındı" under it and a 2pt progress hairline
+/// (`ink` done / `rule` remaining). All done: "Liste tamam, hepsini aldın." One VoiceOver element.
+private struct ShoppingCounter: View {
     let done: Int
     let total: Int
 
     private var fraction: CGFloat { total == 0 ? 0 : CGFloat(done) / CGFloat(total) }
 
     var body: some View {
-        HStack(spacing: 14) {
-            Text(done == total ? "🎉" : "🛒")
-                .font(.system(size: 28))
-                .frame(width: 52, height: 52)
-                .background(Circle().fill(Color.saffron.opacity(0.18)))
-            VStack(alignment: .leading, spacing: 6) {
-                Text(done == total ? "Hepsi alındı!" : "\(done) / \(total) alındı")
-                    .font(.system(.headline, design: .rounded, weight: .bold))
+        VStack(alignment: .leading, spacing: Space.s1) {
+            HStack(alignment: .firstTextBaseline, spacing: 0) {
+                Text(verbatim: "\(done)")
+                    .typeStyle(.numeralL)
                     .foregroundStyle(Color.ink)
-                    .monospacedDigit()
-                GeometryReader { proxy in
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(Color.well)
-                        Capsule()
-                            .fill(LinearGradient(colors: [Color.saffron, Color.olive],
-                                                 startPoint: .leading, endPoint: .trailing))
-                            .frame(width: max(8, proxy.size.width * fraction))
-                    }
-                }
-                .frame(height: 8)
-                .animation(.spring(response: 0.5, dampingFraction: 0.8), value: done)
+                    .countTransition(value: done)
+                Text(verbatim: "/")
+                    .typeStyle(.numeralL)
+                    .foregroundStyle(Color.inkSoft)
+                Text(verbatim: "\(total)")
+                    .typeStyle(.numeralL)
+                    .foregroundStyle(Color.ink)
+                    .countTransition(value: total)
+            }
+            Text("alındı")
+                .typeStyle(.meta)
+                .foregroundStyle(Color.inkSoft)
+            progressLine
+                .padding(.top, Space.s2)
+            if done == total, total > 0 {
+                Text("Liste tamam, hepsini aldın.")
+                    .typeStyle(.reading)
+                    .foregroundStyle(Color.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, Space.s2)
             }
         }
-        .padding(14)
-        .cardSurface()
+        .padding(.top, Space.s2)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(total) üründen \(done) tanesi alındı")
     }
+
+    private var progressLine: some View {
+        GeometryReader { proxy in
+            ZStack(alignment: .leading) {
+                Rectangle()
+                    .fill(Color.rule)
+                Rectangle()
+                    .fill(Color.ink)
+                    .frame(width: proxy.size.width * fraction)
+            }
+        }
+        .frame(height: Rule.heavyWidth)
+        .motion(.count, value: done)
+        .accessibilityHidden(true)
+    }
 }
 
-/// Aisle section title: emoji, name and how many items wait there.
-private struct AisleHeading: View {
-    let aisle: StoreAisle
-    let count: Int
+// MARK: - Row
+
+/// ShoppingRow: check circle, name (`body`, struck through and `inkSoft` once bought), the
+/// recipe it came for, amount on the right. The whole row is the hit target.
+private struct ShoppingRowLabel: View {
+    let item: ShoppingItem
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    private var isAX: Bool { dynamicTypeSize.isAccessibilitySize }
 
     var body: some View {
-        HStack(spacing: 8) {
-            Text(aisle.emoji)
-                .font(.system(size: 18))
-                .frame(width: 30, height: 30)
-                .background(Circle().fill(aisle.tint.opacity(0.16)))
-                .accessibilityHidden(true)
-            Text(aisle.title.localizedKey)
-                .font(.display(19))
-                .foregroundStyle(Color.ink)
-            Spacer()
-            Text("\(count)")
-                .font(.system(.subheadline, design: .rounded, weight: .semibold))
-                .monospacedDigit()
-                .foregroundStyle(aisle.tint)
-                .padding(.horizontal, 9)
-                .padding(.vertical, 2)
-                .background(aisle.tint.opacity(0.12), in: Capsule())
+        HStack(alignment: .center, spacing: Space.s3) {
+            CheckCircle(isChecked: item.isChecked)
+                .frame(width: Theme.minHit, height: Theme.minHit, alignment: .leading)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(item.displayName)
+                    .typeStyle(.body)
+                    .foregroundStyle(item.isChecked ? Color.inkSoft : Color.ink)
+                    .strikethrough(item.isChecked, color: Color.inkSoft)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let title = item.recipeTitle {
+                    Text("\(title) için")
+                        .typeStyle(.footnote)
+                        .foregroundStyle(Color.inkSoft)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if isAX, let amount = item.quantityText {
+                    ShelfAmountText(text: amount, isDimmed: item.isChecked)
+                }
+            }
+            if !isAX {
+                Spacer(minLength: Space.s2)
+                if let amount = item.quantityText {
+                    ShelfAmountText(text: amount, isDimmed: item.isChecked)
+                }
+            }
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(aisle.title.localizedKey)
-        .accessibilityValue("\(count) ürün")
-        .accessibilityAddTraits(.isHeader)
-        .accessibilityIdentifier("aisle_\(aisle.key)")
+        .padding(.vertical, Space.s2)
+        .frame(maxWidth: .infinity, minHeight: Theme.minRowHeight, alignment: .leading)
+        .contentShape(Rectangle())
+    }
+}
+
+private extension View {
+    /// Plain list row on paper with the screen margin and a `rule` separator.
+    func shoppingListRow() -> some View {
+        self
+            .listRowInsets(EdgeInsets(top: 0, leading: Theme.screenMargin, bottom: 0, trailing: Theme.screenMargin))
+            .listRowBackground(Color.paper)
+            .listRowSeparatorTint(Color.rule)
     }
 }
 
@@ -306,34 +431,6 @@ extension StoreAisle {
         case .temizlikDiger: return "diger"
         }
     }
-
-    var emoji: String {
-        switch self {
-        case .manav: return "🥬"
-        case .kasapSarkuteri: return "🥩"
-        case .sutKahvaltilik: return "🧀"
-        case .firin: return "🥖"
-        case .kuruGidaBakliyat: return "🌾"
-        case .baharatSos: return "🧂"
-        case .dondurulmus: return "🧊"
-        case .icecek: return "🥤"
-        case .temizlikDiger: return "🧽"
-        }
-    }
-
-    var tint: Color {
-        switch self {
-        case .manav: return .olive
-        case .kasapSarkuteri: return .tomato
-        case .sutKahvaltilik: return .saffron
-        case .firin: return .amber
-        case .kuruGidaBakliyat: return .amber
-        case .baharatSos: return .tomato
-        case .dondurulmus: return .plum
-        case .icecek: return .plum
-        case .temizlikDiger: return .inkSoft
-        }
-    }
 }
 
 /// Plain-text export of the pending list, grouped by aisle, for the share sheet.
@@ -342,12 +439,12 @@ enum ShoppingShareText {
         AisleOrder.grouped(items: items, name: { $0.displayName })
     }
 
-    /// "🛒 Alışveriş listesi\n\nManav\n• 3 adet domates\n…"
+    /// "Alışveriş listesi\n\nManav\n• 3 adet domates\n…"
     static func text(for items: [ShoppingItem]) -> String {
         let blocks = sections(items).map { section in
             ([section.title.localizedKey] + section.items.map(line)).joined(separator: "\n")
         }
-        return ([String(localized: "🛒 Alışveriş listesi")] + blocks).joined(separator: "\n\n")
+        return ([String(localized: "Alışveriş listesi")] + blocks).joined(separator: "\n\n")
     }
 
     private static func line(_ item: ShoppingItem) -> String {

@@ -31,7 +31,7 @@ struct FavoritesView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: Space.s4) {
                 Picker("Bölüm", selection: $tab) {
                     ForEach(Tab.allCases) { item in
                         Text(item.title).tag(item)
@@ -46,16 +46,16 @@ struct FavoritesView: View {
                 case .custom: customContent
                 }
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 8)
-            .padding(.bottom, 32)
+            .screenMargin()
+            .padding(.top, Space.s2)
+            .padding(.bottom, Space.s8)
         }
         .readableContentWidth()
         .paperBackground()
         .navigationTitle("Tarif Defterim")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { toolbarContent }
-        .animation(.easeOut(duration: 0.2), value: tab)
+        .motion(.appear, value: tab)
         .sheet(isPresented: $isCreatingCollection) {
             CollectionEditorSheet(title: String(localized: "Yeni koleksiyon"), initialName: "", initialEmoji: RecipeCollection.defaultEmoji) { name, emoji in
                 _ = library.createCollection(name: name, emoji: emoji)
@@ -128,7 +128,7 @@ struct FavoritesView: View {
             } label: {
                 Image(systemName: "plus")
                     .foregroundStyle(Color.ink)
-                    .frame(width: 44, height: 44)
+                    .frame(minWidth: Theme.minHit, minHeight: Theme.minHit)
             }
             .accessibilityLabel("Ekle")
             .accessibilityIdentifier("library_add")
@@ -141,11 +141,9 @@ struct FavoritesView: View {
     private var favoritesContent: some View {
         let favorites = library.favoriteRecipes
         if favorites.isEmpty {
-            EmptyStateView(
-                symbol: "heart",
+            RecipeEmptyBlock(
                 title: String(localized: "Henüz favorin yok"),
-                message: String(localized: "Beğendiğin bir tarifte kalbe dokun, burada seni beklesin."),
-                tint: .tomato
+                message: String(localized: "Beğendiğin bir tarifte kalbe dokun, burada seni beklesin.")
             )
         } else {
             LibraryRecipeGrid(recipes: favorites) { recipe in
@@ -161,19 +159,20 @@ struct FavoritesView: View {
     // MARK: Collections
 
     private var collectionsContent: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 0) {
             NavigationLink {
                 FavoriteCollectionDetailView()
             } label: {
                 CollectionRow(
-                    emoji: "❤️",
+                    emoji: "",
                     name: RecipeLibrarySnapshot.favoritesName.localizedKey,
                     count: library.favoriteIDs.count,
                     previews: Array(library.favoriteRecipes.prefix(3))
                 )
             }
-            .buttonStyle(PressableCardStyle())
+            .buttonStyle(PressableRowStyle())
             .accessibilityIdentifier("collection_favorites")
+            Rule(.hair)
 
             ForEach(Array(library.collections.enumerated()), id: \.element.id) { index, collection in
                 NavigationLink {
@@ -186,8 +185,7 @@ struct FavoritesView: View {
                         previews: Array(library.recipes(in: collection).prefix(3))
                     )
                 }
-                .buttonStyle(PressableCardStyle())
-                .staggeredAppear(index + 1)
+                .buttonStyle(PressableRowStyle())
                 .contextMenu {
                     Button {
                         renaming = collection
@@ -200,16 +198,14 @@ struct FavoritesView: View {
                         Label("Sil", systemImage: "trash")
                     }
                 }
+                Rule(.hair)
             }
 
             if library.collections.isEmpty {
-                EmptyStateView(
-                    symbol: "books.vertical",
+                RecipeEmptyBlock(
                     title: String(localized: "Kendi listelerini oluştur"),
                     message: String(localized: "\"Hafta içi akşam\", \"Misafir sofrası\" gibi koleksiyonlarla tariflerini düzenle."),
-                    actionTitle: String(localized: "Koleksiyon oluştur"),
-                    action: { isCreatingCollection = true },
-                    tint: .plum
+                    primary: RecipeEmptyBlock.Action(title: String(localized: "Koleksiyon oluştur")) { isCreatingCollection = true }
                 )
             }
         }
@@ -221,13 +217,10 @@ struct FavoritesView: View {
     private var customContent: some View {
         let recipes = library.customRecipes
         if recipes.isEmpty {
-            EmptyStateView(
-                symbol: "square.and.pencil",
+            RecipeEmptyBlock(
                 title: String(localized: "Kendi tarifini yaz"),
                 message: String(localized: "Annenden kalan tarifler, kendi buluşların… Hepsi burada, dolabınla eşleşsin."),
-                actionTitle: String(localized: "Yeni tarif yaz"),
-                action: { isCreatingRecipe = true },
-                tint: .olive
+                primary: RecipeEmptyBlock.Action(title: String(localized: "Yeni tarif yaz"), identifier: "custom_recipe_new") { isCreatingRecipe = true }
             )
         } else {
             Button {
@@ -256,42 +249,30 @@ struct FavoritesView: View {
 
 // MARK: - Shared pieces
 
-/// Grid of recipe tiles (two columns on iPhone, adaptive on iPad); each tile pushes the recipe detail.
+/// Ruled list of library rows; each row pushes the recipe detail. (Kept the v1 "grid" name: the
+/// library shows the same row pattern as the recipe browser now, no tiles.)
 struct LibraryRecipeGrid<MenuItems: View>: View {
     let recipes: [Recipe]
     @ViewBuilder let menuItems: (Recipe) -> MenuItems
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-
-    private let compactColumns = [
-        GridItem(.flexible(), spacing: 14, alignment: .top),
-        GridItem(.flexible(), spacing: 14, alignment: .top)
-    ]
-
-    private var columns: [GridItem] {
-        AdaptiveGridColumns.columns(
-            for: horizontalSizeClass,
-            compact: compactColumns,
-            spacing: 14,
-            alignment: .top
-        )
-    }
 
     var body: some View {
-        LazyVGrid(columns: columns, spacing: 14) {
-            ForEach(Array(recipes.enumerated()), id: \.element.id) { index, recipe in
+        LazyVStack(alignment: .leading, spacing: 0) {
+            ForEach(recipes) { recipe in
                 NavigationLink {
                     RecipeDetailView(recipe: recipe)
                 } label: {
                     LibraryRecipeTile(recipe: recipe)
                 }
-                .buttonStyle(PressableCardStyle())
-                .staggeredAppear(index)
+                .buttonStyle(PressableRowStyle())
                 .contextMenu { menuItems(recipe) }
+                Rule(.hair)
             }
         }
     }
 }
 
+/// Collection entry: name, count, up to three overlapping plates, chevron. Hairline rows, no card.
+/// `emoji` is the user's choice, kept in the data and the collection menu; rows stay emoji-free.
 private struct CollectionRow: View {
     let emoji: String
     let name: String
@@ -299,35 +280,29 @@ private struct CollectionRow: View {
     let previews: [Recipe]
 
     var body: some View {
-        HStack(spacing: 14) {
-            Text(emoji)
-                .font(.system(size: 30))
-                .frame(width: 58, height: 58)
-                .background(Color.well, in: RoundedRectangle(cornerRadius: Theme.tileRadius, style: .continuous))
-            VStack(alignment: .leading, spacing: 4) {
-                Text(name)
-                    .font(.system(.headline, design: .serif, weight: .bold))
+        HStack(spacing: Space.s3) {
+            VStack(alignment: .leading, spacing: Space.s1) {
+                Text(verbatim: name)
+                    .typeStyle(.rowTitle)
                     .foregroundStyle(Color.ink)
-                    .lineLimit(1)
+                    .lineLimit(2)
                 Text(count == 0 ? "Boş" : "\(count) tarif")
-                    .font(.system(.subheadline, design: .rounded, weight: .medium))
-                    .monospacedDigit()
+                    .typeStyle(.meta)
                     .foregroundStyle(Color.inkSoft)
             }
-            Spacer(minLength: 0)
-            HStack(spacing: -12) {
+            Spacer(minLength: Space.s2)
+            HStack(spacing: -Space.s3) {
                 ForEach(previews) { recipe in
-                    LibraryRecipeArtwork(recipe: recipe, cornerRadius: 10, emojiSize: 16)
-                        .frame(width: 34, height: 34)
-                        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Color.card, lineWidth: 2))
+                    PlateImage(recipe: recipe, size: .xs)
                 }
             }
             Image(systemName: "chevron.right")
-                .font(.system(size: 13, weight: .bold))
+                .font(.footnote.weight(.semibold))
                 .foregroundStyle(Color.inkSoft)
         }
-        .padding(12)
-        .cardSurface()
+        .padding(.vertical, Theme.rowPadding)
+        .frame(minHeight: Theme.minRowHeight)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(name), \(count) tarif")
         .accessibilityAddTraits(.isButton)
@@ -345,8 +320,7 @@ private struct FavoriteCollectionDetailView: View {
         ScrollView {
             Group {
                 if favorites.isEmpty {
-                    EmptyStateView(
-                        symbol: "heart",
+                    RecipeEmptyBlock(
                         title: String(localized: "Henüz favorin yok"),
                         message: String(localized: "Beğendiğin bir tarifte kalbe dokun, burada seni beklesin.")
                     )
@@ -360,11 +334,12 @@ private struct FavoriteCollectionDetailView: View {
                     }
                 }
             }
-            .padding(20)
+            .screenMargin()
+            .padding(.vertical, Space.s4)
         }
         .readableContentWidth()
         .paperBackground()
-        .navigationTitle("❤️ \(RecipeLibrarySnapshot.favoritesName.localizedKey)")
+        .navigationTitle(RecipeLibrarySnapshot.favoritesName.localizedKey)
         .navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -381,9 +356,14 @@ private struct CollectionDetailView: View {
         if let collection = library.collection(id: collectionID) {
             content(collection)
         } else {
-            EmptyStateView(symbol: "books.vertical", title: String(localized: "Koleksiyon bulunamadı"),
-                           message: String(localized: "Bu koleksiyon silinmiş olabilir."))
-                .paperBackground()
+            ScrollView {
+                RecipeEmptyBlock(
+                    title: String(localized: "Koleksiyon bulunamadı"),
+                    message: String(localized: "Bu koleksiyon silinmiş olabilir.")
+                )
+                .screenMargin()
+            }
+            .paperBackground()
         }
     }
 
@@ -392,11 +372,9 @@ private struct CollectionDetailView: View {
         return ScrollView {
             Group {
                 if recipes.isEmpty {
-                    EmptyStateView(
-                        symbol: "text.badge.plus",
+                    RecipeEmptyBlock(
                         title: String(localized: "Bu koleksiyon boş"),
-                        message: String(localized: "Bir tarifi açıp üst menüden \"Koleksiyona ekle\"yi seç."),
-                        tint: .plum
+                        message: String(localized: "Bir tarifi açıp üst menüden \"Koleksiyona ekle\"yi seç.")
                     )
                 } else {
                     LibraryRecipeGrid(recipes: recipes) { recipe in
@@ -408,11 +386,12 @@ private struct CollectionDetailView: View {
                     }
                 }
             }
-            .padding(20)
+            .screenMargin()
+            .padding(.vertical, Space.s4)
         }
         .readableContentWidth()
         .paperBackground()
-        .navigationTitle("\(collection.emoji) \(collection.name)")
+        .navigationTitle(collection.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -430,7 +409,7 @@ private struct CollectionDetailView: View {
                 } label: {
                     Image(systemName: "ellipsis")
                         .foregroundStyle(Color.ink)
-                        .frame(width: 44, height: 44)
+                        .frame(minWidth: Theme.minHit, minHeight: Theme.minHit)
                 }
                 .accessibilityLabel("Koleksiyon seçenekleri")
             }

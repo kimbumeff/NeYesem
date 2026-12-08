@@ -2,8 +2,9 @@ import NeYesemCore
 import StoreKit
 import SwiftUI
 
-/// Profile section: current plan, this month's remaining free AI uses (with small meters), and
-/// the next step ("Premium'a geç" card opens the paywall, "Aboneliği yönet" opens Apple's sheet).
+/// Profile section (profile.md ②): current plan, this month's remaining free AI uses as a
+/// typographic table (Archivo numerals, no icons or meters), and the next step ("Premium'a geç"
+/// text action opens the paywall, "Aboneliği yönet" opens Apple's sheet).
 /// Use inside a `Form`/`List`: `PremiumStatusView()`.
 struct PremiumStatusView: View {
     @Environment(SubscriptionStore.self) private var subscriptions
@@ -14,9 +15,8 @@ struct PremiumStatusView: View {
     var body: some View {
         Section {
             LabeledContent("Plan") {
-                Label(planName, systemImage: subscriptions.isPremium ? "checkmark.seal.fill" : "leaf")
-                    .labelStyle(.titleAndIcon)
-                    .fontWeight(subscriptions.isPremium ? .semibold : .regular)
+                Text(verbatim: planName)
+                    .typeStyle(subscriptions.isPremium ? .rowTitle : .body)
                     .foregroundStyle(subscriptions.isPremium ? Color.olive : Color.inkSoft)
             }
             .accessibilityIdentifier("premium_plan")
@@ -31,11 +31,10 @@ struct PremiumStatusView: View {
 
             if subscriptions.isPremium {
                 Button("Aboneliği yönet") { isManagingSubscription = true }
+                    .buttonStyle(TextButtonStyle())
                     .accessibilityIdentifier("premium_manage")
             } else {
                 PremiumUpgradeCard(isComingSoon: isComingSoon) { isPaywallPresented = true }
-                    .listRowInsets(EdgeInsets(top: 10, leading: 0, bottom: 4, trailing: 0))
-                    .listRowBackground(Color.clear)
                     .accessibilityIdentifier("premium_upgrade")
             }
         } header: {
@@ -78,29 +77,23 @@ struct PremiumStatusView: View {
     }
 }
 
-/// "AI Şef — 2/3 kaldı" with a thin meter; "Sınırsız" for premium (`remaining == nil`).
+/// "AI Şef ········ 2/3 kaldı": name in `body`, value in Archivo numerals; "Sınırsız" for
+/// premium (`remaining == nil`). Coral only when the quota is used up.
 private struct UsageMeterRow: View {
     let feature: AIFeature
     let remaining: Int?
     let freeLimit: Int
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Label(feature.premiumTitle, systemImage: feature.premiumSymbol)
-                    .foregroundStyle(Color.ink)
-                Spacer()
-                Text(valueText)
-                    .monospacedDigit()
-                    .foregroundStyle(valueColor)
-            }
-            if let remaining, freeLimit > 0 {
-                ProgressView(value: Double(min(max(remaining, 0), freeLimit)), total: Double(freeLimit))
-                    .tint(remaining == 0 ? Color.tomato : Color.olive)
-                    .accessibilityHidden(true)
-            }
+        AdaptiveStack(verticalAlignment: .firstTextBaseline, spacing: Space.s2) {
+            Text(verbatim: feature.premiumTitle)
+                .typeStyle(.body)
+                .foregroundStyle(Color.ink)
+            Spacer(minLength: Space.s2)
+            Text(verbatim: valueText)
+                .typeStyle(.numeralS)
+                .foregroundStyle(valueColor)
         }
-        .padding(.vertical, 2)
         .accessibilityElement(children: .combine)
     }
 
@@ -111,50 +104,33 @@ private struct UsageMeterRow: View {
 
     private var valueColor: Color {
         guard let remaining else { return .olive }
-        return remaining == 0 ? .tomato : .inkSoft
+        return remaining == 0 ? .accent : .inkSoft
     }
 }
 
-/// The prominent "Premium'a geç" call to action in the profile.
+/// "Premium'a geç →" text action (SecondaryAction in profile.md), with a one-line hint.
 private struct PremiumUpgradeCard: View {
     let isComingSoon: Bool
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 14) {
-                Image(systemName: "sparkles")
-                    .font(.system(size: 20, weight: .semibold))
-                    .frame(width: 42, height: 42)
-                    .background(Color.onTomato.opacity(0.18), in: Circle())
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Space.s1) {
+                HStack(spacing: Space.s1) {
                     Text("Premium'a geç")
-                        .font(.headline)
-                    Text(isComingSoon ? "Çok yakında · ayrıntılara göz at" : "AI Şef, tarama, haftalık menü ve dahası")
-                        .font(.subheadline)
-                        .opacity(0.9)
-                        .fixedSize(horizontal: false, vertical: true)
+                    Image(systemName: "arrow.right")
+                        .imageScale(.small)
+                        .accessibilityHidden(true)
                 }
-                Spacer(minLength: 8)
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.bold))
-                    .accessibilityHidden(true)
+                Text(isComingSoon ? "Çok yakında · ayrıntılara göz at" : "AI Şef, tarama, haftalık menü ve dahası")
+                    .typeStyle(.meta)
+                    .foregroundStyle(Color.inkSoft)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .foregroundStyle(Color.onTomato)
-            .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                LinearGradient(
-                    colors: [Color.tomato, Color.tomato.opacity(0.82)],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                ),
-                in: RoundedRectangle(cornerRadius: Theme.cornerRadius, style: .continuous)
-            )
-            .contentShape(RoundedRectangle(cornerRadius: Theme.cornerRadius, style: .continuous))
+            .padding(.vertical, Space.s1)
         }
-        .buttonStyle(PressableCardStyle())
+        .buttonStyle(TextButtonStyle())
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
     }

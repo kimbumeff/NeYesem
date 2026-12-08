@@ -1,209 +1,276 @@
 import NeYesemCore
 import SwiftUI
+import UIKit
 
-/// Large card for horizontal rails: full-bleed artwork, category tag, serif title, pills.
+// Recipe rows and rail items (docs/design/SYSTEM.md §5.4–5.6). No cards: separation comes from
+// hairlines and spacing, food sits on a plate circle, numbers are Archivo.
+
+// MARK: - Ruled recipe row
+
+/// What the row's meta line adds after "20 dk · kolay" (docs/design/screens/recipes.md "Mod farkları").
+enum RecipeRowDetail {
+    /// Time · difficulty only.
+    case standard
+    /// "· 1 malzeme eksik: biber", the missing name in `accent`.
+    case missingName
+    /// "· 3 malzeme eksik" when something is missing.
+    case missingCount
+}
+
+/// RecipeRow (SYSTEM.md §5.4): plate, `rowTitle` title, `meta` fact line, trailing
+/// `MatchMark(.compact)`. Vertical at accessibility sizes. One VoiceOver element whose label
+/// contains the title and, when shown, the "1 malzeme eksik" phrase (UI tests match on both).
+struct RuledRecipeRow: View {
+    let match: RecipeMatch
+    var detail: RecipeRowDetail = .standard
+    var plate: Plate = .m
+    /// Leading slot for a user photo (library); `nil` uses the recipe artwork.
+    var photo: UIImage? = nil
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: Space.s3) {
+                    plateView
+                    texts
+                    MatchMark(match: match, style: .compact)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                HStack(alignment: .center, spacing: Space.s4) {
+                    plateView
+                    texts
+                    Spacer(minLength: Space.s2)
+                    MatchMark(match: match, style: .compact)
+                }
+            }
+        }
+        .padding(.vertical, Theme.rowPadding)
+        .frame(minHeight: Theme.minRowHeight)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder
+    private var plateView: some View {
+        if let photo {
+            RecipePhotoPlate(image: photo, size: plate)
+        } else {
+            PlateImage(recipe: match.recipe, size: plate)
+        }
+    }
+
+    private var texts: some View {
+        VStack(alignment: .leading, spacing: Space.s1) {
+            Text(verbatim: match.recipe.title)
+                .typeStyle(.rowTitle)
+                .foregroundStyle(Color.ink)
+                .multilineTextAlignment(.leading)
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+            metaLine
+        }
+    }
+
+    private var metaLine: some View {
+        RecipeFactLine(recipe: match.recipe, extra: extraText)
+    }
+
+    private var extraText: (text: String, isAccent: Bool)? {
+        switch detail {
+        case .standard:
+            return nil
+        case .missingName:
+            guard let first = match.missing.first else { return nil }
+            let count: Int = match.missingCount
+            let base: String = String(localized: "\(count) malzeme eksik")
+            return (text: "\(base): \(first.displayName)", isAccent: true)
+        case .missingCount:
+            guard match.missingCount > 0 else { return nil }
+            let count: Int = match.missingCount
+            return (text: String(localized: "\(count) malzeme eksik"), isAccent: false)
+        }
+    }
+}
+
+/// "20 dk · kolay" (+ optional extra phrase) in `meta`, `inkSoft`; the extra can be `accent`.
+struct RecipeFactLine: View {
+    let recipe: Recipe
+    var extra: (text: String, isAccent: Bool)? = nil
+    var showsServings = false
+
+    private var base: String {
+        let minutes: Int = recipe.cookingTimeMinutes
+        var parts: [String] = [String(localized: "\(minutes) dk")]
+        if showsServings {
+            let servings: Int = recipe.servings
+            parts.append(String(localized: "\(servings) kişi"))
+        }
+        parts.append(recipe.difficulty.displayName.localizedKey.lowercased(with: AppLocale.locale))
+        return parts.joined(separator: " · ")
+    }
+
+    var body: some View {
+        line
+            .typeStyle(.meta)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var line: Text {
+        let head = Text(verbatim: base).foregroundStyle(Color.inkSoft)
+        guard let extra else { return head }
+        let tail = Text(verbatim: extra.text).foregroundStyle(extra.isAccent ? Color.accent : Color.inkSoft)
+        return head + Text(verbatim: " · ").foregroundStyle(Color.inkSoft) + tail
+    }
+}
+
+/// A user's own photo on a plate circle (custom recipes).
+struct RecipePhotoPlate: View {
+    let image: UIImage
+    let size: Plate
+    @ScaledMetric(relativeTo: .body) private var textScale: CGFloat = 1
+
+    init(image: UIImage, size: Plate) {
+        self.image = image
+        self.size = size
+    }
+
+    var body: some View {
+        Group {
+            if let diameter = size.diameter {
+                let scaled = diameter * min(max(textScale, 1), Plate.maxScale)
+                photo.frame(width: scaled, height: scaled)
+            } else {
+                Color.clear
+                    .aspectRatio(1, contentMode: .fit)
+                    .overlay { photo }
+            }
+        }
+        .accessibilityHidden(true)
+    }
+
+    private var photo: some View {
+        Image(uiImage: image)
+            .resizable()
+            .scaledToFill()
+            .clipShape(Circle())
+    }
+}
+
+// MARK: - Rail item
+
+/// Rail item (Home, ingredient guide): plate, category kicker, title, fact line, match. No card.
 struct RecipeCard: View {
     let match: RecipeMatch
     var width: CGFloat = 228
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            RecipeArtwork(recipe: match.recipe, cornerRadius: 0, emojiSize: 64)
-                .frame(width: width, height: 150)
-                .overlay(alignment: .topLeading) {
-                    CategoryTag(category: match.recipe.category)
-                        .padding(10)
-                }
-                .overlay(alignment: .bottomLeading) {
-                    if let region = match.recipe.region, region != .genel {
-                        RegionBadge(region: region)
-                            .padding(10)
-                    }
-                }
-                .overlay(alignment: .bottomTrailing) {
-                    if match.missing.isEmpty {
-                        Image(systemName: "checkmark")
-                            .font(.system(size: 12, weight: .heavy))
-                            .foregroundStyle(Color.white)
-                            .frame(width: 26, height: 26)
-                            .background(Color.olive, in: Circle())
-                            .padding(10)
-                            .accessibilityHidden(true)
-                    }
-                }
-            VStack(alignment: .leading, spacing: 8) {
-                Text(match.recipe.title)
-                    .font(.system(.headline, design: .serif, weight: .bold))
-                    .foregroundStyle(Color.ink)
-                    .multilineTextAlignment(.leading)
-                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? 4 : 2, reservesSpace: true)
-                RecipePills(recipe: match.recipe)
-            }
-            .padding(14)
+        VStack(alignment: .leading, spacing: Space.s2) {
+            PlateImage(recipe: match.recipe, size: .l)
+                .padding(.bottom, Space.s1)
+            CategoryTag(category: match.recipe.category)
+            Text(verbatim: match.recipe.title)
+                .typeStyle(.rowTitle)
+                .foregroundStyle(Color.ink)
+                .multilineTextAlignment(.leading)
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? 4 : 2, reservesSpace: true)
+            RecipeFactLine(recipe: match.recipe)
+            MatchMark(match: match, style: .inline)
         }
         .frame(width: width, alignment: .leading)
-        .background(Color.card)
-        .clipShape(RoundedRectangle(cornerRadius: Theme.cornerRadius, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: Theme.cornerRadius, style: .continuous)
-                .strokeBorder(Color.rule.opacity(0.7), lineWidth: 0.5)
-        )
-        .softShadow()
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 }
 
-/// "🫒 Ege" on a frosted capsule, readable on top of artwork.
+/// Region name as a small kicker word ("EGE"). No emoji, no capsule.
 struct RegionBadge: View {
     let region: CuisineRegion
 
     var body: some View {
-        HStack(spacing: 4) {
-            Text(region.emoji).font(.system(size: 11)).accessibilityHidden(true)
-            Text(region.displayName.localizedKey)
-                .font(.system(.caption2, design: .rounded, weight: .bold))
-                .foregroundStyle(Color.white)
-                .lineLimit(1)
-        }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4)
-        .background(Color.black.opacity(0.38), in: Capsule())
-        .overlay(Capsule().strokeBorder(Color.white.opacity(0.2), lineWidth: 0.5))
-        .accessibilityLabel("\(region.displayName.localizedKey) mutfağı")
+        Kicker(region.displayName.localizedKey)
+            .accessibilityLabel("\(region.displayName.localizedKey) mutfağı")
     }
 }
 
-/// Small solid capsule naming the category, readable on top of artwork.
+/// Category name as a kicker word in the category's print tone (SYSTEM.md §1.2).
 struct CategoryTag: View {
     let category: RecipeCategory
 
     var body: some View {
-        HStack(spacing: 4) {
-            Text(category.emoji).font(.system(size: 11)).accessibilityHidden(true)
-            Text(category.displayName.localizedKey)
-                .font(.system(.caption2, design: .rounded, weight: .bold))
-                .foregroundStyle(Color.white)
-        }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4)
-        .background(category.tint, in: Capsule())
-        .shadow(color: .black.opacity(0.15), radius: 3, y: 1)
+        Kicker(category.displayName.localizedKey, color: category.tint)
     }
 }
 
-/// Home hero: the best recipe's artwork full-bleed under a dark scrim, with title and kitchen stats.
+// MARK: - Home hero
+
+/// Home masthead content: headline kicker, dish title in Archivo, plate, and kitchen numbers as a
+/// typographic line. No artwork overlay, scrim or capsules.
 struct HomeHeroCard: View {
     let headline: String
     let recipe: Recipe?
     let ready: Int
     let oneAway: Int
     let pantryCount: Int
-    /// 290pt at the default text size; grows with Dynamic Type so the text never clips.
-    @ScaledMetric(relativeTo: .largeTitle) private var height: CGFloat = 290
 
     var body: some View {
-        ZStack(alignment: .bottomLeading) {
-            artwork
-                .frame(maxWidth: .infinity)
-                .frame(height: height)
-            // Light scrim: clear over most of the artwork, darkening only behind the text.
-            LinearGradient(
-                stops: [
-                    .init(color: Color.black.opacity(0), location: 0),
-                    .init(color: Color.black.opacity(0), location: 0.38),
-                    .init(color: Color.black.opacity(0.18), location: 0.62),
-                    .init(color: Color.black.opacity(0.58), location: 1)
-                ],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            content
-                .padding(18)
-        }
-        .frame(height: height)
-        .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
-        .softShadow(strength: 1.6)
-    }
-
-    @ViewBuilder
-    private var artwork: some View {
-        if let recipe {
-            RecipeArtwork(recipe: recipe, cornerRadius: 0, emojiSize: 110)
-        } else {
-            Rectangle().fill(Theme.sunriseGradient)
-                .overlay { Text("🥘").font(.system(size: 110)) }
-        }
-    }
-
-    private var content: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 6) {
-                Image(systemName: "sparkles")
-                    .accessibilityHidden(true)
-                Text(headline)
-                Spacer(minLength: 0)
-                Image(systemName: "arrow.right.circle.fill")
-                    .scaledFont(size: 24, relativeTo: .subheadline)
-                    .accessibilityHidden(true)
+        AdaptiveStack(spacing: Space.s4) {
+            VStack(alignment: .leading, spacing: Space.s2) {
+                Kicker(headline)
+                if let recipe {
+                    Text(verbatim: recipe.title)
+                        .typeStyle(.display)
+                        .foregroundStyle(Color.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                VStack(alignment: .leading, spacing: Space.s1) {
+                    HeroStat(value: ready, label: String(localized: "hazır tarif"))
+                    HeroStat(value: oneAway, label: String(localized: "1 malzeme uzakta"))
+                    HeroStat(value: pantryCount, label: String(localized: "ürün dolabında"))
+                }
+                .padding(.top, Space.s2)
             }
-            .font(.system(.subheadline, design: .rounded, weight: .bold))
-            .foregroundStyle(Color.white.opacity(0.95))
+            .frame(maxWidth: .infinity, alignment: .leading)
             if let recipe {
-                Text(recipe.title)
-                    .font(.system(.largeTitle, design: .serif, weight: .bold))
-                    .foregroundStyle(Color.white)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.7)
-                    .shadow(color: .black.opacity(0.45), radius: 8, y: 2)
-            }
-            // Stats stack vertically at accessibility text sizes.
-            AdaptiveStack(spacing: 8) {
-                HeroStat(value: ready, label: String(localized: "hazır tarif"), tint: .olive)
-                HeroStat(value: oneAway, label: String(localized: "1 malzeme uzakta"), tint: .saffron)
-                HeroStat(value: pantryCount, label: String(localized: "ürün dolabında"), tint: .tomato)
+                PlateImage(recipe: recipe, size: .l)
             }
         }
+        .accessibilityElement(children: .combine)
     }
 }
 
 private struct HeroStat: View {
     let value: Int
     let label: String
-    let tint: Color
 
     var body: some View {
-        HStack(spacing: 6) {
-            Text("\(value)")
-                .font(.system(.headline, design: .rounded, weight: .heavy))
-                .monospacedDigit()
-                .foregroundStyle(Color.white)
-                .frame(minWidth: 26, minHeight: 26)
-                .background(tint, in: Circle())
-            Text(label)
-                .font(.system(.caption, design: .rounded, weight: .semibold))
-                .foregroundStyle(Color.white)
-                .lineLimit(2)
-                .minimumScaleFactor(0.8)
+        HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
+            Text(verbatim: "\(value)")
+                .typeStyle(.numeralM)
+                .foregroundStyle(Color.ink)
+            Text(verbatim: label)
+                .typeStyle(.meta)
+                .foregroundStyle(Color.inkSoft)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.leading, 4)
-        .padding(.trailing, 10)
-        .padding(.vertical, 4)
-        .background(Color.black.opacity(0.32), in: Capsule())
-        .overlay(Capsule().strokeBorder(Color.white.opacity(0.18), lineWidth: 0.5))
     }
 }
 
-/// Ingredient waiting in the pantry, with a freshness pill that warms up as days pass.
+// MARK: - Waiting item
+
+/// Ingredient waiting in the pantry (SYSTEM.md §5.4 PantryRow pattern): plate, name, and how long
+/// it has waited as a word + numeral, `accent` past a week, `mustard` from five days.
 struct WaitingItemRow: View {
     let item: InventoryItem
     let days: Int
 
-    private var tint: Color {
+    private var tone: Color {
         switch days {
-        case 7...: return .tomato
-        case 5..<7: return .amber
-        default: return .olive
+        case 7...: return .accent
+        case 5..<7: return .mustard
+        default: return .inkSoft
         }
     }
 
@@ -216,27 +283,22 @@ struct WaitingItemRow: View {
     }
 
     var body: some View {
-        HStack(spacing: 12) {
-            IngredientThumbnail(normalizedName: item.normalizedName, category: item.category, size: 42)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(item.displayName)
-                    .font(.body.weight(.semibold))
+        HStack(alignment: .center, spacing: Space.s3) {
+            PlateImage(ingredient: item.normalizedName, size: .s)
+            VStack(alignment: .leading, spacing: Space.s1) {
+                Text(verbatim: item.displayName)
+                    .typeStyle(.body)
                     .foregroundStyle(Color.ink)
-                Text(note)
-                    .font(.caption)
-                    .foregroundStyle(Color.inkSoft)
+                Text(verbatim: note)
+                    .typeStyle(.meta)
+                    .foregroundStyle(tone)
             }
-            Spacer()
+            Spacer(minLength: Space.s2)
             Text("\(days) gün")
-                .font(.system(.subheadline, design: .rounded, weight: .bold))
-                .monospacedDigit()
-                .foregroundStyle(tint)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 5)
-                .background(tint.opacity(0.14), in: Capsule())
+                .typeStyle(.numeralS)
+                .foregroundStyle(tone)
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
+        .padding(.vertical, Theme.rowPadding)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(item.displayName), \(days) gündür dolabında")
     }

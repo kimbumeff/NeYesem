@@ -17,13 +17,14 @@ struct QuickAddView<Header: View>: View {
     @State private var plusTick = 0
     @State private var minusTick = 0
     @FocusState private var searchFocused: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     init(onFinish: @escaping () -> Void, @ViewBuilder header: () -> Header) {
         self.onFinish = onFinish
         self.header = header()
     }
-
-    private static var stepAnimation: Animation { .spring(response: 0.3, dampingFraction: 0.72) }
 
     private var trimmedQuery: String {
         query.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -61,32 +62,24 @@ struct QuickAddView<Header: View>: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: Space.s4) {
                 header
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Hızlı ekle")
-                        .font(.title3.weight(.semibold))
-                        .foregroundStyle(Color.ink)
-                        .accessibilityAddTraits(.isHeader)
-                    Text("Dokun, + / − ile ayarla, hepsini tek seferde ekle.")
-                        .font(.subheadline)
-                        .foregroundStyle(Color.inkSoft)
-                }
-                .padding(.top, 4)
+                SectionHeader(String(localized: "Hızlı ekle"))
+                    .padding(.top, Space.s2)
                 searchField
                 if trimmedQuery.isEmpty {
-                    filterChips
+                    shelfWords
                 }
                 grid
             }
-            .padding(.horizontal, 16)
-            .padding(.bottom, 20)
+            .screenMargin()
+            .padding(.bottom, Space.s5)
         }
         .scrollDismissesKeyboard(.immediately)
         .readableContentWidth()
         .background(Color.paper.ignoresSafeArea())
         .safeAreaInset(edge: .bottom) { commitBar.readableContentWidth() }
-        .navigationTitle("Dolabına ekle")
+        .navigationTitle("Dolaba ekle")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
@@ -99,8 +92,8 @@ struct QuickAddView<Header: View>: View {
             Button("Eklemeden kapat", role: .destructive, action: onFinish)
             Button("Vazgeç", role: .cancel) {}
         }
-        .sensoryFeedback(.increase, trigger: plusTick)
-        .sensoryFeedback(.decrease, trigger: minusTick)
+        .sensoryFeedback(.selection, trigger: plusTick)
+        .sensoryFeedback(.selection, trigger: minusTick)
         .onChange(of: cart.isEmpty) { _, isEmpty in
             if isEmpty { showsPickedOnly = false }
         }
@@ -109,11 +102,13 @@ struct QuickAddView<Header: View>: View {
     // MARK: Pieces
 
     private var searchField: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: Space.s2) {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(Color.inkSoft)
                 .accessibilityHidden(true)
             TextField("Ürün ara: peynir, kıyma, roka…", text: $query)
+                .typeStyle(.body)
+                .foregroundStyle(Color.ink)
                 .focused($searchFocused)
                 .autocorrectionDisabled()
                 .submitLabel(.search)
@@ -125,62 +120,75 @@ struct QuickAddView<Header: View>: View {
                 } label: {
                     Image(systemName: "xmark.circle.fill")
                         .foregroundStyle(Color.inkSoft)
-                        .frame(width: 32, height: 32)
-                        .contentShape(Rectangle())
-                        .expandedHitArea(6)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(IconButtonStyle())
                 .accessibilityLabel("Aramayı temizle")
             }
         }
-        .padding(.leading, 12)
-        .padding(.trailing, 4)
-        .frame(minHeight: 44)
-        .background(Color.well, in: RoundedRectangle(cornerRadius: Theme.buttonRadius, style: .continuous))
+        .shelfFieldSurface()
     }
 
-    private var filterChips: some View {
+    /// WordFilterRow: shelf names as words; the selected one is `ink` with a 2pt underline.
+    private var shelfWords: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
+            HStack(spacing: Space.s5) {
                 ForEach(QuickAddShelf.allCases) { item in
-                    chip(item.title, isSelected: !showsPickedOnly && shelf == item, id: "quick_filter_\(item.rawValue)") {
+                    shelfWord(item.title, isSelected: !showsPickedOnly && shelf == item, id: "quick_filter_\(item.rawValue)") {
                         shelf = item
                         showsPickedOnly = false
                     }
                 }
                 if !cart.isEmpty {
-                    chip(String(localized: "Seçtiklerin (\(cart.count))"), isSelected: showsPickedOnly, id: "quick_filter_picked") {
+                    shelfWord(String(localized: "Seçtiklerin (\(cart.count))"), isSelected: showsPickedOnly, id: "quick_filter_picked") {
                         showsPickedOnly = true
                     }
-                    .transition(.scale.combined(with: .opacity))
+                    .transition(.opacity)
                 }
             }
-            .padding(.vertical, 2)
         }
-        .animation(Self.stepAnimation, value: cart.isEmpty)
+        .motion(.state, value: cart.isEmpty)
+        .accessibilityLabel("Filtre")
+        .accessibilityElement(children: .contain)
     }
 
-    private func chip(_ title: String, isSelected: Bool, id: String, action: @escaping () -> Void) -> some View {
+    private func shelfWord(_ title: String, isSelected: Bool, id: String, action: @escaping () -> Void) -> some View {
         Button {
-            withAnimation(.easeOut(duration: 0.2)) { action() }
+            withAnimation(Motion.state.animation(reduceMotion: reduceMotion)) { action() }
         } label: {
             Text(title)
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(isSelected ? Color.onTomato : Color.ink)
-                .padding(.horizontal, 14)
-                .frame(minHeight: 36)
-                .background(isSelected ? Color.tomato : Color.well, in: Capsule())
-                .contentShape(Capsule())
+                .typeStyle(.button)
+                .foregroundStyle(isSelected ? Color.ink : Color.inkSoft)
+                .padding(.vertical, Space.s2)
+                .overlay(alignment: .bottom) {
+                    Rectangle()
+                        .fill(isSelected ? Color.ink : Color.clear)
+                        .frame(height: Rule.heavyWidth)
+                }
+                .frame(minHeight: Theme.minHit)
+                .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressableRowStyle())
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityIdentifier(id)
+    }
+
+    /// The one legitimate grid in the app: 3 columns on iPhone, 2 at accessibility sizes, 5 on iPad.
+    private var gridColumns: [GridItem] {
+        let count: Int
+        if dynamicTypeSize.isAccessibilitySize {
+            count = 2
+        } else if horizontalSizeClass == .regular {
+            count = 5
+        } else {
+            count = 3
+        }
+        return Array(repeating: GridItem(.flexible(), spacing: Space.s3, alignment: .top), count: count)
     }
 
     private var grid: some View {
         let units = pantryUnits
         let products = visibleProducts
-        return LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 10)], spacing: 10) {
+        return LazyVGrid(columns: gridColumns, alignment: .leading, spacing: Space.s5) {
             ForEach(products) { product in
                 QuickAddTile(
                     product: product,
@@ -191,13 +199,15 @@ struct QuickAddView<Header: View>: View {
                 )
             }
         }
+        .padding(.top, Space.s2)
     }
 
+    /// Bottom action bar: one-line selection summary + the screen's single coral button.
     private var commitBar: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: Space.s2) {
             if !cart.isEmpty {
                 Text(cart.summary)
-                    .font(.footnote)
+                    .typeStyle(.footnote)
                     .foregroundStyle(Color.inkSoft)
                     .lineLimit(1)
                     .truncationMode(.tail)
@@ -206,17 +216,22 @@ struct QuickAddView<Header: View>: View {
             }
             Button(action: commit) {
                 Text(cart.isEmpty ? "Eklemek için ürünlere dokun" : "\(cart.count) ürünü dolabıma ekle")
-                    .contentTransition(.numericText())
+                    .countTransition(value: cart.count)
             }
             .buttonStyle(PrimaryButtonStyle())
             .disabled(cart.isEmpty)
             .accessibilityIdentifier("quick_commit")
         }
-        .padding(.horizontal, 16)
-        .padding(.top, 10)
-        .padding(.bottom, 8)
-        .background(.regularMaterial)
-        .animation(Self.stepAnimation, value: cart)
+        .padding(.horizontal, Theme.screenMargin)
+        .padding(.vertical, Space.s4)
+        .background(alignment: .top) {
+            VStack(spacing: 0) {
+                Rule(.hair)
+                Color.paper
+            }
+            .ignoresSafeArea(edges: .bottom)
+        }
+        .motion(.state, value: cart.isEmpty)
     }
 
     // MARK: Actions
@@ -229,14 +244,14 @@ struct QuickAddView<Header: View>: View {
 
     private func plus(_ product: QuickProduct, units: [String: MeasureUnit]) {
         let step = self.portion(for: product, pantryUnits: units)
-        withAnimation(Self.stepAnimation) {
+        withAnimation(Motion.settle.animation(reduceMotion: reduceMotion)) {
             cart = cart.adding(product, portion: step)
         }
         plusTick += 1
     }
 
     private func minus(_ product: QuickProduct) {
-        withAnimation(Self.stepAnimation) {
+        withAnimation(Motion.settle.animation(reduceMotion: reduceMotion)) {
             cart = cart.removing(product)
         }
         minusTick += 1
@@ -258,8 +273,9 @@ struct QuickAddView<Header: View>: View {
     }
 }
 
-/// Illustrated product tile: tapping the picture adds a portion; once picked, a − amount +
-/// stepper replaces the "+ 1 adet" hint.
+/// QuickAddTile: a cut-out ingredient plate, the name and "+1 adet". Tapping the plate adds a
+/// portion; once picked, a 2pt `ink` ring circles the plate and an inline `[ − 2 adet + ]`
+/// replaces the hint (selection reads without colour).
 struct QuickAddTile: View {
     let product: QuickProduct
     let selection: QuickSelection?
@@ -269,46 +285,39 @@ struct QuickAddTile: View {
 
     private var isPicked: Bool { selection != nil }
 
+    /// Visible width of the tile's − / + glyph areas; the hit area is widened to 44pt.
+    private static let stepGlyphWidth: CGFloat = 32
+
     var body: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: Space.s2) {
             Button(action: onPlus) {
-                VStack(spacing: 6) {
-                    IngredientThumbnail(normalizedName: product.name, category: product.category, size: 58)
-                        .overlay(alignment: .topTrailing) {
-                            if isPicked {
-                                Image(systemName: "checkmark.circle.fill")
-                                    .font(.system(size: 18, weight: .semibold))
-                                    .foregroundStyle(Color.onTomato, Color.tomato)
-                                    .offset(x: 6, y: -6)
-                                    .transition(.scale.combined(with: .opacity))
-                            }
+                VStack(spacing: Space.s2) {
+                    PlateImage(ingredient: product.name, size: .m)
+                        .padding(Space.s1)
+                        .overlay {
+                            Circle()
+                                .strokeBorder(isPicked ? Color.ink : Color.clear, lineWidth: Rule.heavyWidth)
                         }
                     Text(product.displayName)
-                        .font(.footnote.weight(.medium))
+                        .typeStyle(isPicked ? .rowTitle : .callout)
                         .foregroundStyle(Color.ink)
                         .lineLimit(2)
                         .multilineTextAlignment(.center)
-                        .frame(maxWidth: .infinity, minHeight: 34, alignment: .top)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .top)
                 }
                 .contentShape(Rectangle())
             }
-            .buttonStyle(PressableCardStyle())
+            .buttonStyle(PressableRowStyle())
             .accessibilityLabel(product.displayName)
             .accessibilityValue(selection?.amountText ?? String(localized: "Eklenmedi"))
             .accessibilityHint("Dokununca \(portion.stepText) ekler")
             .accessibilityIdentifier("quick_\(product.slug)")
 
             stepper
-                .frame(height: 34)
+                .frame(minHeight: Theme.minHit)
         }
-        .padding(.top, 12)
-        .padding(.bottom, 8)
-        .padding(.horizontal, 6)
-        .background(Color.card, in: RoundedRectangle(cornerRadius: Theme.cornerRadius, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: Theme.cornerRadius, style: .continuous)
-                .strokeBorder(isPicked ? Color.tomato : Color.rule.opacity(0.6), lineWidth: isPicked ? 1.5 : 0.5)
-        )
+        .frame(maxWidth: .infinity)
     }
 
     @ViewBuilder
@@ -317,23 +326,26 @@ struct QuickAddTile: View {
             HStack(spacing: 0) {
                 stepButton("minus", label: String(localized: "\(product.displayName) azalt"), id: "quick_minus_\(product.slug)", action: onMinus)
                 Text(selection.amountText)
-                    .font(.footnote.weight(.semibold))
-                    .monospacedDigit()
-                    .foregroundStyle(Color.tomato)
+                    .typeStyle(.numeralS)
+                    .foregroundStyle(Color.ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .frame(maxWidth: .infinity)
-                    .contentTransition(.numericText())
+                    .countTransition(value: selection.amountText)
                     .accessibilityHidden(true)
                 stepButton("plus", label: String(localized: "\(product.displayName) artır"), id: "quick_plus_\(product.slug)", action: onPlus)
             }
-            .background(Color.tomato.opacity(0.1), in: Capsule())
-            .transition(.scale(scale: 0.85).combined(with: .opacity))
+            .frame(height: Theme.minHit)
+            .overlay(
+                RoundedRectangle(cornerRadius: Radius.control, style: .continuous)
+                    .strokeBorder(Color.ruleStrong, lineWidth: 1)
+            )
+            .transition(.opacity)
         } else {
             Text("+ \(portion.stepText)")
-                .font(.caption)
+                .typeStyle(.footnote)
                 .foregroundStyle(Color.inkSoft)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .frame(maxWidth: .infinity)
                 .accessibilityHidden(true)
         }
     }
@@ -341,13 +353,13 @@ struct QuickAddTile: View {
     private func stepButton(_ symbol: String, label: String, id: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol)
-                .font(.footnote.weight(.bold))
-                .foregroundStyle(Color.tomato)
-                .frame(width: 34, height: 34)
+                .fontWeight(.medium)
+                .foregroundStyle(Color.ink)
+                .frame(width: Self.stepGlyphWidth, height: Theme.minHit)
                 .contentShape(Rectangle())
-                .expandedHitArea(5)
+                .expandedHitArea((Theme.minHit - Self.stepGlyphWidth) / 2, edges: .horizontal)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressableRowStyle())
         .accessibilityLabel(label)
         .accessibilityIdentifier(id)
     }

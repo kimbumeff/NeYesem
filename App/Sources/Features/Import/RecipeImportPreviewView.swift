@@ -39,14 +39,15 @@ struct RecipeImportPreviewView: View {
         .navigationTitle("Önizleme")
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom) {
-            Button(action: save) {
-                Label("Tariflerime kaydet", systemImage: "book.closed.fill")
+            VStack(spacing: 0) {
+                Rule(.hair)
+                Button("Tariflerime kaydet", action: save)
+                    .buttonStyle(PrimaryButtonStyle())
+                    .accessibilityIdentifier("import_save")
+                    .screenMargin()
+                    .padding(.vertical, Space.s4)
             }
-            .buttonStyle(PrimaryButtonStyle(color: .tomato))
-            .accessibilityIdentifier("import_save")
-            .padding(.horizontal, 20)
-            .padding(.vertical, 10)
-            .background(Color.paper.opacity(0.96).ignoresSafeArea())
+            .background(Color.paper.ignoresSafeArea())
             .readableContentWidth()
         }
     }
@@ -55,27 +56,19 @@ struct RecipeImportPreviewView: View {
 
     private var sourceSection: some View {
         Section {
-            HStack(spacing: 12) {
-                Image(systemName: imported.method == .structuredData ? "checkmark.seal.fill" : "sparkles")
-                    .font(.system(size: 18, weight: .bold))
-                    .foregroundStyle(Color.white)
-                    .frame(width: 40, height: 40)
-                    .background(
-                        imported.method == .structuredData ? Color.olive : Color.plum,
-                        in: RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    )
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(imported.method == .structuredData ? "Tarif sitesinden okundu" : "AI ile düzenlendi")
-                        .font(.system(.subheadline, design: .rounded, weight: .bold))
-                        .foregroundStyle(Color.ink)
-                    Text(sourceDetail)
-                        .font(.footnote)
-                        .foregroundStyle(Color.inkSoft)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+            VStack(alignment: .leading, spacing: Space.s1) {
+                Kicker(
+                    imported.method == .structuredData
+                        ? String(localized: "Tarif sitesinden okundu")
+                        : String(localized: "AI ile düzenlendi"),
+                    color: imported.method == .structuredData ? .olive : .cobalt
+                )
+                Text(sourceDetail)
+                    .typeStyle(.footnote)
+                    .foregroundStyle(Color.inkSoft)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(.vertical, 4)
+            .padding(.vertical, Space.s1)
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("import_source")
         }
@@ -89,30 +82,34 @@ struct RecipeImportPreviewView: View {
 
     private var allergySection: some View {
         Section {
-            VStack(alignment: .leading, spacing: 6) {
-                Label("Alerjen uyarısı", systemImage: "exclamationmark.shield.fill")
-                    .font(.system(.subheadline, design: .rounded, weight: .bold))
-                    .foregroundStyle(Color.tomato)
+            VStack(alignment: .leading, spacing: Space.s1) {
+                Kicker(String(localized: "Alerjen uyarısı"), color: .accent)
                 ForEach(allergyConflicts, id: \.allergen) { conflict in
                     Text("\(conflict.allergen.displayName.localizedKey): \(conflict.ingredients.joined(separator: ", "))")
-                        .font(.footnote)
+                        .typeStyle(.footnote)
                         .foregroundStyle(Color.ink)
                 }
                 Text("Bu malzemeleri değiştirebilir ya da çıkarabilirsin.")
-                    .font(.caption)
+                    .typeStyle(.caption)
                     .foregroundStyle(Color.inkSoft)
             }
-            .padding(.vertical, 4)
+            .padding(.vertical, Space.s1)
+            .padding(.leading, Space.s3)
+            .overlay(alignment: .leading) {
+                Rectangle()
+                    .fill(Color.accent)
+                    .frame(width: Rule.heavyWidth)
+                    .accessibilityHidden(true)
+            }
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("import_allergy_warning")
         }
-        .listRowBackground(Color.tomato.opacity(0.1))
     }
 
     private var basicsSection: some View {
         Section("Tarif") {
             TextField("Tarifin adı", text: $draft.title)
-                .font(.system(.headline, design: .serif, weight: .bold))
+                .typeStyle(.rowTitle)
                 .accessibilityIdentifier("import_title")
             TextField("Kısa açıklama (isteğe bağlı)", text: $draft.summary, axis: .vertical)
                 .lineLimit(2...4)
@@ -133,7 +130,7 @@ struct RecipeImportPreviewView: View {
         Section("Detaylar") {
             Picker("Kategori", selection: $draft.category) {
                 ForEach(RecipeCategory.allCases, id: \.self) { category in
-                    Text("\(category.emoji) \(category.displayName.localizedKey)").tag(category)
+                    Text(category.displayName.localizedKey).tag(category)
                 }
             }
             Stepper(value: $draft.cookingTimeMinutes, in: CustomRecipeDraft.timeRange, step: 5) {
@@ -160,7 +157,8 @@ struct RecipeImportPreviewView: View {
             Button {
                 withAnimation { draft.ingredients.append(CustomRecipeDraft.Ingredient()) }
             } label: {
-                Label("Malzeme ekle", systemImage: "plus.circle.fill")
+                Label("Malzeme ekle", systemImage: "plus")
+                    .foregroundStyle(Color.cobalt)
             }
         } header: {
             Text("Malzemeler (\(draft.ingredients.count))")
@@ -178,7 +176,8 @@ struct RecipeImportPreviewView: View {
             Button {
                 withAnimation { draft.steps.append(CustomRecipeDraft.Step()) }
             } label: {
-                Label("Adım ekle", systemImage: "plus.circle.fill")
+                Label("Adım ekle", systemImage: "plus")
+                    .foregroundStyle(Color.cobalt)
             }
         } header: {
             Text("Adımlar (\(draft.steps.count))")
@@ -188,8 +187,8 @@ struct RecipeImportPreviewView: View {
     private var issuesSection: some View {
         Section {
             ForEach(draft.issues, id: \.self) { issue in
-                Label(issue.message, systemImage: "exclamationmark.circle.fill")
-                    .foregroundStyle(Color.tomato)
+                Label(issue.message, systemImage: "exclamationmark.circle")
+                    .foregroundStyle(Color.accent)
             }
         }
     }
@@ -261,20 +260,21 @@ private struct ImportIngredientRow: View {
     private var normalizedName: String { TextNormalizer.normalizeIngredient(ingredient.name) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 10) {
-                IngredientThumbnail(normalizedName: normalizedName, category: CategoryGuesser.guess(normalizedName), size: 30)
+        VStack(alignment: .leading, spacing: Space.s2) {
+            HStack(spacing: Space.s2) {
+                PlateImage(ingredient: normalizedName, size: .xs)
                 TextField("Malzeme (ör. domates)", text: $ingredient.name)
                     .textInputAutocapitalization(.never)
                     .accessibilityIdentifier("import_ingredient_name")
             }
-            HStack(spacing: 10) {
+            HStack(spacing: Space.s2) {
                 TextField("Miktar", text: $ingredient.amount)
                     .keyboardType(.decimalPad)
                     .frame(width: 80)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
-                    .background(Color.well, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .padding(.horizontal, Space.s3)
+                    .padding(.vertical, Space.s2)
+                    .background(Color.raised, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: Radius.control, style: .continuous).strokeBorder(Color.ruleStrong, lineWidth: 1))
                     .accessibilityLabel("Miktar")
                 Picker("Birim", selection: $ingredient.unit) {
                     Text("Birim yok").tag(MeasureUnit?.none)
@@ -287,13 +287,13 @@ private struct ImportIngredientRow: View {
                 Spacer(minLength: 0)
                 Toggle("İsteğe bağlı", isOn: $ingredient.isOptional)
                     .toggleStyle(.button)
-                    .font(.caption)
-                    .tint(Color.olive)
+                    .typeStyle(.caption)
+                    .tint(Color.cobalt)
             }
             // Several controls share one Form row: keep taps on the tapped control only.
             .buttonStyle(.borderless)
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, Space.s1)
     }
 }
 
@@ -302,26 +302,23 @@ private struct ImportStepRow: View {
     @Binding var step: CustomRecipeDraft.Step
 
     var body: some View {
-        HStack(alignment: .top, spacing: 10) {
-            Text("\(number)")
-                .font(.system(.subheadline, design: .rounded, weight: .heavy))
-                .monospacedDigit()
-                .foregroundStyle(Color.white)
-                .frame(width: 26, height: 26)
-                .background(Color.tomato, in: Circle())
+        HStack(alignment: .firstTextBaseline, spacing: Space.s3) {
+            Text(verbatim: number < 10 ? "0\(number)" : "\(number)")
+                .typeStyle(.numeralM)
+                .foregroundStyle(Color.accent)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: Space.s2) {
                 TextField("Adım \(number)", text: $step.instruction, axis: .vertical)
                     .lineLimit(1...8)
                     .accessibilityLabel("Adım \(number)")
                     .accessibilityIdentifier("import_step")
                 if let minutes = step.timerMinutes, minutes > 0 {
                     Label("Zamanlayıcı: \(minutes) dk", systemImage: "timer")
-                        .font(.system(.caption, design: .rounded, weight: .semibold))
-                        .foregroundStyle(Color.saffron)
+                        .typeStyle(.caption)
+                        .foregroundStyle(Color.cobalt)
                 }
             }
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, Space.s1)
     }
 }

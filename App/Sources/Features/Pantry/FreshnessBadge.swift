@@ -1,7 +1,9 @@
 import NeYesemCore
 import SwiftUI
 
-/// Small pill next to a pantry item: "3 gün kaldı", "Yarın", "Bugün", "Geçti".
+/// Freshness word next to a pantry item: "3 gün kaldı", "Yarın", "Bugün", "Geçti".
+/// Plain `footnote` text in `mustard` / `accent` (no pill); the word is always there, so colour is
+/// never the only signal (docs/design/screens/pantry.md ⑤).
 struct FreshnessBadge: View {
     let daysLeft: Int
 
@@ -9,13 +11,58 @@ struct FreshnessBadge: View {
 
     var body: some View {
         Text(ShelfLife.localizedBadgeText(daysLeft: daysLeft))
-            .font(.system(.caption2, design: .rounded, weight: .bold))
+            .typeStyle(.footnote)
             .monospacedDigit()
             .foregroundStyle(freshness.badgeTint)
-            .padding(.horizontal, 7)
-            .padding(.vertical, 3)
-            .background(freshness.badgeTint.opacity(0.13), in: Capsule())
-            .fixedSize()
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// Left column of a "price card" pantry row (pantry.md ②): a big condensed numeral with its unit
+/// word ("2" / "gün"), or just the word ("yarın", "bugün", "geçti"). Decorative for VoiceOver:
+/// the row's label carries the freshness word.
+struct FreshnessColumn: View {
+    let daysLeft: Int?
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ScaledMetric(relativeTo: .title2) private var columnWidth: CGFloat = 64
+
+    init(daysLeft: Int?) {
+        self.daysLeft = daysLeft
+    }
+
+    var body: some View {
+        content
+            .frame(width: dynamicTypeSize.isAccessibilitySize ? nil : columnWidth, alignment: .leading)
+            .accessibilityHidden(true)
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        if let daysLeft {
+            let parts = ShelfLife.columnText(daysLeft: daysLeft)
+            let tint = ShelfLife.freshness(daysLeft: daysLeft).columnTint
+            if let numeral = parts.numeral {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(verbatim: numeral)
+                        .typeStyle(.numeralL)
+                        .foregroundStyle(tint)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                    Text(verbatim: parts.word)
+                        .typeStyle(.meta)
+                        .foregroundStyle(tint)
+                }
+            } else {
+                Text(verbatim: parts.word)
+                    .typeStyle(.title2)
+                    .foregroundStyle(tint)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+        } else {
+            Color.clear.frame(height: 1)
+        }
     }
 }
 
@@ -28,15 +75,34 @@ extension ShelfLife {
         if daysLeft == 1 { return String(localized: "Yarın") }
         return String(localized: "\(daysLeft) gün kaldı")
     }
+
+    /// Parts of the price-card column: `("2", "gün")`, or `(nil, "yarın")` for single words.
+    static func columnText(daysLeft: Int) -> (numeral: String?, word: String) {
+        if daysLeft < 0 { return (nil, String(localized: "geçti")) }
+        if daysLeft == 0 { return (nil, String(localized: "bugün")) }
+        if daysLeft == 1 { return (nil, String(localized: "yarın")) }
+        return ("\(daysLeft)", String(localized: "gün"))
+    }
 }
 
 extension Freshness {
+    /// Small freshness text: `mustard` while it is still good, `accent` from the last day on.
     var badgeTint: Color {
         switch self {
-        case .taze: return .olive
-        case .yakinda: return .amber
-        case .bugun: return .tomato
-        case .gecti: return .tomatoDeep
+        case .taze: return .mustard
+        case .yakinda: return .mustard
+        case .bugun: return .accent
+        case .gecti: return .accent
+        }
+    }
+
+    /// Big column numeral: urgent days in `mustard`/`accent`, later dates in `ink` (expiry sort).
+    var columnTint: Color {
+        switch self {
+        case .taze: return .ink
+        case .yakinda: return .mustard
+        case .bugun: return .accent
+        case .gecti: return .accent
         }
     }
 }

@@ -21,18 +21,16 @@ struct ChefResultView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(action: onClose) {
                         Image(systemName: "xmark")
-                            .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(Color.ink)
                     }
+                    .buttonStyle(IconButtonStyle())
                     .accessibilityLabel("Kapat")
                     .accessibilityIdentifier("chef_close")
                 }
                 ToolbarItemGroup(placement: .bottomBar) {
                     Button(action: onRetry) {
-                        Label("Yeniden dene", systemImage: "arrow.clockwise")
-                            .labelStyle(.titleAndIcon)
+                        Text("Yeniden dene")
                     }
-                    .foregroundStyle(Color.ink)
+                    .buttonStyle(TextButtonStyle())
                     .accessibilityIdentifier("chef_retry")
                     Spacer()
                     Button {
@@ -43,9 +41,8 @@ struct ChefResultView: View {
                             systemImage: isSaved ? "checkmark" : "bookmark"
                         )
                         .labelStyle(.titleAndIcon)
-                        .fontWeight(.semibold)
                     }
-                    .foregroundStyle(isSaved ? Color.olive : Color.tomato)
+                    .buttonStyle(TextButtonStyle())
                     .disabled(isSaved)
                     .accessibilityIdentifier("chef_save")
                 }
@@ -53,39 +50,34 @@ struct ChefResultView: View {
             .sensoryFeedback(.success, trigger: isSaved)
     }
 
-    /// Text interpolation (not `Text + Text`, deprecated in iOS 26) keeps the label bold and ink-dark.
+    /// Text interpolation (not `Text + Text`, deprecated in iOS 26) keeps the label semibold and ink.
     private var aiLabel: Text {
         Text("AI tarafından oluşturuldu")
             .fontWeight(.semibold)
             .foregroundStyle(Color.ink)
     }
 
+    /// "AI TARİFİ" kicker + one disclosure line behind a 2pt cobalt leading rule (chef.md §Sonuç).
+    /// No box, no gradient, no sparkle.
     private var aiBanner: some View {
-        HStack(alignment: .center, spacing: 10) {
-            Image(systemName: "sparkles")
-                .font(.system(size: 14, weight: .bold))
-                .foregroundStyle(Color.white)
-                .frame(width: 28, height: 28)
-                .background(
-                    Circle().fill(LinearGradient(colors: [Color.plum, Color.tomato],
-                                                 startPoint: .topLeading, endPoint: .bottomTrailing))
-                )
-            Text("\(aiLabel) · Malzemeleri ve pişirme süresini kontrol et.")
-                .foregroundStyle(Color.inkSoft)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .top, spacing: Space.s3) {
+                Rule(.chef, axis: .vertical)
+                VStack(alignment: .leading, spacing: Space.s1) {
+                    Kicker(String(localized: "AI tarifi"), color: .cobalt)
+                    Text("\(aiLabel) · Malzemeleri ve pişirme süresini kontrol et.")
+                        .typeStyle(.footnote)
+                        .foregroundStyle(Color.inkSoft)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.vertical, Space.s3)
+            .screenMargin()
+            Rule(.hair)
         }
-        .font(.footnote)
-        .padding(.horizontal, 20)
-        .padding(.vertical, 10)
-        .background(
-            LinearGradient(colors: [Color.plum.opacity(0.12), Color.saffron.opacity(0.1)],
-                           startPoint: .leading, endPoint: .trailing)
-                .background(Color.card)
-        )
-        .overlay(alignment: .bottom) {
-            Rectangle().fill(Color.rule).frame(height: 1)
-        }
+        .background(Color.paper)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("chef_ai_banner")
     }

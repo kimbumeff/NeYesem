@@ -8,40 +8,43 @@ struct IngredientEncyclopediaView: View {
     @State private var query = ""
     @State private var category: FoodCategory?
 
-    private static let columns = [GridItem(.adaptive(minimum: 100, maximum: 140), spacing: 12)]
+    @Environment(\.horizontalSizeClass) private var sizeClass
+
+    private static let compactColumns = [GridItem(.adaptive(minimum: 96, maximum: 140), spacing: Space.s4, alignment: .top)]
 
     var body: some View {
         let all = KnowledgeContent.illustratedIngredients
         let categories = FoodCategory.allCases.filter { candidate in all.contains { $0.category == candidate } }
         let visible = IngredientGuideLibrary.search(query, in: all)
             .filter { category == nil || $0.category == category }
+        let columns = AdaptiveGridColumns.columns(
+            for: sizeClass, compact: Self.compactColumns, minimum: 120, spacing: Space.s4, alignment: .top
+        )
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: Space.s5) {
                 categoryFilter(categories)
                 if visible.isEmpty {
-                    EmptyStateView(
-                        symbol: "leaf",
+                    FolioEmptyBlock(
                         title: String(localized: "Malzeme bulunamadı"),
-                        message: String(localized: "Başka bir isim dene ya da filtreyi kaldır."),
-                        tint: .olive
+                        message: String(localized: "Başka bir isim dene ya da filtreyi kaldır.")
                     )
                 } else {
-                    LazyVGrid(columns: Self.columns, spacing: 14) {
+                    LazyVGrid(columns: columns, alignment: .leading, spacing: Space.s5) {
                         ForEach(visible) { guide in
                             NavigationLink {
                                 IngredientDetailView(guide: guide)
                             } label: {
                                 IngredientTile(guide: guide, isInPantry: isInPantry(guide.name))
                             }
-                            .buttonStyle(PressableCardStyle())
+                            .buttonStyle(PressableRowStyle())
                             .accessibilityIdentifier("encyclopedia.\(Illustration.slug(guide.name))")
                         }
                     }
                 }
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 8)
-            .padding(.bottom, 32)
+            .screenMargin()
+            .padding(.top, Space.s2)
+            .padding(.bottom, Space.s8)
         }
         .readableContentWidth()
         .paperBackground()
@@ -51,35 +54,20 @@ struct IngredientEncyclopediaView: View {
         .accessibilityIdentifier("knowledge.encyclopedia")
     }
 
+    /// Category filter as an underlined word bar (SYSTEM.md §5.9).
     private func categoryFilter(_ categories: [FoodCategory]) -> some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                filterChip(title: String(localized: "Tümü"), symbol: "square.grid.2x2.fill", isSelected: category == nil) {
+            HStack(spacing: Space.s5) {
+                FolioWord(String(localized: "Tümü"), isSelected: category == nil) {
                     category = nil
                 }
                 ForEach(categories, id: \.self) { item in
-                    filterChip(title: item.displayName.localizedKey, symbol: item.symbolName, isSelected: category == item) {
+                    FolioWord(item.displayName.localizedKey, isSelected: category == item) {
                         category = category == item ? nil : item
                     }
                 }
             }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 2)
         }
-        .padding(.horizontal, -20)
-    }
-
-    private func filterChip(title: String, symbol: String, isSelected: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Label(title, systemImage: symbol)
-                .font(.system(.subheadline, design: .rounded, weight: .semibold))
-                .foregroundStyle(isSelected ? Color.white : Color.ink)
-                .padding(.horizontal, 14)
-                .frame(minHeight: 40)
-                .background(isSelected ? Color.olive : Color.olive.opacity(0.12), in: Capsule())
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     private func isInPantry(_ name: String) -> Bool {
@@ -87,40 +75,26 @@ struct IngredientEncyclopediaView: View {
     }
 }
 
-/// Grid tile: illustration, name and a small "dolabında" check.
+/// Grid item: ingredient plate, name, "dolabında" in olive when the pantry has it.
 struct IngredientTile: View {
     let guide: IngredientGuide
     var isInPantry = false
 
     var body: some View {
-        VStack(spacing: 8) {
-            Group {
-                if let art = Illustration.ingredient(guide.name) {
-                    IllustrationTile(name: art, cornerRadius: 16)
-                } else {
-                    IngredientThumbnail(normalizedName: guide.name, category: guide.category, size: 84)
-                }
-            }
-            .aspectRatio(1, contentMode: .fit)
-            .overlay(alignment: .topTrailing) {
-                if isInPantry {
-                    Image(systemName: "checkmark")
-                        .font(.system(size: 10, weight: .heavy))
-                        .foregroundStyle(Color.white)
-                        .frame(width: 22, height: 22)
-                        .background(Color.olive, in: Circle())
-                        .padding(6)
-                }
-            }
-            Text(guide.displayName)
-                .font(.system(.footnote, design: .rounded, weight: .semibold))
+        VStack(alignment: .center, spacing: Space.s2) {
+            PlateImage(ingredient: guide.name, size: .m)
+            Text(verbatim: guide.displayName)
+                .typeStyle(.meta)
                 .foregroundStyle(Color.ink)
                 .lineLimit(2)
                 .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity)
+            if isInPantry {
+                Text("Dolabında var")
+                    .typeStyle(.footnote)
+                    .foregroundStyle(Color.olive)
+            }
         }
-        .padding(8)
-        .cardSurface(radius: 18)
+        .frame(maxWidth: .infinity, alignment: .top)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(guide.displayName)
         .accessibilityValue(isInPantry ? "Dolabında var" : "")

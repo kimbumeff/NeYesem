@@ -1,61 +1,25 @@
 import NeYesemCore
 import SwiftUI
 
-/// "Mutfak Rehberi": entry to technique guides, the unit converter, the ingredient encyclopedia
-/// and curated collections, plus a technique of the day. Push inside a NavigationStack (or wrap
-/// in one when presenting as a sheet). Needs `KitchenStore` and `AppAnalytics` in the environment.
+/// "Mutfak Rehberi": an index of technique guides, the unit converter, the ingredient encyclopedia
+/// and curated collections, plus a technique of the day (UX.md §10, index pattern). Push inside a
+/// NavigationStack (or wrap in one when presenting as a sheet). Needs `KitchenStore` and
+/// `AppAnalytics` in the environment.
 /// - Parameter remoteJSON: Remote Config `curated_collections_json` value (nil → bundled).
 struct KitchenGuideHub: View {
     var remoteJSON: String?
 
-    private static let columns = [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)]
-
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 28) {
+            VStack(alignment: .leading, spacing: Theme.sectionGap) {
                 header
-                LazyVGrid(columns: Self.columns, spacing: 14) {
-                    NavigationLink {
-                        TechniqueGuidesView()
-                    } label: {
-                        HubTile(emoji: "👩‍🍳", title: String(localized: "Teknikler"),
-                                subtitle: String(localized: "\(KnowledgeContent.techniques.count) adım adım rehber"), tint: .tomato)
-                    }
-                    .buttonStyle(PressableCardStyle())
-                    .accessibilityIdentifier("hub.techniques")
-
-                    NavigationLink {
-                        KitchenConverterView()
-                    } label: {
-                        HubTile(emoji: "⚖️", title: String(localized: "Ölçü çevirici"),
-                                subtitle: String(localized: "Bardak, kaşık, gram, fırın"), tint: .saffron)
-                    }
-                    .buttonStyle(PressableCardStyle())
-                    .accessibilityIdentifier("hub.converter")
-
-                    NavigationLink {
-                        IngredientEncyclopediaView()
-                    } label: {
-                        HubTile(emoji: "🥕", title: String(localized: "Malzemeler"),
-                                subtitle: String(localized: "\(KnowledgeContent.illustratedIngredients.count) malzeme rehberi"), tint: .olive)
-                    }
-                    .buttonStyle(PressableCardStyle())
-                    .accessibilityIdentifier("hub.encyclopedia")
-
-                    NavigationLink {
-                        CuratedCollectionsListView(remoteJSON: remoteJSON)
-                    } label: {
-                        HubTile(emoji: "📚", title: String(localized: "Koleksiyonlar"),
-                                subtitle: String(localized: "Seçilmiş tarif listeleri"), tint: .plum)
-                    }
-                    .buttonStyle(PressableCardStyle())
-                    .accessibilityIdentifier("hub.collections")
-                }
+                index
                 techniqueOfTheDay
                 CuratedCollectionsRail(remoteJSON: remoteJSON, title: String(localized: "Öne çıkan koleksiyonlar"))
             }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 36)
+            .screenMargin()
+            .padding(.top, Space.s4)
+            .padding(.bottom, Space.s10)
         }
         .readableContentWidth()
         .paperBackground()
@@ -66,9 +30,52 @@ struct KitchenGuideHub: View {
 
     private var header: some View {
         Text("Pilavın tane tane olmasından fırının derecesine, mutfakta aklına takılan her şey burada.")
-            .font(.subheadline)
+            .typeStyle(.lede)
             .foregroundStyle(Color.inkSoft)
             .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: Theme.readingWidth, alignment: .leading)
+    }
+
+    /// Numbered contents of the guide.
+    private var index: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Rule(.heavy)
+            NavigationLink {
+                TechniqueGuidesView()
+            } label: {
+                KitchenGuideIndexRow(number: 1, title: String(localized: "Teknikler"),
+                                     subtitle: String(localized: "\(KnowledgeContent.techniques.count) adım adım rehber"))
+            }
+            .buttonStyle(PressableRowStyle())
+            .accessibilityIdentifier("hub.techniques")
+
+            NavigationLink {
+                KitchenConverterView()
+            } label: {
+                KitchenGuideIndexRow(number: 2, title: String(localized: "Ölçü çevirici"),
+                                     subtitle: String(localized: "Bardak, kaşık, gram, fırın"))
+            }
+            .buttonStyle(PressableRowStyle())
+            .accessibilityIdentifier("hub.converter")
+
+            NavigationLink {
+                IngredientEncyclopediaView()
+            } label: {
+                KitchenGuideIndexRow(number: 3, title: String(localized: "Malzemeler"),
+                                     subtitle: String(localized: "\(KnowledgeContent.illustratedIngredients.count) malzeme rehberi"))
+            }
+            .buttonStyle(PressableRowStyle())
+            .accessibilityIdentifier("hub.encyclopedia")
+
+            NavigationLink {
+                CuratedCollectionsListView(remoteJSON: remoteJSON)
+            } label: {
+                KitchenGuideIndexRow(number: 4, title: String(localized: "Koleksiyonlar"),
+                                     subtitle: String(localized: "Seçilmiş tarif listeleri"))
+            }
+            .buttonStyle(PressableRowStyle())
+            .accessibilityIdentifier("hub.collections")
+        }
     }
 
     @ViewBuilder
@@ -77,59 +84,56 @@ struct KitchenGuideHub: View {
         if !guides.isEmpty {
             let day = Calendar.current.ordinality(of: .day, in: .year, for: .now) ?? 1
             let guide = guides[day % guides.count]
-            VStack(alignment: .leading, spacing: 12) {
-                SectionHeading(title: String(localized: "Günün püf noktası"), symbol: "lightbulb.fill", tint: .saffron)
+            VStack(alignment: .leading, spacing: 0) {
+                SectionHeader(String(localized: "Günün püf noktası"))
                 NavigationLink {
                     TechniqueGuideDetailView(guide: guide)
                 } label: {
                     TechniqueGuideRow(guide: guide)
                 }
-                .buttonStyle(PressableCardStyle())
+                .buttonStyle(PressableRowStyle())
                 .accessibilityIdentifier("hub.tipOfTheDay")
             }
         }
     }
 }
 
-/// Big square-ish tile on the hub.
-struct HubTile: View {
-    let emoji: String
+/// "01  Teknikler / 24 adım adım rehber  →" with a hairline under.
+private struct KitchenGuideIndexRow: View {
+    let number: Int
     let title: String
     let subtitle: String
-    let tint: Color
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(emoji)
-                .font(.system(size: 30))
-                .frame(width: 54, height: 54)
-                .background(tint.opacity(0.15), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                .accessibilityHidden(true)
-            Spacer(minLength: 0)
-            Text(title)
-                .font(.system(.headline, design: .serif, weight: .bold))
-                .foregroundStyle(Color.ink)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-            Text(subtitle)
-                .font(.footnote)
-                .foregroundStyle(Color.inkSoft)
-                .lineLimit(2)
-                .multilineTextAlignment(.leading)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: Space.s3) {
+                Text(verbatim: number < 10 ? "0\(number)" : "\(number)")
+                    .typeStyle(.numeralS)
+                    .foregroundStyle(Color.inkSoft)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: title)
+                        .typeStyle(.lede)
+                        .foregroundStyle(Color.ink)
+                    Text(verbatim: subtitle)
+                        .typeStyle(.meta)
+                        .foregroundStyle(Color.inkSoft)
+                        .multilineTextAlignment(.leading)
+                }
+                Spacer(minLength: Space.s2)
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Color.inkSoft)
+                    .accessibilityHidden(true)
+            }
+            .padding(.vertical, Space.s4)
+            .frame(minHeight: Theme.minRowHeight)
+            Rule(.hair)
         }
-        .padding(16)
-        .frame(maxWidth: .infinity, minHeight: 150, alignment: .topLeading)
-        .cardSurface()
-        .overlay(alignment: .topTrailing) {
-            Image(systemName: "arrow.up.right")
-                .font(.caption.weight(.bold))
-                .foregroundStyle(tint)
-                .padding(14)
-                .accessibilityHidden(true)
-        }
+        .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(title)
-        .accessibilityValue(subtitle)
+        .accessibilityLabel(Text(verbatim: title))
+        .accessibilityValue(Text(verbatim: subtitle))
         .accessibilityAddTraits(.isButton)
     }
 }

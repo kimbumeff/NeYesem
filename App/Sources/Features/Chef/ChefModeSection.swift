@@ -16,8 +16,8 @@ struct ChefModeOptions: Equatable {
     static let maxLeftoverLength = 40
 }
 
-/// "Şefin modu": tiles for budget, kids, seasonal, use-it-up and leftovers, plus cuisine region
-/// and the learned taste hint.
+/// "Şefin modu" (chef.md ④): a ruled list of selectable modes (several can be on), each opening
+/// its detail under the row, then the cuisine word row and the learned taste toggle.
 struct ChefModeSection: View {
     @Binding var options: ChefModeOptions
     /// Pantry items going off today or in the next days.
@@ -26,88 +26,87 @@ struct ChefModeSection: View {
     let seasonalNames: [String]
     let monthName: String
     let tasteSummary: String
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    /// Two columns; one at accessibility text sizes so the tile titles stay readable.
-    private var columns: [GridItem] {
-        Array(repeating: GridItem(.flexible(), spacing: 10), count: dynamicTypeSize.isAccessibilitySize ? 1 : 2)
-    }
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            SectionHeading(title: String(localized: "Şefin modu"), symbol: "sparkles", tint: .plum)
-            LazyVGrid(columns: columns, spacing: 10) {
-                ChefModeTile(
-                    title: String(localized: "Bozulacakları kullan"),
-                    subtitle: soonItems.isEmpty
-                        ? String(localized: "Şu an acil bir şey yok")
-                        : String(localized: "\(soonItems.count) ürün bekliyor"),
-                    symbol: "hourglass",
-                    tint: .tomato,
-                    isOn: $options.useSoon
-                )
-                .disabled(soonItems.isEmpty)
-                .accessibilityIdentifier("chef_mode_use_soon")
-                ChefModeTile(
-                    title: String(localized: "Artıkları değerlendir"),
-                    subtitle: options.leftovers.isEmpty
-                        ? String(localized: "Dünden kalanlar")
-                        : String(localized: "\(options.leftovers.count) artık"),
-                    symbol: "takeoutbag.and.cup.and.straw.fill",
-                    tint: .amber,
-                    isOn: $options.leftoversEnabled
-                )
-                .accessibilityIdentifier("chef_mode_leftovers")
-                ChefModeTile(
-                    title: String(localized: "Bütçe dostu"),
-                    subtitle: String(localized: "Ucuz, az alışveriş"),
-                    symbol: "turkishlirasign.circle.fill",
-                    tint: .olive,
-                    isOn: $options.budgetFriendly
-                )
-                .accessibilityIdentifier("chef_mode_budget")
-                ChefModeTile(
-                    title: String(localized: "Çocuklar için"),
-                    subtitle: String(localized: "Acısız, yumuşak, eğlenceli"),
-                    symbol: "figure.and.child.holdinghands",
-                    tint: .saffron,
-                    isOn: $options.forKids
-                )
-                .accessibilityIdentifier("chef_mode_kids")
-                ChefModeTile(
-                    title: String(localized: "Mevsiminde"),
-                    subtitle: String(localized: "\(monthName) ürünleri"),
-                    symbol: "leaf.circle.fill",
-                    tint: .olive,
-                    isOn: $options.seasonal
-                )
-                .accessibilityIdentifier("chef_mode_seasonal")
+        VStack(alignment: .leading, spacing: 0) {
+            SectionHeader(String(localized: "Şefin modu"))
+                .padding(.bottom, Space.s2)
+            useSoonRow
+            leftoversRow
+            ChefModeRow(
+                title: String(localized: "Bütçe dostu"),
+                subtitle: String(localized: "Ucuz, az alışveriş"),
+                isOn: $options.budgetFriendly
+            )
+            .accessibilityIdentifier("chef_mode_budget")
+            ChefModeRow(
+                title: String(localized: "Çocuklar için"),
+                subtitle: String(localized: "Acısız, yumuşak, eğlenceli"),
+                isOn: $options.forKids
+            )
+            .accessibilityIdentifier("chef_mode_kids")
+            seasonalRow
+            regionPicker
+                .padding(.top, Space.s4)
+            if !tasteSummary.isEmpty {
+                FolioToggleRow(String(localized: "Zevkimi hesaba kat"), detail: tasteSummary, isOn: $options.useTaste)
+                    .accessibilityIdentifier("chef_use_taste")
             }
+        }
+        .animation(Motion.appear.animation(reduceMotion: reduceMotion), value: options)
+    }
 
+    private var useSoonRow: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ChefModeRow(
+                title: String(localized: "Bozulacakları kullan"),
+                subtitle: soonItems.isEmpty
+                    ? String(localized: "Şu an acil bir şey yok")
+                    : String(localized: "\(soonItems.count) ürün bekliyor"),
+                isOn: $options.useSoon
+            )
+            .disabled(soonItems.isEmpty)
+            .accessibilityIdentifier("chef_mode_use_soon")
             if options.useSoon, !soonItems.isEmpty {
-                ChefInfoStrip(
-                    symbol: "clock.fill",
-                    tint: .tomato,
-                    text: String(localized: "Önce bunlar: \(soonNames)")
-                )
-                .accessibilityIdentifier("chef_use_soon_list")
+                ChefModeDetail(text: String(localized: "Önce bunlar: \(soonNames)"), tint: .mustard)
+                    .accessibilityIdentifier("chef_use_soon_list")
             }
-            if options.seasonal, !seasonalNames.isEmpty {
-                ChefInfoStrip(
-                    symbol: "leaf.fill",
-                    tint: .olive,
-                    text: String(localized: "\(monthName) ayında mevsiminde: \(seasonalList)")
-                )
-            }
+        }
+    }
+
+    private var leftoversRow: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ChefModeRow(
+                title: String(localized: "Artıkları değerlendir"),
+                subtitle: options.leftovers.isEmpty
+                    ? String(localized: "Dünden kalanlar")
+                    : String(localized: "\(options.leftovers.count) artık"),
+                isOn: $options.leftoversEnabled
+            )
+            .accessibilityIdentifier("chef_mode_leftovers")
             if options.leftoversEnabled {
                 ChefLeftoversPanel(leftovers: $options.leftovers)
-                    .transition(.opacity.combined(with: .move(edge: .top)))
+                    .padding(.leading, ChefModeRow.textInset)
+                    .padding(.bottom, Space.s3)
+                    .transition(.opacity)
             }
-
-            regionPicker
-            if !tasteSummary.isEmpty { tasteCard }
         }
-        .animation(.spring(response: 0.35, dampingFraction: 0.85), value: options)
+    }
+
+    private var seasonalRow: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ChefModeRow(
+                title: String(localized: "Mevsiminde"),
+                subtitle: String(localized: "\(monthName) ürünleri"),
+                isOn: $options.seasonal
+            )
+            .accessibilityIdentifier("chef_mode_seasonal")
+            if options.seasonal, !seasonalNames.isEmpty {
+                ChefModeDetail(text: String(localized: "\(monthName) ayında mevsiminde: \(seasonalList)"), tint: .olive)
+            }
+        }
     }
 
     private var soonNames: String {
@@ -118,130 +117,98 @@ struct ChefModeSection: View {
         seasonalNames.map(TextNormalizer.capitalizedTurkish).joined(separator: ", ")
     }
 
+    /// "MUTFAK  Fark etmez  Ege  Karadeniz …" as an underlined word bar.
     private var regionPicker: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("Mutfak")
-                .font(.system(.subheadline, design: .rounded, weight: .bold))
-                .foregroundStyle(Color.inkSoft)
-                .padding(.top, 4)
+        VStack(alignment: .leading, spacing: Space.s1) {
+            SectionHeader(String(localized: "Mutfak"), variant: .inline)
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ChefChip(title: String(localized: "Fark etmez"), isSelected: options.region == nil) { options.region = nil }
+                HStack(spacing: Space.s5) {
+                    FolioWord(String(localized: "Fark etmez"), isSelected: options.region == nil) { options.region = nil }
                     ForEach(CuisineRegion.allCases.filter { $0 != .genel }, id: \.self) { region in
-                        ChefChip(title: "\(region.emoji) \(region.displayName.localizedKey)", isSelected: options.region == region) {
+                        FolioWord(region.displayName.localizedKey, isSelected: options.region == region) {
                             options.region = options.region == region ? nil : region
                         }
                     }
                 }
-                .padding(.vertical, 2)
             }
             .accessibilityIdentifier("chef_region_picker")
         }
     }
-
-    private var tasteCard: some View {
-        Toggle(isOn: $options.useTaste) {
-            VStack(alignment: .leading, spacing: 3) {
-                Label("Zevkimi hesaba kat", systemImage: "heart.text.square.fill")
-                    .font(.system(.subheadline, design: .rounded, weight: .bold))
-                    .foregroundStyle(Color.ink)
-                Text(tasteSummary)
-                    .font(.caption)
-                    .foregroundStyle(Color.inkSoft)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .tint(Color.plum)
-        .padding(14)
-        .cardSurface(radius: 14)
-        .accessibilityIdentifier("chef_use_taste")
-    }
 }
 
-/// A square-ish toggle tile: tinted gradient when on, card when off.
-private struct ChefModeTile: View {
+/// One mode: check circle, `rowTitle` + `meta` subtitle, hairline under. Whole row toggles.
+private struct ChefModeRow: View {
     let title: String
     let subtitle: String
-    let symbol: String
-    let tint: Color
     @Binding var isOn: Bool
     @Environment(\.isEnabled) private var isEnabled
+
+    /// Leading inset of the row text (circle + gap), for content opened under the row.
+    static let textInset: CGFloat = CheckCircle.diameter + Space.s3
 
     var body: some View {
         Button {
             isOn.toggle()
         } label: {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack {
-                    Image(systemName: symbol)
-                        .font(.system(size: 20, weight: .bold))
-                        .foregroundStyle(isOn ? Color.white : tint)
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .center, spacing: Space.s3) {
+                    CheckCircle(isChecked: isOn)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: title)
+                            .typeStyle(.rowTitle)
+                            .foregroundStyle(isEnabled ? Color.ink : Color.inkSoft)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text(verbatim: subtitle)
+                            .typeStyle(.meta)
+                            .foregroundStyle(Color.inkSoft)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     Spacer(minLength: 0)
-                    Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
-                        .font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(isOn ? Color.white : Color.rule)
                 }
-                Text(title)
-                    .font(.system(.subheadline, design: .rounded, weight: .bold))
-                    .foregroundStyle(isOn ? Color.white : Color.ink)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.85)
-                Text(subtitle)
-                    .font(.caption)
-                    .foregroundStyle(isOn ? Color.white.opacity(0.9) : Color.inkSoft)
-                    .lineLimit(2)
+                .padding(.vertical, Theme.rowPadding)
+                .frame(minHeight: Theme.minRowHeight)
+                Rule(.hair)
             }
-            .frame(maxWidth: .infinity, minHeight: 96, alignment: .topLeading)
-            .padding(12)
-            .background {
-                let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
-                if isOn {
-                    shape.fill(LinearGradient(colors: [tint, tint.opacity(0.75)],
-                                              startPoint: .topLeading, endPoint: .bottomTrailing))
-                } else {
-                    shape.fill(Color.card)
-                        .overlay(shape.strokeBorder(Color.rule, lineWidth: 1))
-                }
-            }
-            .shadow(color: tint.opacity(isOn ? 0.3 : 0), radius: 8, x: 0, y: 4)
-            .opacity(isEnabled ? 1 : 0.5)
-            .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
-        .buttonStyle(PressableCardStyle())
+        .buttonStyle(PressableRowStyle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(title)
-        .accessibilityValue(subtitle)
+        .accessibilityLabel(Text(verbatim: title))
+        .accessibilityValue(Text(verbatim: subtitle))
         .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
         .sensoryFeedback(.selection, trigger: isOn)
     }
 }
 
-/// A small tinted line of extra information under the mode tiles.
-private struct ChefInfoStrip: View {
-    let symbol: String
-    let tint: Color
+/// Line of detail opened under a mode row: 2pt tinted leading rule + `callout` text.
+private struct ChefModeDetail: View {
     let text: String
+    let tint: Color
 
     var body: some View {
-        Label {
-            Text(text).fixedSize(horizontal: false, vertical: true)
-        } icon: {
-            Image(systemName: symbol).foregroundStyle(tint).accessibilityHidden(true)
+        HStack(alignment: .top, spacing: Space.s3) {
+            Rectangle()
+                .fill(tint)
+                .frame(width: Rule.heavyWidth)
+                .accessibilityHidden(true)
+            Text(verbatim: text)
+                .typeStyle(.callout)
+                .foregroundStyle(Color.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
         }
-        .font(.footnote.weight(.medium))
-        .foregroundStyle(Color.ink)
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(tint.opacity(0.1), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.leading, ChefModeRow.textInset)
+        .padding(.vertical, Space.s3)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(text)
+        .accessibilityLabel(Text(verbatim: text))
     }
 }
 
-/// Pick common cooked leftovers or type your own.
+/// Pick common cooked leftovers (underlined words) or type your own.
 private struct ChefLeftoversPanel: View {
     @Binding var leftovers: [String]
     @State private var draft = ""
+    @FocusState private var isFocused: Bool
 
     private static let suggestions = [
         "pilav", "makarna", "haşlanmış tavuk", "köfte", "kuru fasulye",
@@ -249,45 +216,42 @@ private struct ChefLeftoversPanel: View {
     ]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Space.s2) {
             Text("Elinde hangi pişmiş yemekler var?")
-                .font(.system(.subheadline, design: .rounded, weight: .bold))
+                .typeStyle(.callout)
                 .foregroundStyle(Color.ink)
-            ChefFlowLayout(spacing: 8) {
+                .fixedSize(horizontal: false, vertical: true)
+            ChefFlowLayout(spacing: Space.s4) {
                 ForEach(Self.suggestions, id: \.self) { name in
-                    ChefChip(title: TextNormalizer.capitalizedTurkish(name), isSelected: contains(name)) {
+                    FolioWord(TextNormalizer.capitalizedTurkish(name), isSelected: contains(name)) {
                         toggle(name)
                     }
                 }
                 ForEach(customLeftovers, id: \.self) { name in
-                    ChefChip(title: TextNormalizer.capitalizedTurkish(name), isSelected: true) {
+                    FolioWord(TextNormalizer.capitalizedTurkish(name), isSelected: true) {
                         toggle(name)
                     }
                 }
             }
-            HStack(spacing: 8) {
+            HStack(spacing: Space.s2) {
                 TextField("Başka bir artık yaz", text: $draft)
                     .textInputAutocapitalization(.never)
                     .submitLabel(.done)
                     .onSubmit(addDraft)
+                    .focused($isFocused)
+                    .typeStyle(.body)
                     .foregroundStyle(Color.ink)
+                    .folioField(isFocused: isFocused)
                     .accessibilityIdentifier("chef_leftover_input")
                 Button(action: addDraft) {
-                    Image(systemName: "plus.circle.fill")
-                        .font(.system(size: 24, weight: .semibold))
-                        .foregroundStyle(Color.tomato)
-                        .expandedHitArea(10)
+                    Image(systemName: "plus")
                 }
+                .buttonStyle(IconButtonStyle())
                 .disabled(trimmedDraft.isEmpty)
                 .accessibilityLabel("Artık ekle")
                 .accessibilityIdentifier("chef_leftover_add")
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 10)
-            .background(Color.well, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
-        .padding(14)
-        .cardSurface(radius: 16)
     }
 
     private var trimmedDraft: String {

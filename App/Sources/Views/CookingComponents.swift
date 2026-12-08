@@ -26,238 +26,174 @@ enum StepIngredientMatcher {
     }
 }
 
-/// Circular countdown: saffron → tomato ring that empties as time runs out.
-struct TimerRing: View {
-    let total: Int
-    let remaining: Int
-    let isFinished: Bool
-    var lineWidth: CGFloat = 12
+/// Marks quantities and durations inside a step's text ("**8 dakika**", "2 su bardağı") so they
+/// can be drawn in `accent` (SYSTEM.md §5.12). Plain text otherwise; never invents numbers.
+enum StepTextHighlighter {
+    private static let units = [
+        "su bardağı", "çay bardağı", "yemek kaşığı", "tatlı kaşığı", "çay kaşığı", "kahve fincanı",
+        "dakika", "saniye", "saat", "dk", "sn", "derece", "gram", "gr", "kg", "ml", "litre", "lt",
+        "adet", "diş", "tutam", "demet", "paket", "dilim"
+    ]
 
-    private var progress: CGFloat {
-        guard total > 0 else { return 0 }
-        return CGFloat(remaining) / CGFloat(total)
-    }
+    private static let expression: NSRegularExpression? = {
+        let unitPattern = StepTextHighlighter.units
+            .map { NSRegularExpression.escapedPattern(for: $0) }
+            .joined(separator: "|")
+        let pattern = "\\d+(?:[.,]\\d+)?(?:\\s*[-–]\\s*\\d+(?:[.,]\\d+)?)?(?:\\s*°C?)?(?:\\s*(?:\(unitPattern))(?![\\p{L}]))?"
+        return try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive])
+    }()
 
-    var body: some View {
-        ZStack {
-            Circle()
-                .stroke(Color.well, lineWidth: lineWidth)
-            Circle()
-                .trim(from: 0, to: isFinished ? 1 : progress)
-                .stroke(
-                    AngularGradient(colors: [Color.saffron, Color.tomato, Color.saffron], center: .center),
-                    style: StrokeStyle(lineWidth: lineWidth, lineCap: .round)
-                )
-                .rotationEffect(.degrees(-90))
-                .animation(.linear(duration: 0.25), value: remaining)
-            VStack(spacing: 0) {
-                if isFinished {
-                    Image(systemName: "bell.fill")
-                        .font(.system(size: 22, weight: .bold))
-                        .foregroundStyle(Color.tomato)
-                        .symbolEffect(.pulse)
-                } else {
-                    Text(String(format: "%02d:%02d", remaining / 60, remaining % 60))
-                        .font(.system(.title2, design: .rounded, weight: .bold))
-                        .monospacedDigit()
-                        .foregroundStyle(Color.ink)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.5)
-                        .padding(.horizontal, 8)
-                        .contentTransition(.numericText(countsDown: true))
-                }
-            }
+    /// The text with every number (+ unit) run coloured `color`.
+    static func attributed(_ text: String, color: Color) -> AttributedString {
+        var result = AttributedString(text)
+        guard let regex = Self.expression else { return result }
+        let whole = NSRange(text.startIndex..<text.endIndex, in: text)
+        for match in regex.matches(in: text, options: [], range: whole) {
+            guard let range: Range<AttributedString.Index> = Range(match.range, in: result) else { continue }
+            result[range].foregroundColor = color
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(isFinished
-            ? String(localized: "Süre doldu")
-            : String(localized: "\(remaining / 60) dakika \(Int(remaining % 60)) saniye"))
+        return result
     }
 }
 
-/// Animated single-bar progress with a warm gradient fill.
-struct CookingProgressBar: View {
+/// ① Progress as a row of 2pt segments: done/current `ink`, the rest `rule` (SYSTEM.md §5.12).
+struct CookingStepProgress: View {
     let current: Int
     let total: Int
 
-    private var fraction: CGFloat {
-        guard total > 0 else { return 0 }
-        return CGFloat(current + 1) / CGFloat(total)
-    }
-
     var body: some View {
-        GeometryReader { proxy in
-            ZStack(alignment: .leading) {
-                Capsule().fill(Color.well)
-                Capsule()
-                    .fill(Theme.sunriseGradient)
-                    .frame(width: max(8, proxy.size.width * fraction))
+        HStack(spacing: Space.s1) {
+            ForEach(0..<max(total, 1), id: \.self) { step in
+                Rectangle()
+                    .fill(step <= current ? Color.ink : Color.rule)
+                    .frame(height: Rule.heavyWidth)
             }
         }
-        .frame(height: 8)
-        .animation(.spring(response: 0.5, dampingFraction: 0.8), value: current)
-        .accessibilityElement()
-        .accessibilityLabel("Adım \(current + 1) / \(total)")
+        .frame(maxWidth: .infinity)
+        .accessibilityHidden(true)
     }
 }
 
-/// Thumbnails of the ingredients this step uses.
+/// ③ The giant step number "3" with a small "/ 7", as one Text so VoiceOver and UI tests read a
+/// single static text "Adım 3 / 7".
+struct CookingStepNumber: View {
+    let number: Int
+    let total: Int
+    @ScaledMetric(relativeTo: .largeTitle) private var bigSize: CGFloat = TypeRole.numeralXL.baseSize
+    @ScaledMetric(relativeTo: .largeTitle) private var smallSize: CGFloat = TypeRole.numeralL.baseSize
+
+    init(number: Int, total: Int) {
+        self.number = number
+        self.total = total
+    }
+
+    var body: some View {
+        (Text(verbatim: "\(number)")
+            .font(TypeRole.numeralXL.font(scaledSize: bigSize))
+            .foregroundStyle(Color.ink)
+            + Text(verbatim: " / \(total)")
+            .font(TypeRole.numeralL.font(scaledSize: smallSize))
+            .foregroundStyle(Color.inkSoft))
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
+            .contentTransition(.numericText())
+            .accessibilityLabel(Text("Adım \(number) / \(total)"))
+    }
+}
+
+/// ④ "BU ADIMDA": the ingredients this step uses, each on a small plate with its amount.
+/// Horizontal; a vertical list at accessibility sizes.
 struct StepIngredientStrip: View {
     let ingredients: [RecipeIngredient]
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private var ingredientNames: String { ingredients.map(\.displayName).joined(separator: ", ") }
 
     var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach(Array(ingredients.enumerated()), id: \.offset) { _, ingredient in
-                    HStack(spacing: 8) {
-                        IngredientThumbnail(
-                            normalizedName: ingredient.name,
-                            category: CategoryGuesser.guess(ingredient.name),
-                            size: 30
-                        )
-                        VStack(alignment: .leading, spacing: 0) {
-                            Text(ingredient.displayName)
-                                .font(.system(.subheadline, design: .rounded, weight: .semibold))
-                                .foregroundStyle(Color.ink)
-                            if let amount = ingredient.amountText {
-                                Text(amount)
-                                    .font(.caption2)
-                                    .foregroundStyle(Color.inkSoft)
-                            }
-                        }
-                    }
-                    .padding(.leading, 6)
-                    .padding(.trailing, 12)
-                    .padding(.vertical, 6)
-                    .background(Color.card, in: Capsule())
-                    .overlay(Capsule().strokeBorder(Color.rule, lineWidth: 0.5))
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: Space.s2) { items }
+            } else {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: Space.s4) { items }
                 }
             }
         }
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
         .accessibilityLabel(String(localized: "Bu adımda: \(ingredientNames)"))
+    }
+
+    private var items: some View {
+        ForEach(Array(ingredients.enumerated()), id: \.offset) { _, ingredient in
+            HStack(spacing: Space.s2) {
+                PlateImage(ingredient: TextNormalizer.normalizeIngredient(ingredient.name), size: .xs)
+                Text(verbatim: label(for: ingredient))
+                    .typeStyle(.callout)
+                    .foregroundStyle(Color.ink)
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+            }
+        }
+    }
+
+    private func label(for ingredient: RecipeIngredient) -> String {
+        guard let amount = ingredient.amountText else { return ingredient.displayName }
+        return "\(amount) \(ingredient.displayName.lowercased(with: AppLocale.locale))"
     }
 }
 
-/// Full ingredient list as a sheet during cooking.
+/// Full ingredient list as a sheet during cooking: plate, name, amount; hairline rows.
 struct CookingIngredientsSheet: View {
     let recipe: Recipe
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
-            List {
-                ForEach(Array(recipe.ingredients.enumerated()), id: \.offset) { _, ingredient in
-                    HStack(spacing: 12) {
-                        IngredientThumbnail(
-                            normalizedName: ingredient.name,
-                            category: CategoryGuesser.guess(ingredient.name),
-                            size: 38
-                        )
-                        Text(ingredient.displayName)
-                            .foregroundStyle(Color.ink)
-                        Spacer()
-                        if let amount = ingredient.amountText {
-                            Text(amount)
-                                .font(.subheadline)
-                                .monospacedDigit()
-                                .foregroundStyle(Color.inkSoft)
-                        }
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    ForEach(Array(recipe.ingredients.enumerated()), id: \.offset) { _, ingredient in
+                        row(ingredient)
+                        Rule(.hair)
                     }
-                    .listRowBackground(Color.card)
-                    .accessibilityElement(children: .combine)
                 }
+                .screenMargin()
             }
             .readableContentWidth()
-            .paperBackground()
+            .scrollContentBackground(.hidden)
+            .background(Color.raised.ignoresSafeArea())
             .navigationTitle("Malzemeler")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Bitti") { dismiss() }
-                        .fontWeight(.semibold)
-                        .foregroundStyle(Color.tomato)
+                        .buttonStyle(TextButtonStyle())
                 }
             }
         }
-    }
-}
-
-/// Ring timer for one step with start / pause / reset.
-struct StepTimerCard: View {
-    let total: Int
-    let remaining: Int
-    let isRunning: Bool
-    let isFinished: Bool
-    /// Paused part-way or finished: "Sıfırla" is offered.
-    let canReset: Bool
-    let onToggle: () -> Void
-    let onReset: () -> Void
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    private var status: String {
-        if isFinished { return String(localized: "Süre doldu!") }
-        if isRunning { return String(localized: "Pişiyor…") }
-        return canReset ? String(localized: "Duraklatıldı") : String(localized: "Zamanlayıcı")
+        .presentationBackground(Color.raised)
     }
 
-    var body: some View {
-        // Ring above the controls at accessibility text sizes.
-        AdaptiveStack(spacing: 18) {
-            TimerRing(total: total, remaining: remaining, isFinished: isFinished)
-                .frame(width: 96, height: 96)
-            VStack(alignment: .leading, spacing: 10) {
-                Text(status)
-                    .font(.system(.headline, design: .rounded, weight: .bold))
-                    .foregroundStyle(isFinished ? Color.tomato : Color.ink)
-                HStack(spacing: 8) {
-                    Button(action: onToggle) {
-                        Label(
-                            isRunning ? String(localized: "Durdur")
-                                : (isFinished ? String(localized: "Yeniden") : String(localized: "Başlat")),
-                            systemImage: isRunning ? "pause.fill" : "play.fill"
-                        )
-                        .font(.system(.subheadline, design: .rounded, weight: .bold))
-                        .foregroundStyle(isRunning ? Color.ink : Color.white)
-                        .contentTransition(.symbolEffect(.replace))
-                        .padding(.horizontal, 18)
-                        .frame(height: 44)
-                        .background {
-                            if isRunning {
-                                Capsule().fill(Color.well)
-                            } else {
-                                Capsule().fill(Theme.tomatoGradient)
-                            }
-                        }
-                    }
-                    .buttonStyle(PressableCardStyle())
-                    .accessibilityIdentifier("cooking_timer_toggle")
-
-                    if canReset {
-                        Button(action: onReset) {
-                            Image(systemName: "arrow.counterclockwise")
-                                .font(.system(.subheadline, weight: .bold))
-                                .foregroundStyle(Color.ink)
-                                .frame(width: 44, height: 44)
-                                .background(Circle().fill(Color.well))
-                        }
-                        .buttonStyle(PressableCardStyle())
-                        .accessibilityLabel("Sıfırla")
-                        .accessibilityIdentifier("cooking_timer_reset")
-                        .transition(reduceMotion ? .opacity : .scale.combined(with: .opacity))
-                    }
-                }
+    private func row(_ ingredient: RecipeIngredient) -> some View {
+        HStack(spacing: Space.s3) {
+            PlateImage(ingredient: TextNormalizer.normalizeIngredient(ingredient.name), size: .xs)
+            Text(verbatim: ingredient.displayName)
+                .typeStyle(.body)
+                .foregroundStyle(Color.ink)
+            Spacer(minLength: Space.s2)
+            if let amount = ingredient.amountText {
+                Text(verbatim: amount)
+                    .typeStyle(.meta)
+                    .foregroundStyle(Color.inkSoft)
+                    .multilineTextAlignment(.trailing)
             }
-            Spacer(minLength: 0)
         }
-        .padding(16)
-        .cardSurface()
+        .padding(.vertical, Theme.rowPadding)
+        .frame(minHeight: Theme.minRowHeight)
+        .accessibilityElement(children: .combine)
     }
 }
 
-/// Every timer of this cooking session, visible on any step. Tapping one jumps to its step.
+/// ② Timers of other steps (SYSTEM.md §5.11): one line each — step label `meta` + `numeralM` time
+/// in `cobalt` (`accent` "Bitti" when done) — separated by hairlines. Tapping one jumps to its step.
 struct RunningTimersStrip: View {
     let timers: [CookingTimer]
     let now: Date
@@ -265,49 +201,40 @@ struct RunningTimersStrip: View {
     let onSelect: (Int) -> Void
 
     var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach(timers) { timer in
-                    Button {
-                        onSelect(timer.id)
-                    } label: {
-                        chip(timer)
-                    }
-                    .buttonStyle(PressableCardStyle())
-                    .accessibilityIdentifier("cooking_timer_chip_\(timer.id + 1)")
+        VStack(spacing: 0) {
+            ForEach(timers) { timer in
+                Button {
+                    onSelect(timer.id)
+                } label: {
+                    line(timer)
                 }
+                .buttonStyle(PressableRowStyle())
+                .accessibilityIdentifier("cooking_timer_chip_\(timer.id + 1)")
+                Rule(.hair)
             }
-            // Room for the chips' 44pt touch area inside the scroll view; layout is unchanged.
-            .padding(.vertical, 6)
         }
-        .padding(.vertical, -6)
     }
 
-    private func chip(_ timer: CookingTimer) -> some View {
+    private func line(_ timer: CookingTimer) -> some View {
         let left: Int = timer.remaining(at: now)
-        let tint: Color = timer.isFinished ? .tomato : (timer.isRunning ? .olive : .inkSoft)
-        return HStack(spacing: 6) {
-            Image(systemName: timer.isFinished ? "bell.fill" : (timer.isRunning ? "timer" : "pause.fill"))
-                .font(.caption.weight(.bold))
-                .foregroundStyle(tint)
-            Text(timer.title)
-                .font(.system(.caption, design: .rounded, weight: .semibold))
-                .foregroundStyle(Color.ink)
-            Text(timer.isFinished ? String(localized: "Bitti") : Self.clock(left))
-                .font(.system(.caption, design: .rounded, weight: .bold))
-                .monospacedDigit()
-                .foregroundStyle(tint)
+        let tone: Color = timer.isFinished ? .accent : (timer.isRunning ? .cobalt : .inkSoft)
+        return HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
+            Text(verbatim: timer.title)
+                .typeStyle(.meta)
+                .foregroundStyle(Color.inkSoft)
+            Spacer(minLength: Space.s2)
+            Text(verbatim: timer.isFinished ? String(localized: "Bitti") : Self.clock(left))
+                .typeStyle(.numeralM)
+                .foregroundStyle(tone)
         }
-        .padding(.horizontal, 10)
-        .frame(minHeight: 32)
-        .background(Color.card, in: Capsule())
-        .overlay(Capsule().strokeBorder(timer.id == currentStep ? tint : Color.rule, lineWidth: timer.id == currentStep ? 1.5 : 0.5))
-        .accessibilityElement(children: .combine)
+        .frame(minHeight: Theme.minHit)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(timer.title), " + (timer.isFinished
             ? String(localized: "süre doldu")
             : String(localized: "\(left / 60) dakika \(Int(left % 60)) saniye")))
         .accessibilityHint("Adıma git")
-        .expandedHitArea(6, edges: .vertical)
+        .accessibilityAddTraits(.updatesFrequently)
     }
 
     static func clock(_ seconds: Int) -> String {

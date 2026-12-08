@@ -48,115 +48,124 @@ struct CookReviewSheet: View {
         let current = self.plan
         let manual = manualItems(current)
         NavigationStack {
-            List {
-                servingsSection
-                if current.isEmpty {
-                    emptySection
-                } else {
-                    if !current.deductions.isEmpty {
-                        deductionSection(current)
-                    }
-                    if !manual.isEmpty {
-                        manualSection(manual)
+            ScrollView {
+                VStack(alignment: .leading, spacing: Space.s6) {
+                    servingsBlock
+                    if current.isEmpty {
+                        Text("Bu tarifin malzemeleri dolabında kayıtlı değil. Yine de pişirdiklerine ekleyebilirsin.")
+                            .typeStyle(.reading)
+                            .foregroundStyle(Color.inkSoft)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else {
+                        if !current.deductions.isEmpty {
+                            deductionBlock(current)
+                        }
+                        if !manual.isEmpty {
+                            manualBlock(manual)
+                        }
                     }
                 }
+                .screenMargin()
+                .padding(.vertical, Space.s4)
             }
             .readableContentWidth()
-            .paperBackground()
+            .scrollContentBackground(.hidden)
+            .background(Color.raised.ignoresSafeArea())
             .navigationTitle("Afiyet olsun!")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Vazgeç") { dismiss() }
-                        .foregroundStyle(Color.ink)
+                        .buttonStyle(TextButtonStyle())
                 }
             }
             .safeAreaInset(edge: .bottom) { actions(current).readableContentWidth() }
         }
+        .presentationBackground(Color.raised)
     }
 
-    // MARK: Sections
+    // MARK: Blocks
 
-    private var servingsSection: some View {
-        Section {
-            Stepper(value: $servings, in: Self.servingRange) {
-                HStack {
-                    Text("Kaç kişilik pişirdin?")
-                        .foregroundStyle(Color.ink)
-                    Spacer()
-                    Text("\(servings) kişilik")
-                        .monospacedDigit()
-                        .foregroundStyle(Color.inkSoft)
-                }
-            }
-            .accessibilityIdentifier("cook_servings")
-        } header: {
-            Text(recipe.title)
-                .textCase(nil)
+    /// Section kicker that VoiceOver and UI tests read in its original case ("Dolabından düşülecek").
+    private func blockHeader(_ title: String) -> some View {
+        VStack(alignment: .leading, spacing: Space.s2) {
+            Rule(.section)
+            Kicker(title)
+                .accessibilityLabel(Text(verbatim: title))
+                .accessibilityAddTraits(.isHeader)
         }
-        .listRowBackground(Color.card)
     }
 
-    private var emptySection: some View {
-        Section {
-            Text("Bu tarifin malzemeleri dolabında kayıtlı değil. Yine de pişirdiklerine ekleyebilirsin.")
-                .font(.subheadline)
-                .foregroundStyle(Color.inkSoft)
+    private var servingsBlock: some View {
+        VStack(alignment: .leading, spacing: Space.s3) {
+            Text(verbatim: recipe.title)
+                .typeStyle(.title2)
+                .foregroundStyle(Color.ink)
                 .fixedSize(horizontal: false, vertical: true)
+            blockHeader(String(localized: "Kaç kişilik pişirdin?"))
+            QuantityStepper(
+                value: $servings,
+                in: Self.servingRange,
+                unit: String(localized: "kişi"),
+                label: String(localized: "Kaç kişilik pişirdin?")
+            )
+            .accessibilityIdentifier("cook_servings")
         }
-        .listRowBackground(Color.card)
     }
 
-    private func deductionSection(_ plan: CookDeductionPlan) -> some View {
+    private func deductionBlock(_ plan: CookDeductionPlan) -> some View {
         let removals = Set(plan.removals)
-        return Section {
+        return VStack(alignment: .leading, spacing: 0) {
+            blockHeader(String(localized: "Dolabından düşülecek"))
+                .padding(.bottom, Space.s2)
             ForEach(Array(plan.deductions.enumerated()), id: \.offset) { _, deduction in
                 deductionRow(deduction, usedUp: removals.contains(deduction.itemId) && deduction.remaining <= 0)
+                Rule(.hair)
             }
-        } header: {
-            Text("Dolabından düşülecek")
-                .textCase(nil)
         }
-        .listRowBackground(Color.card)
     }
 
+    /// "Yumurta        6 adet → 4 adet" or "… bitecek" in mustard.
     private func deductionRow(_ deduction: PantryDeduction, usedUp: Bool) -> some View {
-        HStack(spacing: 12) {
-            IngredientThumbnail(
-                normalizedName: TextNormalizer.normalizeIngredient(deduction.itemName),
-                category: CategoryGuesser.guess(deduction.itemName),
-                size: 34
-            )
-            VStack(alignment: .leading, spacing: 2) {
-                Text(deduction.itemName)
+        let before: String = QuantityFormatter.format(deduction.remaining + deduction.amount, deduction.unit) ?? ""
+        let after: String = QuantityFormatter.format(deduction.remaining, deduction.unit) ?? ""
+        return HStack(alignment: .firstTextBaseline, spacing: Space.s3) {
+            PlateImage(ingredient: TextNormalizer.normalizeIngredient(deduction.itemName), size: .xs)
+                .alignmentGuide(.firstTextBaseline) { dimensions in dimensions[VerticalAlignment.center] }
+            Text(verbatim: deduction.itemName)
+                .typeStyle(.body)
+                .foregroundStyle(Color.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: Space.s2)
+            if usedUp {
+                Text("Bitecek")
+                    .typeStyle(.meta)
+                    .foregroundStyle(Color.mustard)
+            } else {
+                Text(verbatim: "\(before) → \(after)")
+                    .typeStyle(.numeralS)
                     .foregroundStyle(Color.ink)
-                Text("−" + (QuantityFormatter.format(deduction.amount, deduction.unit) ?? ""))
-                    .font(.footnote.weight(.semibold))
-                    .monospacedDigit()
-                    .foregroundStyle(Color.tomato)
+                    .multilineTextAlignment(.trailing)
             }
-            Spacer()
-            Text(usedUp ? String(localized: "Bitecek")
-                 : String(localized: "Kalan: \(QuantityFormatter.format(deduction.remaining, deduction.unit) ?? "")"))
-                .font(.subheadline)
-                .monospacedDigit()
-                .foregroundStyle(usedUp ? Color.amber : Color.inkSoft)
         }
+        .padding(.vertical, Theme.rowPadding)
+        .frame(minHeight: Theme.minRowHeight)
         .accessibilityElement(children: .combine)
     }
 
-    private func manualSection(_ manual: [ManualEntry]) -> some View {
-        Section {
+    private func manualBlock(_ manual: [ManualEntry]) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            blockHeader(String(localized: "Elle kontrol et"))
+            Text("Bu ürünlerin ne kadar kullanıldığını hesaplayamadık. Kalanı sen ayarla.")
+                .typeStyle(.footnote)
+                .foregroundStyle(Color.inkSoft)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.vertical, Space.s2)
             ForEach(manual) { entry in
                 manualRow(entry.check, item: entry.item)
+                Rule(.hair)
             }
-        } header: {
-            Text("Elle kontrol et")
-                .textCase(nil)
-        } footer: {
-            Text("Bu ürünlerin ne kadar kullanıldığını hesaplayamadık. Kalanı sen ayarla.")
         }
-        .listRowBackground(Color.card)
     }
 
     @ViewBuilder
@@ -165,22 +174,43 @@ struct CookReviewSheet: View {
             ? String(localized: "Birimler uyuşmuyor") : String(localized: "Miktar bilinmiyor")
         if let quantity = item.quantity {
             let left = manualRemaining[item.id] ?? quantity
-            Stepper(onIncrement: {
-                adjust(item, by: 1, current: left)
-            }, onDecrement: {
-                adjust(item, by: -1, current: left)
-            }) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(item.displayName)
+            HStack(alignment: .center, spacing: Space.s3) {
+                VStack(alignment: .leading, spacing: Space.s1) {
+                    Text(verbatim: item.displayName)
+                        .typeStyle(.body)
                         .foregroundStyle(Color.ink)
                     Text(left <= 0 ? String(localized: "Bitti")
                          : String(localized: "Kalan: \(QuantityFormatter.format(left, item.unit) ?? "")"))
-                        .font(.footnote.weight(.semibold))
-                        .monospacedDigit()
-                        .foregroundStyle(left <= 0 ? Color.amber : Color.inkSoft)
-                    Text(reason)
-                        .font(.caption)
+                        .typeStyle(.meta)
+                        .foregroundStyle(left <= 0 ? Color.mustard : Color.inkSoft)
+                    Text(verbatim: reason)
+                        .typeStyle(.caption)
                         .foregroundStyle(Color.inkSoft)
+                }
+                Spacer(minLength: Space.s2)
+                Button {
+                    adjust(item, by: -1, current: left)
+                } label: {
+                    Image(systemName: "minus")
+                }
+                .buttonStyle(IconButtonStyle())
+                .disabled(left <= 0)
+                .accessibilityLabel(Text("Azalt"))
+                Button {
+                    adjust(item, by: 1, current: left)
+                } label: {
+                    Image(systemName: "plus")
+                }
+                .buttonStyle(IconButtonStyle())
+                .accessibilityLabel(Text("Artır"))
+            }
+            .padding(.vertical, Theme.rowPadding)
+            .accessibilityElement(children: .combine)
+            .accessibilityAdjustableAction { direction in
+                switch direction {
+                case .increment: adjust(item, by: 1, current: left)
+                case .decrement: adjust(item, by: -1, current: left)
+                @unknown default: break
                 }
             }
             .accessibilityIdentifier("cook_manual_\(Illustration.slug(item.displayName))")
@@ -189,15 +219,17 @@ struct CookReviewSheet: View {
                 get: { manualRemaining[item.id] == 0 },
                 set: { manualRemaining[item.id] = $0 ? 0 : nil }
             )) {
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: Space.s1) {
                     Text("\(item.displayName) bitti")
+                        .typeStyle(.body)
                         .foregroundStyle(Color.ink)
-                    Text(reason)
-                        .font(.caption)
+                    Text(verbatim: reason)
+                        .typeStyle(.caption)
                         .foregroundStyle(Color.inkSoft)
                 }
             }
-            .tint(Color.olive)
+            .tint(Color.cobalt)
+            .frame(minHeight: Theme.minRowHeight)
             .accessibilityIdentifier("cook_manual_\(Illustration.slug(item.displayName))")
         }
     }
@@ -211,29 +243,27 @@ struct CookReviewSheet: View {
     // MARK: Actions
 
     private func actions(_ plan: CookDeductionPlan) -> some View {
-        VStack(spacing: 10) {
-            Button {
-                finish(deducting: !plan.isEmpty, plan: plan)
-            } label: {
-                Label(plan.isEmpty ? "Pişirdiklerime ekle" : "Dolaptan düş", systemImage: "checkmark")
-            }
-            .buttonStyle(PrimaryButtonStyle(color: .olive))
-            .accessibilityIdentifier("cook_apply")
-
-            if !plan.isEmpty {
-                Button("Dolaba dokunma, sadece kaydet") {
-                    finish(deducting: false, plan: plan)
+        VStack(spacing: 0) {
+            Rule(.hair)
+            VStack(alignment: .leading, spacing: Space.s2) {
+                Button(plan.isEmpty ? "Pişirdiklerime ekle" : "Dolaptan düş") {
+                    finish(deducting: !plan.isEmpty, plan: plan)
                 }
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Color.inkSoft)
-                .frame(minHeight: 44)
-                .accessibilityIdentifier("cook_log_only")
+                .buttonStyle(PrimaryButtonStyle())
+                .accessibilityIdentifier("cook_apply")
+
+                if !plan.isEmpty {
+                    Button("Dolaba dokunma, sadece kaydet") {
+                        finish(deducting: false, plan: plan)
+                    }
+                    .buttonStyle(TextButtonStyle())
+                    .accessibilityIdentifier("cook_log_only")
+                }
             }
+            .screenMargin()
+            .padding(.vertical, Space.s4)
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 10)
-        .padding(.bottom, 8)
-        .background(Color.paper.opacity(0.96))
+        .background(Color.raised.ignoresSafeArea())
     }
 
     private func finish(deducting: Bool, plan: CookDeductionPlan) {

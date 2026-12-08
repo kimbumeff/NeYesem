@@ -30,17 +30,21 @@ struct ScanReviewView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: Space.s5) {
                 header
-                ForEach($drafts) { $draft in
-                    ScanReviewRow(draft: $draft, focus: $focusedField)
+                VStack(alignment: .leading, spacing: 0) {
+                    Rule(.hair)
+                    ForEach($drafts) { $draft in
+                        ScanReviewRow(draft: $draft, focus: $focusedField)
+                    }
                 }
             }
-            .padding(20)
+            .screenMargin()
+            .padding(.vertical, Space.s5)
         }
         .scrollDismissesKeyboard(.interactively)
         .readableContentWidth()
-        .background(PaperBackdrop().ignoresSafeArea())
+        .background(Color.paper.ignoresSafeArea())
         .safeAreaInset(edge: .bottom) { confirmBar.readableContentWidth() }
         .navigationTitle("Kontrol et")
         .navigationBarTitleDisplayMode(.inline)
@@ -53,28 +57,24 @@ struct ScanReviewView: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Image(systemName: isPartial ? "questionmark.circle.fill" : "checkmark.seal.fill")
-                .font(.system(size: 26, weight: .bold))
-                .foregroundStyle(isPartial ? Color.saffron : Color.olive)
-                .symbolEffect(.bounce, value: drafts.count)
-                .accessibilityHidden(true)
+        VStack(alignment: .leading, spacing: Space.s2) {
             Text(headline)
-                .font(.display(24))
+                .typeStyle(.title1)
                 .foregroundStyle(Color.ink)
                 .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
             Text("Eklemek istemediklerini kapat, yanlış olanları düzelt. Onaylamadan hiçbir şey dolabına eklenmez.")
-                .font(.subheadline)
+                .typeStyle(.reading)
                 .foregroundStyle(Color.inkSoft)
+                .frame(maxWidth: Theme.readingWidth, alignment: .leading)
                 .fixedSize(horizontal: false, vertical: true)
             Text(source == .receipt
                  ? String(localized: "Miktarları fişteki satırlardan okuduk; tartılı ürünlerde kiloyu aynen aldık.")
                  : String(localized: "Miktarı yalnızca pakette okunabildiyse doldurduk."))
-                .font(.footnote)
+                .typeStyle(.footnote)
                 .foregroundStyle(Color.inkSoft)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.bottom, 4)
     }
 
     private var headline: String {
@@ -82,15 +82,18 @@ struct ScanReviewView: View {
         return source == .receipt ? String(localized: "Fişte \(drafts.count) gıda ürünü bulduk") : String(localized: "\(drafts.count) ürün bulduk")
     }
 
+    /// Bottom action bar with the screen's single coral button.
     private var confirmBar: some View {
-        Button(confirmTitle, action: confirm)
-            .buttonStyle(PrimaryButtonStyle(color: canConfirm ? .olive : .inkSoft))
-            .disabled(!canConfirm)
-            .accessibilityIdentifier("scan_confirm")
-            .padding(.horizontal, 20)
-            .padding(.top, 12)
-            .padding(.bottom, 8)
-            .background(Color.paper.ignoresSafeArea())
+        VStack(spacing: 0) {
+            Rule(.hair)
+            Button(confirmTitle, action: confirm)
+                .buttonStyle(PrimaryButtonStyle())
+                .disabled(!canConfirm)
+                .accessibilityIdentifier("scan_confirm")
+                .padding(.horizontal, Theme.screenMargin)
+                .padding(.vertical, Space.s4)
+        }
+        .background(Color.paper.ignoresSafeArea())
     }
 
     private func confirm() {
@@ -168,84 +171,110 @@ private struct ScanDraft: Identifiable {
 
 // MARK: - Row
 
+/// RuledRow: name field + system toggle (label = name), then inline quantity, unit and category.
+/// Doubtful items (low confidence) carry the word "EMİN DEĞİLİZ" in `mustard` and start off;
+/// unselected rows turn `inkSoft` (word + tone, not colour alone).
 private struct ScanReviewRow: View {
     @Binding var draft: ScanDraft
     var focus: FocusState<ScanDraft.Field?>.Binding
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    private static let quantityFieldWidth: CGFloat = 104
+
+    private var isDoubtful: Bool { draft.source.confidence < ScanDraft.preselectThreshold }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 12) {
+        VStack(alignment: .leading, spacing: Space.s3) {
+            titleLine
+            amountLine
+            if draft.quantityIsInvalid {
+                Label("Miktarı sayı olarak yaz, ör. 1,5", systemImage: "exclamationmark.circle")
+                    .typeStyle(.footnote)
+                    .foregroundStyle(Color.accent)
+            } else if draft.parsedQuantity == nil {
+                Text("Miktar bilinmiyor, boş bırakabilirsin.")
+                    .typeStyle(.footnote)
+                    .foregroundStyle(Color.inkSoft)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            categoryLine
+        }
+        .padding(.vertical, Space.s4)
+        .overlay(alignment: .bottom) { Rule(.hair) }
+        .motion(.state, value: draft.isSelected)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("scan_item")
+    }
+
+    private var titleLine: some View {
+        HStack(alignment: .center, spacing: Space.s3) {
+            VStack(alignment: .leading, spacing: Space.s1) {
+                if isDoubtful {
+                    Kicker(String(localized: "Emin değiliz"), color: .mustard)
+                }
                 TextField("Ürün adı", text: $draft.name)
-                    .font(.display(19))
-                    .foregroundStyle(Color.ink)
+                    .typeStyle(.rowTitle)
+                    .foregroundStyle(draft.isSelected ? Color.ink : Color.inkSoft)
                     .autocorrectionDisabled()
                     .submitLabel(.done)
                     .focused(focus, equals: .name(draft.id))
-                Toggle(isOn: $draft.isSelected) {
-                    Text(draft.name)
-                }
-                .labelsHidden()
-                .tint(Color.olive)
-                .accessibilityHint("Dolabına eklenip eklenmeyeceğini seçer")
             }
-
-            HStack(spacing: 10) {
-                TextField("Miktar", text: $draft.quantityText)
-                    .keyboardType(.decimalPad)
-                    .focused(focus, equals: .quantity(draft.id))
-                    .padding(.horizontal, 12)
-                    .frame(width: 104, height: 40)
-                    .background(Color.paper, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .strokeBorder(Color.rule, lineWidth: 1)
-                    )
-                    .accessibilityLabel("\(draft.name) miktarı")
-
-                Picker("Birim", selection: $draft.unit) {
-                    ForEach(draft.unitOptions, id: \.self) { Text($0.displayName.localizedKey).tag($0) }
-                }
-                .pickerStyle(.menu)
-                .tint(Color.ink)
-                .disabled(draft.parsedQuantity == nil)
-
-                Spacer(minLength: 0)
+            Toggle(isOn: $draft.isSelected) {
+                Text(draft.name)
             }
+            .labelsHidden()
+            .tint(Color.cobalt)
+            .accessibilityHint("Dolabına eklenip eklenmeyeceğini seçer")
+        }
+    }
 
-            if draft.quantityIsInvalid {
-                Text("Miktarı sayı olarak yaz, ör. 1,5")
-                    .font(.footnote)
-                    .foregroundStyle(Color.tomato)
-            } else if draft.parsedQuantity == nil {
-                Text("Miktar bilinmiyor, boş bırakabilirsin.")
-                    .font(.footnote)
-                    .foregroundStyle(Color.inkSoft)
+    @ViewBuilder
+    private var amountLine: some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: Space.s2) {
+                quantityField
+                unitPicker
             }
-
-            HStack(spacing: 8) {
-                Text("Kategori")
-                    .font(.footnote)
-                    .foregroundStyle(Color.inkSoft)
-                Picker("Kategori", selection: $draft.category) {
-                    ForEach(FoodCategory.allCases, id: \.self) { Text($0.displayName.localizedKey).tag($0) }
-                }
-                .pickerStyle(.menu)
-                .tint(Color.ink)
+        } else {
+            HStack(spacing: Space.s3) {
+                quantityField
+                    .frame(width: Self.quantityFieldWidth)
+                unitPicker
                 Spacer(minLength: 0)
             }
         }
-        .padding(16)
-        .cardSurface()
-        .overlay(alignment: .leading) {
-            Capsule()
-                .fill(draft.isSelected ? Color.olive : Color.rule)
-                .frame(width: 4)
-                .padding(.vertical, 18)
-                .accessibilityHidden(true)
+    }
+
+    private var quantityField: some View {
+        TextField("Miktar", text: $draft.quantityText)
+            .typeStyle(.body)
+            .keyboardType(.decimalPad)
+            .focused(focus, equals: .quantity(draft.id))
+            .shelfFieldSurface()
+            .accessibilityLabel("\(draft.name) miktarı")
+    }
+
+    private var unitPicker: some View {
+        Picker("Birim", selection: $draft.unit) {
+            ForEach(draft.unitOptions, id: \.self) { Text($0.displayName.localizedKey).tag($0) }
         }
-        .opacity(draft.isSelected ? 1 : 0.6)
-        .animation(.easeOut(duration: 0.15), value: draft.isSelected)
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("scan_item")
+        .pickerStyle(.menu)
+        .tint(Color.cobalt)
+        .disabled(draft.parsedQuantity == nil)
+    }
+
+    private var categoryLine: some View {
+        HStack(spacing: Space.s2) {
+            Text("Kategori")
+                .typeStyle(.footnote)
+                .foregroundStyle(Color.inkSoft)
+            Picker("Kategori", selection: $draft.category) {
+                ForEach(FoodCategory.allCases, id: \.self) { Text($0.displayName.localizedKey).tag($0) }
+            }
+            .pickerStyle(.menu)
+            .tint(Color.cobalt)
+            Spacer(minLength: 0)
+        }
     }
 }

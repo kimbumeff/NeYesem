@@ -51,68 +51,38 @@ struct DiscoveryFlowLayout: Layout {
     }
 }
 
-// MARK: - Chips
+// MARK: - Words (v1 chips, v2 bodies)
 
-/// Selectable capsule used in the filter sheet.
+/// v1 filter chip, now a boxless underlined word (SYSTEM.md §5.9). `emoji` and `tint` are kept
+/// for source compatibility and ignored.
 struct DiscoveryFilterChip: View {
     let title: String
     var emoji: String?
-    var tint: Color = .tomato
+    var tint: Color = .accent
     let isSelected: Bool
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
-            HStack(spacing: 6) {
-                if let emoji {
-                    Text(emoji).font(.system(size: 17))
-                }
-                Text(title)
-                    .font(.system(.subheadline, design: .rounded, weight: .semibold))
-                    .lineLimit(1)
-                if isSelected {
-                    Image(systemName: "checkmark")
-                        .scaledFont(size: 11, weight: .heavy, relativeTo: .subheadline)
-                }
-            }
-            .foregroundStyle(isSelected ? Color.white : Color.ink)
-            .padding(.horizontal, 13)
-            .frame(minHeight: 38)
-            .background(Capsule().fill(isSelected ? tint : tint.opacity(0.12)))
-            .overlay(Capsule().strokeBorder(tint.opacity(isSelected ? 0 : 0.28), lineWidth: 1))
-            .contentShape(Capsule())
-            .expandedHitArea(3, edges: .vertical)
-        }
-        .buttonStyle(PressableCardStyle())
-        .accessibilityLabel(title)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
-        .sensoryFeedback(.selection, trigger: isSelected)
+        FilterWordButton(title: title, isSelected: isSelected, action: action)
     }
 }
 
-/// Small static capsule for occasions and regions on the detail page.
+/// Static info word for occasions and regions: plain `meta` text, no capsule or emoji.
 struct RecipeInfoChip: View {
     let emoji: String
     let text: String
     let tint: Color
 
     var body: some View {
-        HStack(spacing: 5) {
-            Text(emoji).font(.system(size: 13)).accessibilityHidden(true)
-            Text(text)
-                .font(.system(.footnote, design: .rounded, weight: .semibold))
-                .foregroundStyle(Color.ink)
-                .lineLimit(1)
-        }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 5)
-        .background(tint.opacity(0.13), in: Capsule())
-        .overlay(Capsule().strokeBorder(tint.opacity(0.25), lineWidth: 0.5))
-        .accessibilityElement(children: .combine)
+        Text(verbatim: text)
+            .typeStyle(.meta)
+            .foregroundStyle(Color.inkSoft)
+            .lineLimit(1)
     }
 }
 
-/// Region, occasions and diet tags of a recipe as wrapping chips.
+/// Region, occasions and diet tags of a recipe as one plain text line
+/// ("Ege · Hızlı · Vejetaryen"), no emoji (recipe-detail.md ⑬).
 struct RecipeTagCloud: View {
     let recipe: Recipe
 
@@ -120,86 +90,51 @@ struct RecipeTagCloud: View {
         recipe.region == nil && recipe.occasions.isEmpty && recipe.dietaryTags.isEmpty
     }
 
+    private var words: [String] {
+        var parts: [String] = []
+        if let region = recipe.region { parts.append(region.displayName.localizedKey) }
+        parts.append(contentsOf: recipe.occasions.map { $0.displayName.localizedKey })
+        parts.append(contentsOf: recipe.dietaryTags.map { $0.displayName.localizedKey })
+        return parts
+    }
+
     var body: some View {
-        DiscoveryFlowLayout(spacing: 6, lineSpacing: 6) {
-            if let region = recipe.region {
-                RecipeInfoChip(emoji: region.emoji, text: region.displayName.localizedKey, tint: region.discoveryTint)
-            }
-            ForEach(recipe.occasions, id: \.self) { occasion in
-                RecipeInfoChip(emoji: occasion.emoji, text: occasion.displayName.localizedKey, tint: .saffron)
-            }
-            ForEach(recipe.dietaryTags, id: \.self) { tag in
-                TagChip(text: tag.displayName.localizedKey)
-            }
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("recipe_tags")
+        Text(verbatim: words.joined(separator: " · "))
+            .typeStyle(.meta)
+            .foregroundStyle(Color.inkSoft)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityIdentifier("recipe_tags")
     }
 }
 
 // MARK: - Regions
 
-/// "Yöresel" carousel tile: region emoji on its colour, name and recipe count.
+/// Region entry as a contents-list row: "Ege ········ 12" (SYSTEM.md §5.8).
 struct RegionTile: View {
     let region: CuisineRegion
     let count: Int
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(region.emoji)
-                .font(.system(size: 30))
-                .frame(width: 50, height: 50)
-                .background(Color.white.opacity(0.28), in: Circle())
-            Spacer(minLength: 0)
-            Text(region.displayName.localizedKey)
-                .font(.system(.subheadline, design: .serif, weight: .bold))
-                .foregroundStyle(Color.white)
-                .lineLimit(2)
-                .minimumScaleFactor(0.8)
-            Text("\(count) tarif")
-                .font(.system(.caption, design: .rounded, weight: .semibold))
-                .foregroundStyle(Color.white.opacity(0.9))
-        }
-        .padding(12)
-        .frame(width: 128, height: 140, alignment: .leading)
-        .background(
-            LinearGradient(colors: [region.discoveryTint.opacity(0.75), region.discoveryTint],
-                           startPoint: .topLeading, endPoint: .bottomTrailing),
-            in: RoundedRectangle(cornerRadius: 22, style: .continuous)
-        )
-        .softShadow()
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(region.displayName.localizedKey) mutfağı, \(count) tarif")
+        ContentsListRow(title: region.displayName.localizedKey, count: count)
     }
 }
 
 // MARK: - Home
 
-/// Home category tile: a large emoji on the category gradient with the name below.
+/// Category word with its 2pt print-tone rule under it (SYSTEM.md §1.2). No emoji, no disc.
 struct HomeCategoryTile: View {
     let category: RecipeCategory
 
     var body: some View {
-        VStack(spacing: 8) {
-            ZStack {
-                Circle().fill(category.gradient)
-                Circle()
-                    .fill(Color.white.opacity(0.22))
-                    .frame(width: 30, height: 30)
-                    .offset(x: -14, y: -14)
-                Text(category.emoji)
-                    .font(.system(size: 34))
-                    .shadow(color: .black.opacity(0.15), radius: 3, y: 2)
-            }
-            .frame(width: 66, height: 66)
-            .softShadow()
-            Text(category.displayName.localizedKey)
-                .font(.system(.caption, design: .rounded, weight: .semibold))
+        VStack(alignment: .leading, spacing: Space.s1) {
+            Text(verbatim: category.displayName.localizedKey)
+                .typeStyle(.rowTitle)
                 .foregroundStyle(Color.ink)
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
+            Rule(.category(category.tint))
         }
-        .frame(width: 78)
+        .frame(minHeight: Theme.minHit)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(category.displayName.localizedKey)
@@ -207,38 +142,30 @@ struct HomeCategoryTile: View {
     }
 }
 
-/// "Favorilerim" entry card on Home.
+/// "Favorilerim" entry row: title, count line, chevron; hairline separation comes from the list.
 struct FavoritesEntryCard: View {
     let count: Int
 
     var body: some View {
-        HStack(spacing: 14) {
-            Image(systemName: "heart.fill")
-                .font(.system(size: 20, weight: .bold))
-                .foregroundStyle(Color.white)
-                .frame(width: 48, height: 48)
-                .background(
-                    LinearGradient(colors: [Color.plum, Color.tomato], startPoint: .topLeading, endPoint: .bottomTrailing),
-                    in: Circle()
-                )
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
+        HStack(spacing: Space.s3) {
+            VStack(alignment: .leading, spacing: Space.s1) {
                 Text("Favorilerim")
-                    .font(.display(19))
+                    .typeStyle(.rowTitle)
                     .foregroundStyle(Color.ink)
                 Text(count == 0 ? "Beğendiğin tarifleri kalple kaydet" : "\(count) kayıtlı tarif ve koleksiyonların")
-                    .font(.subheadline)
+                    .typeStyle(.meta)
                     .foregroundStyle(Color.inkSoft)
-                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
             Image(systemName: "chevron.right")
-                .font(.footnote.weight(.bold))
-                .foregroundStyle(Color.inkSoft.opacity(0.6))
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Color.inkSoft)
                 .accessibilityHidden(true)
         }
-        .padding(14)
-        .cardSurface()
+        .padding(.vertical, Theme.rowPadding)
+        .frame(minHeight: Theme.minRowHeight)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 }

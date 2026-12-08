@@ -7,12 +7,14 @@ import SwiftUI
 /// Present as a sheet: `.sheet(isPresented:) { PaywallView(source: "chef") }`.
 ///
 /// The layout is an A/B test driven by Remote Config `paywall_variant` (`RemoteFlags.paywallVariant`):
-/// `.a` is the calm card layout, `.b` the illustrated layout (`PaywallLayoutB`). The variant is
+/// `.a` is the calm layout, `.b` the plated layout (`PaywallLayoutB`); same components, different
+/// order and headline (docs/design/screens/paywall.md). The variant is
 /// frozen when the sheet opens and logged as `paywall_shown` with `source = "<source>.<variant>"`.
 /// UI tests can force a layout with the launch arguments `-uiTesting -paywallVariant b`.
 ///
 /// When StoreKit returns no products (not yet created in App Store Connect, offline, …) the
-/// plan area shows a friendly "Premium çok yakında" card with a retry instead of an empty screen.
+/// plan area shows a friendly "Premium çok yakında" block with a retry instead of an empty screen.
+/// A successful purchase does not close the sheet: it turns into "Premium açık" (+ success haptic).
 struct PaywallView: View {
     /// Where the paywall was opened from ("chef", "scan", "profile", …); analytics only.
     let source: String
@@ -36,6 +38,7 @@ struct PaywallView: View {
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button("Kapat") { dismiss() }
+                            .buttonStyle(TextButtonStyle())
                             .accessibilityIdentifier("paywall_close")
                     }
                 }
@@ -50,6 +53,7 @@ struct PaywallView: View {
                 )
         }
         .accessibilityIdentifier("paywall_view")
+        .sensoryFeedback(.success, trigger: subscriptions.isPremium) { _, isPremium in isPremium }
         .task {
             if shownVariant == nil {
                 let variant = resolvedVariant
@@ -103,7 +107,6 @@ struct PaywallView: View {
         Task {
             if await subscriptions.purchase(product) {
                 analytics.log(.purchaseSucceeded(product: product.id))
-                dismiss()
             }
         }
     }
@@ -111,12 +114,16 @@ struct PaywallView: View {
 
 // MARK: - Variant A
 
-/// The original calm layout: hero, what Premium adds, plans, what stays free, legal footer.
+/// The calm layout: headline with a small plate cut by the edge, three highlights, what stays
+/// free, then the plans right above the bottom bar, legal footer.
 struct PaywallLayoutA: View {
     @Environment(SubscriptionStore.self) private var subscriptions
     @Binding private var selectedProductID: String?
     private let limits: UsageLimits
     private let purchase: (Product) -> Void
+
+    /// Part of the headline plate pushed past the trailing edge.
+    private static let plateBleed: CGFloat = Space.s6
 
     init(selectedProductID: Binding<String?>, limits: UsageLimits, purchase: @escaping (Product) -> Void) {
         _selectedProductID = selectedProductID
@@ -126,45 +133,44 @@ struct PaywallLayoutA: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                PaywallHero(isPremium: subscriptions.isPremium)
+            VStack(alignment: .leading, spacing: Theme.sectionGap) {
+                headline
                 if subscriptions.isPremium {
                     PremiumActiveCard()
                 } else {
                     PaywallFeatureList()
-                    plans
                     PaywallFreeList(limits: limits)
+                    plans
                 }
                 PaywallLegalFooter()
             }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 16)
+            .screenMargin()
+            .padding(.vertical, Space.s4)
         }
         .readableContentWidth()
         .paperBackground()
+        .modifier(PaywallBottomBar(product: selectedProduct, purchase: purchase))
+    }
+
+    private var headline: some View {
+        HStack(alignment: .top, spacing: Space.s3) {
+            PaywallHeadline(
+                title: subscriptions.isPremium
+                    ? String(localized: "Premium seninle")
+                    : String(localized: "Dolabını fotoğrafla doldur, tarifini Şef'e yazdır"),
+                message: String(localized: "Ne Yesem? ücretsiz kalıyor. Premium, AI özelliklerini ay boyunca dert etmeden kullanmak isteyenler için."),
+                identifier: "paywall_variant_a"
+            )
+            PlateImage(assetName: "recipe-menemen", title: "Menemen", size: .m)
+                .padding(.trailing, -Self.plateBleed)
+        }
     }
 
     private var plans: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            SectionHeading(title: String(localized: "Plan seç"))
+        VStack(alignment: .leading, spacing: Space.s3) {
+            SectionHeader(String(localized: "Planını seç"))
             PaywallPlanStates {
-                VStack(spacing: 10) {
-                    ForEach(subscriptions.products, id: \.id) { product in
-                        Button {
-                            selectedProductID = product.id
-                        } label: {
-                            PlanOptionRow(
-                                product: product,
-                                isSelected: product.id == selectedProductID,
-                                badge: PaywallCopy.badge(for: product, among: subscriptions.products),
-                                trialText: PaywallCopy.trialTag(subscriptions.freeTrial(for: product))
-                            )
-                        }
-                        .buttonStyle(PressableCardStyle())
-                        .accessibilityAddTraits(product.id == selectedProductID ? .isSelected : [])
-                    }
-                    PaywallCTA(product: selectedProduct, purchase: purchase)
-                }
+                PaywallPlanList(selectedProductID: $selectedProductID)
             }
         }
     }
@@ -187,19 +193,6 @@ extension AIFeature {
         case .mealPlan: return String(localized: "Haftalık menü")
         case .chefChat: return String(localized: "Şefe sor")
         case .dishAnalysis: return String(localized: "Tabak analizi")
-        }
-    }
-
-    /// SF Symbol for the feature in premium/usage screens.
-    var premiumSymbol: String {
-        switch self {
-        case .photoScan: return "camera.viewfinder"
-        case .chef: return "frying.pan"
-        case .receiptScan: return "doc.text.viewfinder"
-        case .recipeImport: return "square.and.arrow.down"
-        case .mealPlan: return "calendar"
-        case .chefChat: return "bubble.left.and.bubble.right"
-        case .dishAnalysis: return "chart.pie"
         }
     }
 }

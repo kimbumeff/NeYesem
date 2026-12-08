@@ -1,8 +1,8 @@
 import NeYesemCore
 import SwiftUI
 
-/// All safe recipes of one category, opened from the Home category chips.
-/// Cookable first, then by how little is missing, then by time.
+/// All safe recipes of one category, opened from the Home contents list.
+/// Cookable first, then by how little is missing, then by time. Ruled rows, no cards.
 struct CategoryRecipesView: View {
     @Environment(KitchenStore.self) private var store
     let category: RecipeCategory
@@ -16,31 +16,27 @@ struct CategoryRecipesView: View {
     var body: some View {
         let matches = self.matches
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                banner(count: matches.count)
+            VStack(alignment: .leading, spacing: Space.s4) {
+                header(count: matches.count)
                 if matches.isEmpty {
-                    EmptyStateView(
-                        symbol: category.symbolName,
+                    RecipeEmptyBlock(
                         title: String(localized: "Bu kategoride tarif yok"),
-                        message: String(localized: "Alerjilerine ya da tercihlerine uyan bir tarif bulamadık."),
-                        tint: category.tint
+                        message: String(localized: "Alerjilerine ya da tercihlerine uyan bir tarif bulamadık.")
                     )
                 } else {
-                    LazyVStack(spacing: 12) {
-                        ForEach(Array(matches.enumerated()), id: \.element.id) { index, match in
+                    LazyVStack(alignment: .leading, spacing: 0) {
+                        ForEach(matches) { match in
                             NavigationLink(value: match.recipe) {
-                                RecipeRow(match: match)
-                                    .padding(.horizontal, 12)
-                                    .cardSurface()
+                                RuledRecipeRow(match: match, detail: .missingCount)
                             }
-                            .buttonStyle(PressableCardStyle())
-                            .staggeredAppear(index)
+                            .buttonStyle(PressableRowStyle())
+                            Rule(.hair)
                         }
                     }
                 }
             }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 32)
+            .screenMargin()
+            .padding(.bottom, Space.s8)
         }
         .readableContentWidth()
         .paperBackground()
@@ -48,27 +44,15 @@ struct CategoryRecipesView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    private func banner(count: Int) -> some View {
-        HStack(spacing: 16) {
-            Text(category.emoji)
-                .font(.system(size: 44))
-                .frame(width: 76, height: 76)
-                .background(Color.white.opacity(0.25), in: Circle())
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(category.displayName.localizedKey)
-                    .font(.display(28))
-                    .foregroundStyle(Color.white)
-                Text("\(count) tarif")
-                    .font(.system(.subheadline, design: .rounded, weight: .semibold))
-                    .foregroundStyle(Color.white.opacity(0.9))
-            }
-            Spacer(minLength: 0)
+    /// Category name in Archivo with its 2pt print-tone rule, then "{n} tarif".
+    private func header(count: Int) -> some View {
+        VStack(alignment: .leading, spacing: Space.s2) {
+            SectionHeader(category.displayName.localizedKey, variant: .category(category.tint))
+            Text("\(count) tarif")
+                .typeStyle(.meta)
+                .foregroundStyle(Color.inkSoft)
         }
-        .padding(18)
-        .background(category.gradient, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .softShadow()
-        .padding(.top, 8)
+        .padding(.top, Space.s4)
         .accessibilityElement(children: .combine)
     }
 }

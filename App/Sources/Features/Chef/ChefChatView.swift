@@ -18,6 +18,7 @@ struct ChefChatView: View {
     @State private var sendTask: Task<Void, Never>?
     @State private var showsPaywall = false
     @FocusState private var isInputFocused: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     static let suggestions = [
         String(localized: "Bu akşam ne pişirsem?"),
@@ -30,31 +31,31 @@ struct ChefChatView: View {
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 12) {
-                    welcomeCard
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    welcome
+                    if messages.isEmpty { suggestionRows }
                     ForEach(messages) { message in
-                        ChefChatBubble(message: message)
-                            .transition(.asymmetric(
-                                insertion: .move(edge: .bottom).combined(with: .opacity),
-                                removal: .opacity
-                            ))
+                        ChefChatEntry(message: message)
+                            .transition(.opacity.combined(with: .offset(y: reduceMotion ? 0 : Motion.appearRise)))
                     }
                     if isSending {
-                        ChefTypingIndicator()
+                        typingLine
                             .transition(.opacity)
                     }
                     if let failure {
-                        errorCard(failure)
+                        errorBlock(failure)
+                            .padding(.top, Space.s3)
                     } else if !isOnline {
                         OfflineNoticeCard()
+                            .padding(.top, Space.s3)
                     }
                     Color.clear.frame(height: 1).id(Self.bottomAnchor)
                 }
-                .padding(.horizontal, 16)
-                .padding(.top, 12)
-                .padding(.bottom, 8)
-                .animation(.spring(response: 0.4, dampingFraction: 0.85), value: messages)
-                .animation(.easeOut(duration: 0.2), value: isSending)
+                .screenMargin()
+                .padding(.top, Space.s4)
+                .padding(.bottom, Space.s2)
+                .motion(.appear, value: messages)
+                .motion(.appear, value: isSending)
             }
             .scrollDismissesKeyboard(.interactively)
             .onChange(of: messages.count) { _, _ in scrollToBottom(proxy) }
@@ -62,98 +63,126 @@ struct ChefChatView: View {
         }
         .readableContentWidth()
         .paperBackground()
-        .safeAreaInset(edge: .bottom, spacing: 0) { composer }
+        .safeAreaInset(edge: .bottom, spacing: 0) { composer.readableContentWidth() }
         .navigationTitle("Şefe sor")
         .navigationBarTitleDisplayMode(.inline)
         .onDisappear { sendTask?.cancel() }
+        .onChange(of: messages.count) { _, _ in announceLatestReply() }
         .sheet(isPresented: $showsPaywall) { PaywallView(source: "chef_chat") }
     }
 
     // MARK: Sections
 
-    private var welcomeCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 12) {
-                Image(systemName: "frying.pan.fill")
-                    .font(.system(size: 20, weight: .bold))
-                    .foregroundStyle(Color.white)
-                    .frame(width: 46, height: 46)
-                    .background(Circle().fill(LinearGradient(colors: [Color.plum, Color.tomato, Color.saffron],
-                                                             startPoint: .topLeading, endPoint: .bottomTrailing)))
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Merhaba, ben Şef!")
-                        .font(.display(22))
-                        .foregroundStyle(Color.ink)
-                        .accessibilityAddTraits(.isHeader)
-                    Text("Dolabını biliyorum. Ne pişireceğini, neyin yerine ne koyacağını sor.")
-                        .font(.subheadline)
-                        .foregroundStyle(Color.inkSoft)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
+    /// Greeting (chef.md B①): Archivo line, the Chef's sentence in cobalt, allergies in `inkSoft`.
+    private var welcome: some View {
+        VStack(alignment: .leading, spacing: Space.s3) {
+            Text("Merhaba, ben Şef!")
+                .typeStyle(.title1)
+                .foregroundStyle(Color.ink)
+                .accessibilityAddTraits(.isHeader)
+            Text("Dolabını biliyorum. Ne pişireceğini, neyin yerine ne koyacağını sor.")
+                .typeStyle(.lede)
+                .foregroundStyle(Color.cobalt)
+                .fixedSize(horizontal: false, vertical: true)
             if !allergyNames.isEmpty {
-                Label("Alerjilerini hesaba katıyorum: \(allergyNames)", systemImage: "exclamationmark.shield.fill")
-                    .font(.footnote)
+                Text("Alerjilerini hesaba katıyorum: \(allergyNames)")
+                    .typeStyle(.footnote)
                     .foregroundStyle(Color.inkSoft)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .cardSurface(radius: 20)
+        .padding(.bottom, Space.s4)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("chef_chat_welcome")
     }
 
+    /// Before the first message the suggested questions are big ruled rows under the greeting.
+    private var suggestionRows: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Rule(.section)
+            ForEach(Array(Self.suggestions.enumerated()), id: \.offset) { index, suggestion in
+                Button {
+                    send(suggestion)
+                } label: {
+                    VStack(alignment: .leading, spacing: 0) {
+                        HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
+                            Text(verbatim: suggestion)
+                                .typeStyle(.lede)
+                                .foregroundStyle(Color.ink)
+                                .multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Spacer(minLength: Space.s2)
+                            Image(systemName: "arrow.right")
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(Color.cobalt)
+                                .accessibilityHidden(true)
+                        }
+                        .padding(.vertical, Theme.rowPadding)
+                        .frame(minHeight: Theme.minRowHeight)
+                        Rule(.hair)
+                    }
+                }
+                .buttonStyle(PressableRowStyle())
+                .disabled(isSending || !isOnline)
+                .accessibilityIdentifier("chef_chat_suggestion_\(index)")
+            }
+        }
+    }
+
+    /// "ŞEF YAZIYOR…" with a system spinner (no bouncing dots).
+    private var typingLine: some View {
+        HStack(spacing: Space.s2) {
+            ProgressView()
+                .tint(Color.cobalt)
+            Kicker(String(localized: "Şef yazıyor"), color: .cobalt)
+            Spacer(minLength: 0)
+        }
+        .padding(.vertical, Space.s4)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Şef yazıyor")
+        .accessibilityIdentifier("chef_chat_typing")
+    }
+
     @ViewBuilder
-    private func errorCard(_ error: AIServiceError) -> some View {
+    private func errorBlock(_ error: AIServiceError) -> some View {
         if error.isLikelyOffline(isOnline: isOnline) {
             OfflineNoticeCard()
         } else {
-            onlineErrorCard(error)
+            onlineErrorBlock(error)
         }
     }
 
-    private func onlineErrorCard(_ error: AIServiceError) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Label(error.message, systemImage: "exclamationmark.triangle.fill")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Color.tomato)
-                .fixedSize(horizontal: false, vertical: true)
+    private func onlineErrorBlock(_ error: AIServiceError) -> some View {
+        VStack(alignment: .leading, spacing: Space.s2) {
+            FolioErrorLine(message: error.message, code: diagnosticCode(for: error))
                 .accessibilityIdentifier("chef_chat_error")
-            if case .unavailable = error, isOnline, let code = AIDiagnostics.lastFailure {
-                Text("Kod: \(code)")
-                    .font(.caption2.monospaced())
-                    .foregroundStyle(Color.inkSoft)
-                    .textSelection(.enabled)
-            }
             if case .quotaExceeded = error {
                 Button("Planlara göz at") { showsPaywall = true }
-                    .buttonStyle(SecondaryButtonStyle())
+                    .buttonStyle(TextButtonStyle())
             } else if messages.last?.role == .user, isOnline {
                 Button("Tekrar dene", action: resend)
-                    .buttonStyle(SecondaryButtonStyle())
+                    .buttonStyle(TextButtonStyle())
                     .accessibilityIdentifier("chef_chat_retry")
             }
         }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.tomato.opacity(0.1), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+    }
+
+    private func diagnosticCode(for error: AIServiceError) -> String? {
+        guard case .unavailable = error, isOnline else { return nil }
+        return AIDiagnostics.lastFailure
     }
 
     private var composer: some View {
-        VStack(spacing: 10) {
-            if messages.count < 2 { suggestionChips }
-            HStack(alignment: .bottom, spacing: 10) {
+        FolioBottomBar {
+            if !messages.isEmpty { suggestionWords }
+            HStack(alignment: .bottom, spacing: Space.s2) {
                 TextField("Şefe bir şey sor…", text: $draft, axis: .vertical)
                     .lineLimit(1...4)
                     .focused($isInputFocused)
+                    .typeStyle(.body)
                     .foregroundStyle(Color.ink)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 11)
-                    .background(Color.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Color.rule, lineWidth: 1))
+                    .folioField(isFocused: isInputFocused)
                     .accessibilityIdentifier("chef_chat_input")
                     .onChange(of: draft) { _, newValue in
                         if newValue.count > Self.maxDraftLength {
@@ -164,61 +193,52 @@ struct ChefChatView: View {
                     send(draft)
                 } label: {
                     Image(systemName: "arrow.up")
-                        .font(.system(size: 17, weight: .bold))
-                        .foregroundStyle(Color.onTomato)
-                        .frame(width: 44, height: 44)
-                        .background(Circle().fill(Theme.tomatoGradient))
-                        .opacity(canSend ? 1 : 0.4)
+                        .frame(width: Theme.minHit - Space.s2, height: Theme.minHit - Space.s2)
+                        .overlay(Circle().strokeBorder(canSend ? Color.ink : Color.ruleStrong, lineWidth: 1))
                 }
+                .buttonStyle(IconButtonStyle())
                 .disabled(!canSend)
                 .accessibilityLabel("Gönder")
                 .accessibilityIdentifier("chef_chat_send")
             }
-            HStack(spacing: 6) {
-                Text(remainingText)
-                    .monospacedDigit()
-                    .accessibilityIdentifier("chef_chat_remaining")
-                Text("·")
-                Text("Alerjen içeriğini her zaman kontrol et.")
-            }
-            .font(.caption2)
-            .foregroundStyle(Color.inkSoft)
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
+            footnote
         }
-        .padding(.horizontal, 16)
-        .padding(.top, 10)
-        .padding(.bottom, 8)
-        .readableContentWidth()
-        .background(
-            LinearGradient(colors: [Color.paper.opacity(0), Color.paper.opacity(0.95), Color.paper],
-                           startPoint: .top, endPoint: .init(x: 0.5, y: 0.25))
-                .ignoresSafeArea()
-        )
     }
 
-    private var suggestionChips: some View {
+    /// After the first message the suggestions stay as a horizontal word row above the field.
+    private var suggestionWords: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
+            HStack(spacing: Space.s5) {
                 ForEach(Array(Self.suggestions.enumerated()), id: \.offset) { index, suggestion in
-                    Button {
-                        send(suggestion)
-                    } label: {
-                        Label(suggestion, systemImage: "sparkle")
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(Color.plum)
-                            .padding(.horizontal, 14)
-                            .frame(minHeight: 38)
-                            .background(Color.plum.opacity(0.1), in: Capsule())
-                            .overlay(Capsule().strokeBorder(Color.plum.opacity(0.25), lineWidth: 1))
-                    }
-                    .buttonStyle(PressableCardStyle())
-                    .disabled(isSending || !isOnline)
-                    .accessibilityIdentifier("chef_chat_suggestion_\(index)")
+                    FolioWord(suggestion, isSelected: false) { send(suggestion) }
+                        .disabled(isSending || !isOnline)
+                        .accessibilityIdentifier("chef_chat_suggestion_\(index)")
                 }
             }
-            .padding(.vertical, 2)
         }
+    }
+
+    private var footnote: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: Space.s1) {
+                remainingLabel
+                Text(verbatim: "·").accessibilityHidden(true)
+                Text("Alerjen içeriğini her zaman kontrol et.")
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                remainingLabel
+                Text("Alerjen içeriğini her zaman kontrol et.")
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .typeStyle(.footnote)
+        .foregroundStyle(Color.inkSoft)
+    }
+
+    private var remainingLabel: some View {
+        Text(remainingText)
+            .monospacedDigit()
+            .accessibilityIdentifier("chef_chat_remaining")
     }
 
     // MARK: Derived state
@@ -303,91 +323,51 @@ struct ChefChatView: View {
     }
 
     private func scrollToBottom(_ proxy: ScrollViewProxy) {
-        withAnimation(.easeOut(duration: 0.25)) {
+        withAnimation(Motion.appear.animation(reduceMotion: reduceMotion)) {
             proxy.scrollTo(Self.bottomAnchor, anchor: .bottom)
         }
     }
+
+    /// VoiceOver reads a new Chef answer once (chef.md, Erişilebilirlik).
+    private func announceLatestReply() {
+        guard let last = messages.last, last.role == .chef else { return }
+        AccessibilityNotification.Announcement(String(localized: "Şef: \(last.text)")).post()
+    }
 }
 
-// MARK: - Bubbles
+// MARK: - Interview entries
 
-private struct ChefChatBubble: View {
+/// One message in "interview" layout (chef.md B②): speaker kicker (SEN `inkSoft` / ŞEF `cobalt`),
+/// text under it — the user's in SF `body`, the Chef's in New York `reading` behind a 2pt cobalt
+/// leading rule — and a hairline under. No bubbles.
+private struct ChefChatEntry: View {
     let message: ChefChatMessage
 
     private var isUser: Bool { message.role == .user }
 
     var body: some View {
-        HStack(alignment: .bottom, spacing: 8) {
-            if isUser { Spacer(minLength: 48) } else { avatar }
-            Text(message.text)
-                .font(.body)
-                .foregroundStyle(isUser ? Color.onTomato : Color.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .textSelection(.enabled)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 10)
-                .background {
-                    if isUser {
-                        UnevenRoundedRectangle(
-                            topLeadingRadius: 18, bottomLeadingRadius: 18,
-                            bottomTrailingRadius: 6, topTrailingRadius: 18, style: .continuous
-                        )
-                        .fill(Theme.tomatoGradient)
-                    } else {
-                        UnevenRoundedRectangle(
-                            topLeadingRadius: 18, bottomLeadingRadius: 6,
-                            bottomTrailingRadius: 18, topTrailingRadius: 18, style: .continuous
-                        )
-                        .fill(Color.card)
-                        .shadow(color: Color.shadowTint.opacity(0.08), radius: 6, x: 0, y: 3)
-                    }
+        VStack(alignment: .leading, spacing: 0) {
+            Rule(.hair)
+            HStack(alignment: .top, spacing: Space.s3) {
+                if !isUser {
+                    Rule(.chef, axis: .vertical)
                 }
-            if !isUser { Spacer(minLength: 32) }
+                VStack(alignment: .leading, spacing: Space.s2) {
+                    Kicker(isUser ? String(localized: "Sen") : String(localized: "Şef"), color: isUser ? .inkSoft : .cobalt)
+                    Text(verbatim: message.text)
+                        .typeStyle(isUser ? .body : .reading)
+                        .foregroundStyle(Color.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .textSelection(.enabled)
+                        .frame(maxWidth: Theme.readingWidth, alignment: .leading)
+                }
+                Spacer(minLength: 0)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.vertical, Space.s4)
         }
-        .frame(maxWidth: .infinity, alignment: isUser ? .trailing : .leading)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(isUser ? String(localized: "Sen: \(message.text)") : String(localized: "Şef: \(message.text)"))
         .accessibilityIdentifier(isUser ? "chef_chat_message_user" : "chef_chat_message_chef")
-    }
-
-    private var avatar: some View {
-        Image(systemName: "frying.pan.fill")
-            .font(.system(size: 13, weight: .bold))
-            .foregroundStyle(Color.white)
-            .frame(width: 30, height: 30)
-            .background(Circle().fill(LinearGradient(colors: [Color.plum, Color.tomato],
-                                                     startPoint: .topLeading, endPoint: .bottomTrailing)))
-            .accessibilityHidden(true)
-    }
-}
-
-/// Three dots bouncing in turn while the chef "types". Static under Reduce Motion.
-private struct ChefTypingIndicator: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        HStack(spacing: 8) {
-            TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: reduceMotion)) { timeline in
-                let time = timeline.date.timeIntervalSinceReferenceDate
-                HStack(spacing: 5) {
-                    ForEach(0..<3, id: \.self) { index in
-                        Circle()
-                            .fill(Color.plum.opacity(0.75))
-                            .frame(width: 8, height: 8)
-                            .offset(y: reduceMotion ? 0 : -4 * max(0, sin(time * 6 - Double(index) * 0.8)))
-                    }
-                }
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 14)
-            .background(Color.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-            Text("Şef düşünüyor…")
-                .font(.caption)
-                .foregroundStyle(Color.inkSoft)
-        }
-        .padding(.leading, 38)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Şef yazıyor")
-        .accessibilityIdentifier("chef_chat_typing")
     }
 }

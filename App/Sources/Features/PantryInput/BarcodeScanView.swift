@@ -1,5 +1,6 @@
 import NeYesemCore
 import SwiftUI
+import UIKit
 
 /// "Barkodla Ekle": keep scanning packages; each one lands in the tray with its package size,
 /// then "Dolaba ekle" saves everything at once. Unknown barcodes are named once and remembered.
@@ -10,6 +11,8 @@ struct BarcodeScanView: View {
     @Environment(KitchenStore.self) private var store
     @Environment(AppAnalytics.self) private var analytics
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private let onDone: (() -> Void)?
 
     @State private var session = BarcodeScanSession.makeDefault()
@@ -28,22 +31,25 @@ struct BarcodeScanView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: 0) {
                 scannerArea
-                manualEntry
-                if !session.pendingCodes.isEmpty { pendingRow }
-                PantryTrayList(
-                    tray: session.tray,
-                    emptyHint: String(localized: "Okuttuğun ürünler burada birikir. Miktarı − / + ile ayarla, sonra hepsini tek seferde ekle."),
-                    onStep: { id, steps in session.step(id, by: steps) },
-                    onRemove: { id in session.remove(id) }
-                )
+                VStack(alignment: .leading, spacing: Space.s5) {
+                    manualEntry
+                    if !session.pendingCodes.isEmpty { pendingRow }
+                    PantryTrayList(
+                        tray: session.tray,
+                        emptyHint: String(localized: "Okuttuğun ürünler burada birikir. Miktarı − / + ile ayarla, sonra hepsini tek seferde ekle."),
+                        onStep: { id, steps in session.step(id, by: steps) },
+                        onRemove: { id in session.remove(id) }
+                    )
+                }
+                .screenMargin()
+                .padding(.vertical, Space.s5)
             }
-            .padding(20)
         }
         .scrollDismissesKeyboard(.interactively)
         .readableContentWidth()
-        .background(PaperBackdrop().ignoresSafeArea())
+        .background(Color.paper.ignoresSafeArea())
         .safeAreaInset(edge: .bottom) {
             PantryTrayCommitBar(count: session.tray.count, action: commit)
                 .readableContentWidth()
@@ -92,68 +98,82 @@ struct BarcodeScanView: View {
 
     // MARK: Scanner
 
+    /// Camera edge to edge (no corners) with a thin `ink` viewfinder frame; without a usable
+    /// camera, a short explanation in its place.
     @ViewBuilder
     private var scannerArea: some View {
         if cameraUsable {
             BarcodeCameraView(isActive: session.unknown == nil && !confirmingLeave) { code in
                 session.handle(code)
             }
-            .frame(height: 260)
-            .clipShape(RoundedRectangle(cornerRadius: Theme.cornerRadius, style: .continuous))
+            .frame(height: Self.cameraHeight)
+            .frame(maxWidth: .infinity)
+            .clipped()
+            .overlay { viewfinder }
             .overlay(alignment: .bottom) { toast }
-            .overlay(
-                RoundedRectangle(cornerRadius: Theme.cornerRadius, style: .continuous)
-                    .strokeBorder(Color.white.opacity(0.5), lineWidth: 1)
-            )
-            .softShadow()
             .accessibilityLabel("Barkod kamerası")
             .accessibilityHint("Paketin barkodunu kameraya göster")
         } else {
-            unavailableCard
-                .overlay(alignment: .bottom) { toast }
+            VStack(alignment: .leading, spacing: 0) {
+                unavailableNote
+                Rule(.hair)
+            }
+            .overlay(alignment: .bottom) { toast }
         }
     }
 
-    private var unavailableCard: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Image(systemName: "barcode.viewfinder")
-                .font(.system(size: 30, weight: .semibold))
-                .foregroundStyle(Color.tomato)
-                .accessibilityHidden(true)
+    private static let cameraHeight: CGFloat = 260
+
+    private var viewfinder: some View {
+        GeometryReader { proxy in
+            Rectangle()
+                .strokeBorder(Color.ink, lineWidth: Rule.heavyWidth)
+                .frame(width: proxy.size.width * 0.7, height: proxy.size.height * 0.4)
+                .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    private var unavailableNote: some View {
+        VStack(alignment: .leading, spacing: Space.s2) {
             Text(BarcodeCameraView.isSupported ? "Kameraya ulaşamadık" : "Bu cihazda canlı barkod okuma yok")
-                .font(.display(20))
+                .typeStyle(.title2)
                 .foregroundStyle(Color.ink)
+                .fixedSize(horizontal: false, vertical: true)
             Text(BarcodeCameraView.isSupported
                  ? String(localized: "Kamera izni kapalı olabilir. Ayarlar > Ne Yesem? bölümünden izin verebilir ya da barkodu aşağıya yazabilirsin.")
                  : String(localized: "Barkodun altındaki rakamları aşağıya yazman yeterli, gerisini biz hallederiz."))
-                .font(.subheadline)
+                .typeStyle(.reading)
                 .foregroundStyle(Color.inkSoft)
                 .fixedSize(horizontal: false, vertical: true)
+            if BarcodeCameraView.isSupported, let settings = URL(string: UIApplication.openSettingsURLString) {
+                Button("Ayarları aç") { openURL(settings) }
+                    .buttonStyle(TextButtonStyle())
+                    .accessibilityIdentifier("barcode_open_settings")
+            }
         }
-        .frame(maxWidth: .infinity, minHeight: 150, alignment: .topLeading)
-        .padding(18)
-        .cardSurface()
-        .accessibilityElement(children: .combine)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .screenMargin()
+        .padding(.vertical, Space.s5)
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("barcode_unavailable")
     }
 
     @ViewBuilder
     private var toast: some View {
         if let name = session.lastAddedName {
-            Label("\(name) eklendi", systemImage: "checkmark.circle.fill")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Color.paper)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 8)
-                .background(Color.olive, in: Capsule())
-                .padding(.bottom, 12)
-                .transition(.move(edge: .bottom).combined(with: .opacity))
+            ShelfToast(message: String(localized: "\(name) eklendi"))
+                .padding(.horizontal, Space.s5)
+                .padding(.bottom, Space.s3)
+                .shelfToastTransition(reduceMotion: reduceMotion)
                 .id(session.addTick)
                 .task(id: session.addTick) {
                     try? await Task.sleep(nanoseconds: 1_800_000_000)
                     guard !Task.isCancelled else { return }
-                    withAnimation(.easeOut(duration: 0.2)) { session.clearToast() }
+                    withAnimation(Motion.appear.animation(reduceMotion: reduceMotion)) { session.clearToast() }
                 }
+                .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("barcode_toast")
         }
     }
@@ -161,45 +181,33 @@ struct BarcodeScanView: View {
     // MARK: Manual entry
 
     private var manualEntry: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 8) {
-                Image(systemName: "number")
-                    .foregroundStyle(Color.inkSoft)
-                    .accessibilityHidden(true)
+        VStack(alignment: .leading, spacing: Space.s2) {
+            HStack(spacing: Space.s2) {
                 TextField("Barkodu elle yaz", text: $manualCode)
+                    .typeStyle(.body)
                     .keyboardType(.numberPad)
                     .focused($manualFocused)
                     .accessibilityIdentifier("barcode_manual_field")
                 Button("Ekle", action: submitManual)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Color.tomato)
+                    .buttonStyle(TextButtonStyle())
                     .disabled(manualCode.trimmingCharacters(in: .whitespaces).isEmpty)
-                    .frame(minWidth: 44, minHeight: 44)
+                    .padding(.trailing, Space.s3)
                     .accessibilityIdentifier("barcode_manual_submit")
             }
-            .padding(.leading, 12)
-            .padding(.trailing, 6)
-            .background(Color.well, in: RoundedRectangle(cornerRadius: Theme.buttonRadius, style: .continuous))
+            .shelfFieldSurface()
             if let manualError {
-                Text(manualError)
-                    .font(.footnote)
-                    .foregroundStyle(Color.tomato)
+                Label(manualError, systemImage: "exclamationmark.circle")
+                    .typeStyle(.footnote)
+                    .foregroundStyle(Color.accent)
             }
         }
     }
 
     private var pendingRow: some View {
-        HStack(spacing: 10) {
-            ProgressView()
-            Text(session.pendingCodes.count == 1 ? "Ürün aranıyor…" : "\(session.pendingCodes.count) ürün aranıyor…")
-                .font(.subheadline)
-                .foregroundStyle(Color.inkSoft)
-            Spacer(minLength: 0)
-        }
-        .padding(14)
-        .background(Color.well, in: RoundedRectangle(cornerRadius: Theme.cornerRadius, style: .continuous))
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("barcode_pending")
+        LoadingLine(text: session.pendingCodes.count == 1
+                    ? String(localized: "Ürün aranıyor…")
+                    : String(localized: "\(session.pendingCodes.count) ürün aranıyor…"))
+            .accessibilityIdentifier("barcode_pending")
     }
 
     // MARK: Actions

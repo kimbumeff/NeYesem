@@ -1,91 +1,168 @@
 import NeYesemCore
 import SwiftUI
 
-/// Entry point of the + tab. The main content is quick add (tap products, − / +, add all at
-/// once); typing, shopping-list and photo scan stay one tap away at the top.
+/// Entry point of the + tab, "Dolaba ekle" (docs/design/screens/pantry-input.md A): what waits
+/// from the shopping list, a three-way path row (photo, barcode/receipt/voice hub, typing), then
+/// quick add with its single coral bar.
 struct AddItemSheet: View {
-    @Environment(KitchenStore.self) private var store
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
             QuickAddView(onFinish: { dismiss() }) {
-                otherWays
+                AddSheetPaths(onDone: { dismiss() })
             }
+        }
+        .presentationDragIndicator(.visible)
+    }
+}
+
+/// ① "ALIŞVERİŞTEN · 6 →" (only while checked-off items wait) and ② the path row: three equal
+/// columns with a monochrome symbol, a word and a short note, hairlines between. At accessibility
+/// sizes the columns become a ruled vertical list.
+private struct AddSheetPaths: View {
+    @Environment(KitchenStore.self) private var store
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    let onDone: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if !store.purchasedItems.isEmpty {
+                purchasedLink
+            }
+            Rule(.hair)
+            pathRow
+            Rule(.hair)
         }
     }
 
-    private var otherWays: some View {
-        VStack(spacing: 10) {
-        HStack(alignment: .top, spacing: 10) {
-            NavigationLink {
-                ItemEditorView(mode: .add) { dismiss() }
-            } label: {
-                option(String(localized: "Elle Ekle"), String(localized: "Yazarak ekle"), "square.and.pencil")
-            }
-            .buttonStyle(PressableCardStyle())
-            .accessibilityIdentifier("add_manual")
-
-            NavigationLink {
-                PurchasedItemsView { dismiss() }
-            } label: {
-                option(
-                    String(localized: "Alışverişten"),
-                    store.purchasedItems.isEmpty
-                        ? String(localized: "Bekleyen yok")
-                        : String(localized: "\(store.purchasedItems.count) ürün bekliyor"),
-                    "cart"
-                )
-            }
-            .buttonStyle(PressableCardStyle())
-            .disabled(store.purchasedItems.isEmpty)
-            .opacity(store.purchasedItems.isEmpty ? 0.55 : 1)
-            .accessibilityIdentifier("add_purchased")
-
-            NavigationLink {
-                ScanFlowView { dismiss() }
-            } label: {
-                option(String(localized: "Fotoğrafla Tara"), String(localized: "Dolap ya da fiş"), "camera")
-            }
-            .buttonStyle(PressableCardStyle())
-            .accessibilityIdentifier("add_scan")
-        }
+    private var purchasedLink: some View {
         NavigationLink {
-            PantryInputHub(embedded: true) { dismiss() }
+            PurchasedItemsView { onDone() }
         } label: {
-            Label("Barkod, fiş ya da sesle ekle", systemImage: "barcode.viewfinder")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Color.ink)
-                .frame(maxWidth: .infinity, minHeight: 52)
-                .cardSurface(radius: Theme.cornerRadius)
+            VStack(alignment: .leading, spacing: Space.s1) {
+                HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
+                    Kicker(String(localized: "Alışverişten"), color: .ink)
+                    Spacer(minLength: Space.s2)
+                    Text(verbatim: "\(store.purchasedItems.count)")
+                        .typeStyle(.numeralS)
+                        .foregroundStyle(Color.ink)
+                    Image(systemName: "arrow.right")
+                        .imageScale(.small)
+                        .foregroundStyle(Color.ink)
+                        .accessibilityHidden(true)
+                }
+                Text(String(localized: "Listede aldım dediğin \(store.purchasedItems.count) ürün bekliyor."))
+                    .typeStyle(.body)
+                    .foregroundStyle(Color.inkSoft)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.vertical, Space.s3)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .buttonStyle(PressableCardStyle())
-        .accessibilityIdentifier("add_hub")
-        }
-        .padding(.top, 8)
+        .buttonStyle(PressableRowStyle())
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("add_purchased")
     }
 
-    private func option(_ title: String, _ subtitle: String, _ symbol: String) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+    @ViewBuilder
+    private var pathRow: some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 0) {
+                scanLink
+                Rule(.hair)
+                hubLink
+                Rule(.hair)
+                manualLink
+            }
+        } else {
+            HStack(alignment: .top, spacing: 0) {
+                scanLink
+                Rule(.hair, axis: .vertical)
+                hubLink
+                Rule(.hair, axis: .vertical)
+                manualLink
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private var scanLink: some View {
+        NavigationLink {
+            ScanFlowView { onDone() }
+        } label: {
+            AddSheetPathLabel(
+                symbol: "camera",
+                title: String(localized: "Fotoğraf"),
+                note: String(localized: "dolap ya da tezgâh")
+            )
+        }
+        .buttonStyle(PressableRowStyle())
+        .accessibilityIdentifier("add_scan")
+    }
+
+    private var hubLink: some View {
+        NavigationLink {
+            PantryInputHub(embedded: true) { onDone() }
+        } label: {
+            AddSheetPathLabel(
+                symbol: "barcode.viewfinder",
+                title: String(localized: "Barkod · Fiş · Ses"),
+                note: String(localized: "art arda okut")
+            )
+        }
+        .buttonStyle(PressableRowStyle())
+        .accessibilityIdentifier("add_hub")
+    }
+
+    private var manualLink: some View {
+        NavigationLink {
+            ItemEditorView(mode: .add) { onDone() }
+        } label: {
+            AddSheetPathLabel(
+                symbol: "square.and.pencil",
+                title: String(localized: "Yazarak"),
+                note: String(localized: "tek tek")
+            )
+        }
+        .buttonStyle(PressableRowStyle())
+        .accessibilityIdentifier("add_manual")
+    }
+}
+
+/// One path: SF Symbol in `ink`, the word (`rowTitle`) and a note (`footnote`, `inkSoft`).
+private struct AddSheetPathLabel: View {
+    let symbol: String
+    let title: String
+    let note: String
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        let isAX = dynamicTypeSize.isAccessibilitySize
+        VStack(alignment: isAX ? .leading : .center, spacing: Space.s1) {
             Image(systemName: symbol)
-                .font(.system(size: 18, weight: .medium))
-                .foregroundStyle(Color.tomato)
-                .frame(height: 22)
+                .imageScale(.large)
+                .fontWeight(.medium)
+                .foregroundStyle(Color.ink)
+                .frame(minHeight: Space.s8)
                 .accessibilityHidden(true)
             Text(title)
-                .font(.subheadline.weight(.semibold))
+                .typeStyle(.rowTitle)
                 .foregroundStyle(Color.ink)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-            Text(subtitle)
-                .font(.caption)
+                .multilineTextAlignment(isAX ? .leading : .center)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(note)
+                .typeStyle(.footnote)
                 .foregroundStyle(Color.inkSoft)
-                .lineLimit(2)
+                .multilineTextAlignment(isAX ? .leading : .center)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(maxWidth: .infinity, minHeight: 88, alignment: .topLeading)
-        .padding(12)
-        .cardSurface(radius: Theme.cornerRadius)
+        .padding(.vertical, Space.s4)
+        .padding(.horizontal, Space.s1)
+        .frame(maxWidth: .infinity, alignment: isAX ? .leading : .top)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -115,6 +192,7 @@ struct ItemEditorView: View {
     @State private var expiryDate = Date()
     /// Once the user changes the date (or switches it off), estimates stop overwriting it.
     @State private var expiryTouched = false
+    @State private var confirmingRemoval = false
     @FocusState private var nameFocused: Bool
 
     private var parsedQuantity: Double? {
@@ -138,13 +216,9 @@ struct ItemEditorView: View {
     var body: some View {
         Form {
             Section {
-                HStack(spacing: 12) {
+                HStack(spacing: Space.s3) {
                     if !trimmedName.isEmpty {
-                        IngredientThumbnail(
-                            normalizedName: TextNormalizer.normalizeIngredient(trimmedName),
-                            category: category,
-                            size: 36
-                        )
+                        PlateImage(ingredient: TextNormalizer.normalizeIngredient(trimmedName), size: .xs)
                     }
                     TextField("Ör. Süt, 2L süt, 6 yumurta", text: $name)
                         .focused($nameFocused)
@@ -156,6 +230,7 @@ struct ItemEditorView: View {
             } header: {
                 Text("Ürün")
             }
+            .listRowBackground(Color.raised)
             Section {
                 TextField("Bilmiyorsan boş bırak", text: $quantityText)
                     .keyboardType(.decimalPad)
@@ -168,9 +243,11 @@ struct ItemEditorView: View {
                 Text("Miktar (isteğe bağlı)")
             } footer: {
                 if quantityIsInvalid {
-                    Text("Miktarı sayı olarak yaz, ör. 1,5").foregroundStyle(.red)
+                    Label("Miktarı sayı olarak yaz, ör. 1,5", systemImage: "exclamationmark.circle")
+                        .foregroundStyle(Color.accent)
                 }
             }
+            .listRowBackground(Color.raised)
             Section("Kategori") {
                 Picker("Kategori", selection: Binding(
                     get: { category },
@@ -179,10 +256,15 @@ struct ItemEditorView: View {
                     ForEach(FoodCategory.allCases, id: \.self) { Text($0.displayName.localizedKey).tag($0) }
                 }
             }
+            .listRowBackground(Color.raised)
             freshnessSection
+            if case let .edit(item) = mode {
+                removeSection(item)
+            }
         }
         .readableContentWidth()
         .paperBackground()
+        .tint(Color.cobalt)
         .navigationTitle(isEditing ? String(localized: "Düzenle") : String(localized: "Elle Ekle"))
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
@@ -212,7 +294,6 @@ struct ItemEditorView: View {
                 get: { hasExpiry },
                 set: { hasExpiry = $0; expiryTouched = true }
             ))
-            .tint(Color.olive)
             .accessibilityIdentifier("item_expiry_toggle")
             if hasExpiry {
                 DatePicker("Tarih", selection: Binding(
@@ -228,6 +309,33 @@ struct ItemEditorView: View {
                 Text("Tarih ürüne ve saklama yerine göre tahmin edildi; istersen değiştir.")
             }
         }
+        .listRowBackground(Color.raised)
+    }
+
+    /// Edit mode: coral text action "Dolabımdan çıkar", confirmed first.
+    private func removeSection(_ item: InventoryItem) -> some View {
+        Section {
+            Button("Dolabımdan çıkar", role: .destructive) {
+                confirmingRemoval = true
+            }
+            .buttonStyle(TextButtonStyle(role: .destructive))
+            .accessibilityIdentifier("item_remove")
+            .confirmationDialog(
+                "Bitti mi?",
+                isPresented: $confirmingRemoval,
+                titleVisibility: .visible
+            ) {
+                Button("Dolabımdan çıkar", role: .destructive) {
+                    store.removeInventory(ids: [item.id])
+                    dismiss()
+                    onDone()
+                }
+                Button("Vazgeç", role: .cancel) {}
+            } message: {
+                Text("\(item.displayName) dolabından çıkarılsın mı?")
+            }
+        }
+        .listRowBackground(Color.paper)
     }
 
     /// Product name without a typed amount ("2L süt" → "süt").
@@ -323,38 +431,67 @@ struct ItemEditorView: View {
     }
 }
 
-/// Lists items checked off in the shopping list so they can be moved into the pantry.
+/// "Alışverişten Ekle": items checked off in the shopping list, moved into the pantry at once.
 struct PurchasedItemsView: View {
     @Environment(KitchenStore.self) private var store
     let onDone: () -> Void
 
     var body: some View {
         List {
-            Section {
-                ForEach(store.purchasedItems) { item in
-                    HStack {
-                        Text(item.displayName)
-                        Spacer()
-                        if let amount = item.quantityText {
-                            Text(amount).foregroundStyle(.secondary)
-                        }
+            Text("Bu ürünler Dolabım'a eklenecek ve alışveriş listesinden kaldırılacak.")
+                .typeStyle(.reading)
+                .foregroundStyle(Color.inkSoft)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.vertical, Space.s3)
+                .purchasedListRow()
+                .listRowSeparator(.hidden)
+            ForEach(store.purchasedItems) { item in
+                HStack(spacing: Space.s3) {
+                    PlateImage(ingredient: item.normalizedName, size: .xs)
+                    Text(item.displayName)
+                        .typeStyle(.body)
+                        .foregroundStyle(Color.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: Space.s2)
+                    if let amount = item.quantityText {
+                        ShelfAmountText(text: amount)
                     }
                 }
-            } footer: {
-                Text("Bu ürünler Dolabım'a eklenecek ve alışveriş listesinden kaldırılacak.")
+                .padding(.vertical, Space.s2)
+                .frame(minHeight: Theme.minRowHeight)
+                .accessibilityElement(children: .combine)
+                .purchasedListRow()
             }
         }
+        .listStyle(.plain)
         .readableContentWidth()
         .paperBackground()
-        .navigationTitle("Alışverişten Ekle")
-        .toolbar {
-            ToolbarItem(placement: .confirmationAction) {
+        .safeAreaInset(edge: .bottom) {
+            VStack(spacing: 0) {
+                Rule(.hair)
                 Button("Hepsini ekle") {
                     store.moveToInventory(store.purchasedItems)
                     onDone()
                 }
+                .buttonStyle(PrimaryButtonStyle())
                 .disabled(store.purchasedItems.isEmpty)
+                .accessibilityIdentifier("purchased_add_all")
+                .padding(.vertical, Space.s4)
+                .padding(.horizontal, Theme.screenMargin)
             }
+            .background(Color.paper.ignoresSafeArea())
+            .readableContentWidth()
         }
+        .navigationTitle("Alışverişten Ekle")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+private extension View {
+    func purchasedListRow() -> some View {
+        self
+            .listRowInsets(EdgeInsets(top: 0, leading: Theme.screenMargin, bottom: 0, trailing: Theme.screenMargin))
+            .listRowBackground(Color.paper)
+            .listRowSeparatorTint(Color.rule)
     }
 }

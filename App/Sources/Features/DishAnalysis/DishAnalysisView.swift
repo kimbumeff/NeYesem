@@ -29,6 +29,8 @@ struct DishAnalysisView: View {
     @State private var notice: String?
 
     private static let isUITesting = ProcessInfo.processInfo.arguments.contains("-uiTesting")
+    /// The photo plate: one and a half `Plate.l`.
+    private static let photoDiameter: CGFloat = (Plate.l.diameter ?? Space.s16) * 1.5
     private static let logger = Logger(subsystem: "com.neyesem.app", category: "DishAnalysis")
 
     /// Shows "Kapat" in the toolbar; only for modal presentation (a pushed screen has "Geri").
@@ -41,20 +43,21 @@ struct DishAnalysisView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
+            VStack(alignment: .leading, spacing: Theme.sectionGap) {
                 DishHeader()
-                photoCard
+                photoBlock
                 if let notice { noticeText(notice) }
                 if let analysis {
                     DishNutritionCard(analysis: analysis)
-                        .transition(.opacity.combined(with: .move(edge: .bottom)))
+                        .transition(.opacity)
                     similarSection(for: analysis)
                 }
                 if !history.records.isEmpty { historySection }
             }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 24)
-            .animation(.spring(response: 0.45, dampingFraction: 0.85), value: analysis)
+            .screenMargin()
+            .padding(.top, Space.s4)
+            .padding(.bottom, Space.s6)
+            .motion(.appear, value: analysis)
         }
         .readableContentWidth()
         .paperBackground()
@@ -69,7 +72,7 @@ struct DishAnalysisView: View {
                 }
             }
         }
-        .safeAreaInset(edge: .bottom) { bottomPanel.readableContentWidth() }
+        .safeAreaInset(edge: .bottom, spacing: 0) { bottomPanel.readableContentWidth() }
         .onAppear { history.loadIfNeeded() }
         .onDisappear { cancelAnalysis() }
         .onChange(of: pickerItem) { _, item in
@@ -86,86 +89,76 @@ struct DishAnalysisView: View {
 
     // MARK: Photo
 
-    private var photoCard: some View {
-        VStack(spacing: 14) {
-            ZStack {
-                if let photo {
-                    Color.well
-                        .overlay {
-                            Image(uiImage: photo)
-                                .resizable()
-                                .scaledToFill()
-                        }
-                        .accessibilityElement()
-                        .accessibilityLabel("Seçilen tabak fotoğrafı")
-                        .accessibilityIdentifier("dish_photo")
-                } else {
-                    placeholder
-                }
+    /// The photo sits in a plate circle (the only geometric device for food images).
+    private var photoBlock: some View {
+        VStack(alignment: .leading, spacing: Space.s4) {
+            HStack {
+                Spacer(minLength: 0)
+                photoPlate
+                Spacer(minLength: 0)
             }
-            .frame(height: 230)
-            .frame(maxWidth: .infinity)
-            .clipShape(RoundedRectangle(cornerRadius: Theme.cornerRadius, style: .continuous))
 
-            HStack(spacing: 10) {
-                if cameraAvailable {
-                    Button {
-                        showsCamera = true
-                    } label: {
-                        Label("Fotoğraf çek", systemImage: "camera.fill")
-                    }
-                    .buttonStyle(SecondaryButtonStyle())
-                    .accessibilityIdentifier("dish_camera")
-                }
-                PhotosPicker(selection: $pickerItem, matching: .images, photoLibrary: .shared()) {
-                    Label("Galeriden seç", systemImage: "photo.on.rectangle")
-                        .font(.system(.headline, design: .rounded, weight: .semibold))
-                        .foregroundStyle(Color.tomato)
-                        .frame(maxWidth: .infinity, minHeight: 52)
-                        .background(Color.tomato.opacity(0.11),
-                                    in: RoundedRectangle(cornerRadius: Theme.buttonRadius, style: .continuous))
-                }
-                .buttonStyle(PressableCardStyle())
-                .accessibilityIdentifier("dish_gallery")
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Space.s2) { photoButtons }
+                VStack(spacing: Space.s2) { photoButtons }
             }
             .disabled(isLoading)
 
             if Self.isUITesting {
                 // PhotosPicker and the camera cannot be driven in UI tests.
                 Button("Örnek tabakla dene") { useSamplePhoto() }
-                    .font(.system(.subheadline, design: .rounded, weight: .semibold))
-                    .foregroundStyle(Color.plum)
+                    .buttonStyle(TextButtonStyle())
                     .accessibilityIdentifier("dish_sample")
             }
         }
-        .padding(14)
-        .cardSurface()
     }
 
-    private var placeholder: some View {
-        ZStack {
-            LinearGradient(colors: [Color.saffron.opacity(0.22), Color.tomato.opacity(0.14)],
-                           startPoint: .topLeading, endPoint: .bottomTrailing)
-            VStack(spacing: 10) {
-                ZStack {
-                    Circle().fill(Color.card).frame(width: 84, height: 84).softShadow()
-                    Image(systemName: "fork.knife.circle.fill")
-                        .font(.system(size: 44, weight: .semibold))
-                        .foregroundStyle(Color.tomato)
-                }
+    @ViewBuilder
+    private var photoPlate: some View {
+        let diameter = Self.photoDiameter
+        if let photo {
+            Image(uiImage: photo)
+                .resizable()
+                .scaledToFill()
+                .frame(width: diameter, height: diameter)
+                .clipShape(Circle())
+                .accessibilityElement()
+                .accessibilityLabel("Seçilen tabak fotoğrafı")
+                .accessibilityIdentifier("dish_photo")
+        } else {
+            VStack(spacing: Space.s3) {
+                PlateImage(assetName: nil, title: "", size: .l)
                 Text("Tabağını yukarıdan, aydınlık bir yerde çek.")
-                    .font(.subheadline.weight(.medium))
+                    .typeStyle(.callout)
                     .foregroundStyle(Color.inkSoft)
                     .multilineTextAlignment(.center)
-                    .padding(.horizontal, 24)
+                    .fixedSize(horizontal: false, vertical: true)
             }
+            .accessibilityElement(children: .combine)
         }
-        .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder
+    private var photoButtons: some View {
+        if cameraAvailable {
+            Button {
+                showsCamera = true
+            } label: {
+                Text("Fotoğraf çek")
+            }
+            .buttonStyle(SecondaryButtonStyle())
+            .accessibilityIdentifier("dish_camera")
+        }
+        PhotosPicker(selection: $pickerItem, matching: .images, photoLibrary: .shared()) {
+            Text("Galeriden seç")
+        }
+        .buttonStyle(SecondaryButtonStyle())
+        .accessibilityIdentifier("dish_gallery")
     }
 
     private func noticeText(_ text: String) -> some View {
-        Label(text, systemImage: "info.circle.fill")
-            .font(.footnote.weight(.semibold))
+        Text(verbatim: text)
+            .typeStyle(.footnote)
             .foregroundStyle(Color.inkSoft)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -175,136 +168,123 @@ struct DishAnalysisView: View {
     @ViewBuilder
     private func similarSection(for analysis: DishAnalysis) -> some View {
         let similar = DishRecipeMatcher.similarRecipes(to: analysis, in: store.allRecipes)
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 0) {
+            Rule(.section)
             Button {
-                withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) { showsSimilar.toggle() }
+                showsSimilar.toggle()
             } label: {
-                HStack {
-                    Label("Benzer tarifleri göster", systemImage: "book.fill")
-                    Spacer()
+                HStack(spacing: Space.s2) {
+                    Text("Benzer tarifleri göster")
+                    Spacer(minLength: 0)
                     Image(systemName: "chevron.down")
+                        .font(.footnote.weight(.semibold))
                         .rotationEffect(.degrees(showsSimilar ? 180 : 0))
+                        .accessibilityHidden(true)
                 }
-                .font(.system(.headline, design: .rounded, weight: .bold))
-                .foregroundStyle(Color.ink)
-                .padding(16)
-                .cardSurface(radius: 16)
             }
-            .buttonStyle(PressableCardStyle())
+            .buttonStyle(TextButtonStyle())
             .accessibilityIdentifier("dish_similar")
             .accessibilityValue(showsSimilar ? String(localized: "Açık") : String(localized: "Kapalı"))
 
             if showsSimilar {
                 if similar.isEmpty {
                     Text("Katalogda buna benzeyen bir tarif bulamadık. Tarifler sekmesinde arayabilirsin.")
-                        .font(.subheadline)
+                        .typeStyle(.callout)
                         .foregroundStyle(Color.inkSoft)
                         .fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, 4)
                         .accessibilityIdentifier("dish_similar_empty")
                 } else {
-                    VStack(spacing: 0) {
-                        ForEach(similar) { recipe in
-                            NavigationLink {
-                                RecipeDetailView(recipe: recipe, source: "dish_analysis")
-                            } label: {
-                                RecipeRow(match: store.match(for: recipe), thumbnailSize: 60)
-                                    .padding(.horizontal, 14)
-                            }
-                            .buttonStyle(PressableCardStyle())
-                            .accessibilityIdentifier("dish_similar_\(recipe.id)")
-                            if recipe.id != similar.last?.id {
-                                Divider().padding(.leading, 88)
-                            }
+                    ForEach(similar) { recipe in
+                        NavigationLink {
+                            RecipeDetailView(recipe: recipe, source: "dish_analysis")
+                        } label: {
+                            RecipeRow(match: store.match(for: recipe))
                         }
+                        .buttonStyle(PressableRowStyle())
+                        .accessibilityIdentifier("dish_similar_\(recipe.id)")
+                        Rule(.hair)
                     }
-                    .padding(.vertical, 6)
-                    .cardSurface(radius: 16)
                 }
             }
         }
+        .motion(.state, value: showsSimilar)
     }
 
     // MARK: History
 
     private var historySection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            SectionHeading(title: String(localized: "Geçmiş analizler"), trailing: "\(history.records.count)",
-                           symbol: "clock.arrow.circlepath", tint: .plum)
+        VStack(alignment: .leading, spacing: Space.s3) {
+            SectionHeader(String(localized: "Geçmiş analizler"), count: history.records.count)
             ScrollView(.horizontal, showsIndicators: false) {
-                LazyHStack(spacing: 12) {
+                LazyHStack(alignment: .top, spacing: Space.s5) {
                     ForEach(history.records) { record in
                         DishHistoryTile(record: record, thumbnail: history.thumbnail(for: record)) {
                             show(record)
                         }
                         .contextMenu {
                             Button(role: .destructive) {
-                                withAnimation { history.delete(record) }
+                                history.delete(record)
                             } label: {
                                 Label("Sil", systemImage: "trash")
                             }
                         }
                     }
                 }
-                .padding(.vertical, 6)
-                .padding(.horizontal, 2)
+                .padding(.vertical, Space.s1)
             }
         }
     }
 
     // MARK: Bottom panel
 
-    @ViewBuilder
     private var bottomPanel: some View {
-        VStack(spacing: 10) {
+        FolioBottomBar {
             switch phase {
             case .loading:
-                loadingCard
+                workingLine
             case let .failed(error):
-                errorCard(error)
+                errorBlock(error)
                 if !isOnline, !error.isLikelyOffline(isOnline: isOnline) { OfflineNoticeCard() }
+                remainingLine
                 analyzeButton
             case .idle:
                 if !isOnline { OfflineNoticeCard() }
+                remainingLine
                 analyzeButton
             }
-            Text(remainingText)
-                .font(.footnote)
-                .monospacedDigit()
-                .foregroundStyle(Color.inkSoft)
-                .accessibilityIdentifier("dish_remaining")
         }
-        .animation(.spring(response: 0.4, dampingFraction: 0.85), value: isLoading)
-        .padding(.horizontal, 20)
-        .padding(.top, 12)
-        .padding(.bottom, 8)
-        .background(
-            LinearGradient(colors: [Color.paper.opacity(0), Color.paper.opacity(0.95), Color.paper],
-                           startPoint: .top, endPoint: .init(x: 0.5, y: 0.3))
-                .ignoresSafeArea()
-        )
+        .motion(.appear, value: isLoading)
+    }
+
+    private var remainingLine: some View {
+        Text(remainingText)
+            .typeStyle(.footnote)
+            .monospacedDigit()
+            .foregroundStyle(Color.inkSoft)
+            .accessibilityIdentifier("dish_remaining")
     }
 
     private var analyzeButton: some View {
         Button(action: startAnalysis) {
-            Label(analysis == nil ? "Analiz et" : "Yeniden analiz et", systemImage: "sparkles")
+            Text(analysis == nil ? LocalizedStringKey("Analiz et") : LocalizedStringKey("Yeniden analiz et"))
         }
-        .buttonStyle(PrimaryButtonStyle(color: .tomato))
+        .buttonStyle(PrimaryButtonStyle())
         .disabled(photo == nil || isLoading || !isOnline)
         .accessibilityIdentifier("dish_analyze")
     }
 
-    private var loadingCard: some View {
-        VStack(spacing: 14) {
-            HStack(spacing: 14) {
-                FoodHopAnimation(symbols: ["fork.knife", "flame.fill", "leaf.fill"], size: 18)
-                    .frame(width: 92)
-                VStack(alignment: .leading, spacing: 2) {
+    /// AIWorking line (chef.md §Üretim pattern): cobalt line, note, "Vazgeç".
+    private var workingLine: some View {
+        VStack(alignment: .leading, spacing: Space.s3) {
+            HStack(alignment: .top, spacing: Space.s3) {
+                ProgressView()
+                    .tint(Color.cobalt)
+                VStack(alignment: .leading, spacing: Space.s1) {
                     Text("Tabağına bakıyorum…")
-                        .font(.system(.subheadline, design: .rounded, weight: .bold))
-                        .foregroundStyle(Color.ink)
+                        .typeStyle(.callout)
+                        .foregroundStyle(Color.cobalt)
                     Text("Yemeği ve porsiyonu tahmin ediyorum.")
-                        .font(.caption)
+                        .typeStyle(.footnote)
                         .foregroundStyle(Color.inkSoft)
                 }
                 Spacer(minLength: 0)
@@ -315,45 +295,31 @@ struct DishAnalysisView: View {
                 .buttonStyle(SecondaryButtonStyle())
                 .accessibilityIdentifier("dish_cancel")
         }
-        .padding(16)
-        .cardSurface()
-        .transition(.opacity.combined(with: .move(edge: .bottom)))
     }
 
     @ViewBuilder
-    private func errorCard(_ error: AIServiceError) -> some View {
+    private func errorBlock(_ error: AIServiceError) -> some View {
         if error.isLikelyOffline(isOnline: isOnline) {
             OfflineNoticeCard()
         } else {
-            onlineErrorCard(error)
+            onlineErrorBlock(error)
         }
     }
 
-    private func onlineErrorCard(_ error: AIServiceError) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Label(errorMessage(error), systemImage: "exclamationmark.triangle.fill")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Color.tomato)
-                .fixedSize(horizontal: false, vertical: true)
+    private func onlineErrorBlock(_ error: AIServiceError) -> some View {
+        VStack(alignment: .leading, spacing: Space.s2) {
+            FolioErrorLine(message: errorMessage(error), code: diagnosticCode(for: error))
                 .accessibilityIdentifier("dish_error")
-            if case .unavailable = error, isOnline, let code = AIDiagnostics.lastFailure {
-                Text("Kod: \(code)")
-                    .font(.caption2.monospaced())
-                    .foregroundStyle(Color.inkSoft)
-                    .textSelection(.enabled)
-            }
             if case .quotaExceeded = error {
                 Button("Planlara göz at") { showsPaywall = true }
-                    .buttonStyle(SecondaryButtonStyle())
+                    .buttonStyle(TextButtonStyle())
             }
         }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.tomato.opacity(0.1), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(Color.tomato.opacity(0.25), lineWidth: 1)
-        )
+    }
+
+    private func diagnosticCode(for error: AIServiceError) -> String? {
+        guard case .unavailable = error, isOnline else { return nil }
+        return AIDiagnostics.lastFailure
     }
 
     private func errorMessage(_ error: AIServiceError) -> String {
@@ -499,41 +465,22 @@ private enum DishPhase {
 
 private struct DishHeader: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Image(systemName: "camera.macro")
-                .font(.system(size: 26, weight: .bold))
-                .foregroundStyle(Color.white)
-                .accessibilityHidden(true)
+        VStack(alignment: .leading, spacing: Space.s3) {
             Text("Tabağında ne var?")
-                .font(.display(28, weight: .bold))
-                .foregroundStyle(Color.white)
+                .typeStyle(.display)
+                .foregroundStyle(Color.ink)
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
             Text("Fotoğrafını çek; yemeği, porsiyonu ve besin değerlerini tahmin edelim.")
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(Color.white.opacity(0.92))
+                .typeStyle(.lede)
+                .foregroundStyle(Color.inkSoft)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            RoundedRectangle(cornerRadius: 26, style: .continuous)
-                .fill(LinearGradient(colors: [Color.saffron, Color.tomato, Color.plum],
-                                     startPoint: .topLeading, endPoint: .bottomTrailing))
-                .overlay(alignment: .topTrailing) {
-                    Image(systemName: "chart.pie.fill")
-                        .font(.system(size: 64, weight: .bold))
-                        .foregroundStyle(Color.white.opacity(0.16))
-                        .rotationEffect(.degrees(-12))
-                        .offset(x: -14, y: 14)
-                        .accessibilityHidden(true)
-                }
-                .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
-        }
-        .softShadow(strength: 1.4)
-        .padding(.top, 8)
     }
 }
 
+/// Past analysis: photo on a plate, dish name, "480 kcal · 8 Ara".
 private struct DishHistoryTile: View {
     let record: DishAnalysisRecord
     let thumbnail: UIImage?
@@ -541,45 +488,41 @@ private struct DishHistoryTile: View {
 
     var body: some View {
         Button(action: action) {
-            VStack(alignment: .leading, spacing: 6) {
-                Group {
-                    if let thumbnail {
-                        Color.well.overlay {
-                            Image(uiImage: thumbnail)
-                                .resizable()
-                                .scaledToFill()
-                        }
-                    } else {
-                        LinearGradient(colors: [Color.saffron.opacity(0.35), Color.tomato.opacity(0.25)],
-                                       startPoint: .topLeading, endPoint: .bottomTrailing)
-                            .overlay {
-                                Image(systemName: "fork.knife")
-                                    .font(.system(size: 22, weight: .semibold))
-                                    .foregroundStyle(Color.white)
-                            }
-                    }
-                }
-                .frame(width: 112, height: 86)
-                .clipShape(RoundedRectangle(cornerRadius: Theme.tileRadius, style: .continuous))
-
-                Text(record.analysis.dishName)
-                    .font(.system(.subheadline, design: .rounded, weight: .bold))
+            VStack(alignment: .leading, spacing: Space.s1) {
+                plate
+                Text(verbatim: record.analysis.dishName)
+                    .typeStyle(.meta)
                     .foregroundStyle(Color.ink)
                     .lineLimit(1)
                 Text("\(record.analysis.nutrition.kcal) kcal · \(record.createdAt.formatted(.dateTime.day().month(.abbreviated)))")
-                    .font(.caption)
+                    .typeStyle(.footnote)
                     .monospacedDigit()
                     .foregroundStyle(Color.inkSoft)
                     .lineLimit(1)
             }
-            .frame(width: 112, alignment: .leading)
-            .padding(8)
-            .cardSurface(radius: 16)
+            .frame(width: Self.width, alignment: .leading)
         }
-        .buttonStyle(PressableCardStyle())
+        .buttonStyle(PressableRowStyle())
         .accessibilityElement(children: .combine)
         .accessibilityHint("Analizi yeniden gösterir")
         .accessibilityIdentifier("dish_history_item")
+    }
+
+    private static let width: CGFloat = (Plate.m.diameter ?? Space.s16) + Space.s10
+
+    @ViewBuilder
+    private var plate: some View {
+        if let thumbnail {
+            let diameter = Plate.m.diameter ?? Space.s16
+            Image(uiImage: thumbnail)
+                .resizable()
+                .scaledToFill()
+                .frame(width: diameter, height: diameter)
+                .clipShape(Circle())
+                .accessibilityHidden(true)
+        } else {
+            PlateImage(assetName: nil, title: record.analysis.dishName, size: .m)
+        }
     }
 }
 

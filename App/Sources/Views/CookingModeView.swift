@@ -2,23 +2,41 @@ import NeYesemCore
 import SwiftUI
 import UIKit
 
-/// One step at a time, large type, the ingredients this step needs, ring timers that keep running
-/// across steps; keeps the screen awake while open. After the last step a finish screen offers
-/// "Pişirdim", which reviews and applies the pantry deduction.
+/// Cooking mode (docs/design/screens/cooking-mode.md): always on the dark "Ocak" surface, one step
+/// at a time — giant Archivo step number, New York step text with quantities in coral, the
+/// step's ingredients on small plates, an inline cobalt timer — and a pinned Geri / İleri bar.
+/// Timers keep running across steps; the screen stays awake. After the last step a finish screen
+/// offers "Pişirdim", which reviews and applies the pantry deduction.
 struct CookingModeView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
     @Environment(AppAnalytics.self) private var analytics
     @Environment(WatchSyncService.self) private var watchSync
     let recipe: Recipe
-    @State private var index = 0
-    @State private var isForward = true
+    @State private var index: Int
     @State private var timers = CookingTimers()
     @State private var showsIngredients = false
     @State private var isFinished = false
     @State private var showsCookReview = false
     @State private var didSaveCook = false
     @State private var showsCelebration = false
+    @State private var isConfirmingClose = false
+    /// Width of the step area, for "tap the right half = İleri".
+    @State private var stepAreaWidth: CGFloat = 0
+
+    /// Horizontal swipe that changes the step (pt), and how much more horizontal than vertical.
+    private static let swipeDistance: CGFloat = 60
+    private static let swipeDominance: CGFloat = 1.5
+    /// "İleri" is taller than the standard button (≥ 60pt, cooking-mode.md ⑦).
+    private static let nextButtonHeight: CGFloat = Space.s12 + Space.s3
+
+    /// `startStep` opens the recipe at that step (detail: tapping a step).
+    init(recipe: Recipe, startStep: Int = 0) {
+        self.recipe = recipe
+        let last = max(recipe.steps.count - 1, 0)
+        _index = State(initialValue: min(max(startStep, 0), last))
+    }
 
     /// `nil` only for a recipe without steps (never crash on bad AI or remote data).
     private var step: RecipeStep? { recipe.steps.indices.contains(index) ? recipe.steps[index] : nil }
@@ -26,29 +44,29 @@ struct CookingModeView: View {
 
     var body: some View {
         NavigationStack {
-            Group {
-                if isFinished {
-                    finishContent
-                        .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.97)))
-                } else if let step {
-                    stepContent(step)
-                } else {
-                    EmptyStateView(
-                        symbol: "list.bullet.rectangle",
-                        title: String(localized: "Bu tarifin adımları yok"),
-                        message: String(localized: "Malzemelere bakarak kendi yöntemini izleyebilirsin."),
-                        actionTitle: String(localized: "Pişirdim"),
-                        action: { showsCookReview = true }
-                    )
+            content
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .readableContentWidth()
+                .background(Color.paper.ignoresSafeArea())
+                .navigationTitle(recipe.title)
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar { toolbarContent }
+                .toolbarBackground(Color.paper, for: .navigationBar)
+                .toolbarColorScheme(.dark, for: .navigationBar)
+                .safeAreaInset(edge: .bottom) { bottomBar.readableContentWidth() }
+                .confirmationDialog(
+                    "Zamanlayıcılar duracak. Çıkılsın mı?",
+                    isPresented: $isConfirmingClose,
+                    titleVisibility: .visible
+                ) {
+                    Button("Çık", role: .destructive) { dismiss() }
+                    Button("Devam et", role: .cancel) {}
                 }
-            }
-            .readableContentWidth()
-            .background(PaperBackdrop().ignoresSafeArea())
-            .navigationTitle(recipe.title)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { toolbarContent }
         }
-        .celebration(isPresented: $showsCelebration, message: String(localized: "Afiyet olsun! Harika iş çıkardın 🎉"))
+        // The stove surface is dark in light mode too (SYSTEM.md §1.1). Sheets presented below
+        // keep the app's own appearance.
+        .environment(\.colorScheme, .dark)
+        .celebration(isPresented: $showsCelebration, message: String(localized: "Elinize sağlık."))
         .sheet(isPresented: $showsIngredients) {
             CookingIngredientsSheet(recipe: recipe)
                 .presentationDetents([.medium, .large])
@@ -96,20 +114,43 @@ struct CookingModeView: View {
         .sensoryFeedback(.success, trigger: timers.finishedCount)
     }
 
+    @ViewBuilder
+    private var content: some View {
+        if isFinished {
+            finishContent
+                .transition(.opacity)
+        } else if let step {
+            stepContent(step)
+        } else {
+            ScrollView {
+                RecipeEmptyBlock(
+                    title: String(localized: "Bu tarifin adımları yok"),
+                    message: String(localized: "Malzemelere bakarak kendi yöntemini izleyebilirsin.")
+                )
+                .screenMargin()
+            }
+        }
+    }
+
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {
-            Button("Kapat") { dismiss() }
-                .foregroundStyle(Color.ink)
+            Button("Kapat") {
+                if timers.hasRunning {
+                    isConfirmingClose = true
+                } else {
+                    dismiss()
+                }
+            }
+            .buttonStyle(TextButtonStyle())
         }
         ToolbarItem(placement: .topBarTrailing) {
             Button {
                 showsIngredients = true
             } label: {
-                Image(systemName: "basket")
-                    .foregroundStyle(Color.tomato)
-                    .frame(width: 44, height: 44)
+                Image(systemName: "list.bullet")
             }
+            .buttonStyle(IconButtonStyle())
             .accessibilityLabel("Malzemeler")
         }
     }
@@ -117,17 +158,14 @@ struct CookingModeView: View {
     // MARK: Steps
 
     private func stepContent(_ step: RecipeStep) -> some View {
-        VStack(alignment: .leading, spacing: 20) {
-            VStack(alignment: .leading, spacing: 12) {
-                CookingProgressBar(current: index, total: recipe.steps.count)
-                Text("Adım \(index + 1) / \(recipe.steps.count)")
-                    .font(.eyebrow)
-                    .monospacedDigit()
-                    .foregroundStyle(Color.tomato)
-                    .contentTransition(.numericText())
-            }
-            if !timers.timers.isEmpty {
-                timerStrip
+        let others = timers.timers.filter { $0.id != index }
+        return VStack(alignment: .leading, spacing: Space.s4) {
+            CookingStepProgress(current: index, total: recipe.steps.count)
+            if !others.isEmpty {
+                RunningTimersStrip(timers: others, now: timers.now, currentStep: index) { target in
+                    jump(to: target)
+                }
+                .transition(.opacity)
             }
             ScrollView {
                 stepBody(step)
@@ -135,101 +173,168 @@ struct CookingModeView: View {
                     .transition(stepTransition)
             }
             .scrollBounceBehavior(.basedOnSize)
+            .simultaneousGesture(swipeGesture)
             if let seconds = step.timerSeconds, seconds > 0 {
-                timerCard(total: seconds)
-                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.95)))
+                VStack(alignment: .leading, spacing: Space.s3) {
+                    Rule(.hair)
+                    timerView(seconds: seconds)
+                }
+                .transition(.opacity)
             }
-            navigationButtons
         }
-        .padding(20)
+        .screenMargin()
+        .padding(.top, Space.s2)
+        .padding(.bottom, Space.s4)
     }
 
     private func stepBody(_ step: RecipeStep) -> some View {
         let used = StepIngredientMatcher.ingredients(for: step, in: recipe)
-        return VStack(alignment: .leading, spacing: 18) {
+        return VStack(alignment: .leading, spacing: Space.s5) {
+            CookingStepNumber(number: index + 1, total: recipe.steps.count)
+                .countTransition(value: index)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .modifier(StepTapArea(width: $stepAreaWidth, isEnabled: !voiceOverEnabled, onAdvance: advance))
             if !used.isEmpty {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Bu adımda")
-                        .font(.eyebrow)
-                        .foregroundStyle(Color.inkSoft)
+                VStack(alignment: .leading, spacing: Space.s2) {
+                    Kicker(String(localized: "Bu adımda"))
                     StepIngredientStrip(ingredients: used)
                 }
             }
-            Text(step.instruction)
-                .font(.display(32, weight: .semibold))
-                .lineSpacing(6)
+            Text(StepTextHighlighter.attributed(step.instruction, color: .accent))
+                .typeStyle(.readingLarge)
                 .foregroundStyle(Color.ink)
-                .frame(maxWidth: .infinity, alignment: .leading)
                 .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: Theme.readingWidth, alignment: .leading)
+                .modifier(StepTapArea(width: $stepAreaWidth, isEnabled: !voiceOverEnabled, onAdvance: advance))
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            GeometryReader { proxy in
+                Color.clear
+                    .onAppear { stepAreaWidth = proxy.size.width }
+                    .onChange(of: proxy.size.width) { _, width in stepAreaWidth = width }
+            }
         }
     }
 
-    /// Next slides in from the trailing edge, back from the leading edge; a plain fade under Reduce Motion.
+    /// Step change: opacity + a short rise; opacity only under Reduce Motion (cooking-mode.md).
     private var stepTransition: AnyTransition {
         guard !reduceMotion else { return .opacity }
-        let insertion: Edge = isForward ? .trailing : .leading
-        let removal: Edge = isForward ? .leading : .trailing
-        return .asymmetric(
-            insertion: .move(edge: insertion).combined(with: .opacity),
-            removal: .move(edge: removal).combined(with: .opacity)
-        )
+        return .opacity.combined(with: .offset(y: Motion.appearRise))
     }
 
-    // MARK: Timers
-
-    private var timerStrip: some View {
-        RunningTimersStrip(timers: timers.timers, now: timers.now, currentStep: index) { target in
-            jump(to: target)
-        }
-        .transition(.opacity)
+    /// Swipe left = İleri, swipe right = Geri. Off while VoiceOver runs (buttons are enough).
+    private var swipeGesture: some Gesture {
+        DragGesture(minimumDistance: Space.s8)
+            .onEnded { value in
+                guard !voiceOverEnabled else { return }
+                let dx = value.translation.width
+                let dy = value.translation.height
+                guard abs(dx) > Self.swipeDistance, abs(dx) > abs(dy) * Self.swipeDominance else { return }
+                if dx < 0 {
+                    advance()
+                } else {
+                    move(by: -1)
+                }
+            }
     }
 
-    private func timerCard(total: Int) -> some View {
+    // MARK: Timer
+
+    private func timerView(seconds: Int) -> some View {
         let timer = timers.timer(for: index)
         let isRunning = timer?.isRunning ?? false
         let isTimerFinished = timer?.isFinished ?? false
-        let remaining = timers.remaining(for: index, total: total)
-        return StepTimerCard(
-            total: total,
-            remaining: remaining,
+        let step = index
+        return InlineTimer(
+            total: timer?.total ?? seconds,
+            remaining: timers.remaining(for: index, total: seconds),
             isRunning: isRunning,
             isFinished: isTimerFinished,
             canReset: timer != nil && !isRunning,
             onToggle: {
-                withAnimation(.easeOut(duration: 0.2)) {
-                    if isRunning {
-                        timers.pause(step: index)
-                    } else {
-                        timers.start(step: index, total: total, recipeTitle: recipe.title)
-                    }
+                if isRunning {
+                    timers.pause(step: step)
+                } else {
+                    timers.start(step: step, total: seconds, recipeTitle: recipe.title)
                 }
             },
             onReset: {
-                withAnimation(.easeOut(duration: 0.2)) { timers.reset(step: index) }
+                timers.reset(step: step)
+            },
+            onAddMinute: timer == nil ? nil : {
+                timers.addMinute(step: step, recipeTitle: recipe.title)
             }
         )
     }
 
+    // MARK: Bottom bar
+
+    @ViewBuilder
+    private var bottomBar: some View {
+        if isFinished {
+            barContainer {
+                VStack(alignment: .leading, spacing: Space.s2) {
+                    Button("Pişirdim") {
+                        showsCookReview = true
+                    }
+                    .buttonStyle(PrimaryButtonStyle())
+                    .accessibilityIdentifier("cooking_cooked")
+
+                    Button("Adımlara dön") {
+                        withAnimation(Motion.appear.animation(reduceMotion: reduceMotion)) { isFinished = false }
+                    }
+                    .buttonStyle(TextButtonStyle())
+                    .accessibilityIdentifier("cooking_back_to_steps")
+                }
+            }
+        } else if step != nil {
+            barContainer {
+                AdaptiveStack(spacing: Space.s3) {
+                    Button {
+                        move(by: -1)
+                    } label: {
+                        Label("Geri", systemImage: "chevron.left")
+                            .frame(minHeight: Self.nextButtonHeight)
+                    }
+                    .buttonStyle(SecondaryButtonStyle())
+                    .disabled(index == 0)
+
+                    Button(action: advance) {
+                        Label(isLast ? "Bitir" : "İleri", systemImage: isLast ? "checkmark" : "chevron.right")
+                            .frame(minHeight: Self.nextButtonHeight)
+                    }
+                    .buttonStyle(PrimaryButtonStyle())
+                    .accessibilityIdentifier("cooking_next")
+                }
+            }
+        } else {
+            barContainer {
+                Button("Pişirdim") {
+                    showsCookReview = true
+                }
+                .buttonStyle(PrimaryButtonStyle())
+            }
+        }
+    }
+
+    private func barContainer<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        VStack(spacing: 0) {
+            Rule(.hair)
+            content()
+                .screenMargin()
+                .padding(.vertical, Space.s4)
+        }
+        .background(Color.paper.ignoresSafeArea())
+    }
+
     // MARK: Navigation
 
-    private var navigationButtons: some View {
-        // Stacked at accessibility text sizes so the labels are not cut off.
-        AdaptiveStack(spacing: 12) {
-            Button {
-                move(by: -1)
-            } label: {
-                Label("Geri", systemImage: "chevron.left")
-            }
-            .buttonStyle(SecondaryButtonStyle())
-            .disabled(index == 0)
-
-            Button {
-                if isLast { finishCooking() } else { move(by: 1) }
-            } label: {
-                Label(isLast ? "Afiyet olsun!" : "İleri", systemImage: isLast ? "checkmark" : "chevron.right")
-            }
-            .buttonStyle(PrimaryButtonStyle(color: isLast ? .olive : .tomato))
-            .accessibilityIdentifier("cooking_next")
+    private func advance() {
+        if isLast {
+            finishCooking()
+        } else {
+            move(by: 1)
         }
     }
 
@@ -239,60 +344,64 @@ struct CookingModeView: View {
 
     private func jump(to target: Int) {
         guard recipe.steps.indices.contains(target), target != index else { return }
-        isForward = target > index
-        withAnimation(reduceMotion ? .easeOut(duration: 0.2) : .spring(response: 0.45, dampingFraction: 0.86)) {
+        withAnimation(Motion.appear.animation(reduceMotion: reduceMotion)) {
             index = target
         }
     }
 
     private func finishCooking() {
         analytics.log(.cookingFinished(id: recipe.id))
-        withAnimation(.easeOut(duration: 0.25)) { isFinished = true }
+        withAnimation(Motion.appear.animation(reduceMotion: reduceMotion)) { isFinished = true }
         showsCelebration = true
     }
 
     // MARK: Finish
 
     private var finishContent: some View {
-        VStack(spacing: 22) {
-            Spacer(minLength: 0)
-            Image(systemName: "fork.knife.circle.fill")
-                .font(.system(size: 72, weight: .semibold))
-                .foregroundStyle(Color.olive)
-                .symbolEffect(.bounce, value: isFinished)
-                .accessibilityHidden(true)
-            VStack(spacing: 8) {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Space.s5) {
+                PlateImage(recipe: recipe, size: .l)
                 Text("Afiyet olsun!")
-                    .font(.display(32))
+                    .typeStyle(.display)
                     .foregroundStyle(Color.ink)
-                Text("Pişirdiysen kullandığın malzemeleri dolabından düşelim, yemeği de pişirdiklerine ekleyelim.")
-                    .font(.subheadline)
-                    .foregroundStyle(Color.inkSoft)
-                    .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
-            }
-            if !timers.timers.isEmpty {
-                timerStrip
-            }
-            Spacer(minLength: 0)
-            VStack(spacing: 12) {
-                Button {
-                    showsCookReview = true
-                } label: {
-                    Label("Pişirdim", systemImage: "checkmark.circle.fill")
+                    .accessibilityAddTraits(.isHeader)
+                Text("Pişirdiysen kullandığın malzemeleri dolabından düşelim, yemeği de pişirdiklerine ekleyelim.")
+                    .typeStyle(.reading)
+                    .foregroundStyle(Color.inkSoft)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: Theme.readingWidth, alignment: .leading)
+                if !timers.timers.isEmpty {
+                    RunningTimersStrip(timers: timers.timers, now: timers.now, currentStep: index) { target in
+                        withAnimation(Motion.appear.animation(reduceMotion: reduceMotion)) { isFinished = false }
+                        jump(to: target)
+                    }
                 }
-                .buttonStyle(PrimaryButtonStyle(color: .olive))
-                .accessibilityIdentifier("cooking_cooked")
-
-                Button {
-                    withAnimation(.easeOut(duration: 0.25)) { isFinished = false }
-                } label: {
-                    Label("Adımlara dön", systemImage: "chevron.left")
-                }
-                .buttonStyle(SecondaryButtonStyle())
-                .accessibilityIdentifier("cooking_back_to_steps")
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .screenMargin()
+            .padding(.top, Space.s6)
         }
-        .padding(20)
+    }
+}
+
+/// "Tap the right half = İleri" on the step number and text (cooking-mode.md). Off under
+/// VoiceOver so it never competes with the buttons.
+private struct StepTapArea: ViewModifier {
+    @Binding var width: CGFloat
+    let isEnabled: Bool
+    let onAdvance: () -> Void
+
+    func body(content: Content) -> some View {
+        if isEnabled {
+            content
+                .contentShape(Rectangle())
+                .onTapGesture(coordinateSpace: .local) { location in
+                    guard width > 0, location.x > width / 2 else { return }
+                    onAdvance()
+                }
+        } else {
+            content
+        }
     }
 }

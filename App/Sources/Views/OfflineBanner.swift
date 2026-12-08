@@ -1,36 +1,35 @@
 import SwiftUI
 
-/// Subtle pill shown while the device is offline. Tapping it folds it into a small icon chip so
-/// it never hides a title for long. Purely informational: it does not block any interaction.
+/// Full-width strip at the top while the device is offline (SYSTEM.md §5.14): `ink` fill, `onInk`
+/// `meta` text, leading `wifi.slash`, square, at least 44pt tall. Tapping folds it to the short
+/// "Çevrimdışı" so it never hides a title for long. Purely informational.
 struct OfflineBanner: View {
     @State private var isCollapsed = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Button {
-            withAnimation(.snappy(duration: 0.25)) { isCollapsed.toggle() }
+            withAnimation(Motion.state.animation(reduceMotion: reduceMotion)) { isCollapsed.toggle() }
         } label: {
-            HStack(spacing: 8) {
+            HStack(spacing: Space.s2) {
                 Image(systemName: "wifi.slash")
-                    .font(.footnote.weight(.bold))
-                    .foregroundStyle(Color.amber)
-                if !isCollapsed {
-                    Text(OfflineCopy.banner)
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(Color.ink)
-                        .lineLimit(2)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .transition(.opacity.combined(with: .move(edge: .leading)))
-                }
+                    .fontWeight(.medium)
+                    .accessibilityHidden(true)
+                Text(isCollapsed ? OfflineCopy.bannerShort : OfflineCopy.banner)
+                    .typeStyle(.meta)
+                    .lineLimit(isCollapsed ? 1 : 3)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
             }
-            .padding(.horizontal, isCollapsed ? 10 : 14)
-            .padding(.vertical, 8)
-            .background(Color.well, in: Capsule(style: .continuous))
-            .overlay(Capsule(style: .continuous).strokeBorder(Color.saffron.opacity(0.55), lineWidth: 1))
-            .softShadow(strength: 0.6)
+            .foregroundStyle(Color.onInk)
+            .padding(.horizontal, Theme.screenMargin)
+            .padding(.vertical, Space.s2)
+            .frame(maxWidth: .infinity, minHeight: Theme.minHit, alignment: .leading)
+            .background(Color.ink)
+            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .padding(.horizontal, 16)
+        .buttonStyle(PressableRowStyle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(OfflineCopy.banner)
         .accessibilityHint(isCollapsed
@@ -48,16 +47,20 @@ private struct OfflineBannerModifier: ViewModifier {
 
     private var isOffline: Bool { network.map { !$0.isOnline } ?? false }
 
+    /// Opacity + `Motion.appearRise`; opacity only under Reduce Motion.
+    private var bannerTransition: AnyTransition {
+        reduceMotion ? AnyTransition.opacity : AnyTransition.opacity.combined(with: .offset(y: -Motion.appearRise))
+    }
+
     func body(content: Content) -> some View {
         content
             .overlay(alignment: .top) {
                 if isOffline {
                     OfflineBanner()
-                        .padding(.top, 4)
-                        .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
+                        .transition(bannerTransition)
                 }
             }
-            .animation(reduceMotion ? .easeOut(duration: 0.2) : .spring(response: 0.45, dampingFraction: 0.85), value: isOffline)
+            .motion(.appear, value: isOffline)
             .onChange(of: isOffline) { _, offline in
                 let text = offline ? OfflineCopy.banner : String(localized: "Tekrar çevrimiçisin.")
                 AccessibilityNotification.Announcement(text).post()
@@ -65,31 +68,30 @@ private struct OfflineBannerModifier: ViewModifier {
     }
 }
 
-/// Inline card for AI screens: replaces a red error with a calm offline note while disconnected.
+/// Calm offline note for AI screens (EmptyBlock `.offline` variant, SYSTEM.md §5.14): kicker
+/// "ÇEVRİMDIŞI", the message in reading text, optional "Tekrar dene". No card.
 struct OfflineNoticeCard: View {
     var message: String = OfflineCopy.ai
     var onRetry: (() -> Void)?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Label {
-                Text(message)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Color.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-            } icon: {
-                Image(systemName: "wifi.slash")
-                    .foregroundStyle(Color.amber)
-            }
+        VStack(alignment: .leading, spacing: Space.s2) {
+            Rule(.section)
+            Kicker(OfflineCopy.bannerShort)
+                .accessibilityAddTraits(.isHeader)
+            Text(message)
+                .typeStyle(.reading)
+                .foregroundStyle(Color.ink)
+                .fixedSize(horizontal: false, vertical: true)
             if let onRetry {
                 Button("Tekrar dene", action: onRetry)
                     .buttonStyle(SecondaryButtonStyle())
+                    .padding(.top, Space.s2)
                     .accessibilityIdentifier("offline_retry")
             }
         }
-        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .cardSurface()
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("offline_notice")
     }
 }

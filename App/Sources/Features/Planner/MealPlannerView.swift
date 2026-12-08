@@ -15,11 +15,10 @@ struct MealPlannerView: View {
     /// Optional so the view still works where no monitor is injected (previews).
     @Environment(NetworkMonitor.self) private var network: NetworkMonitor?
 
-    @State private var selectedDay: Int?
     @State private var isRefining = false
     @State private var banner: PlannerBanner?
     @State private var feedbackTrigger = 0
-
+    @State private var showsSettings = false
     init() {}
 
     /// Treated as online when no monitor is injected.
@@ -37,36 +36,57 @@ struct MealPlannerView: View {
         Binding(get: { plans.options }, set: { plans.setOptions($0) })
     }
 
+    /// The filled plan, if any (an empty plan means no recipe fit the preferences).
+    private var filledPlan: MealPlan? {
+        guard let plan = plans.plan, !plan.isEmpty else { return nil }
+        return plan
+    }
+
+    private var shoppingItems: [MealPlanShoppingItem] {
+        guard let plan = filledPlan else { return [] }
+        return plan.shoppingList(recipes: store.allRecipes, pantry: store.inventory, allergies: store.preferences.allergies)
+    }
+
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
-                intro
-                PlannerSetupCard(options: optionsBinding, hasPlan: plans.plan != nil, onGenerate: generate)
-                    .padding(.horizontal, 20)
+            VStack(alignment: .leading, spacing: Theme.sectionGap) {
                 if let banner {
                     bannerView(banner)
-                        .padding(.horizontal, 20)
-                        .transition(.move(edge: .top).combined(with: .opacity))
+                        .transition(.opacity)
                 }
-                if let plan = plans.plan {
-                    if plan.isEmpty {
-                        noRecipesState
-                    } else {
-                        planSection(plan)
-                    }
+                if let plan = filledPlan {
+                    planContent(plan)
                 } else {
-                    notYetState
+                    setupContent
                 }
             }
-            .padding(.vertical, 12)
+            .screenMargin()
+            .padding(.top, Space.s4)
+            .padding(.bottom, Space.s6)
         }
-        .contentMargins(.bottom, 24, for: .scrollContent)
         .readableContentWidth()
         .paperBackground()
         .navigationTitle("Haftalık Menü")
-        .navigationBarTitleDisplayMode(.large)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if filledPlan != nil {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        showsSettings = true
+                    } label: {
+                        Image(systemName: "slider.horizontal.3")
+                    }
+                    .buttonStyle(IconButtonStyle())
+                    .accessibilityLabel("Menünü ayarla")
+                    .accessibilityIdentifier("planner_settings")
+                }
+            }
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar.readableContentWidth() }
+        .sheet(isPresented: $showsSettings) { settingsSheet }
         .sensoryFeedback(.success, trigger: feedbackTrigger)
-        .animation(.spring(response: 0.4, dampingFraction: 0.85), value: banner)
+        .motion(.appear, value: banner)
+        .motion(.appear, value: plans.plan?.recipeIds)
         .onAppear {
             plans.adoptDefaultServings(store.preferences.defaultServings)
             showStoreMessage()
@@ -77,69 +97,41 @@ struct MealPlannerView: View {
 
     // MARK: Sections
 
-    private var intro: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            FoodHopAnimation(size: 18)
-            Text("Bu hafta ne yesek? Dolabına, bütçene ve damak zevkine göre bir menü çıkaralım.")
-                .font(.subheadline)
+    /// No plan yet (or nothing fit): headline, settings inline, the empty notebook.
+    @ViewBuilder
+    private var setupContent: some View {
+        VStack(alignment: .leading, spacing: Space.s3) {
+            Text("Bu hafta ne yesek?")
+                .typeStyle(.display)
+                .foregroundStyle(Color.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            Text("Dolabına, bütçene ve damak zevkine göre bir menü çıkaralım.")
+                .typeStyle(.lede)
                 .foregroundStyle(Color.inkSoft)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.horizontal, 20)
+        if plans.plan != nil {
+            noRecipesState
+        }
+        VStack(alignment: .leading, spacing: 0) {
+            Rule(.section)
+            PlannerSetupPanel(options: optionsBinding)
+        }
+        if plans.plan == nil {
+            PlannerEmptyNotebook(days: plans.options.days)
+                .accessibilityIdentifier("planner_empty")
+        }
     }
 
-    private func planSection(_ plan: MealPlan) -> some View {
+    private func planContent(_ plan: MealPlan) -> some View {
         let recipes = recipesById
-        let shoppingItems = plan.shoppingList(
-            recipes: store.allRecipes, pantry: store.inventory, allergies: store.preferences.allergies
-        )
-        return VStack(alignment: .leading, spacing: 14) {
-            VStack(alignment: .leading, spacing: 8) {
-                SectionHeading(
-                    title: String(localized: "Menün"),
-                    trailing: String(localized: "\(plan.days.count) gün · \(plan.recipeIds.count) öğün"),
-                    symbol: "calendar"
-                )
-                planBadges(plan)
-            }
-            .padding(.horizontal, 20)
-            dayPager(plan, recipes: recipes)
-            dayDots(plan)
-            if ai.isAvailable {
-                if !isOnline {
-                    OfflineNoticeCard()
-                        .padding(.horizontal, 20)
-                }
-                aiButton(plan)
-                    .padding(.horizontal, 20)
-            }
-            PlannerShoppingCard(items: shoppingItems) {
-                addMissing(shoppingItems)
-            }
-            .padding(.horizontal, 20)
-        }
-    }
-
-    @ViewBuilder
-    private func planBadges(_ plan: MealPlan) -> some View {
-        if plans.hasPendingOptionChanges || plan.isAIRefined {
-            HStack(spacing: 8) {
-                if plan.isAIRefined {
-                    MetaPill(symbol: "sparkles", text: String(localized: "AI ile dengelendi"), tint: .plum)
-                        .accessibilityIdentifier("planner_ai_badge")
-                }
-                if plans.hasPendingOptionChanges {
-                    MetaPill(symbol: "slider.horizontal.3", text: String(localized: "Ayarlar değişti, yeniden oluştur"), tint: .saffron)
-                }
-            }
-        }
-    }
-
-    private func dayPager(_ plan: MealPlan, recipes: [String: Recipe]) -> some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(alignment: .top, spacing: 12) {
+        let items = shoppingItems
+        return VStack(alignment: .leading, spacing: Theme.sectionGap) {
+            planHeader(plan, missingCount: items.count)
+            VStack(alignment: .leading, spacing: Space.s6) {
                 ForEach(plan.days) { day in
-                    PlannerDayCard(
+                    PlannerDayBlock(
                         day: day,
                         date: date(of: day, in: plan),
                         recipes: recipes,
@@ -152,107 +144,157 @@ struct MealPlannerView: View {
                             plans.toggleLock(key)
                         }
                     )
-                    .containerRelativeFrame(.horizontal) { length, _ in max(length - 40, 260) }
-                    .id(day.index)
                 }
             }
-            .scrollTargetLayout()
-            .padding(.vertical, 6)
-        }
-        .contentMargins(.horizontal, 20, for: .scrollContent)
-        .scrollTargetBehavior(.viewAligned)
-        .scrollPosition(id: $selectedDay)
-        .accessibilityIdentifier("planner_days_pager")
-    }
-
-    private func dayDots(_ plan: MealPlan) -> some View {
-        HStack(spacing: 6) {
-            ForEach(plan.days) { day in
-                let isCurrent = (selectedDay ?? 0) == day.index
-                Button {
-                    withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) { selectedDay = day.index }
-                } label: {
-                    Capsule()
-                        .fill(isCurrent ? Color.tomato : Color.inkSoft.opacity(0.25))
-                        .frame(width: isCurrent ? 20 : 8, height: 8)
-                        .frame(minWidth: 24, minHeight: 24)
-                        .contentShape(Rectangle())
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("planner_days_pager")
+            VStack(alignment: .leading, spacing: Space.s4) {
+                PlannerMissingSection(items: items)
+                if ai.isAvailable {
+                    if !isOnline { OfflineNoticeCard() }
+                    aiButton(plan)
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel("\(day.index + 1). gün")
-                .accessibilityAddTraits(isCurrent ? .isSelected : [])
             }
         }
-        .frame(maxWidth: .infinity)
     }
 
+    /// "Bu haftanın menüsü" + "7 gün · 21 öğün · 12 eksik" + cobalt AI word (planner.md ①).
+    private func planHeader(_ plan: MealPlan, missingCount: Int) -> some View {
+        VStack(alignment: .leading, spacing: Space.s2) {
+            Text("Bu haftanın menüsü")
+                .typeStyle(.display)
+                .foregroundStyle(Color.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            Text(verbatim: factLine(plan, missingCount: missingCount))
+                .typeStyle(.meta)
+                .monospacedDigit()
+                .foregroundStyle(Color.inkSoft)
+            if plan.isAIRefined {
+                Text("AI ile dengelendi")
+                    .typeStyle(.meta)
+                    .foregroundStyle(Color.cobalt)
+                    .accessibilityIdentifier("planner_ai_badge")
+            }
+            if plans.hasPendingOptionChanges {
+                Text("Ayarlar değişti, yeniden oluştur")
+                    .typeStyle(.meta)
+                    .foregroundStyle(Color.mustard)
+            }
+            Button(action: generate) {
+                Text("Tümünü yeniden oluştur")
+            }
+            .buttonStyle(TextButtonStyle())
+            .disabled(plans.options.mealTimes.isEmpty || isRefining)
+            .accessibilityIdentifier("planner_generate")
+        }
+    }
+
+    private func factLine(_ plan: MealPlan, missingCount: Int) -> String {
+        let base = String(localized: "\(plan.days.count) gün · \(plan.recipeIds.count) öğün")
+        guard missingCount > 0 else { return base }
+        return base + " · " + String(localized: "\(missingCount) eksik")
+    }
+
+    /// "AI ile dengele →" as a cobalt text action (planner.md ⑤).
     private func aiButton(_ plan: MealPlan) -> some View {
         Button {
             refine(plan)
         } label: {
-            HStack(spacing: 8) {
+            HStack(spacing: Space.s2) {
                 if isRefining {
-                    ProgressView().tint(Color.plum)
+                    ProgressView().tint(Color.cobalt)
+                    Text("AI menünü dengeliyor…")
                 } else {
-                    Image(systemName: "sparkles")
+                    Text("AI ile dengele")
+                    Image(systemName: "arrow.right")
+                        .font(.footnote.weight(.semibold))
+                        .accessibilityHidden(true)
                 }
-                Text(isRefining ? "AI menünü dengeliyor…" : "AI ile dengele")
             }
-            .font(.system(.headline, design: .rounded, weight: .semibold))
-            .foregroundStyle(Color.plum)
-            .frame(maxWidth: .infinity, minHeight: 50)
-            .background(Color.plum.opacity(0.11), in: RoundedRectangle(cornerRadius: Theme.buttonRadius, style: .continuous))
         }
-        .buttonStyle(PressableCardStyle())
+        .buttonStyle(TextButtonStyle())
         .disabled(isRefining || !isOnline)
-        .opacity(isOnline ? 1 : 0.45)
         .accessibilityHint("Seçimleri yalnızca listedeki tariflerden dengeler")
         .accessibilityIdentifier("planner_ai_refine")
     }
 
-    private var notYetState: some View {
-        EmptyStateView(
-            symbol: "fork.knife.circle",
-            title: String(localized: "Menün burada belirecek"),
-            message: String(localized: "Ayarları seç, \"Menüyü oluştur\"a dokun. Beğenmediğin öğünü tek dokunuşla değiştirebilirsin."),
-            tint: .saffron
-        )
-        .accessibilityIdentifier("planner_empty")
+    /// One coral fill: "Menüyü oluştur" before a plan, "Eksikleri alışveriş listesine ekle" after.
+    @ViewBuilder
+    private var bottomBar: some View {
+        if filledPlan == nil {
+            FolioBottomBar {
+                Button(action: generate) {
+                    Text(plans.plan == nil ? LocalizedStringKey("Menüyü oluştur") : LocalizedStringKey("Tümünü yeniden oluştur"))
+                }
+                .buttonStyle(PrimaryButtonStyle())
+                .disabled(plans.options.mealTimes.isEmpty)
+                .accessibilityIdentifier("planner_generate")
+            }
+        } else if !shoppingItems.isEmpty {
+            FolioBottomBar {
+                Button {
+                    addMissing(shoppingItems)
+                } label: {
+                    Text("Eksikleri alışveriş listesine ekle")
+                }
+                .buttonStyle(PrimaryButtonStyle())
+                .accessibilityIdentifier("planner_add_shopping")
+            }
+        }
+    }
+
+    private var settingsSheet: some View {
+        NavigationStack {
+            ScrollView {
+                PlannerSetupPanel(options: optionsBinding)
+                    .screenMargin()
+                    .padding(.vertical, Space.s4)
+            }
+            .readableContentWidth()
+            .background(Color.raised.ignoresSafeArea())
+            .navigationTitle("Menünü ayarla")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Bitti") { showsSettings = false }
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
+        .presentationBackground(Color.raised)
     }
 
     private var noRecipesState: some View {
-        EmptyStateView(
-            symbol: "exclamationmark.magnifyingglass",
+        FolioEmptyBlock(
             title: String(localized: "Uygun tarif bulamadık"),
-            message: String(localized: "Alerji ve sevmediklerin tüm tarifleri eledi. Profil'den tercihlerini gözden geçirmeyi dene."),
-            tint: .tomato
+            message: String(localized: "Alerji ve sevmediklerin tüm tarifleri eledi. Profil'den tercihlerini gözden geçirmeyi dene.")
         )
+        .accessibilityElement(children: .combine)
         .accessibilityIdentifier("planner_no_recipes")
     }
 
+    /// Message strip (SYSTEM.md §5.15 toast look): `ink` fill, `onInk` text, close button.
     private func bannerView(_ banner: PlannerBanner) -> some View {
-        HStack(alignment: .top, spacing: 10) {
-            Image(systemName: banner.symbol)
-                .foregroundStyle(banner.tint)
-                .accessibilityHidden(true)
-            Text(banner.text)
-                .font(.system(.subheadline, design: .rounded, weight: .medium))
-                .foregroundStyle(Color.ink)
+        HStack(alignment: .center, spacing: Space.s2) {
+            Text(verbatim: banner.text)
+                .typeStyle(.meta)
+                .foregroundStyle(Color.onInk)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
             Button {
                 self.banner = nil
             } label: {
                 Image(systemName: "xmark")
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(Color.inkSoft)
-                    .frame(width: 32, height: 32)
-                    .expandedHitArea(6)
+                    .foregroundStyle(Color.onInk)
             }
+            .buttonStyle(PressableRowStyle())
+            .frame(minWidth: Theme.minHit, minHeight: Theme.minHit)
             .accessibilityLabel("Kapat")
         }
-        .padding(12)
-        .background(banner.tint.opacity(0.12), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .padding(.leading, Space.s4)
+        .background(Color.ink, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("planner_banner")
     }
@@ -262,19 +304,14 @@ struct MealPlannerView: View {
     private func generate() {
         guard !isRefining else { return }
         let filled = plans.generate(with: planner)
-        selectedDay = 0
-        banner = filled ? nil : PlannerBanner(
-            text: String(localized: "Bu ayarlarla uygun tarif bulamadık."), symbol: "exclamationmark.circle.fill", tint: .tomato
-        )
+        banner = filled ? nil : PlannerBanner(text: String(localized: "Bu ayarlarla uygun tarif bulamadık."))
         if filled { feedbackTrigger += 1 }
     }
 
     private func swapSlot(_ key: MealPlanSlotKey) {
         guard !isRefining else { return }
         guard plans.swap(key, with: planner) else {
-            banner = PlannerBanner(
-                text: String(localized: "Bu öğün için başka uygun tarif kalmadı."), symbol: "info.circle.fill", tint: .saffron
-            )
+            banner = PlannerBanner(text: String(localized: "Bu öğün için başka uygun tarif kalmadı."))
             return
         }
         banner = nil
@@ -292,15 +329,12 @@ struct MealPlannerView: View {
                     return
                 }
                 plans.applyRefined(refined)
-                banner = PlannerBanner(text: String(localized: "AI menünü dengeledi, günlerin notlarına göz at."), symbol: "sparkles", tint: .plum)
+                banner = PlannerBanner(text: String(localized: "AI menünü dengeledi, günlerin notlarına göz at."))
                 feedbackTrigger += 1
             } catch {
                 let aiError = (error as? AIServiceError) ?? .unavailable
-                let isOffline = aiError.isLikelyOffline(isOnline: isOnline)
                 banner = PlannerBanner(
-                    text: String(localized: "\(aiError.offlineAwareMessage(isOnline: isOnline)) Menün olduğu gibi duruyor."),
-                    symbol: isOffline ? "wifi.slash" : "exclamationmark.triangle.fill",
-                    tint: isOffline ? .amber : .tomato
+                    text: String(localized: "\(aiError.offlineAwareMessage(isOnline: isOnline)) Menün olduğu gibi duruyor.")
                 )
             }
             isRefining = false
@@ -321,16 +355,14 @@ struct MealPlannerView: View {
         }
         banner = PlannerBanner(
             text: added > 0 ? String(localized: "\(added) malzeme alışveriş listene eklendi.")
-                : String(localized: "Hepsi zaten alışveriş listende."),
-            symbol: "cart.fill.badge.plus",
-            tint: .olive
+                : String(localized: "Hepsi zaten alışveriş listende.")
         )
     }
 
     /// Load / save problems of the plan store, shown once.
     private func showStoreMessage() {
         guard let message = plans.userMessage else { return }
-        banner = PlannerBanner(text: message, symbol: "exclamationmark.triangle.fill", tint: .tomato)
+        banner = PlannerBanner(text: message)
         plans.userMessage = nil
     }
 
@@ -344,6 +376,4 @@ struct MealPlannerView: View {
 /// Short message above the plan (swap / AI / shopping results).
 struct PlannerBanner: Equatable {
     let text: String
-    let symbol: String
-    let tint: Color
 }

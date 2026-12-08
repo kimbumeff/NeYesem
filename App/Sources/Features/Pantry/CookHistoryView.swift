@@ -23,11 +23,14 @@ struct CookHistoryView: View {
     var body: some View {
         Group {
             if store.cookLog.isEmpty {
-                EmptyStateView(
-                    symbol: "frying.pan",
-                    title: String(localized: "Henüz bir şey pişirmedin"),
-                    message: String(localized: "Pişirme modunu bitirip \"Pişirdim\" dediğinde yemeklerin burada birikir.")
-                )
+                ScrollView {
+                    RecipeEmptyBlock(
+                        title: String(localized: "Henüz bir şey pişirmedin"),
+                        message: String(localized: "Pişirme modunu bitirip \"Pişirdim\" dediğinde yemeklerin burada birikir.")
+                    )
+                    .screenMargin()
+                }
+                .readableContentWidth()
             } else {
                 list
             }
@@ -44,44 +47,49 @@ struct CookHistoryView: View {
                 Section {
                     ForEach(group.entries) { entry in
                         row(entry)
-                            .listRowBackground(Color.card)
+                            .listRowInsets(EdgeInsets(top: 0, leading: Theme.screenMargin, bottom: 0, trailing: Theme.screenMargin))
+                            .listRowBackground(Color.paper)
                             .listRowSeparatorTint(Color.rule)
                     }
                     .onDelete { offsets in
                         store.removeCookLogEntries(ids: Set(offsets.map { group.entries[$0].id }))
                     }
                 } header: {
-                    SectionHeading(title: Self.dayTitle(group.day), trailing: "\(group.entries.count)")
+                    SectionHeader(Self.dayTitle(group.day), count: group.entries.count)
+                        .padding(.top, Space.s4)
+                        .padding(.bottom, Space.s1)
+                        .padding(.horizontal, Theme.screenMargin)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Color.paper)
+                        .listRowInsets(EdgeInsets())
                         .textCase(nil)
                 }
             }
         }
+        .listStyle(.plain)
         .readableContentWidth()
         .paperBackground()
         .accessibilityIdentifier("cook_history_list")
     }
 
+    /// "12 yemek pişirdin" in Archivo, "Son 7 günde 3 kez" under it. No icon disc.
     private var summarySection: some View {
         Section {
-            HStack(spacing: 12) {
-                Image(systemName: "flame.fill")
-                    .font(.system(size: 20, weight: .bold))
-                    .foregroundStyle(Color.tomato)
-                    .frame(width: 40, height: 40)
-                    .background(Color.tomato.opacity(0.12), in: Circle())
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("\(store.cookLog.count) yemek pişirdin")
-                        .font(.headline)
-                        .foregroundStyle(Color.ink)
-                    Text("Son 7 günde \(lastWeekCount) kez")
-                        .font(.subheadline)
-                        .foregroundStyle(Color.inkSoft)
-                }
+            VStack(alignment: .leading, spacing: Space.s1) {
+                Text("\(store.cookLog.count) yemek pişirdin")
+                    .typeStyle(.title1)
+                    .foregroundStyle(Color.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("Son 7 günde \(lastWeekCount) kez")
+                    .typeStyle(.meta)
+                    .foregroundStyle(Color.inkSoft)
             }
-            .padding(.vertical, 4)
+            .padding(.vertical, Space.s4)
             .accessibilityElement(children: .combine)
+            .listRowInsets(EdgeInsets(top: 0, leading: Theme.screenMargin, bottom: 0, trailing: Theme.screenMargin))
+            .listRowBackground(Color.paper)
+            .listRowSeparator(.hidden)
         }
-        .listRowBackground(Color.card)
     }
 
     private var lastWeekCount: Int {
@@ -91,26 +99,24 @@ struct CookHistoryView: View {
 
     private func row(_ entry: CookLogEntry) -> some View {
         let recipe = store.allRecipes.first { $0.id == entry.recipeId }
-        return HStack(spacing: 12) {
+        return HStack(spacing: Space.s3) {
             if let recipe {
-                RecipeThumbnail(recipe: recipe, size: 44)
+                PlateImage(recipe: recipe, size: .s)
             } else {
-                Image(systemName: "fork.knife")
-                    .foregroundStyle(Color.inkSoft)
-                    .frame(width: 44, height: 44)
-                    .background(Color.well, in: RoundedRectangle(cornerRadius: Theme.tileRadius, style: .continuous))
+                PlateImage(assetName: nil, title: entry.title, size: .s)
             }
-            VStack(alignment: .leading, spacing: 2) {
-                Text(entry.title)
+            VStack(alignment: .leading, spacing: Space.s1) {
+                Text(verbatim: entry.title)
+                    .typeStyle(.rowTitle)
                     .foregroundStyle(Color.ink)
                 Text("\(entry.servings) kişilik · \(entry.cookedAt.formatted(date: .omitted, time: .shortened))")
-                    .font(.footnote)
-                    .monospacedDigit()
+                    .typeStyle(.meta)
                     .foregroundStyle(Color.inkSoft)
             }
             Spacer(minLength: 0)
         }
-        .padding(.vertical, 2)
+        .padding(.vertical, Theme.rowPadding)
+        .frame(minHeight: Theme.minRowHeight)
         .accessibilityElement(children: .combine)
     }
 

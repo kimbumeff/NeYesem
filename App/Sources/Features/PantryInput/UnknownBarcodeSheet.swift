@@ -37,25 +37,24 @@ struct UnknownBarcodeSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Image(systemName: barcode.wasOffline ? "wifi.slash" : "barcode")
-                            .font(.system(size: 24, weight: .semibold))
-                            .foregroundStyle(Color.saffron)
-                            .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: Space.s2) {
                         Text(barcode.wasOffline ? "Şu an internete ulaşamadık" : "Bu barkodu tanımadık")
-                            .font(.display(20))
+                            .typeStyle(.title2)
                             .foregroundStyle(Color.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityAddTraits(.isHeader)
                         Text("Adını bir kez yaz, bu paketi bir dahaki sefere anında tanıyalım.")
-                            .font(.subheadline)
+                            .typeStyle(.reading)
                             .foregroundStyle(Color.inkSoft)
                             .fixedSize(horizontal: false, vertical: true)
-                        Text(barcode.code)
-                            .font(.caption.monospacedDigit())
+                        Text(verbatim: barcode.code)
+                            .typeStyle(.numeralS)
                             .foregroundStyle(Color.inkSoft)
                             .accessibilityLabel("Barkod \(barcode.code)")
                     }
-                    .padding(.vertical, 4)
+                    .padding(.vertical, Space.s1)
                 }
+                .listRowBackground(Color.raised)
                 Section {
                     TextField("Ör. Nar ekşisi, 500 g bulgur", text: $name)
                         .focused($nameFocused)
@@ -64,13 +63,14 @@ struct UnknownBarcodeSheet: View {
                         .onSubmit(save)
                         .accessibilityIdentifier("barcode_unknown_name")
                     if let preview {
-                        Label("Dolabına “\(preview)” olarak eklenecek", systemImage: "sparkles")
-                            .font(.footnote)
+                        Text("Dolabına “\(preview)” olarak eklenecek")
+                            .typeStyle(.footnote)
                             .foregroundStyle(Color.olive)
                     }
                 } header: {
                     Text("Ürün")
                 }
+                .listRowBackground(Color.paper)
                 Section {
                     TextField("Bilmiyorsan boş bırak", text: $quantityText)
                         .keyboardType(.decimalPad)
@@ -83,12 +83,16 @@ struct UnknownBarcodeSheet: View {
                     Text("Paket miktarı (isteğe bağlı)")
                 } footer: {
                     if quantityIsInvalid {
-                        Text("Miktarı sayı olarak yaz, ör. 1,5").foregroundStyle(Color.tomato)
+                        Label("Miktarı sayı olarak yaz, ör. 1,5", systemImage: "exclamationmark.circle")
+                            .foregroundStyle(Color.accent)
                     }
                 }
+                .listRowBackground(Color.paper)
             }
             .readableContentWidth()
-            .paperBackground()
+            .scrollContentBackground(.hidden)
+            .background(Color.raised.ignoresSafeArea())
+            .tint(Color.cobalt)
             .navigationTitle("Yeni ürün")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -105,6 +109,8 @@ struct UnknownBarcodeSheet: View {
             .onAppear { nameFocused = true }
         }
         .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
+        .presentationBackground(Color.raised)
     }
 
     private func save() {

@@ -34,14 +34,18 @@ struct PantryInputHub: View {
     }
 }
 
+/// "Diğer yollar" (pantry-input.md B): an Archivo question, then large ruled rows — word,
+/// one-line note, a cobalt "AI" mark where the path uses AI — and the trust line.
 private struct PantryInputHubContent: View {
     @Environment(RemoteFlags.self) private var flags
+    /// Optional so the hub still works where no monitor is injected (previews).
+    @Environment(NetworkMonitor.self) private var network: NetworkMonitor?
     @Environment(\.dismiss) private var dismiss
     let showsClose: Bool
     let finish: () -> Void
 
     private enum Mode: String, Identifiable, CaseIterable {
-        case photo, barcode, receipt, voice
+        case barcode, receipt, voice, photo
 
         var id: String { rawValue }
 
@@ -63,24 +67,6 @@ private struct PantryInputHubContent: View {
             }
         }
 
-        var symbol: String {
-            switch self {
-            case .photo: return "camera.fill"
-            case .barcode: return "barcode.viewfinder"
-            case .receipt: return "doc.text.viewfinder"
-            case .voice: return "mic.fill"
-            }
-        }
-
-        var tint: Color {
-            switch self {
-            case .photo: return .tomato
-            case .barcode: return .olive
-            case .receipt: return .plum
-            case .voice: return .saffron
-            }
-        }
-
         var usesAI: Bool { self == .photo || self == .receipt }
     }
 
@@ -94,33 +80,31 @@ private struct PantryInputHubContent: View {
         }
     }
 
-    private let columns = [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)]
+    /// Treated as online when no monitor is injected.
+    private var isOnline: Bool { network?.isOnline ?? true }
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
+            VStack(alignment: .leading, spacing: Space.s6) {
                 header
-                LazyVGrid(columns: columns, spacing: 14) {
-                    ForEach(Array(modes.enumerated()), id: \.element.id) { index, mode in
-                        NavigationLink {
-                            destination(for: mode)
-                        } label: {
-                            card(mode)
-                        }
-                        .buttonStyle(PressableCardStyle())
-                        .accessibilityIdentifier("hub_\(mode.rawValue)")
-                        .staggeredAppear(index)
+                VStack(alignment: .leading, spacing: 0) {
+                    Rule(.hair)
+                    ForEach(modes) { mode in
+                        modeLink(mode)
+                        Rule(.hair)
                     }
                 }
-                Label("Hiçbir şey onayın olmadan dolabına girmez; eklemeden önce hep listeyi görürsün.", systemImage: "hand.thumbsup.fill")
-                    .font(.footnote)
+                Text("Hiçbir şey onayın olmadan dolabına girmez; eklemeden önce hep listeyi görürsün.")
+                    .typeStyle(.footnote)
                     .foregroundStyle(Color.inkSoft)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(20)
+            .screenMargin()
+            .padding(.vertical, Space.s5)
         }
         .readableContentWidth()
-        .background(PaperBackdrop().ignoresSafeArea())
-        .navigationTitle("Dolaba Ekle")
+        .background(Color.paper.ignoresSafeArea())
+        .navigationTitle("Diğer yollar")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if showsClose {
@@ -133,15 +117,35 @@ private struct PantryInputHubContent: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Space.s2) {
             Text("Nasıl eklemek istersin?")
-                .font(.display(28))
+                .typeStyle(.title1)
                 .foregroundStyle(Color.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
             Text("En kolayı hangisiyse. Birkaç saniyede dolabın güncel olsun, tarifler ona göre gelsin.")
-                .font(.subheadline)
+                .typeStyle(.reading)
                 .foregroundStyle(Color.inkSoft)
+                .frame(maxWidth: Theme.readingWidth, alignment: .leading)
                 .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    private func modeLink(_ mode: Mode) -> some View {
+        let isOfflineBlocked = mode.usesAI && !isOnline
+        return NavigationLink {
+            destination(for: mode)
+        } label: {
+            HubModeRow(
+                title: mode.title,
+                note: isOfflineBlocked ? String(localized: "İnternet gelince") : mode.subtitle,
+                usesAI: mode.usesAI,
+                isEnabled: !isOfflineBlocked
+            )
+        }
+        .buttonStyle(PressableRowStyle())
+        .disabled(isOfflineBlocked)
+        .accessibilityIdentifier("hub_\(mode.rawValue)")
     }
 
     @ViewBuilder
@@ -153,40 +157,43 @@ private struct PantryInputHubContent: View {
         case .voice: VoiceAddView(onDone: finish)
         }
     }
+}
 
-    private func card(_ mode: Mode) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .top) {
-                Image(systemName: mode.symbol)
-                    .font(.system(size: 20, weight: .bold))
-                    .foregroundStyle(Color.white)
-                    .frame(width: 46, height: 46)
-                    .background(mode.tint.gradient, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    .accessibilityHidden(true)
-                Spacer(minLength: 0)
-                if mode.usesAI {
-                    Text("AI")
-                        .font(.caption2.weight(.bold))
-                        .foregroundStyle(Color.plum)
-                        .padding(.horizontal, 7)
-                        .padding(.vertical, 3)
-                        .background(Color.plum.opacity(0.12), in: Capsule())
-                        .accessibilityHidden(true)
-                }
+/// RuledRow.large: word (`rowTitle`) over a note (`meta`), optional cobalt "AI", trailing arrow.
+private struct HubModeRow: View {
+    let title: String
+    let note: String
+    let usesAI: Bool
+    let isEnabled: Bool
+
+    var body: some View {
+        HStack(alignment: .center, spacing: Space.s3) {
+            VStack(alignment: .leading, spacing: Space.s1) {
+                Text(title)
+                    .typeStyle(.rowTitle)
+                    .foregroundStyle(isEnabled ? Color.ink : Color.inkSoft)
+                Text(note)
+                    .typeStyle(.meta)
+                    .foregroundStyle(Color.inkSoft)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            Text(mode.title)
-                .font(.display(20))
-                .foregroundStyle(Color.ink)
-            Text(mode.subtitle)
-                .font(.footnote)
-                .foregroundStyle(Color.inkSoft)
-                .lineLimit(2)
-                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: Space.s2)
+            if usesAI {
+                Text("AI")
+                    .typeStyle(.footnote)
+                    .foregroundStyle(isEnabled ? Color.cobalt : Color.ruleStrong)
+                    .accessibilityHidden(true)
+            }
+            Image(systemName: "arrow.right")
+                .imageScale(.small)
+                .foregroundStyle(isEnabled ? Color.ink : Color.ruleStrong)
+                .accessibilityHidden(true)
         }
-        .frame(maxWidth: .infinity, minHeight: 150, alignment: .topLeading)
-        .padding(16)
-        .cardSurface()
+        .padding(.vertical, Space.s4)
+        .frame(minHeight: Theme.minRowHeight)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(mode.title). \(mode.subtitle)")
+        .accessibilityLabel(Text(verbatim: "\(title). \(note)"))
     }
 }

@@ -31,7 +31,7 @@ struct VoiceAddView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
+            VStack(alignment: .leading, spacing: Space.s6) {
                 intro
                 micSection
                 typeSection
@@ -42,11 +42,12 @@ struct VoiceAddView: View {
                     onRemove: { id in tray = tray.removing(id) }
                 )
             }
-            .padding(20)
+            .screenMargin()
+            .padding(.vertical, Space.s5)
         }
         .scrollDismissesKeyboard(.interactively)
         .readableContentWidth()
-        .background(PaperBackdrop().ignoresSafeArea())
+        .background(Color.paper.ignoresSafeArea())
         .safeAreaInset(edge: .bottom) {
             PantryTrayCommitBar(count: tray.count, action: commit)
                 .readableContentWidth()
@@ -86,58 +87,58 @@ struct VoiceAddView: View {
     // MARK: Sections
 
     private var intro: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Space.s2) {
             Text("Söyle, biz yazalım")
-                .font(.display(28))
+                .typeStyle(.title1)
                 .foregroundStyle(Color.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
             Text("Mikrofona basılı tut ve aldıklarını say. Örneğin:")
-                .font(.subheadline)
+                .typeStyle(.reading)
                 .foregroundStyle(Color.inkSoft)
+                .fixedSize(horizontal: false, vertical: true)
             Text("“iki kilo domates, bir litre süt ve on yumurta”")
-                .font(.system(.subheadline, design: .serif).italic())
+                .italic()
+                .typeStyle(.reading)
                 .foregroundStyle(Color.ink)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
-                .background(Color.saffron.opacity(0.16), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
     private var micSection: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: Space.s4) {
             micButton
             Text(micCaption)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(transcriber.isListening ? Color.tomato : Color.inkSoft)
+                .typeStyle(.meta)
+                .foregroundStyle(transcriber.isListening ? Color.ink : Color.inkSoft)
                 .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("voice_status")
             if transcriber.isListening || transcriber.state == .finishing, !transcriber.transcript.isEmpty {
                 Text(transcriber.transcript)
-                    .font(.body)
+                    .typeStyle(.reading)
                     .foregroundStyle(Color.ink)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(14)
-                    .cardSurface()
+                    .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("voice_live_transcript")
             } else if let lastHeard {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Duyduğumuz")
-                        .font(.eyebrow)
-                        .foregroundStyle(Color.inkSoft)
+                VStack(alignment: .leading, spacing: Space.s1) {
+                    Kicker(String(localized: "Duyduğumuz"))
                     Text(lastHeard)
-                        .font(.body)
+                        .typeStyle(.reading)
                         .foregroundStyle(Color.ink)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(14)
-                .background(Color.well, in: RoundedRectangle(cornerRadius: Theme.cornerRadius, style: .continuous))
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("voice_last_heard")
             }
             if let notice {
-                Label(notice, systemImage: "ear.trianglebadge.exclamationmark")
-                    .font(.footnote)
-                    .foregroundStyle(Color.tomato)
+                Label(notice, systemImage: "exclamationmark.circle")
+                    .typeStyle(.footnote)
+                    .foregroundStyle(Color.accent)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .frame(maxWidth: .infinity)
@@ -157,30 +158,42 @@ struct VoiceAddView: View {
         !PantryInputLaunchHooks.isUITesting && transcriber.state != .denied && transcriber.state != .unavailable
     }
 
+    /// Mic diameter (≥ 88pt) and the listening ring around it.
+    private static let micDiameter: CGFloat = 96
+    private static let ringDiameter: CGFloat = 116
+    /// One turn of the listening line, in seconds.
+    private static let ringPeriod: Double = 1.2
+
+    /// Outline circle (not a fill); `ink` fill while held/listening. One thin line turns around it
+    /// while listening (Reduce Motion: the status text says "Dinliyorum…" instead).
     private var micButton: some View {
         let listening = transcriber.isListening
+        let active = listening || isHolding
         return ZStack {
             if listening && !reduceMotion {
-                Circle()
-                    .fill(Color.tomato.opacity(0.18))
-                    .frame(width: 150, height: 150)
-                    .phaseAnimator([0.9, 1.08]) { content, scale in
-                        content.scaleEffect(scale)
-                    } animation: { _ in .easeInOut(duration: 0.7) }
+                TimelineView(.animation) { context in
+                    let seconds = context.date.timeIntervalSinceReferenceDate
+                    let turn = seconds.truncatingRemainder(dividingBy: Self.ringPeriod) / Self.ringPeriod
+                    Circle()
+                        .trim(from: 0, to: 0.2)
+                        .stroke(Color.ink, style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
+                        .frame(width: Self.ringDiameter, height: Self.ringDiameter)
+                        .rotationEffect(.degrees(turn * 360))
+                }
             }
             Circle()
-                .fill(Theme.tomatoGradient)
-                .frame(width: 112, height: 112)
-                .shadow(color: Color.tomato.opacity(0.35), radius: 16, x: 0, y: 8)
-            Image(systemName: listening ? "waveform" : "mic.fill")
-                .font(.system(size: 40, weight: .bold))
-                .foregroundStyle(Color.onTomato)
-                .symbolEffect(.variableColor.iterative, isActive: listening && !reduceMotion)
+                .fill(active ? Color.ink : Color.clear)
+                .frame(width: Self.micDiameter, height: Self.micDiameter)
+            Circle()
+                .strokeBorder(micEnabled ? Color.ink : Color.ruleStrong, lineWidth: 1.5)
+                .frame(width: Self.micDiameter, height: Self.micDiameter)
+            Image(systemName: listening ? "waveform" : "mic")
+                .font(.title)
+                .fontWeight(.medium)
+                .foregroundStyle(active ? Color.onInk : (micEnabled ? Color.ink : Color.ruleStrong))
         }
-        .frame(width: 160, height: 160)
-        .scaleEffect(isHolding && !reduceMotion ? 0.94 : 1)
-        .animation(.spring(response: 0.3, dampingFraction: 0.7), value: isHolding)
-        .opacity(micEnabled ? 1 : 0.45)
+        .frame(width: Self.ringDiameter, height: Self.ringDiameter)
+        .motion(.state, value: active)
         .contentShape(Circle())
         .gesture(holdGesture, including: micEnabled ? .all : .none)
         .accessibilityElement(children: .ignore)
@@ -206,25 +219,20 @@ struct VoiceAddView: View {
     }
 
     private var typeSection: some View {
-        HStack(spacing: 8) {
-            Image(systemName: "keyboard")
-                .foregroundStyle(Color.inkSoft)
-                .accessibilityHidden(true)
+        HStack(spacing: Space.s2) {
             TextField("ya da yaz: 2 kilo domates, 1 litre süt", text: $typed)
+                .typeStyle(.body)
                 .focused($typingFocused)
                 .submitLabel(.done)
                 .onSubmit(submitTyped)
                 .accessibilityIdentifier("voice_text_field")
             Button("Ekle", action: submitTyped)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Color.tomato)
+                .buttonStyle(TextButtonStyle())
                 .disabled(typed.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                .frame(minWidth: 44, minHeight: 44)
+                .padding(.trailing, Space.s3)
                 .accessibilityIdentifier("voice_text_submit")
         }
-        .padding(.leading, 12)
-        .padding(.trailing, 6)
-        .background(Color.well, in: RoundedRectangle(cornerRadius: Theme.buttonRadius, style: .continuous))
+        .shelfFieldSurface()
     }
 
     // MARK: Actions
@@ -265,7 +273,7 @@ struct VoiceAddView: View {
             return false
         }
         notice = nil
-        withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+        withAnimation(Motion.settle.animation(reduceMotion: reduceMotion)) {
             tray = tray.adding(items.map {
                 PantryTrayItem(name: $0.name, quantity: $0.quantity, unit: $0.unit, category: $0.category)
             })

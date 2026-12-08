@@ -91,6 +91,16 @@
         }
       }
     },
+    "%@ alındı. Dolabına ekleyelim mi?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ bought. Add it to your pantry?"
+          }
+        }
+      }
+    },
     "%@ artır": {
       "localizations": {
         "en": {
@@ -201,6 +211,16 @@
         }
       }
     },
+    "%@ listene eklendi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ added to your list"
+          }
+        }
+      }
+    },
     "%@ Menün olduğu gibi duruyor.": {
       "localizations": {
         "en": {
@@ -227,16 +247,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ cuisine"
-          }
-        }
-      }
-    },
-    "%@ mutfağı, %lld tarif": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ cuisine, %lld recipes"
           }
         }
       }
@@ -307,6 +317,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ · Premium: %lld a month"
+          }
+        }
+      }
+    },
+    "%@ çıkarıldı": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ removed"
           }
         }
       }
@@ -427,16 +447,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@: the timer for %@ is done."
-          }
-        }
-      }
-    },
-    "%lld / %lld alındı": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld of %lld bought"
           }
         }
       }
@@ -857,28 +867,6 @@
         }
       }
     },
-    "%lld malzeme": {
-      "localizations": {
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld ingredient"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld ingredients"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "%lld malzeme alışveriş listene eklendi.": {
       "localizations": {
         "en": {
@@ -955,16 +943,6 @@
         }
       }
     },
-    "%lld malzemeden %lld tanesi dolabında": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%2$lld of %1$lld ingredients in your pantry"
-          }
-        }
-      }
-    },
     "%lld malzemen var · %lld malzeme eksik": {
       "localizations": {
         "en": {
@@ -981,38 +959,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Read %lld parts"
-          }
-        }
-      }
-    },
-    "%lld rehber": {
-      "localizations": {
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld guide"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld guides"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld seçili": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld selected"
           }
         }
       }
@@ -1045,6 +991,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Recipes: %lld · Filters: %lld"
+          }
+        }
+      }
+    },
+    "%lld tarif · bir malzemeyle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld recipes · one item away"
+          }
+        }
+      }
+    },
+    "%lld tarif · elindekiyle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld recipes · with what you have"
           }
         }
       }
@@ -1125,28 +1091,6 @@
         }
       }
     },
-    "%lld yıldız": {
-      "localizations": {
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld star"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld stars"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "%lld ürün": {
       "localizations": {
         "en": {
@@ -1165,6 +1109,16 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "%lld ürün alındı. Dolabına ekleyelim mi?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld items bought. Add them to your pantry?"
           }
         }
       }
@@ -1257,6 +1211,26 @@
         }
       }
     },
+    "%lld ürün · %lld tanesi bu hafta bitmeli": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld items · %2$lld to use up this week"
+          }
+        }
+      }
+    },
+    "%lld ürün · acil bir şey yok": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld items · nothing urgent"
+          }
+        }
+      }
+    },
     "%lld üründen %lld tanesi alındı": {
       "localizations": {
         "en": {
@@ -1311,26 +1285,6 @@
         }
       }
     },
-    "%lld. GÜN": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "DAY %lld"
-          }
-        }
-      }
-    },
-    "%lld. gün": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Day %lld"
-          }
-        }
-      }
-    },
     "%lld/%lld kaldı": {
       "localizations": {
         "en": {
@@ -1379,16 +1333,6 @@
           "stringUnit": {
             "state": "translated",
             "value": ", recommended"
-          }
-        }
-      }
-    },
-    "000,00 ₺ / yıl": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "₺000.00 / year"
           }
         }
       }
@@ -1683,16 +1627,6 @@
         }
       }
     },
-    "Afiyet olsun! Harika iş çıkardın 🎉": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enjoy your meal! Great job 🎉"
-          }
-        }
-      }
-    },
     "AI": {
       "localizations": {
         "en": {
@@ -1843,16 +1777,6 @@
         }
       }
     },
-    "Aklına takılanı sor": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ask anything"
-          }
-        }
-      }
-    },
     "Akıllı öneriler": {
       "localizations": {
         "en": {
@@ -1889,16 +1813,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "What should I cook tonight?"
-          }
-        }
-      }
-    },
-    "Akşam yemeği vakti 🍲": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Time for dinner 🍲"
           }
         }
       }
@@ -2083,6 +1997,16 @@
         }
       }
     },
+    "alındı": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bought"
+          }
+        }
+      }
+    },
     "Alışveriş": {
       "localizations": {
         "en": {
@@ -2093,32 +2017,12 @@
         }
       }
     },
-    "Alışveriş listende": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "On your shopping list"
-          }
-        }
-      }
-    },
     "Alışveriş listesi": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Shopping List"
-          }
-        }
-      }
-    },
-    "Alışveriş listesine ekle": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add to shopping list"
           }
         }
       }
@@ -2169,16 +2073,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Main Course"
-          }
-        }
-      }
-    },
-    "Analiz et": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Analyze"
           }
         }
       }
@@ -2259,6 +2153,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Invite a friend"
+          }
+        }
+      }
+    },
+    "art arda okut": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "scan one after another"
           }
         }
       }
@@ -2353,12 +2257,12 @@
         }
       }
     },
-    "Ayarları seç, \"Menüyü oluştur\"a dokun. Beğenmediğin öğünü tek dokunuşla değiştirebilirsin.": {
+    "Ayarları aç": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pick your settings and tap \"Create menu\". Swap any meal you don't like with one tap."
+            "value": "Open Settings"
           }
         }
       }
@@ -2379,16 +2283,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "About %@ a month"
-          }
-        }
-      }
-    },
-    "Aylık yaklaşık 00,00 ₺": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "About ₺00.00 a month"
           }
         }
       }
@@ -2569,6 +2463,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Barcode camera"
+          }
+        }
+      }
+    },
+    "Barkod · Fiş · Ses": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Barcode · Receipt · Voice"
           }
         }
       }
@@ -2763,16 +2667,6 @@
         }
       }
     },
-    "Bekleyen yok": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nothing waiting"
-          }
-        }
-      }
-    },
     "Benzer tarifleri göster": {
       "localizations": {
         "en": {
@@ -2923,12 +2817,12 @@
         }
       }
     },
-    "Bir malzemeyle neler yapabileceğine bak": {
+    "Bir malzemeyle": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "See what one more ingredient unlocks"
+            "value": "One ingredient away"
           }
         }
       }
@@ -3073,6 +2967,16 @@
         }
       }
     },
+    "Bitir": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finish"
+          }
+        }
+      }
+    },
     "Bitti": {
       "localizations": {
         "en": {
@@ -3169,6 +3073,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "In this step: %@"
+          }
+        }
+      }
+    },
+    "Bu akşam": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tonight"
           }
         }
       }
@@ -3371,6 +3285,16 @@
         }
       }
     },
+    "Bu cihazda saklanıyor.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stored on this device."
+          }
+        }
+      }
+    },
     "Bu cihazda satın alma kapalı. Ekran Süresi ayarlarındaki kısıtlamaları kontrol edebilirsin.": {
       "localizations": {
         "en": {
@@ -3465,6 +3389,16 @@
         }
       }
     },
+    "Bu hafta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This week"
+          }
+        }
+      }
+    },
     "bu hafta": {
       "localizations": {
         "en": {
@@ -3475,12 +3409,22 @@
         }
       }
     },
-    "Bu hafta ne yesek? Dolabına, bütçene ve damak zevkine göre bir menü çıkaralım.": {
+    "Bu hafta ne yesek?": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "What should we eat this week? Let's plan a menu around your pantry, budget and taste."
+            "value": "What shall we eat this week?"
+          }
+        }
+      }
+    },
+    "Bu haftanın menüsü": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This week's menu"
           }
         }
       }
@@ -3605,6 +3549,16 @@
         }
       }
     },
+    "Bu sabah": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This morning"
+          }
+        }
+      }
+    },
     "Bu sayfada tarif bulamadık. Tarifin metnini kopyalayıp yapıştırmayı dene.": {
       "localizations": {
         "en": {
@@ -3695,6 +3649,16 @@
         }
       }
     },
+    "bugün": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "today"
+          }
+        }
+      }
+    },
     "Bugün sana ne pişireyim?": {
       "localizations": {
         "en": {
@@ -3721,6 +3685,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "These are estimates based on the photo; they change with cooking oil and portion size. Not medical or dietary advice."
+          }
+        }
+      }
+    },
+    "Bunlarla ne pişer?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What can I cook with these?"
           }
         }
       }
@@ -3801,16 +3775,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fewer missing items, shorter shopping"
-          }
-        }
-      }
-    },
-    "Daha az göster": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Show less"
           }
         }
       }
@@ -3925,6 +3889,16 @@
         }
       }
     },
+    "Devam et": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep cooking"
+          }
+        }
+      }
+    },
     "Değişiklik kaydedilemedi. Lütfen tekrar dene.": {
       "localizations": {
         "en": {
@@ -4005,6 +3979,16 @@
         }
       }
     },
+    "Diğer yollar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other ways"
+          }
+        }
+      }
+    },
     "diş": {
       "localizations": {
         "en": {
@@ -4025,16 +4009,6 @@
         }
       }
     },
-    "Dokun, + / − ile ayarla, hepsini tek seferde ekle.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tap, adjust with + / −, and add everything at once."
-          }
-        }
-      }
-    },
     "Dokununca %@ ekler": {
       "localizations": {
         "en": {
@@ -4051,16 +4025,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Don't touch the pantry, just log it"
-          }
-        }
-      }
-    },
-    "Dolaba Ekle": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add to Pantry"
           }
         }
       }
@@ -4127,6 +4091,16 @@
         }
       }
     },
+    "Dolabıma ekle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add to my pantry"
+          }
+        }
+      }
+    },
     "Dolabıma göre": {
       "localizations": {
         "en": {
@@ -4167,22 +4141,22 @@
         }
       }
     },
-    "Dolabın boş": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your pantry is empty"
-          }
-        }
-      }
-    },
     "Dolabın hazır! Şimdi tariflere bakalım 🍳": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Your pantry is ready! Let's look at recipes 🍳"
+          }
+        }
+      }
+    },
+    "Dolabın henüz boş": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your pantry is empty"
           }
         }
       }
@@ -4227,16 +4201,6 @@
         }
       }
     },
-    "Dolabına ekle": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add to pantry"
-          }
-        }
-      }
-    },
     "Dolabına eklenip eklenmeyeceğini seçer": {
       "localizations": {
         "en": {
@@ -4247,12 +4211,12 @@
         }
       }
     },
-    "Dolabına ekleyelim mi?": {
+    "Dolabına göre bir dakikada çıkaralım.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Add them to your pantry?"
+            "value": "Let's make one from your pantry in a minute."
           }
         }
       }
@@ -4297,6 +4261,16 @@
         }
       }
     },
+    "Dolabına, bütçene ve damak zevkine göre bir menü çıkaralım.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Let's plan a menu around your pantry, budget and taste."
+          }
+        }
+      }
+    },
     "Dolabında %@ yoksa bunlardan birini kullanabilirsin.": {
       "localizations": {
         "en": {
@@ -4313,6 +4287,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Search your pantry"
+          }
+        }
+      }
+    },
+    "Dolabında bekleyenler": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting in your pantry"
           }
         }
       }
@@ -4427,6 +4411,16 @@
         }
       }
     },
+    "Dolabını doldur": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fill your pantry"
+          }
+        }
+      }
+    },
     "Dolabını fotoğrafla doldur, tarifini Şef'e yazdır": {
       "localizations": {
         "en": {
@@ -4457,16 +4451,6 @@
         }
       }
     },
-    "Dolabını tanıyalım": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Let's get to know your pantry"
-          }
-        }
-      }
-    },
     "Dolabının, buzdolabının ya da market poşetinin fotoğrafını çek. Ürünleri biz bulalım, eklemeden önce sen kontrol et.": {
       "localizations": {
         "en": {
@@ -4487,12 +4471,12 @@
         }
       }
     },
-    "Dolap ya da fiş": {
+    "dolap ya da tezgâh": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pantry or receipt"
+            "value": "fridge or counter"
           }
         }
       }
@@ -4543,16 +4527,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Eastern Anatolia"
-          }
-        }
-      }
-    },
-    "Duraklatıldı": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Paused"
           }
         }
       }
@@ -4787,6 +4761,16 @@
         }
       }
     },
+    "Eksik %lld malzemeyi listeye ekle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add %lld missing items to the list"
+          }
+        }
+      }
+    },
     "Eksik malzemeler zaten alışveriş listende.": {
       "localizations": {
         "en": {
@@ -4827,16 +4811,6 @@
         }
       }
     },
-    "Eksikleri listeye ekle (%lld)": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add missing to list (%lld)"
-          }
-        }
-      }
-    },
     "elinde": {
       "localizations": {
         "en": {
@@ -4867,12 +4841,32 @@
         }
       }
     },
+    "Elindekileri ekle, ne pişireceğini hemen gösterelim.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add what you have and we'll show you what to cook right away."
+          }
+        }
+      }
+    },
     "Elindekilerle yapabileceğin tarifler": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Recipes you can make with what you have"
+          }
+        }
+      }
+    },
+    "Elinize sağlık.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Well done."
           }
         }
       }
@@ -4893,6 +4887,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Check by hand"
+          }
+        }
+      }
+    },
+    "Emin değiliz": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not sure"
           }
         }
       }
@@ -4973,16 +4977,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Whatever's easiest. Your pantry is up to date in seconds, and recipes follow."
-          }
-        }
-      }
-    },
-    "en uzun bekleyenler": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "waiting longest"
           }
         }
       }
@@ -5133,16 +5127,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Add what you have at home and we'll find recipes for you."
-          }
-        }
-      }
-    },
-    "Evdeki malzemeleri ekle; elindekilerle yapabileceğin tarifleri hemen gösterelim.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add what you have at home and we'll show you recipes you can make right away."
           }
         }
       }
@@ -5407,12 +5391,12 @@
         }
       }
     },
-    "Favorilerin": {
+    "Filtre": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your favorites"
+            "value": "Filter"
           }
         }
       }
@@ -5423,16 +5407,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "No filters"
-          }
-        }
-      }
-    },
-    "Filtrele": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Filter"
           }
         }
       }
@@ -5739,16 +5713,6 @@
         }
       }
     },
-    "G": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "G"
-          }
-        }
-      }
-    },
     "g": {
       "localizations": {
         "en": {
@@ -5789,12 +5753,22 @@
         }
       }
     },
-    "Gece atıştırmalığı? 🌙": {
+    "Gece": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Late-night snack? 🌙"
+            "value": "Night"
+          }
+        }
+      }
+    },
+    "Gece için": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For tonight"
           }
         }
       }
@@ -5825,6 +5799,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Back"
+          }
+        }
+      }
+    },
+    "Geri al": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undo"
           }
         }
       }
@@ -5875,6 +5859,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Expired"
+          }
+        }
+      }
+    },
+    "geçti": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "expired"
           }
         }
       }
@@ -5989,22 +5983,22 @@
         }
       }
     },
+    "gün": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "days"
+          }
+        }
+      }
+    },
     "Gün": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Day"
-          }
-        }
-      }
-    },
-    "Günaydın, kahvaltıya ne dersin? ☀️": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Good morning, how about breakfast? ☀️"
           }
         }
       }
@@ -6125,6 +6119,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Weekly Menu"
+          }
+        }
+      }
+    },
+    "Haftanın menüsü daha yok.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No menu for this week yet."
           }
         }
       }
@@ -6289,16 +6293,6 @@
         }
       }
     },
-    "Hepsi alındı!": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "All bought!"
-          }
-        }
-      }
-    },
     "Hepsi zaten alışveriş listende.": {
       "localizations": {
         "en": {
@@ -6459,16 +6453,6 @@
         }
       }
     },
-    "Hızlı ekle: barkod, fiş, ses": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quick add: barcode, receipt, voice"
-          }
-        }
-      }
-    },
     "Hızlı ekleme": {
       "localizations": {
         "en": {
@@ -6539,6 +6523,16 @@
         }
       }
     },
+    "İnternet gelince": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When you're back online"
+          }
+        }
+      }
+    },
     "İnternet yok, sayfayı açamadık. Bağlanınca bağlantıyı tekrar dene.": {
       "localizations": {
         "en": {
@@ -6565,16 +6559,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Available once you're online."
-          }
-        }
-      }
-    },
-    "İpucu: %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tip: %@"
           }
         }
       }
@@ -6625,6 +6609,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "The recipes inside stay; only this list is removed."
+          }
+        }
+      }
+    },
+    "İşaretlemek için iki kez dokun": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Double-tap to check off"
           }
         }
       }
@@ -7079,6 +7073,16 @@
         }
       }
     },
+    "kişi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "people"
+          }
+        }
+      }
+    },
     "Kişisel dolabın hesabında olduğu gibi duruyor; ayrılınca ona dönersin.": {
       "localizations": {
         "en": {
@@ -7135,6 +7139,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Easy"
+          }
+        }
+      }
+    },
+    "Koleksiyon": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collection"
           }
         }
       }
@@ -7389,12 +7403,22 @@
         }
       }
     },
-    "Liste tamam! Hepsini aldın 🛒": {
+    "Liste tamam, hepsini aldın.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "List done! You got everything 🛒"
+            "value": "List done, you got everything."
+          }
+        }
+      }
+    },
+    "Listede aldım dediğin %lld ürün bekliyor.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld items you checked off are waiting."
           }
         }
       }
@@ -7659,16 +7683,6 @@
         }
       }
     },
-    "Menün": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your menu"
-          }
-        }
-      }
-    },
     "Menün burada belirecek": {
       "localizations": {
         "en": {
@@ -7699,12 +7713,12 @@
         }
       }
     },
-    "Menüyü oluştur": {
+    "Menüyü aç": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Create menu"
+            "value": "Open the menu"
           }
         }
       }
@@ -7839,12 +7853,12 @@
         }
       }
     },
-    "Miktarlar porsiyona göre ayarlanır": {
+    "Miktar ekle": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Amounts adjust to the servings"
+            "value": "Add amount"
           }
         }
       }
@@ -8025,16 +8039,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "How long does it keep?"
-          }
-        }
-      }
-    },
-    "Ne pişsem, yerine ne koysam… sohbet ederek sor.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "What to cook, what to swap… just chat and ask."
           }
         }
       }
@@ -8449,32 +8453,12 @@
         }
       }
     },
-    "Pişiyor…": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cooking…"
-          }
-        }
-      }
-    },
     "Plan": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Plan"
-          }
-        }
-      }
-    },
-    "Plan seç": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choose a plan"
           }
         }
       }
@@ -8525,26 +8509,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "per serving"
-          }
-        }
-      }
-    },
-    "Porsiyonu artır": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "More servings"
-          }
-        }
-      }
-    },
-    "Porsiyonu azalt": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fewer servings"
           }
         }
       }
@@ -8799,6 +8763,16 @@
         }
       }
     },
+    "Sabah": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Morning"
+          }
+        }
+      }
+    },
     "Sadece açtığın hatırlatmalar gelir. Hepsi bu cihazda hazırlanır.": {
       "localizations": {
         "en": {
@@ -8860,16 +8834,6 @@
       }
     },
     "Sana göre tarifler": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Recipes for you"
-          }
-        }
-      }
-    },
-    "Sana uygun tarifler": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -9115,26 +9079,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Selected plate photo"
-          }
-        }
-      }
-    },
-    "Seçili": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Selected"
-          }
-        }
-      }
-    },
-    "Seçili değil": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Not selected"
           }
         }
       }
@@ -9477,16 +9421,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Time's up"
-          }
-        }
-      }
-    },
-    "Süre doldu!": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Time's up!"
           }
         }
       }
@@ -9871,6 +9805,16 @@
         }
       }
     },
+    "Tarif fotoğrafı": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recipe photo"
+          }
+        }
+      }
+    },
     "Tarif içe aktar": {
       "localizations": {
         "en": {
@@ -9977,6 +9921,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "The recipe, your note and its photo will be deleted for good."
+          }
+        }
+      }
+    },
+    "Tarife bak": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See the recipe"
           }
         }
       }
@@ -10151,6 +10105,16 @@
         }
       }
     },
+    "Tarih yok": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No date"
+          }
+        }
+      }
+    },
     "Tarih ürüne ve saklama yerine göre tahmin edildi; istersen değiştir.": {
       "localizations": {
         "en": {
@@ -10221,6 +10185,16 @@
         }
       }
     },
+    "tek tek": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "one by one"
+          }
+        }
+      }
+    },
     "Teknik ara": {
       "localizations": {
         "en": {
@@ -10247,16 +10221,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Techniques"
-          }
-        }
-      }
-    },
-    "Teknikler, ölçüler": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Techniques, measures"
           }
         }
       }
@@ -10341,6 +10305,26 @@
         }
       }
     },
+    "Tercihlerini gözden geçir": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review your preferences"
+          }
+        }
+      }
+    },
+    "Tercihlerinle uygun tarif kalmadı": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No recipes left that fit your preferences"
+          }
+        }
+      }
+    },
     "Turbo": {
       "localizations": {
         "en": {
@@ -10387,6 +10371,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Shows all alternatives"
+          }
+        }
+      }
+    },
+    "Tüm koleksiyonlar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All collections"
           }
         }
       }
@@ -10441,12 +10435,12 @@
         }
       }
     },
-    "Tümünü göster (%lld)": {
+    "Tümünü gör, %lld tarif": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Show all (%lld)"
+            "value": "See all, %lld recipes"
           }
         }
       }
@@ -10561,16 +10555,6 @@
         }
       }
     },
-    "Verilerin": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your data"
-          }
-        }
-      }
-    },
     "Widget'lar": {
       "localizations": {
         "en": {
@@ -10597,6 +10581,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "or type: 2 kg tomatoes, 1 liter milk"
+          }
+        }
+      }
+    },
+    "Ya da Şef elindekilerden bir şey bulsun": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Or let the Chef find something with what you have"
           }
         }
       }
@@ -10651,6 +10645,16 @@
         }
       }
     },
+    "yarın": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tomorrow"
+          }
+        }
+      }
+    },
     "Yaz": {
       "localizations": {
         "en": {
@@ -10661,12 +10665,12 @@
         }
       }
     },
-    "Yazarak ekle": {
+    "Yazarak": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Type it in"
+            "value": "Type it"
           }
         }
       }
@@ -10811,16 +10815,6 @@
         }
       }
     },
-    "Yeniden analiz et": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Analyze again"
-          }
-        }
-      }
-    },
     "Yeniden dene": {
       "localizations": {
         "en": {
@@ -10921,16 +10915,6 @@
         }
       }
     },
-    "Yöresel": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Regional"
-          }
-        }
-      }
-    },
     "Yüksek güven": {
       "localizations": {
         "en": {
@@ -10947,16 +10931,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yearly"
-          }
-        }
-      }
-    },
-    "Yıllık plan": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yearly plan"
           }
         }
       }
@@ -10987,6 +10961,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Timer: %lld min"
+          }
+        }
+      }
+    },
+    "Zamanlayıcılar duracak. Çıkılsın mı?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Timers will stop. Leave?"
           }
         }
       }
@@ -11111,6 +11095,16 @@
         }
       }
     },
+    "Çık": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leave"
+          }
+        }
+      }
+    },
     "Çıkar": {
       "localizations": {
         "en": {
@@ -11211,12 +11205,12 @@
         }
       }
     },
-    "Önerilen": {
+    "Öneri: %@": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recommended"
+            "value": "Suggestion: %@"
           }
         }
       }
@@ -11321,22 +11315,22 @@
         }
       }
     },
-    "Öğle için güzel bir şeyler 🥗": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Something nice for lunch 🥗"
-          }
-        }
-      }
-    },
     "Öğle yemeğine hazır": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Ready for lunch"
+          }
+        }
+      }
+    },
+    "Öğlene": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For lunch"
           }
         }
       }
@@ -11501,12 +11495,12 @@
         }
       }
     },
-    "Şef düşünüyor…": {
+    "Şef": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chef is thinking…"
+            "value": "Chef"
           }
         }
       }
@@ -11611,16 +11605,6 @@
         }
       }
     },
-    "Şimdi pişirebileceklerin": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "What you can cook now"
-          }
-        }
-      }
-    },
     "Şimdilik tarif yok": {
       "localizations": {
         "en": {
@@ -11677,6 +11661,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "February"
+          }
+        }
+      }
+    },
+    "‘%@’ dolabında yok.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘%@’ isn't in your pantry."
           }
         }
       }
@@ -11771,16 +11765,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "≤ %lld min"
-          }
-        }
-      }
-    },
-    "🛒 Alışveriş listesi": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "🛒 Shopping list"
           }
         }
       }

@@ -102,6 +102,36 @@ final class CookingTimers {
         cancelNotification(step: step)
     }
 
+    /// "+1 dk": one more minute on a running or paused timer (its total grows with it).
+    func addMinute(step: Int, recipeTitle: String) {
+        guard let current = timer(for: step), !current.isFinished else { return }
+        let extra = Self.extraMinute
+        guard let endDate = current.endDate else {
+            replace(CookingTimer(
+                id: step,
+                total: current.total + extra,
+                endDate: nil,
+                pausedRemaining: current.pausedRemaining + extra,
+                isFinished: false
+            ))
+            return
+        }
+        let updated = CookingTimer(
+            id: step,
+            total: current.total + extra,
+            endDate: endDate.addingTimeInterval(TimeInterval(extra)),
+            pausedRemaining: current.pausedRemaining + extra,
+            isFinished: false
+        )
+        replace(updated)
+        now = Date()
+        cancelNotification(step: step)
+        Task { await scheduleNotification(for: updated, recipeTitle: recipeTitle) }
+    }
+
+    /// Seconds added by "+1 dk".
+    static let extraMinute = 60
+
     /// Back to the full time, not running.
     func reset(step: Int) {
         timers = timers.filter { $0.id != step }

@@ -1,25 +1,30 @@
 import NeYesemCore
 import SwiftUI
 
+/// "Dolabım" (docs/design/screens/pantry.md): a one-line summary, the "price card" list of items
+/// that are about to go off, then the calm category index with inline − / + per row.
 struct InventoryView: View {
     @Environment(KitchenStore.self) private var store
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let onAddTapped: () -> Void
     @State private var editingItem: InventoryItem?
     @State private var showsInputHub = false
+    @State private var showsChef = false
     @State private var searchText = ""
-    /// Item whose "−" would reach zero; removal is confirmed first.
-    @State private var pendingRemoval: InventoryItem?
+    @State private var toast: PantryToastNote?
     @State private var plusTick = 0
     @State private var minusTick = 0
     /// false: sections by category; true: one list ordered by expiry date.
     @AppStorage("inventory.sortByExpiry") private var sortByExpiry = false
 
+    /// Days within which an item counts as "bu hafta bitmeli" in the summary line.
+    private static let weekDays = 6
+
     private struct ItemGroup: Identifiable {
         let id: String
         let title: String
         let items: [InventoryItem]
-        var symbol: String?
-        var tint: Color = .tomato
+        let style: PantryRowStyle
     }
 
     private var query: String { searchText.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -33,10 +38,10 @@ struct InventoryView: View {
     /// "Yakında bozulacaklar" first; each item is listed once, so it leaves its usual section.
     private var groups: [ItemGroup] {
         let soon = store.expiringSoon.filter(matchesSearch)
-        let soonIds = Set(soon.map(\.id))
+        let soonIds = Set(store.expiringSoon.map(\.id))
         let rest = store.inventory.filter { !soonIds.contains($0.id) && matchesSearch($0) }
         let soonGroup = soon.isEmpty ? [] : [ItemGroup(
-            id: "soon", title: String(localized: "Yakında bozulacaklar"), items: soon, symbol: "clock.badge.exclamationmark", tint: .amber
+            id: "soon", title: String(localized: "Yakında bozulacaklar"), items: soon, style: .priceCard
         )]
         return soonGroup + (sortByExpiry ? byExpiry(rest) : byCategory(rest))
     }
@@ -48,99 +53,62 @@ struct InventoryView: View {
             return ItemGroup(
                 id: category.rawValue,
                 title: category.displayName.localizedKey,
-                items: items.sorted { TurkishCollation.areInIncreasingOrder($0.displayName, $1.displayName) }
+                items: items.sorted { TurkishCollation.areInIncreasingOrder($0.displayName, $1.displayName) },
+                style: .ruled
             )
         }
     }
 
-    /// Soonest expiry first; items with an unknown shelf life go last, alphabetically.
+    /// Dated items soonest first in the price-card pattern; items without a date go last
+    /// ("Tarih yok"), alphabetically, in the calm ruled pattern.
     private func byExpiry(_ items: [InventoryItem]) -> [ItemGroup] {
-        guard !items.isEmpty else { return [] }
-        let sorted = items
-            .map { (item: $0, expiry: store.expiry(of: $0)) }
+        let dated = items
+            .compactMap { item -> (item: InventoryItem, expiry: Date)? in
+                guard let expiry = store.expiry(of: item) else { return nil }
+                return (item, expiry)
+            }
             .sorted { lhs, rhs in
-                switch (lhs.expiry, rhs.expiry) {
-                case let (left?, right?) where left != right: return left < right
-                case (.some, nil): return true
-                case (nil, .some): return false
-                default: return TurkishCollation.areInIncreasingOrder(lhs.item.displayName, rhs.item.displayName)
-                }
+                if lhs.expiry != rhs.expiry { return lhs.expiry < rhs.expiry }
+                return TurkishCollation.areInIncreasingOrder(lhs.item.displayName, rhs.item.displayName)
             }
             .map { $0.item }
-        return [ItemGroup(id: "byExpiry", title: String(localized: "Son kullanma tarihine göre"), items: sorted, symbol: "calendar")]
+        let undated = items
+            .filter { store.expiry(of: $0) == nil }
+            .sorted { TurkishCollation.areInIncreasingOrder($0.displayName, $1.displayName) }
+        var result: [ItemGroup] = []
+        if !dated.isEmpty {
+            result.append(ItemGroup(id: "byExpiry", title: String(localized: "Son kullanma tarihine göre"), items: dated, style: .priceCard))
+        }
+        if !undated.isEmpty {
+            result.append(ItemGroup(id: "noDate", title: String(localized: "Tarih yok"), items: undated, style: .ruled))
+        }
+        return result
+    }
+
+    /// "38 ürün · 3 tanesi bu hafta bitmeli" / "38 ürün · acil bir şey yok".
+    private var summaryText: String {
+        let total = store.inventory.count
+        let thisWeek = store.inventory.filter { (store.daysLeft($0) ?? Int.max) <= Self.weekDays }.count
+        guard thisWeek > 0 else { return String(localized: "\(total) ürün · acil bir şey yok") }
+        return String(localized: "\(total) ürün · \(thisWeek) tanesi bu hafta bitmeli")
     }
 
     var body: some View {
         NavigationStack {
             Group {
                 if store.inventory.isEmpty {
-                    EmptyStateView(
-                        symbol: "refrigerator",
-                        title: String(localized: "Dolabın boş"),
-                        message: String(localized: "Evdeki malzemeleri ekle, sana uygun tarifleri bulalım."),
-                        actionTitle: String(localized: "Malzeme ekle"),
-                        action: onAddTapped
-                    )
+                    PantryEmptyBlock(onAdd: onAddTapped, onHub: { showsInputHub = true })
                 } else {
                     list
                 }
             }
             .background(Color.paper.ignoresSafeArea())
             .navigationTitle("Dolabım")
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    NavigationLink {
-                        CookHistoryView()
-                    } label: {
-                        Image(systemName: "clock.arrow.circlepath")
-                            .font(.system(size: 17, weight: .semibold))
-                            .foregroundStyle(Color.ink)
-                            .frame(width: 44, height: 44)
-                    }
-                    .accessibilityLabel("Pişirdiklerim")
-                    .accessibilityIdentifier("inventory_cook_history")
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button { showsInputHub = true } label: {
-                        Image(systemName: "barcode.viewfinder")
-                            .font(.system(size: 17, weight: .semibold))
-                            .foregroundStyle(Color.ink)
-                            .frame(width: 44, height: 44)
-                    }
-                    .accessibilityLabel("Hızlı ekle: barkod, fiş, ses")
-                    .accessibilityIdentifier("inventory_hub")
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    sortMenu
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button(action: onAddTapped) {
-                        Image(systemName: "plus")
-                            .font(.system(size: 18, weight: .semibold))
-                            .foregroundStyle(Color.ink)
-                            .frame(width: 44, height: 44)
-                    }
-                        .accessibilityLabel("Malzeme ekle")
-                        .accessibilityIdentifier("inventory_add")
-                }
-            }
-            .confirmationDialog(
-                "Bitti mi?",
-                isPresented: Binding(get: { pendingRemoval != nil }, set: { if !$0 { pendingRemoval = nil } }),
-                titleVisibility: .visible,
-                presenting: pendingRemoval
-            ) { item in
-                Button("Dolabımdan çıkar", role: .destructive) {
-                    withAnimation { store.removeInventory(ids: [item.id]) }
-                    minusTick += 1
-                }
-                Button("Vazgeç", role: .cancel) {}
-            } message: { item in
-                Text("\(item.displayName) dolabından çıkarılsın mı?")
-            }
+            .toolbar { toolbarContent }
             .sensoryFeedback(.increase, trigger: plusTick)
             .sensoryFeedback(.decrease, trigger: minusTick)
             .sheet(isPresented: $showsInputHub) { PantryInputHub() }
+            .sheet(isPresented: $showsChef) { ChefView() }
             .sheet(item: $editingItem) { item in
                 NavigationStack {
                     ItemEditorView(mode: .edit(item)) {}
@@ -150,7 +118,33 @@ struct InventoryView: View {
                             }
                         }
                 }
+                .presentationDragIndicator(.visible)
             }
+        }
+    }
+
+    @ToolbarContentBuilder
+    private var toolbarContent: some ToolbarContent {
+        ToolbarItem(placement: .topBarLeading) {
+            NavigationLink {
+                CookHistoryView()
+            } label: {
+                Image(systemName: "clock.arrow.circlepath")
+            }
+            .buttonStyle(IconButtonStyle())
+            .accessibilityLabel("Pişirdiklerim")
+            .accessibilityIdentifier("inventory_cook_history")
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+            sortMenu
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+            Button(action: onAddTapped) {
+                Image(systemName: "plus")
+            }
+            .buttonStyle(IconButtonStyle())
+            .accessibilityLabel("Malzeme ekle")
+            .accessibilityIdentifier("inventory_add")
         }
     }
 
@@ -162,56 +156,195 @@ struct InventoryView: View {
             }
         } label: {
             Image(systemName: "arrow.up.arrow.down")
-                .font(.system(size: 16, weight: .semibold))
+                .fontWeight(.medium)
                 .foregroundStyle(Color.ink)
-                .frame(width: 44, height: 44)
+                .frame(width: Theme.minHit, height: Theme.minHit)
         }
         .accessibilityLabel("Sıralama")
         .accessibilityIdentifier("inventory_sort")
     }
 
+    // MARK: List
+
     private var list: some View {
-        List {
-            ForEach(groups) { group in
+        let currentGroups = groups
+        return List {
+            if query.isEmpty {
+                summaryRow
+            }
+            ForEach(currentGroups) { group in
                 Section {
                     ForEach(group.items) { item in
-                        row(item)
+                        row(item, style: group.style)
                     }
-                    .onDelete { offsets in
-                        store.removeInventory(ids: Set(offsets.map { group.items[$0].id }))
+                    if group.id == "soon", query.isEmpty {
+                        cookSuggestionRow
                     }
                 } header: {
-                    SectionHeading(title: group.title, trailing: "\(group.items.count)", symbol: group.symbol, tint: group.tint)
-                        .textCase(nil)
-                        .accessibilityIdentifier("inventory_section_\(group.id)")
+                    header(for: group)
                 }
             }
+            if !query.isEmpty, currentGroups.isEmpty {
+                noResultsRow
+            }
         }
+        .listStyle(.plain)
         .readableContentWidth()
         .paperBackground()
         .searchable(text: $searchText, prompt: "Dolabında ara")
+        .overlay(alignment: .bottom) { toastStrip }
+        .motion(.appear, value: toast?.id)
+        .task(id: toast?.id) { await expireToast() }
     }
 
-    private func row(_ item: InventoryItem) -> some View {
-        HStack(spacing: 6) {
-            Button {
-                editingItem = item
-            } label: {
-                InventoryRow(item: item, daysLeft: store.daysLeft(item))
-            }
-            .buttonStyle(.plain)
-            InventoryAmountStepper(
-                item: item,
-                step: step(for: item),
-                onMinus: { decrease(item) },
-                onPlus: { increase(item) }
-            )
+    private var summaryRow: some View {
+        Text(summaryText)
+            .typeStyle(.body)
+            .foregroundStyle(Color.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.vertical, Space.s3)
+            .pantryListRow()
+            .listRowSeparator(.hidden)
+    }
+
+    @ViewBuilder
+    private func header(for group: ItemGroup) -> some View {
+        switch group.style {
+        case .priceCard:
+            SectionHeader(group.title)
+                .textCase(nil)
+                .padding(.top, Space.s2)
+                .padding(.bottom, Space.s1)
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("inventory_section_\(group.id)")
+                .pantryListRow()
+        case .ruled:
+            ShelfIndexHeader(title: group.title, count: group.items.count)
+                .padding(.top, Space.s2)
+                .accessibilityIdentifier("inventory_section_\(group.id)")
+                .pantryListRow()
         }
-        .listRowBackground(Color.card)
-        .listRowSeparatorTint(Color.rule)
     }
 
-    // MARK: Inline amounts
+    private func row(_ item: InventoryItem, style: PantryRowStyle) -> some View {
+        PantryRow(
+            item: item,
+            daysLeft: store.daysLeft(item),
+            style: style,
+            onEdit: { editingItem = item },
+            onMinus: { decrease(item) },
+            onPlus: { increase(item) }
+        )
+        .pantryListRow()
+        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+            Button(role: .destructive) {
+                remove(item)
+            } label: {
+                Text("Çıkar")
+            }
+            .tint(Color.accent)
+        }
+        .swipeActions(edge: .leading, allowsFullSwipe: true) {
+            Button {
+                addToShopping(item)
+            } label: {
+                Text("Listeye ekle")
+            }
+            .tint(Color.cobalt)
+        }
+        .contextMenu {
+            Button("Listeye ekle") { addToShopping(item) }
+            Button("Düzenle") { editingItem = item }
+            Button("Çıkar", role: .destructive) { remove(item) }
+        }
+    }
+
+    /// "Bunlarla ne pişer? →" under the expiring items: opens the AI Chef.
+    private var cookSuggestionRow: some View {
+        Button {
+            showsChef = true
+        } label: {
+            HStack(spacing: Space.s1) {
+                Text("Bunlarla ne pişer?")
+                Image(systemName: "arrow.right")
+                    .imageScale(.small)
+                    .accessibilityHidden(true)
+            }
+        }
+        .buttonStyle(TextButtonStyle())
+        .pantryListRow()
+        .listRowSeparator(.hidden)
+    }
+
+    /// "‘tahin’ dolabında yok." + add it to the list or the pantry.
+    private var noResultsRow: some View {
+        VStack(alignment: .leading, spacing: Space.s2) {
+            Text(String(localized: "‘\(query)’ dolabında yok."))
+                .typeStyle(.reading)
+                .foregroundStyle(Color.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: Space.s5) {
+                Button("Listeye ekle") { addQueryToShopping() }
+                    .buttonStyle(TextButtonStyle())
+                Button("Dolaba ekle", action: onAddTapped)
+                    .buttonStyle(TextButtonStyle())
+            }
+        }
+        .padding(.vertical, Space.s4)
+        .pantryListRow()
+        .listRowSeparator(.hidden)
+    }
+
+    @ViewBuilder
+    private var toastStrip: some View {
+        if let toast {
+            ShelfToast(message: toast.message, primary: toastPrimary(toast), secondary: toastSecondary(toast))
+                .padding(.horizontal, Theme.screenMargin)
+                .padding(.bottom, Space.s3)
+                .readableContentWidth()
+                .shelfToastTransition(reduceMotion: reduceMotion)
+        }
+    }
+
+    private func toastPrimary(_ note: PantryToastNote) -> ShelfToast.Action? {
+        switch note.kind {
+        case .ranOut:
+            return ShelfToast.Action(title: String(localized: "Listeye ekle")) {
+                store.addShopping(text: note.item.displayName)
+                toast = nil
+            }
+        case .removed:
+            return ShelfToast.Action(title: String(localized: "Geri al")) {
+                restore(note.item)
+                toast = nil
+            }
+        case .listed:
+            return nil
+        }
+    }
+
+    private func toastSecondary(_ note: PantryToastNote) -> ShelfToast.Action? {
+        guard note.kind == .ranOut else { return nil }
+        return ShelfToast.Action(title: String(localized: "Geri al")) {
+            restore(note.item)
+            toast = nil
+        }
+    }
+
+    private func show(_ note: PantryToastNote) {
+        toast = note
+        AccessibilityNotification.Announcement(note.message).post()
+    }
+
+    private func expireToast() async {
+        guard toast != nil else { return }
+        let seconds = ShelfToastTiming.seconds(ShelfToastTiming.base)
+        try? await Task.sleep(for: .seconds(seconds))
+        guard !Task.isCancelled else { return }
+        toast = nil
+    }
+
+    // MARK: Actions
 
     /// "+" step in the unit the item already uses; unknown amounts start from the default portion.
     private func step(for item: InventoryItem) -> DefaultPortion {
@@ -225,99 +358,268 @@ struct InventoryView: View {
     private func increase(_ item: InventoryItem) {
         let portion = step(for: item)
         let next = DefaultPortions.applying(portion.step, to: item.quantity ?? 0)
-        withAnimation(.spring(response: 0.3, dampingFraction: 0.75)) {
+        withAnimation(Motion.settle.animation(reduceMotion: reduceMotion)) {
             store.setInventoryAmount(item, quantity: next, unit: portion.unit)
         }
         plusTick += 1
     }
 
+    /// Reaching zero takes the item out and offers "Listeye ekle" / "Geri al" in a strip.
     private func decrease(_ item: InventoryItem) {
         guard let quantity = item.quantity else { return }
         let portion = step(for: item)
         let next = DefaultPortions.applying(-portion.step, to: quantity)
-        guard next > 0 else {
-            pendingRemoval = item
-            return
-        }
-        withAnimation(.spring(response: 0.3, dampingFraction: 0.75)) {
-            store.setInventoryAmount(item, quantity: next, unit: portion.unit)
+        withAnimation(Motion.settle.animation(reduceMotion: reduceMotion)) {
+            store.setInventoryAmount(item, quantity: max(next, 0), unit: portion.unit)
         }
         minusTick += 1
+        if next <= 0 {
+            show(PantryToastNote(kind: .ranOut, item: item))
+        }
+    }
+
+    private func remove(_ item: InventoryItem) {
+        withAnimation(Motion.settle.animation(reduceMotion: reduceMotion)) {
+            store.removeInventory(ids: [item.id])
+        }
+        minusTick += 1
+        show(PantryToastNote(kind: .removed, item: item))
+    }
+
+    /// Puts a removed item back with its amount, category, date and storage place.
+    private func restore(_ item: InventoryItem) {
+        withAnimation(Motion.settle.animation(reduceMotion: reduceMotion)) {
+            store.addInventory(
+                name: item.displayName,
+                quantity: item.quantity,
+                unit: item.unit,
+                category: item.category,
+                expiresAt: item.expiresAt,
+                storage: item.storage
+            )
+        }
+    }
+
+    private func addToShopping(_ item: InventoryItem) {
+        store.addShopping(text: item.displayName)
+        show(PantryToastNote(kind: .listed, item: item))
+    }
+
+    private func addQueryToShopping() {
+        guard !query.isEmpty else { return }
+        store.addShopping(text: query)
+        searchText = ""
     }
 }
 
-/// Compact − / + next to a pantry row. "−" is hidden while the amount is unknown.
-struct InventoryAmountStepper: View {
+// MARK: - Toast note
+
+/// What the pantry strip says: an item ran out, was removed, or went onto the shopping list.
+private struct PantryToastNote: Identifiable, Equatable {
+    enum Kind: Equatable {
+        case ranOut
+        case removed
+        case listed
+    }
+
+    let id = UUID()
+    let kind: Kind
     let item: InventoryItem
-    let step: DefaultPortion
+
+    var message: String {
+        let name = item.displayName
+        switch kind {
+        case .ranOut: return String(localized: "\(name) bitti")
+        case .removed: return String(localized: "\(name) çıkarıldı")
+        case .listed: return String(localized: "\(name) listene eklendi")
+        }
+    }
+}
+
+// MARK: - Row
+
+private enum PantryRowStyle {
+    /// ② big condensed days column ("yarın", "2 gün") + name, amount, stepper.
+    case priceCard
+    /// ⑤ dense row: 40pt cut-out plate + name (+ small freshness word under 5 days), amount, stepper.
+    case ruled
+}
+
+/// One pantry row: the tappable name/amount (opens the editor) and the inline − / + stepper.
+/// VoiceOver: the row is one button "Yoğurt, 1 kase, Yarın"; − / + are separate buttons.
+private struct PantryRow: View {
+    let item: InventoryItem
+    let daysLeft: Int?
+    let style: PantryRowStyle
+    let onEdit: () -> Void
     let onMinus: () -> Void
     let onPlus: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// Ruled rows show the freshness word only when fewer days than this are left.
+    private static let freshnessNoteDays = 5
+
+    private var isAX: Bool { dynamicTypeSize.isAccessibilitySize }
     private var slug: String { Illustration.slug(item.displayName) }
 
     var body: some View {
-        HStack(spacing: 2) {
-            button("minus", label: String(localized: "\(item.displayName) azalt"), id: "inventory_minus_\(slug)", action: onMinus)
-                .opacity(item.quantity == nil ? 0 : 1)
-                .disabled(item.quantity == nil)
-                .accessibilityHidden(item.quantity == nil)
-            button("plus", label: String(localized: "\(item.displayName) artır"), id: "inventory_plus_\(slug)", action: onPlus)
+        Group {
+            if isAX {
+                VStack(alignment: .leading, spacing: Space.s2) {
+                    editButton
+                    controls
+                }
+            } else {
+                HStack(alignment: .center, spacing: Space.s3) {
+                    editButton
+                    controls
+                }
+            }
+        }
+        .padding(.vertical, Space.s2)
+        .frame(minHeight: Theme.minRowHeight)
+    }
+
+    private var editButton: some View {
+        Button(action: onEdit) {
+            rowLabel
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .buttonStyle(PressableRowStyle())
+        .accessibilityLabel(Text(verbatim: spokenLabel))
+        .accessibilityHint(Text("Düzenlemek için dokun; miktarı yanındaki − / + ile değiştir"))
+    }
+
+    @ViewBuilder
+    private var rowLabel: some View {
+        switch style {
+        case .priceCard:
+            priceCardLabel
+        case .ruled:
+            ruledLabel
         }
     }
 
-    private func button(_ symbol: String, label: String, id: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: symbol)
-                .font(.footnote.weight(.bold))
-                .foregroundStyle(Color.tomato)
-                .frame(width: 30, height: 30)
-                .background(Color.tomato.opacity(0.1), in: Circle())
-                .frame(width: 38, height: 44)
-                .contentShape(Rectangle())
+    private var priceCardLabel: some View {
+        AdaptiveStack(verticalAlignment: .center, spacing: Space.s3) {
+            FreshnessColumn(daysLeft: daysLeft)
+            nameText
+            if !isAX {
+                Spacer(minLength: Space.s2)
+            }
+            amount
         }
-        .buttonStyle(.borderless)
-        .accessibilityLabel(label)
-        .accessibilityHint("\(step.stepText)")
-        .accessibilityIdentifier(id)
     }
-}
 
-struct InventoryRow: View {
-    let item: InventoryItem
-    /// Calendar days until expiry; nil hides the freshness badge (unknown shelf life).
-    var daysLeft: Int?
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
-    var body: some View {
-        HStack(spacing: 12) {
-            IngredientThumbnail(normalizedName: item.normalizedName, category: item.category)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(item.displayName)
-                    .foregroundStyle(Color.ink)
-                if let daysLeft {
+    private var ruledLabel: some View {
+        HStack(alignment: .center, spacing: Space.s3) {
+            PlateImage(ingredient: item.normalizedName, size: .xs)
+            VStack(alignment: .leading, spacing: Space.s1) {
+                nameText
+                if let daysLeft, daysLeft < Self.freshnessNoteDays {
                     FreshnessBadge(daysLeft: daysLeft)
                 }
-                // Accessibility text sizes: the amount moves under the name instead of squeezing it.
-                if dynamicTypeSize.isAccessibilitySize {
+                if isAX {
                     amount
                 }
             }
-            Spacer()
-            if !dynamicTypeSize.isAccessibilitySize {
+            if !isAX {
+                Spacer(minLength: Space.s2)
                 amount
             }
         }
-        .padding(.vertical, 4)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
-        .accessibilityHint("Düzenlemek için dokun; miktarı yanındaki − / + ile değiştir")
     }
 
+    private var nameText: some View {
+        Text(item.displayName)
+            .typeStyle(.body)
+            .foregroundStyle(Color.ink)
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    @ViewBuilder
     private var amount: some View {
-        Text(item.quantityText ?? "Miktar yok")
-            .font(.subheadline)
-            .monospacedDigit()
-            .contentTransition(.numericText())
-            .foregroundStyle(item.quantityText == nil ? Color.inkSoft : Color.inkSoft)
+        if let text = item.quantityText {
+            ShelfAmountText(text: text)
+                .countTransition(value: text)
+        }
+    }
+
+    @ViewBuilder
+    private var controls: some View {
+        if item.quantity == nil {
+            Button("Miktar ekle", action: onPlus)
+                .buttonStyle(TextButtonStyle())
+                .accessibilityIdentifier("inventory_plus_\(slug)")
+        } else {
+            ShelfStepper(
+                name: item.displayName,
+                minusID: "inventory_minus_\(slug)",
+                plusID: "inventory_plus_\(slug)",
+                onMinus: onMinus,
+                onPlus: onPlus
+            )
+        }
+    }
+
+    /// "Yoğurt, 1 kase, Yarın": name, amount and freshness word (UI tests match on these).
+    private var spokenLabel: String {
+        var parts = [item.displayName]
+        if let quantity = item.quantityText { parts.append(quantity) }
+        if let daysLeft { parts.append(ShelfLife.localizedBadgeText(daysLeft: daysLeft)) }
+        return parts.joined(separator: ", ")
+    }
+}
+
+// MARK: - Empty state
+
+/// "Dolabın henüz boş": placeholder plate, Archivo title, reading text, one primary action and a
+/// text link straight to the input hub. Left-aligned in the top third.
+private struct PantryEmptyBlock: View {
+    let onAdd: () -> Void
+    let onHub: () -> Void
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Space.s4) {
+                PlateImage(assetName: nil, title: "", size: .m)
+                Text("Dolabın henüz boş")
+                    .typeStyle(.title1)
+                    .foregroundStyle(Color.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                Text("Evdeki malzemeleri ekle, sana uygun tarifleri bulalım.")
+                    .typeStyle(.reading)
+                    .foregroundStyle(Color.inkSoft)
+                    .frame(maxWidth: Theme.readingWidth, alignment: .leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: Space.s2) {
+                    Button("Malzeme ekle", action: onAdd)
+                        .buttonStyle(PrimaryButtonStyle())
+                        .accessibilityIdentifier("inventory_empty_add")
+                    Button("Barkod, fiş ya da sesle ekle", action: onHub)
+                        .buttonStyle(TextButtonStyle())
+                        .accessibilityIdentifier("inventory_hub")
+                }
+                .padding(.top, Space.s2)
+            }
+            .padding(.top, Space.s10)
+            .screenMargin()
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .readableContentWidth()
+        .paperBackground()
+    }
+}
+
+private extension View {
+    /// Plain list row on paper with the screen margin and a `rule` separator.
+    func pantryListRow() -> some View {
+        self
+            .listRowInsets(EdgeInsets(top: 0, leading: Theme.screenMargin, bottom: 0, trailing: Theme.screenMargin))
+            .listRowBackground(Color.paper)
+            .listRowSeparatorTint(Color.rule)
     }
 }

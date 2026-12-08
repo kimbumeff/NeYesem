@@ -22,15 +22,15 @@ struct KitchenConverterView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
+            VStack(alignment: .leading, spacing: Theme.sectionGap) {
                 ingredientPicker
-                converterCard
+                converterBlock
                 referenceTable
                 ovenTable
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 8)
-            .padding(.bottom, 36)
+            .screenMargin()
+            .padding(.top, Space.s4)
+            .padding(.bottom, Space.s10)
         }
         .scrollDismissesKeyboard(.interactively)
         .readableContentWidth()
@@ -49,55 +49,44 @@ struct KitchenConverterView: View {
     // MARK: Ingredient
 
     private var ingredientPicker: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            SectionHeading(title: String(localized: "Malzeme"), symbol: "basket.fill", tint: .olive)
+        VStack(alignment: .leading, spacing: Space.s1) {
+            SectionHeader(String(localized: "Malzeme"))
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
+                HStack(spacing: Space.s5) {
                     ForEach(KitchenConverter.commonIngredients, id: \.self) { name in
-                        let isSelected = name == ingredient
-                        Button {
+                        FolioWord(TextNormalizer.capitalizedTurkish(name), isSelected: name == ingredient) {
                             ingredient = name
-                        } label: {
-                            Text(TextNormalizer.capitalizedTurkish(name))
-                                .font(.system(.subheadline, design: .rounded, weight: .semibold))
-                                .foregroundStyle(isSelected ? Color.white : Color.ink)
-                                .padding(.horizontal, 14)
-                                .frame(minHeight: 40)
-                                .background(isSelected ? Color.olive : Color.olive.opacity(0.12), in: Capsule())
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityAddTraits(isSelected ? .isSelected : [])
                         .accessibilityIdentifier("converter.ingredient.\(Illustration.slug(name))")
                     }
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 2)
             }
-            .padding(.horizontal, -20)
         }
     }
 
     // MARK: Converter
 
-    private var converterCard: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack(spacing: 10) {
-                stepButton(symbol: "minus", label: String(localized: "Azalt")) { adjust(by: -Self.step) }
+    private var converterBlock: some View {
+        VStack(alignment: .leading, spacing: Space.s4) {
+            HStack(spacing: Space.s2) {
+                Button { adjust(by: -Self.step) } label: { Image(systemName: "minus") }
+                    .buttonStyle(IconButtonStyle())
+                    .accessibilityLabel("Azalt")
                 TextField("Miktar", text: $amountText)
                     .keyboardType(.decimalPad)
                     .focused($isAmountFocused)
                     .multilineTextAlignment(.center)
-                    .font(.rounded(.title2, weight: .bold))
-                    .monospacedDigit()
+                    .typeStyle(.numeralM)
                     .foregroundStyle(Color.ink)
-                    .frame(maxWidth: .infinity, minHeight: 48)
-                    .background(Color.well, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .folioField(isFocused: isAmountFocused)
                     .accessibilityLabel("Miktar")
                     .accessibilityIdentifier("converter.amount")
-                stepButton(symbol: "plus", label: String(localized: "Artır")) { adjust(by: Self.step) }
+                Button { adjust(by: Self.step) } label: { Image(systemName: "plus") }
+                    .buttonStyle(IconButtonStyle())
+                    .accessibilityLabel("Artır")
             }
 
-            HStack(spacing: 8) {
+            HStack(spacing: Space.s2) {
                 unitMenu(title: String(localized: "Birimden"), selection: $source, identifier: "converter.from")
                 Button {
                     let previous = source
@@ -105,12 +94,8 @@ struct KitchenConverterView: View {
                     target = previous
                 } label: {
                     Image(systemName: "arrow.left.arrow.right")
-                        .font(.system(size: 15, weight: .bold))
-                        .foregroundStyle(Color.tomato)
-                        .frame(width: 44, height: 44)
-                        .background(Color.tomato.opacity(0.12), in: Circle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(IconButtonStyle())
                 .accessibilityLabel("Birimleri değiştir")
                 .accessibilityIdentifier("converter.swap")
                 unitMenu(title: String(localized: "Birime"), selection: $target, identifier: "converter.to")
@@ -118,20 +103,6 @@ struct KitchenConverterView: View {
 
             resultView
         }
-        .padding(18)
-        .cardSurface()
-    }
-
-    private func stepButton(symbol: String, label: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: symbol)
-                .font(.system(size: 16, weight: .bold))
-                .foregroundStyle(Color.tomato)
-                .frame(width: 48, height: 48)
-                .background(Color.tomato.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(label)
     }
 
     private func unitMenu(title: String, selection: Binding<KitchenConverterUnit>, identifier: String) -> some View {
@@ -142,18 +113,19 @@ struct KitchenConverterView: View {
                 }
             }
         } label: {
-            HStack(spacing: 4) {
+            HStack(spacing: Space.s1) {
                 Text(selection.wrappedValue.displayName.localizedKey)
-                    .font(.system(.subheadline, design: .rounded, weight: .semibold))
+                    .typeStyle(.body)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
+                Spacer(minLength: 0)
                 Image(systemName: "chevron.up.chevron.down")
                     .font(.caption2.weight(.bold))
+                    .accessibilityHidden(true)
             }
             .foregroundStyle(Color.ink)
-            .padding(.horizontal, 12)
-            .frame(maxWidth: .infinity, minHeight: 44)
-            .background(Color.well, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .frame(maxWidth: .infinity)
+            .folioField()
         }
         .accessibilityLabel(title)
         .accessibilityValue(selection.wrappedValue.displayName.localizedKey)
@@ -164,29 +136,28 @@ struct KitchenConverterView: View {
     private var resultView: some View {
         let name = TextNormalizer.capitalizedTurkish(ingredient)
         if let amount, let result = KitchenConverter.convert(amount, from: source, to: target, ingredient: ingredient) {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: Space.s1) {
+                Rule(.heavy)
                 Text("\(KnowledgeFormat.number(amount)) \(source.displayName.localizedKey) \(name.lowercased(with: Locale(identifier: "tr_TR")))")
-                    .font(.subheadline)
+                    .typeStyle(.meta)
                     .foregroundStyle(Color.inkSoft)
+                    .padding(.top, Space.s2)
                 Text("≈ \(KnowledgeFormat.number(result)) \(target.displayName.localizedKey)")
-                    .font(.display(32))
-                    .foregroundStyle(Color.tomato)
-                    .monospacedDigit()
-                    .contentTransition(.numericText())
-                    .animation(.snappy, value: result)
+                    .typeStyle(.numeralL)
+                    .foregroundStyle(Color.ink)
+                    .countTransition(value: result)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(14)
-            .background(Color.tomato.opacity(0.08), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("converter.result")
         } else {
             let message: String = amount == nil
                 ? String(localized: "Geçerli bir miktar yaz.")
                 : String(localized: "Bu dönüşüm için \(name) yoğunluğunu bilmiyoruz.")
-            Label(message, systemImage: "exclamationmark.circle")
-                .font(.subheadline)
+            Text(verbatim: message)
+                .typeStyle(.callout)
                 .foregroundStyle(Color.inkSoft)
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("converter.result")
         }
     }
@@ -199,36 +170,31 @@ struct KitchenConverterView: View {
     // MARK: Reference
 
     private var referenceTable: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            SectionHeading(title: String(localized: "Hızlı bakış"), trailing: TextNormalizer.capitalizedTurkish(ingredient),
-                           symbol: "tablecells.fill", tint: .saffron)
-            Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 10) {
+        VStack(alignment: .leading, spacing: Space.s3) {
+            SectionHeader(String(localized: "Hızlı bakış"), variant: .headline, subtitle: TextNormalizer.capitalizedTurkish(ingredient))
+            Grid(alignment: .leading, horizontalSpacing: Space.s3, verticalSpacing: Space.s3) {
                 GridRow {
                     headerCell(String(localized: "Ölçü"))
                     headerCell(String(localized: "Hacim"))
                     headerCell(String(localized: "Ağırlık"))
                 }
-                Divider().overlay(Color.rule)
+                Rule(.hair)
                 ForEach(KitchenConverterUnit.householdMeasures) { unit in
                     GridRow {
                         Text("1 \(unit.displayName.localizedKey)")
-                            .font(.subheadline.weight(.semibold))
+                            .typeStyle(.body)
                             .foregroundStyle(Color.ink)
-                        Text(volumeText(unit))
-                            .font(.subheadline)
-                            .monospacedDigit()
+                        Text(verbatim: volumeText(unit))
+                            .typeStyle(.numeralS)
                             .foregroundStyle(Color.inkSoft)
-                        Text(weightText(unit))
-                            .font(.subheadline)
-                            .monospacedDigit()
-                            .foregroundStyle(Color.inkSoft)
+                        Text(verbatim: weightText(unit))
+                            .typeStyle(.numeralS)
+                            .foregroundStyle(Color.ink)
                     }
                     .accessibilityElement(children: .combine)
+                    Rule(.hair)
                 }
             }
-            .padding(16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .cardSurface()
         }
     }
 
@@ -242,17 +208,18 @@ struct KitchenConverterView: View {
     }
 
     private func headerCell(_ text: String) -> some View {
-        Text(text)
-            .font(.eyebrow)
-            .foregroundStyle(Color.inkSoft)
+        Kicker(text)
     }
 
     // MARK: Oven
 
     private var ovenTable: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            SectionHeading(title: String(localized: "Fırın dereceleri"), trailing: String(localized: "Turbo: −20 °C"), symbol: "flame.fill", tint: .tomato)
-            Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 10) {
+        VStack(alignment: .leading, spacing: Space.s3) {
+            SectionHeader(String(localized: "Fırın dereceleri"))
+            Text("Turbo: −20 °C")
+                .typeStyle(.meta)
+                .foregroundStyle(Color.inkSoft)
+            Grid(alignment: .leading, horizontalSpacing: Space.s3, verticalSpacing: Space.s3) {
                 GridRow {
                     headerCell("°C")
                     headerCell(String(localized: "Turbo"))
@@ -260,37 +227,35 @@ struct KitchenConverterView: View {
                     headerCell(String(localized: "Gaz"))
                     headerCell(String(localized: "Ne için?"))
                 }
-                Divider().overlay(Color.rule)
+                Rule(.hair)
                 ForEach(OvenTemperatures.table) { row in
                     GridRow {
-                        Text("\(row.celsius)")
-                            .font(.subheadline.weight(.bold))
+                        Text(verbatim: "\(row.celsius)")
+                            .typeStyle(.numeralM)
                             .foregroundStyle(Color.ink)
-                        Text("\(row.fanCelsius)")
-                            .font(.subheadline)
+                        Text(verbatim: "\(row.fanCelsius)")
+                            .typeStyle(.numeralS)
                             .foregroundStyle(Color.inkSoft)
-                        Text("\(row.fahrenheit)")
-                            .font(.subheadline)
+                        Text(verbatim: "\(row.fahrenheit)")
+                            .typeStyle(.numeralS)
                             .foregroundStyle(Color.inkSoft)
                         Text(row.gasMark)
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(Color.tomato)
+                            .typeStyle(.numeralS)
+                            .foregroundStyle(Color.ink)
                         Text(row.usage)
-                            .font(.footnote)
+                            .typeStyle(.footnote)
                             .foregroundStyle(Color.ink)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    .monospacedDigit()
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("\(row.celsius) derece, turbo \(row.fanCelsius), \(row.fahrenheit) Fahrenheit, gaz \(row.gasMark), \(row.label): \(row.usage)")
+                    Rule(.hair)
                 }
             }
-            .padding(16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .cardSurface()
             Text("Gazlı fırın ayarları markaya göre biraz değişebilir; ilk denemede pişmeyi gözle kontrol et.")
-                .font(.footnote)
+                .typeStyle(.footnote)
                 .foregroundStyle(Color.inkSoft)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 }

@@ -2,43 +2,39 @@ import NeYesemCore
 import StoreKit
 import SwiftUI
 
-// Building blocks of `PaywallView`. Prices only ever come from StoreKit.
+// Building blocks of `PaywallView` (docs/design/screens/paywall.md, SYSTEM.md §5.18). Both
+// layouts use the same pieces; only order and headline differ. No cards, icons or gradients:
+// kicker + Archivo headline, ruled rows, plan options as the one container exception, one coral
+// primary in the bottom bar. Prices only ever come from StoreKit.
 
-/// Top of the paywall: badge icon, title and a one-line promise.
-struct PaywallHero: View {
-    let isPremium: Bool
+/// "NE YESEM? PREMIUM" kicker, Archivo headline and the honest one-line promise.
+struct PaywallHeadline: View {
+    let title: String
+    let message: String
+    /// `paywall_variant_a` / `paywall_variant_b` on the headline.
+    let identifier: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            ZStack {
-                Circle()
-                    .fill(Color.tomato.opacity(0.12))
-                    .frame(width: 64, height: 64)
-                Image(systemName: isPremium ? "checkmark.seal.fill" : "sparkles")
-                    .font(.system(size: 28, weight: .semibold))
-                    .foregroundStyle(isPremium ? Color.olive : Color.tomato)
-            }
-            .accessibilityHidden(true)
-
+        VStack(alignment: .leading, spacing: Space.s2) {
             Text("NE YESEM? PREMIUM")
-                .font(.eyebrow)
-                .tracking(0.6)
-                .foregroundStyle(Color.tomato)
-            Text(isPremium ? "Premium seninle" : "Dolabını fotoğrafla doldur, tarifini Şef'e yazdır")
-                .font(.display(30))
+                .typeStyle(.kicker)
+                .foregroundStyle(Color.inkSoft)
+            Text(verbatim: title)
+                .typeStyle(.display)
                 .foregroundStyle(Color.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-                .accessibilityIdentifier("paywall_variant_a")
-            Text("Ne Yesem? ücretsiz kalıyor. Premium, AI özelliklerini ay boyunca dert etmeden kullanmak isteyenler için.")
-                .font(.subheadline)
+                .accessibilityIdentifier(identifier)
+            Text(verbatim: message)
+                .typeStyle(.reading)
                 .foregroundStyle(Color.inkSoft)
                 .fixedSize(horizontal: false, vertical: true)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
-/// What Premium adds. Only features the code actually gates (`AIFeature`) are listed.
+/// Variant A's three highlights as ruled rows (no icons).
 struct PaywallFeatureList: View {
     /// "Fiş okuma, Tarif içe aktarma, …" — every gated feature besides Şef and photo scan.
     private static var moreFeatures: String {
@@ -49,36 +45,30 @@ struct PaywallFeatureList: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            SectionHeading(title: String(localized: "Premium ile"))
-            PaywallBullet(
-                symbol: AIFeature.chef.premiumSymbol,
+        VStack(alignment: .leading, spacing: 0) {
+            SectionHeader(String(localized: "Premium ile"))
+                .padding(.bottom, Space.s1)
+            PaywallRuledRow(
                 title: String(localized: "Sınırsız \(AIFeature.chef.premiumTitle)"),
                 text: String(localized: "Elindeki malzemelere, alerjilerine ve vaktine göre sana özel tarif.")
             )
-            PaywallBullet(
-                symbol: AIFeature.photoScan.premiumSymbol,
+            PaywallRuledRow(
                 title: String(localized: "Sınırsız \(AIFeature.photoScan.premiumTitle)"),
                 text: String(localized: "Buzdolabının ya da market poşetinin fotoğrafını çek, ürünler listeye gelsin. Sen onaylamadan hiçbir şey eklenmez.")
             )
-            PaywallBullet(
-                symbol: "plus.circle",
+            PaywallRuledRow(
                 title: String(localized: "Ve dahası"),
                 text: String(localized: "\(Self.moreFeatures) de Premium'da rahatça kullanılır.")
             )
-            PaywallBullet(
-                symbol: "calendar.badge.clock",
+            PaywallRuledRow(
                 title: String(localized: "Ay sonunu bekleme"),
                 text: String(localized: "Aylık ücretsiz hak sayısı yerine dilediğin kadar kullan (adil kullanım: her biri için ayda \(UsageLimits.standard.limit(for: .photoScan, tier: .premium))).")
             )
         }
-        .padding(18)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .cardSurface()
     }
 }
 
-/// What stays free, so the paywall never implies the app is unusable without paying.
+/// What stays free, as one plain comma-separated paragraph.
 struct PaywallFreeList: View {
     /// Free quotas to quote (pass `flags.usageLimits` so remote overrides show correctly).
     let limits: UsageLimits
@@ -90,186 +80,242 @@ struct PaywallFreeList: View {
     private let freeFeatures = [String(localized: "Dolabım ve manuel ekleme"), String(localized: "Tarif keşfi ve favoriler"), String(localized: "Alışveriş listesi"), String(localized: "Ev grubu"), String(localized: "Alerji filtresi")]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            SectionHeading(title: String(localized: "Ücretsiz kalanlar"))
-            ForEach(freeFeatures, id: \.self) { feature in
-                Label(feature, systemImage: "checkmark")
-                    .font(.subheadline)
-                    .foregroundStyle(Color.ink)
-                    .labelStyle(OliveCheckLabelStyle())
-            }
+        VStack(alignment: .leading, spacing: Space.s2) {
+            SectionHeader(String(localized: "Ücretsiz kalanlar"), variant: .inline)
+            Text(verbatim: freeFeatures.joined(separator: ", "))
+                .typeStyle(.reading)
+                .foregroundStyle(Color.ink)
+                .fixedSize(horizontal: false, vertical: true)
             Text("Ücretsiz planda her ay \(limits.limit(for: .photoScan, tier: .free)) fotoğraf tarama ve \(limits.limit(for: .chef, tier: .free)) AI Şef tarifi de var.")
-                .font(.footnote)
+                .typeStyle(.footnote)
                 .foregroundStyle(Color.inkSoft)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 2)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
-/// One selectable subscription option.
-struct PlanOptionRow: View {
+/// Title + one sentence, hairline under. Optional trailing quota line.
+struct PaywallRuledRow: View {
+    let title: String
+    let text: String
+    var quota: String? = nil
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: Space.s1) {
+                Text(verbatim: title)
+                    .typeStyle(.rowTitle)
+                    .foregroundStyle(Color.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(verbatim: text)
+                    .typeStyle(.meta)
+                    .foregroundStyle(Color.inkSoft)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let quota {
+                    Text(verbatim: quota)
+                        .typeStyle(.meta)
+                        .monospacedDigit()
+                        .foregroundStyle(Color.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, Theme.rowPadding)
+            Rule(.hair)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+// MARK: - Plans
+
+/// Plan option (SYSTEM.md §5.18): radio, plan name, accent kicker badge, price in Archivo,
+/// per-month figure and trial. Selected = 2pt `ink` border on `raised`; unselected = 1pt
+/// `ruleStrong` on `paper`. The whole option is the hit area.
+struct PlanOption: View {
     let product: Product
     let isSelected: Bool
-    /// "En avantajlı" ribbon text; `nil` for no ribbon.
+    /// "En avantajlı · %25 tasarruf"; `nil` for none.
     let badge: String?
     /// "7 gün ücretsiz deneme" when this Apple ID can redeem the product's trial.
     var trialText: String? = nil
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    static let minHeight: CGFloat = 72
+    static let radioDiameter: CGFloat = 22
+    static let radioDot: CGFloat = 10
+    static let selectedBorder: CGFloat = 2
+    static let border: CGFloat = 1
 
     var body: some View {
-        HStack(spacing: 14) {
-            Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                .font(.title2)
-                .foregroundStyle(isSelected ? Color.tomato : Color.inkSoft)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 4) {
-                if let badge {
-                    Text(badge)
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(Color.onTomato)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 3)
-                        .background(Color.tomato, in: Capsule())
+        let shape = RoundedRectangle(cornerRadius: Radius.control, style: .continuous)
+        HStack(alignment: .top, spacing: Space.s3) {
+            radio
+            VStack(alignment: .leading, spacing: Space.s1) {
+                AdaptiveStack(verticalAlignment: .firstTextBaseline, spacing: Space.s2) {
+                    Text(verbatim: product.planTitle)
+                        .typeStyle(.rowTitle)
+                        .foregroundStyle(Color.ink)
+                    if let badge {
+                        Text(verbatim: AppLocale.uppercased(badge))
+                            .typeStyle(.kicker)
+                            .foregroundStyle(Color.accent)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
-                Text(product.planTitle)
-                    .font(.display(19))
+                Text(verbatim: "\(product.displayPrice)\(product.periodSuffix)")
+                    .typeStyle(.numeralM)
                     .foregroundStyle(Color.ink)
                 if let detail = product.monthlyEquivalentText {
-                    Text(detail)
-                        .font(.footnote)
+                    Text(verbatim: detail)
+                        .typeStyle(.meta)
                         .foregroundStyle(Color.inkSoft)
                 }
                 if let trialText {
-                    Label(trialText, systemImage: "gift")
-                        .font(.footnote.weight(.semibold))
+                    Text(verbatim: trialText)
+                        .typeStyle(.meta)
                         .foregroundStyle(Color.olive)
                 }
-                // Accessibility text sizes: the price goes under the plan name instead of squeezing it.
-                if dynamicTypeSize.isAccessibilitySize {
-                    price
-                }
             }
-            Spacer(minLength: 8)
-            if !dynamicTypeSize.isAccessibilitySize {
-                price
-                    .multilineTextAlignment(.trailing)
-            }
+            Spacer(minLength: 0)
         }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: Theme.cornerRadius, style: .continuous)
-                .fill(isSelected ? Color.tomato.opacity(0.06) : Color.card)
-        )
+        .padding(Space.s4)
+        .frame(maxWidth: .infinity, minHeight: Self.minHeight, alignment: .leading)
+        .background(isSelected ? Color.raised : Color.paper, in: shape)
         .overlay(
-            RoundedRectangle(cornerRadius: Theme.cornerRadius, style: .continuous)
-                .strokeBorder(isSelected ? Color.tomato : Color.rule, lineWidth: isSelected ? 2 : 1)
+            shape.strokeBorder(
+                isSelected ? Color.ink : Color.ruleStrong,
+                lineWidth: isSelected ? Self.selectedBorder : Self.border
+            )
         )
-        .contentShape(Rectangle())
+        .contentShape(shape)
         .accessibilityElement(children: .combine)
     }
 
-    private var price: some View {
-        Text("\(product.displayPrice)\(product.periodSuffix)")
-            .font(.headline)
-            .monospacedDigit()
-            .foregroundStyle(Color.ink)
+    private var radio: some View {
+        ZStack {
+            Circle()
+                .strokeBorder(isSelected ? Color.ink : Color.ruleStrong, lineWidth: 1.5)
+            if isSelected {
+                Circle()
+                    .fill(Color.ink)
+                    .frame(width: Self.radioDot, height: Self.radioDot)
+            }
+        }
+        .frame(width: Self.radioDiameter, height: Self.radioDiameter)
+        .padding(.top, Space.s1)
+        .accessibilityHidden(true)
     }
 }
 
-/// Redacted stand-ins while StoreKit loads, so the layout does not jump.
+/// The selectable plan list shared by both layouts.
+struct PaywallPlanList: View {
+    @Environment(SubscriptionStore.self) private var subscriptions
+    @Binding var selectedProductID: String?
+
+    var body: some View {
+        VStack(spacing: Space.s3) {
+            ForEach(subscriptions.products, id: \.id) { product in
+                Button {
+                    selectedProductID = product.id
+                } label: {
+                    PlanOption(
+                        product: product,
+                        isSelected: product.id == selectedProductID,
+                        badge: PaywallCopy.badge(for: product, among: subscriptions.products),
+                        trialText: PaywallCopy.trialTag(subscriptions.freeTrial(for: product))
+                    )
+                }
+                .buttonStyle(PressableRowStyle())
+                .accessibilityAddTraits(product.id == selectedProductID ? .isSelected : [])
+                .accessibilityIdentifier("paywall_plan_\(product.id)")
+            }
+        }
+        .sensoryFeedback(.selection, trigger: selectedProductID)
+    }
+}
+
+/// Static stand-ins while StoreKit loads: plan-shaped outlines with a rule where the price goes.
 struct PlanPlaceholderList: View {
     var body: some View {
-        VStack(spacing: 10) {
+        VStack(alignment: .leading, spacing: Space.s3) {
             ForEach(0..<2, id: \.self) { _ in
-                HStack(spacing: 14) {
-                    Image(systemName: "circle")
-                        .font(.title2)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Yıllık plan")
-                            .font(.display(19))
-                        Text("Aylık yaklaşık 00,00 ₺")
-                            .font(.footnote)
-                    }
-                    Spacer(minLength: 8)
-                    Text("000,00 ₺ / yıl")
-                        .font(.headline)
+                VStack(alignment: .leading, spacing: Space.s2) {
+                    SkeletonBlock(width: 96)
+                    SkeletonBlock(width: 140, height: Space.s5)
                 }
-                .foregroundStyle(Color.inkSoft)
-                .padding(16)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .cardSurface()
+                .padding(Space.s4)
+                .frame(maxWidth: .infinity, minHeight: PlanOption.minHeight, alignment: .leading)
+                .overlay(
+                    RoundedRectangle(cornerRadius: Radius.control, style: .continuous)
+                        .strokeBorder(Color.ruleStrong, lineWidth: PlanOption.border)
+                )
             }
-            Text("Premium'a geç")
-                .font(.headline)
-                .frame(maxWidth: .infinity, minHeight: 50)
-                .background(Color.well, in: RoundedRectangle(cornerRadius: Theme.buttonRadius, style: .continuous))
-                .padding(.top, 6)
+            LoadingLine(text: String(localized: "Fiyatlar yükleniyor"))
         }
-        .redacted(reason: .placeholder)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Fiyatlar yükleniyor")
         .accessibilityIdentifier("paywall_loading")
     }
 }
 
-/// Shown when StoreKit returns no products: the subscriptions are not live yet (or the
-/// device is offline). Friendly, honest, and retryable instead of a broken screen.
+/// Shown when StoreKit returns no products: honest, retryable, no container.
 struct PremiumComingSoonCard: View {
     let retry: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Label("Premium çok yakında", systemImage: "hourglass")
-                .font(.headline)
+        VStack(alignment: .leading, spacing: Space.s3) {
+            Text("Premium çok yakında")
+                .typeStyle(.title2)
                 .foregroundStyle(Color.ink)
+                .accessibilityAddTraits(.isHeader)
             Text("Abonelik seçeneklerini şu anda gösteremiyoruz. Premium planlar hazırlanıyor; bu sırada ücretsiz hakların her ay yenilenmeye devam ediyor.")
-                .font(.subheadline)
+                .typeStyle(.reading)
                 .foregroundStyle(Color.inkSoft)
                 .fixedSize(horizontal: false, vertical: true)
             Text("İnternet bağlantın yoksa bağlanıp tekrar deneyebilirsin.")
-                .font(.footnote)
+                .typeStyle(.footnote)
                 .foregroundStyle(Color.inkSoft)
                 .fixedSize(horizontal: false, vertical: true)
             Button("Tekrar dene", action: retry)
                 .buttonStyle(SecondaryButtonStyle())
                 .accessibilityIdentifier("paywall_retry")
         }
-        .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .cardSurface()
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("paywall_coming_soon")
     }
 }
 
+/// One quiet line in place of the plans ("Satın alma bu sürümde kapalı.").
 struct PaywallNotice: View {
     let text: String
 
     var body: some View {
-        Text(text)
-            .font(.subheadline)
+        Text(verbatim: text)
+            .typeStyle(.meta)
             .foregroundStyle(Color.inkSoft)
-            .padding(16)
+            .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .cardSurface()
+            .padding(.vertical, Space.s2)
     }
 }
 
+/// "Premium açık" statement (already premium, or right after a purchase).
 struct PremiumActiveCard: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Label("Premium açık", systemImage: "checkmark.seal.fill")
-                .font(.headline)
+        VStack(alignment: .leading, spacing: Space.s2) {
+            Rule(.section)
+            Text("Premium açık")
+                .typeStyle(.title2)
                 .foregroundStyle(Color.olive)
+                .accessibilityAddTraits(.isHeader)
             Text("Tarama, AI Şef, fiş okuma, haftalık menü ve diğer AI özelliklerini rahatça kullanabilirsin. Adil kullanım için her biri ayda \(UsageLimits.standard.limit(for: .chef, tier: .premium)) kullanımla sınırlı; bu sınıra ulaştıysan ay başında yenilenir.")
-                .font(.subheadline)
+                .typeStyle(.reading)
                 .foregroundStyle(Color.inkSoft)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .cardSurface()
     }
 }
 
@@ -278,43 +324,39 @@ struct PaywallLegalFooter: View {
     @Environment(SubscriptionStore.self) private var subscriptions
 
     var body: some View {
-        VStack(spacing: 14) {
+        VStack(alignment: .leading, spacing: Space.s3) {
+            Rule(.hair)
             if subscriptions.isEnabled && !subscriptions.isPremium {
                 Button {
                     Task { await subscriptions.restorePurchases() }
                 } label: {
                     if subscriptions.isRestoring {
-                        ProgressView()
+                        ProgressView().tint(Color.ink)
                     } else {
-                        Label("Satın alımları geri yükle", systemImage: "arrow.clockwise")
+                        Text("Satın alımları geri yükle")
                     }
                 }
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Color.ink)
+                .buttonStyle(TextButtonStyle())
                 .disabled(subscriptions.isRestoring || subscriptions.isPurchasing)
                 .accessibilityIdentifier("paywall_restore")
             }
 
             Text("Premium, otomatik yenilenen bir aboneliktir. Ödeme, satın almayı onayladığında Apple hesabından alınır. Abonelik, dönem bitiminden en az 24 saat önce iptal edilmezse aynı süre ve fiyatla otomatik olarak yenilenir; yenileme ücreti dönem bitmeden önceki 24 saat içinde tahsil edilir. Aboneliğini App Store'daki hesap ayarlarından yönetebilir veya iptal edebilirsin.")
-                .font(.caption)
+                .typeStyle(.footnote)
                 .foregroundStyle(Color.inkSoft)
-                .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
 
-            // Side by side, stacked at accessibility text sizes; each link gets a 44pt touch area.
-            AdaptiveStack(horizontalAlignment: .center, spacing: 18) {
-                Link(destination: PremiumConfig.termsURL) {
-                    Text("Kullanım Koşulları").expandedHitArea(14, edges: .vertical)
-                }
-                Link(destination: PremiumConfig.privacyURL) {
-                    Text("Gizlilik Politikası").expandedHitArea(14, edges: .vertical)
-                }
+            // Side by side, stacked at accessibility text sizes; each link is a 44pt text button.
+            AdaptiveStack(spacing: Space.s5) {
+                Link("Kullanım Koşulları", destination: PremiumConfig.termsURL)
+                    .frame(minHeight: Theme.minHit)
+                Link("Gizlilik Politikası", destination: PremiumConfig.privacyURL)
+                    .frame(minHeight: Theme.minHit)
             }
-            .font(.caption.weight(.semibold))
-            .foregroundStyle(Color.ink)
+            .typeStyle(.button)
+            .foregroundStyle(Color.cobalt)
         }
-        .frame(maxWidth: .infinity)
-        .padding(.top, 4)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -354,7 +396,8 @@ struct PaywallPlanStates<Loaded: View>: View {
     }
 }
 
-/// Purchase button plus the price / trial / auto-renewal line right under it.
+/// Bottom action bar (paywall ⑨): price / trial / auto-renewal line first, then the screen's one
+/// coral primary. Shown only when products loaded and the user is not premium yet.
 struct PaywallCTA: View {
     @Environment(SubscriptionStore.self) private var subscriptions
     private let product: Product?
@@ -366,33 +409,27 @@ struct PaywallCTA: View {
     }
 
     var body: some View {
-        VStack(spacing: 10) {
+        VStack(alignment: .leading, spacing: Space.s3) {
+            if let product {
+                Text(PaywallCopy.priceDisclosure(for: product, trial: trial))
+                    .typeStyle(.footnote)
+                    .foregroundStyle(Color.inkSoft)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityIdentifier("paywall_price_disclosure")
+            }
             Button {
                 if let product {
                     purchase(product)
                 }
             } label: {
-                if subscriptions.isPurchasing {
-                    ProgressView().tint(Color.onTomato)
-                } else {
-                    Text(PaywallCopy.purchaseTitle(for: product, trial: trial))
-                }
+                Text(PaywallCopy.purchaseTitle(for: product, trial: trial))
             }
-            .buttonStyle(PrimaryButtonStyle())
+            .buttonStyle(PrimaryButtonStyle(isLoading: subscriptions.isPurchasing))
             .disabled(product == nil || subscriptions.isPurchasing || subscriptions.isRestoring)
             .accessibilityIdentifier("paywall_purchase")
-
-            if let product {
-                Text(PaywallCopy.priceDisclosure(for: product, trial: trial))
-                    .font(.footnote)
-                    .foregroundStyle(Color.inkSoft)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity)
-                    .accessibilityIdentifier("paywall_price_disclosure")
-            }
         }
-        .padding(.top, 6)
+        .motion(.appear, value: product?.id)
     }
 
     private var trial: Product.SubscriptionOffer? {
@@ -400,42 +437,48 @@ struct PaywallCTA: View {
     }
 }
 
-// MARK: - Small pieces
+/// Pins `PaywallCTA` under the scroll view with a hairline, when purchasing is possible.
+struct PaywallBottomBar: ViewModifier {
+    @Environment(SubscriptionStore.self) private var subscriptions
+    let product: Product?
+    let purchase: (Product) -> Void
 
-struct PaywallBullet: View {
-    let symbol: String
-    let title: String
-    let text: String
+    private var showsBar: Bool {
+        subscriptions.isEnabled && !subscriptions.isPremium
+            && subscriptions.productsState == .loaded && !subscriptions.products.isEmpty
+    }
 
-    var body: some View {
-        HStack(alignment: .top, spacing: 14) {
-            Image(systemName: symbol)
-                .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(Color.tomato)
-                .frame(width: 38, height: 38)
-                .background(Color.tomato.opacity(0.12), in: RoundedRectangle(cornerRadius: Theme.tileRadius, style: .continuous))
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(title)
-                    .font(.headline)
-                    .foregroundStyle(Color.ink)
-                Text(text)
-                    .font(.subheadline)
-                    .foregroundStyle(Color.inkSoft)
-                    .fixedSize(horizontal: false, vertical: true)
+    func body(content: Content) -> some View {
+        content.safeAreaInset(edge: .bottom) {
+            if showsBar {
+                VStack(spacing: 0) {
+                    Rule(.hair)
+                    PaywallCTA(product: product, purchase: purchase)
+                        .screenMargin()
+                        .padding(.vertical, Space.s4)
+                }
+                .background(Color.paper)
+                .readableContentWidth()
             }
         }
-        .accessibilityElement(children: .combine)
     }
 }
 
-struct OliveCheckLabelStyle: LabelStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        HStack(spacing: 10) {
-            configuration.icon
-                .font(.footnote.weight(.bold))
-                .foregroundStyle(Color.olive)
-            configuration.title
+/// Plates cut by the screen edges: the paywall's picture (no photo set yet). Decorative.
+struct PaywallTableScene: View {
+    let assets: [String]
+    let titles: [String]
+    var plateFraction: CGFloat = 0.5
+    var maxPlate: CGFloat = 300
+
+    var body: some View {
+        HStack(spacing: Space.s3) {
+            ForEach(Array(assets.enumerated()), id: \.offset) { index, asset in
+                PlateImage(assetName: asset, title: titles.indices.contains(index) ? titles[index] : "", size: .hero)
+                    .containerRelativeFrame(.horizontal) { width, _ in min(width * plateFraction, maxPlate) }
+            }
         }
+        .frame(maxWidth: .infinity)
+        .accessibilityHidden(true)
     }
 }

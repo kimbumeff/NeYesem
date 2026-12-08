@@ -42,8 +42,7 @@ struct HouseholdView: View {
             unavailableView
         case .signedOut:
             centered {
-                EmptyStateView(
-                    symbol: "person.crop.circle",
+                FolioEmptyBlock(
                     title: String(localized: "Önce giriş yap"),
                     message: String(localized: "Evini paylaşmak için Profil'deki Hesap bölümünden Apple ile giriş yap. Böylece dolabın ve alışveriş listen evdekilerle anında eşitlenir.")
                 )
@@ -60,16 +59,16 @@ struct HouseholdView: View {
             unavailableView
         case .loading:
             centered {
-                ProgressView("Ev bilgilerin yükleniyor…")
-                    .foregroundStyle(Color.inkSoft)
-                    .padding(.vertical, 48)
+                LoadingLine(text: String(localized: "Ev bilgilerin yükleniyor…"))
+                    .padding(.vertical, Space.s6)
             }
         case let .failed(message):
             centered {
-                EmptyStateView(
-                    symbol: "exclamationmark.icloud",
+                FolioEmptyBlock(
                     title: String(localized: "Bağlanamadık"),
                     message: message,
+                    kicker: String(localized: "Bir sorun oluştu"),
+                    kickerColor: .accent,
                     actionTitle: String(localized: "Tekrar dene"),
                     action: { household.retry() }
                 )
@@ -83,8 +82,7 @@ struct HouseholdView: View {
 
     private var unavailableView: some View {
         centered {
-            EmptyStateView(
-                symbol: "house",
+            FolioEmptyBlock(
                 title: String(localized: "Evim bu sürümde kapalı"),
                 message: String(localized: "Ev paylaşımı bulut hesabı gerektiriyor. Bu sürümde verilerin yalnızca bu cihazda.")
             )
@@ -94,8 +92,9 @@ struct HouseholdView: View {
     private func centered<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
         ScrollView {
             content()
-                .frame(maxWidth: .infinity)
-                .padding(.top, 40)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .screenMargin()
+                .padding(.top, Space.s4)
         }
         .readableContentWidth()
         .paperBackground()

@@ -51,16 +51,17 @@ struct ScanFlowView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
+            VStack(alignment: .leading, spacing: Space.s6) {
                 intro
-                sourceButtons
                 if !photos.isEmpty { photoStrip }
+                sourceButtons
                 statusMessages
             }
-            .padding(20)
+            .screenMargin()
+            .padding(.vertical, Space.s5)
         }
         .readableContentWidth()
-        .background(PaperBackdrop().ignoresSafeArea())
+        .background(Color.paper.ignoresSafeArea())
         .safeAreaInset(edge: .bottom) { bottomBar.readableContentWidth() }
         .navigationTitle(mode.navigationTitle)
         .navigationBarTitleDisplayMode(.inline)
@@ -80,46 +81,34 @@ struct ScanFlowView: View {
     // MARK: Sections
 
     private var intro: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: -10) {
-                ForEach(Array(mode.emojis.enumerated()), id: \.offset) { _, emoji in
-                    Text(emoji)
-                        .font(.system(size: 24))
-                        .frame(width: 46, height: 46)
-                        .background(Circle().fill(Color.card))
-                        .overlay(Circle().strokeBorder(Color.rule, lineWidth: 1))
-                        .softShadow()
-                }
-                Image(systemName: mode.symbol)
-                    .font(.system(size: 22, weight: .bold))
-                    .foregroundStyle(Color.white)
-                    .frame(width: 46, height: 46)
-                    .background(Circle().fill(Theme.tomatoGradient))
-                    .padding(.leading, 18)
-            }
-            .accessibilityHidden(true)
-            .padding(.bottom, 4)
+        VStack(alignment: .leading, spacing: Space.s2) {
             Text(mode.headline)
-                .font(.display(28))
+                .typeStyle(.title1)
                 .foregroundStyle(Color.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
             Text(mode.intro)
-                .font(.subheadline)
+                .typeStyle(.reading)
                 .foregroundStyle(Color.inkSoft)
+                .frame(maxWidth: Theme.readingWidth, alignment: .leading)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
 
+    /// Two large ruled actions (camera, gallery), then the sample link and the limit note.
     private var sourceButtons: some View {
-        VStack(spacing: 12) {
+        VStack(alignment: .leading, spacing: 0) {
+            Rule(.hair)
             if cameraAvailable {
                 Button {
                     showCamera = true
                 } label: {
-                    Label("Fotoğraf çek", systemImage: "camera")
+                    ScanSourceRow(title: String(localized: "Fotoğraf çek"), symbol: "camera")
                 }
-                .buttonStyle(SecondaryButtonStyle())
+                .buttonStyle(PressableRowStyle())
                 .disabled(isScanning || remainingSlots == 0)
                 .accessibilityIdentifier("scan_camera")
+                Rule(.hair)
             }
 
             PhotosPicker(
@@ -127,66 +116,72 @@ struct ScanFlowView: View {
                 maxSelectionCount: max(remainingSlots, 1),
                 matching: .images
             ) {
-                Label("Galeriden seç", systemImage: "photo.on.rectangle")
+                ScanSourceRow(title: String(localized: "Galeriden seç"), symbol: "photo.on.rectangle")
             }
-            .buttonStyle(SecondaryButtonStyle())
+            .buttonStyle(PressableRowStyle())
             .disabled(isScanning || remainingSlots == 0)
             .accessibilityIdentifier("scan_gallery")
+            Rule(.hair)
 
             if Self.isUITesting {
                 Button("Örnek fotoğrafla dene", action: scanSample)
-                    .buttonStyle(SecondaryButtonStyle())
+                    .buttonStyle(TextButtonStyle())
                     .disabled(isScanning)
+                    .padding(.top, Space.s2)
                     .accessibilityIdentifier("scan_sample")
             }
 
             Text(mode.limitNote)
-                .font(.footnote)
+                .typeStyle(.footnote)
                 .foregroundStyle(Color.inkSoft)
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, Space.s3)
         }
     }
 
+    /// Picked photos, uncropped and unframed, in a horizontal strip.
     private var photoStrip: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            SectionHeading(title: String(localized: "Seçilen fotoğraflar"), trailing: "\(photos.count) / \(maxPhotos)",
-                           symbol: "photo.stack.fill", tint: .saffron)
+        VStack(alignment: .leading, spacing: Space.s3) {
+            HStack(alignment: .firstTextBaseline) {
+                Kicker(String(localized: "Seçilen fotoğraflar"))
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: Space.s2)
+                Text(verbatim: "\(photos.count)/\(maxPhotos)")
+                    .typeStyle(.numeralS)
+                    .foregroundStyle(Color.inkSoft)
+            }
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 12) {
+                HStack(alignment: .top, spacing: Space.s3) {
                     ForEach(photos) { photo in
                         thumbnail(photo)
                     }
                 }
-                .padding(.vertical, 4)
             }
         }
     }
 
+    private static let thumbnailHeight: CGFloat = 96
+
     private func thumbnail(_ photo: PickedPhoto) -> some View {
         Image(uiImage: photo.image)
             .resizable()
-            .scaledToFill()
-            .frame(width: 96, height: 96)
-            .clipShape(RoundedRectangle(cornerRadius: Theme.tileRadius, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: Theme.tileRadius, style: .continuous)
-                    .strokeBorder(Color.white.opacity(0.6), lineWidth: 2)
-            )
-            .softShadow()
+            .scaledToFit()
+            .frame(height: Self.thumbnailHeight)
             .overlay(alignment: .topTrailing) {
                 if !isScanning {
                     Button {
                         removePhoto(photo.id)
                     } label: {
                         Image(systemName: "xmark")
-                            .font(.system(size: 11, weight: .bold))
-                            .foregroundStyle(Color.paper)
-                            .frame(width: 24, height: 24)
-                            .background(Color.tomato, in: Circle())
-                            .frame(width: 44, height: 44)
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(Color.onInk)
+                            .frame(width: Space.s6, height: Space.s6)
+                            .background(Color.ink, in: Circle())
+                            .frame(width: Theme.minHit, height: Theme.minHit)
                             .contentShape(Rectangle())
                     }
-                    .offset(x: 10, y: -10)
+                    .buttonStyle(PressableRowStyle())
                     .accessibilityLabel("Fotoğrafı kaldır")
                 }
             }
@@ -196,16 +191,17 @@ struct ScanFlowView: View {
     @ViewBuilder
     private var statusMessages: some View {
         if let photoNotice {
-            noticeCard(photoNotice, symbol: "photo")
+            noticeLine(photoNotice, symbol: "photo")
         }
-        // Offline, a failed request shows the calm offline card below instead of a provider error.
+        // Offline, a failed request shows the calm offline note below instead of a provider error.
         if case let .failed(error) = phase, !error.isLikelyOffline(isOnline: isOnline) {
-            VStack(alignment: .leading, spacing: 6) {
-                noticeCard(error.message, symbol: "exclamationmark.circle")
+            VStack(alignment: .leading, spacing: Space.s2) {
+                noticeLine(error.message, symbol: "exclamationmark.circle")
                 if error == .signInRequired {
                     Text("Giriş yaptıktan sonra buraya dönüp taramaya devam edebilirsin.")
-                        .font(.footnote)
+                        .typeStyle(.footnote)
                         .foregroundStyle(Color.inkSoft)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
         }
@@ -213,65 +209,62 @@ struct ScanFlowView: View {
             OfflineNoticeCard()
         }
         if !aiClient.isAvailable {
-            noticeCard(AIServiceError.notConfigured.message, symbol: "info.circle")
+            noticeLine(AIServiceError.notConfigured.message, symbol: "info.circle")
         }
     }
 
-    private func noticeCard(_ text: String, symbol: String) -> some View {
-        HStack(alignment: .top, spacing: 12) {
+    /// Glyph + text, no container (the glyph keeps the message from being colour-only).
+    private func noticeLine(_ text: String, symbol: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: Space.s3) {
             Image(systemName: symbol)
-                .foregroundStyle(Color.tomato)
+                .foregroundStyle(Color.accent)
                 .accessibilityHidden(true)
             Text(text)
-                .font(.subheadline)
+                .typeStyle(.body)
                 .foregroundStyle(Color.ink)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
-        .padding(16)
-        .cardSurface()
         .accessibilityElement(children: .combine)
     }
 
-    @ViewBuilder
+    /// Bottom action bar: quota line + the screen's single coral "Tara"; while scanning, a
+    /// loading line and "Vazgeç".
     private var bottomBar: some View {
-        VStack(spacing: 10) {
-            if isScanning {
-                scanningState
-            } else {
-                if let remaining: Int = aiClient.remainingUses(mode.feature) {
-                    Text(mode == .receipt
-                         ? String(localized: "Bu dönem \(remaining) ücretsiz fiş okuma hakkın var.")
-                         : String(localized: "Bu dönem \(remaining) ücretsiz tarama hakkın var."))
-                        .font(.footnote)
-                        .foregroundStyle(Color.inkSoft)
+        VStack(spacing: 0) {
+            Rule(.hair)
+            VStack(alignment: .leading, spacing: Space.s3) {
+                if isScanning {
+                    scanningState
+                } else {
+                    if let remaining: Int = aiClient.remainingUses(mode.feature) {
+                        Text(mode == .receipt
+                             ? String(localized: "Bu dönem \(remaining) ücretsiz fiş okuma hakkın var.")
+                             : String(localized: "Bu dönem \(remaining) ücretsiz tarama hakkın var."))
+                            .typeStyle(.footnote)
+                            .foregroundStyle(Color.inkSoft)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Button {
+                        startScan(with: photos.map(\.image))
+                    } label: {
+                        Text(mode.startTitle(photoCount: photos.count))
+                    }
+                    .buttonStyle(PrimaryButtonStyle())
+                    .disabled(!canScan)
+                    .accessibilityIdentifier("scan_start")
                 }
-                Button {
-                    startScan(with: photos.map(\.image))
-                } label: {
-                    Text(mode.startTitle(photoCount: photos.count))
-                }
-                .buttonStyle(PrimaryButtonStyle(color: canScan ? .tomato : .inkSoft))
-                .disabled(!canScan)
-                .accessibilityIdentifier("scan_start")
             }
+            .padding(.horizontal, Theme.screenMargin)
+            .padding(.vertical, Space.s4)
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 12)
-        .padding(.bottom, 8)
         .background(Color.paper.ignoresSafeArea())
     }
 
     private var scanningState: some View {
-        VStack(spacing: 12) {
-            HStack(spacing: 14) {
-                FoodHopAnimation(symbols: ["camera.fill", "carrot.fill", "drop.fill"], size: 18)
-                Text(mode.scanningText)
-                    .font(.display(18))
-                    .foregroundStyle(Color.ink)
-            }
-            .frame(maxWidth: .infinity, minHeight: 52)
-            .accessibilityElement(children: .combine)
+        VStack(alignment: .leading, spacing: Space.s3) {
+            LoadingLine(text: mode.scanningText)
+                .frame(minHeight: Theme.minHit)
             Button("Vazgeç", action: cancelScan)
                 .buttonStyle(SecondaryButtonStyle())
                 .accessibilityIdentifier("scan_cancel")
@@ -395,5 +388,29 @@ struct ScanFlowView: View {
             UIColor(hex: 0x5B6B33).setFill()
             context.fill(CGRect(x: 340, y: 260, width: 300, height: 180))
         }
+    }
+}
+
+/// RuledRow action: word (`rowTitle`) left, monochrome symbol right, full-width hit area.
+private struct ScanSourceRow: View {
+    let title: String
+    let symbol: String
+
+    @Environment(\.isEnabled) private var isEnabled
+
+    var body: some View {
+        HStack(spacing: Space.s3) {
+            Text(title)
+                .typeStyle(.rowTitle)
+                .foregroundStyle(isEnabled ? Color.ink : Color.ruleStrong)
+            Spacer(minLength: Space.s2)
+            Image(systemName: symbol)
+                .fontWeight(.medium)
+                .foregroundStyle(isEnabled ? Color.ink : Color.ruleStrong)
+                .accessibilityHidden(true)
+        }
+        .padding(.vertical, Space.s4)
+        .frame(minHeight: Theme.minRowHeight)
+        .contentShape(Rectangle())
     }
 }

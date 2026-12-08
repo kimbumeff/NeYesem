@@ -10,24 +10,30 @@ struct HouseholdDetailView: View {
     @State private var isConfirmingRotate = false
 
     var body: some View {
-        Form {
+        List {
             Section {
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: Space.s1) {
                     Text(info.name)
-                        .font(.display(26))
+                        .typeStyle(.title1)
                         .foregroundStyle(Color.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
                     Text("\(info.members.count) kişi · ortak dolap ve alışveriş listesi")
-                        .font(.subheadline)
+                        .typeStyle(.meta)
+                        .monospacedDigit()
                         .foregroundStyle(Color.inkSoft)
                 }
-                .padding(.vertical, 6)
+                .padding(.vertical, Space.s4)
                 .accessibilityElement(children: .combine)
+                .profileRow(separator: false)
             }
 
             inviteSection
             membersSection
             leaveSection
         }
+        .listStyle(.plain)
+        .environment(\.defaultMinListRowHeight, Theme.minRowHeight)
         .readableContentWidth()
         .paperBackground()
         .disabled(household.isWorking)
@@ -66,34 +72,36 @@ struct HouseholdDetailView: View {
 
     private var inviteSection: some View {
         Section {
-            VStack(alignment: .leading, spacing: 6) {
+            ProfileSectionHead(title: String(localized: "Davet kodu"))
+                .profileRow(separator: false)
+            VStack(alignment: .leading, spacing: Space.s1) {
                 Text(info.formattedInviteCode)
-                    .font(.system(size: 32, weight: .semibold, design: .monospaced))
+                    .typeStyle(.numeralL)
                     .foregroundStyle(isExpired ? Color.inkSoft : Color.ink)
                     .textSelection(.enabled)
                     .accessibilityLabel("Davet kodu \(spelled(info.inviteCode))")
                     .accessibilityIdentifier("household_invite_code")
                 expiryText
             }
-            .padding(.vertical, 6)
+            .padding(.vertical, Space.s2)
+            .profileRow(separator: false)
 
-            if !isExpired {
-                ShareLink(item: info.shareMessage) {
-                    Label("Kodu paylaş", systemImage: "square.and.arrow.up")
+            HStack(spacing: Space.s5) {
+                if !isExpired {
+                    ShareLink(item: info.shareMessage) {
+                        Text("Kodu paylaş")
+                    }
+                    .buttonStyle(TextButtonStyle())
+                    .accessibilityIdentifier("household_share")
                 }
-                .accessibilityIdentifier("household_share")
-            }
-            if info.isOwner {
-                Button {
-                    isConfirmingRotate = true
-                } label: {
-                    Label("Yeni kod oluştur", systemImage: "arrow.triangle.2.circlepath")
+                if info.isOwner {
+                    Button("Yeni kod oluştur") { isConfirmingRotate = true }
+                        .buttonStyle(TextButtonStyle())
                 }
             }
-        } header: {
-            Text("Davet kodu")
-        } footer: {
-            Text("Kod 7 gün geçerli. Kodu bilen herkes evine katılabilir; yalnızca birlikte yaşadığın kişilerle paylaş.")
+            .profileRow(separator: false)
+            ProfileFootnote(text: String(localized: "Kod 7 gün geçerli. Kodu bilen herkes evine katılabilir; yalnızca birlikte yaşadığın kişilerle paylaş."))
+                .profileRow(separator: false)
         }
     }
 
@@ -104,11 +112,11 @@ struct HouseholdDetailView: View {
         if let expiresAt = info.inviteExpiresAt {
             if isExpired {
                 Text(info.isOwner ? "Süresi doldu. Yeni kod oluştur." : "Süresi doldu. Ev sahibinden yeni kod iste.")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Color.tomato)
+                    .typeStyle(.footnote)
+                    .foregroundStyle(Color.accent)
             } else {
                 Text("\(expiresAt, format: .dateTime.day().month(.wide)) tarihine kadar geçerli")
-                    .font(.footnote)
+                    .typeStyle(.footnote)
                     .foregroundStyle(Color.inkSoft)
             }
         }
@@ -122,9 +130,12 @@ struct HouseholdDetailView: View {
     // MARK: Members
 
     private var membersSection: some View {
-        Section("Evdekiler") {
+        Section {
+            ProfileSectionHead(title: String(localized: "Evdekiler"))
+                .profileRow(separator: false)
             ForEach(info.members) { member in
                 memberRow(member)
+                    .profileRow()
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                         if canRemove(member) {
                             Button("Çıkar", role: .destructive) { memberToRemove = member }
@@ -141,26 +152,23 @@ struct HouseholdDetailView: View {
         }
     }
 
+    /// Placeholder plate with the initial (no coloured disc), name, owner word.
     private func memberRow(_ member: HouseholdMember) -> some View {
-        HStack(spacing: 12) {
-            Text(String(displayName(member).prefix(1)).uppercased(with: Locale(identifier: "tr_TR")))
-                .font(.display(17, weight: .bold))
-                .foregroundStyle(Color.paper)
-                .frame(width: 36, height: 36)
-                .background(member.role == .owner ? Color.olive : Color.inkSoft, in: Circle())
-                .accessibilityHidden(true)
+        HStack(spacing: Space.s3) {
+            PlateImage(assetName: nil, title: displayName(member), size: .xs)
             VStack(alignment: .leading, spacing: 2) {
                 Text(member.uid == info.currentUID ? String(localized: "\(displayName(member)) (sen)") : displayName(member))
+                    .typeStyle(.body)
                     .foregroundStyle(Color.ink)
                 if member.role == .owner {
                     Text("Ev sahibi")
-                        .font(.caption.weight(.semibold))
+                        .typeStyle(.meta)
                         .foregroundStyle(Color.olive)
                 }
             }
             Spacer(minLength: 0)
         }
-        .padding(.vertical, 2)
+        .padding(.vertical, Space.s2)
         .accessibilityElement(children: .combine)
         .accessibilityHint(canRemove(member) ? String(localized: "Evden çıkarmak için işlemleri aç.") : "")
     }
@@ -185,13 +193,19 @@ struct HouseholdDetailView: View {
 
     private var leaveSection: some View {
         Section {
+            Rule(.section)
+                .padding(.top, Space.s8)
+                .profileRow(separator: false)
             Button(leaveButtonTitle, role: .destructive) { isConfirmingLeave = true }
+                .buttonStyle(TextButtonStyle(role: .destructive))
                 .disabled(ownerBlocked)
                 .accessibilityIdentifier("household_leave")
-        } footer: {
-            Text(ownerBlocked
+                .profileRow(separator: false)
+            ProfileFootnote(text: ownerBlocked
                  ? String(localized: "Önce diğer üyeleri çıkar. Ev sahibi, evde başka üye varken ayrılamaz.")
                  : String(localized: "Kişisel dolabın hesabında olduğu gibi duruyor; ayrılınca ona dönersin."))
+                .padding(.bottom, Space.s6)
+                .profileRow(separator: false)
         }
     }
 

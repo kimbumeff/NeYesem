@@ -19,7 +19,6 @@ struct OnboardingView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var page: OnboardingPage = .welcome
-    @State private var isMovingForward = true
     @State private var selectedStaples: Set<String> = StarterPack.suggestedNames
     /// Staples already put in the pantry, so going back and forward never adds them twice.
     @State private var addedStaples: Set<String> = []
@@ -33,14 +32,14 @@ struct OnboardingView: View {
             ZStack {
                 pageContent
                     .id(page)
-                    .transition(pageTransition)
+                    .transition(.opacity)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .clipped()
             bottomBar
         }
         .readableContentWidth()
-        .background(PaperBackdrop().ignoresSafeArea())
+        .background(Color.paper.ignoresSafeArea())
         .sensoryFeedback(.selection, trigger: page)
     }
 
@@ -60,78 +59,60 @@ struct OnboardingView: View {
         }
     }
 
-    private var pageTransition: AnyTransition {
-        guard !reduceMotion else { return .opacity }
-        return .asymmetric(
-            insertion: .move(edge: isMovingForward ? .trailing : .leading).combined(with: .opacity),
-            removal: .move(edge: isMovingForward ? .leading : .trailing).combined(with: .opacity)
-        )
-    }
-
     // MARK: Chrome
 
+    /// Back (hidden on page 1), "1 / 4" numeral, "Geç" text button.
     private var topBar: some View {
-        HStack {
+        HStack(spacing: Space.s2) {
             Button {
                 if let previous = page.previous { go(to: previous) }
             } label: {
                 Image(systemName: "chevron.left")
-                    .font(.system(size: 17, weight: .bold))
-                    .foregroundStyle(Color.ink)
-                    .frame(width: 44, height: 44)
             }
+            .buttonStyle(IconButtonStyle())
             .opacity(page.previous == nil ? 0 : 1)
             .disabled(page.previous == nil)
             .accessibilityHidden(page.previous == nil)
             .accessibilityLabel("Geri")
             .accessibilityIdentifier("onboarding_back")
 
-            Spacer()
+            Spacer(minLength: Space.s2)
             OnboardingPageIndicator(current: page.rawValue, total: OnboardingPage.allCases.count)
-            Spacer()
+            Spacer(minLength: Space.s2)
 
             Button("Geç", action: finish)
-                .font(.system(.subheadline, design: .rounded, weight: .semibold))
-                .foregroundStyle(Color.inkSoft)
-                .frame(minWidth: 44, minHeight: 44)
+                .buttonStyle(TextButtonStyle())
+                .frame(minWidth: Theme.minHit)
                 .accessibilityLabel("Tanıtımı geç")
                 .accessibilityIdentifier("onboarding_skip")
         }
-        .padding(.horizontal, 12)
-        .padding(.top, 4)
+        .padding(.horizontal, Space.s3)
+        .padding(.top, Space.s1)
     }
 
+    /// Pinned bar: hairline, the page's one coral primary, optional "Şimdi değil".
     private var bottomBar: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: Space.s2) {
+            Rule(.hair)
             Button(action: advance) {
-                HStack(spacing: 8) {
-                    if isEnablingReminders {
-                        ProgressView().tint(Color.onTomato)
-                    }
-                    Text(primaryTitle)
-                    if page != .reminders {
-                        Image(systemName: "arrow.right")
-                            .accessibilityHidden(true)
-                    }
-                }
+                Text(primaryTitle)
             }
-            .accessibilityLabel(primaryTitle)
-            .buttonStyle(PrimaryButtonStyle())
+            .buttonStyle(PrimaryButtonStyle(isLoading: isEnablingReminders))
             .disabled(isEnablingReminders)
+            .accessibilityLabel(primaryTitle)
             .accessibilityIdentifier("onboarding_next")
+            .padding(.top, Space.s2)
+            .screenMargin()
 
             if page == .reminders {
                 Button("Şimdi değil", action: finish)
-                    .font(.system(.subheadline, design: .rounded, weight: .semibold))
-                    .foregroundStyle(Color.inkSoft)
-                    .frame(minHeight: 44)
+                    .buttonStyle(TextButtonStyle())
                     .disabled(isEnablingReminders)
                     .accessibilityIdentifier("onboarding_later")
             }
         }
-        .padding(.horizontal, 24)
-        .padding(.top, 12)
-        .padding(.bottom, 12)
+        .padding(.bottom, Space.s3)
+        .background(Color.paper)
     }
 
     private var primaryTitle: String {
@@ -163,8 +144,7 @@ struct OnboardingView: View {
     }
 
     private func go(to target: OnboardingPage) {
-        isMovingForward = target.rawValue > page.rawValue
-        withAnimation(reduceMotion ? .easeInOut(duration: 0.2) : .spring(response: 0.45, dampingFraction: 0.86)) {
+        withAnimation(Motion.appear.animation(reduceMotion: reduceMotion)) {
             page = target
         }
     }
@@ -172,6 +152,8 @@ struct OnboardingView: View {
     private func addStaples() {
         let picked = StarterPack.items(named: pendingStaples)
         guard !picked.isEmpty else { return }
+        // The user filled the pantry here: no separate "first fill" celebration afterwards.
+        UserDefaults.standard.set(true, forKey: CelebrationMoments.firstPantryFillKey)
         let additions = picked.map { item in
             PantryAddition(name: item.name, quantity: item.quantity, unit: item.unit, category: item.category)
         }
@@ -198,22 +180,18 @@ struct OnboardingView: View {
     }
 }
 
-/// Dots under the top bar; the current page is a wider tomato capsule.
+/// "1 / 4" in Archivo numerals; VoiceOver reads "Adım 1 / 4".
 private struct OnboardingPageIndicator: View {
     let current: Int
     let total: Int
 
     var body: some View {
-        HStack(spacing: 6) {
-            ForEach(0..<total, id: \.self) { index in
-                Capsule()
-                    .fill(index == current ? Color.tomato : Color.inkSoft.opacity(0.25))
-                    .frame(width: index == current ? 22 : 8, height: 8)
-            }
-        }
-        .animation(.spring(response: 0.4, dampingFraction: 0.8), value: current)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Adım \(current + 1) / \(total)")
-        .accessibilityIdentifier("onboarding_page_indicator")
+        (Text(verbatim: "\(current + 1)").foregroundStyle(Color.ink)
+            + Text(verbatim: " / \(total)").foregroundStyle(Color.inkSoft))
+            .typeStyle(.numeralS)
+            .countTransition(value: current)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Adım \(current + 1) / \(total)")
+            .accessibilityIdentifier("onboarding_page_indicator")
     }
 }

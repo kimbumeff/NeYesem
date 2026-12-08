@@ -18,17 +18,13 @@ struct RecipeLibraryToolbarItems: View {
         let isFavorite = library.isFavorite(recipe)
         HStack(spacing: 0) {
             Button {
-                withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) {
-                    library.toggleFavorite(recipe)
-                }
+                library.toggleFavorite(recipe)
             } label: {
                 Image(systemName: isFavorite ? "heart.fill" : "heart")
-                    .foregroundStyle(isFavorite ? Color.tomato : Color.ink)
                     .contentTransition(.symbolEffect(.replace))
-                    .symbolEffect(.bounce, value: isFavorite)
-                    .frame(width: 44, height: 44)
             }
-            .sensoryFeedback(.impact(flexibility: .soft), trigger: isFavorite)
+            .buttonStyle(IconButtonStyle())
+            .sensoryFeedback(.selection, trigger: isFavorite)
             .accessibilityLabel(isFavorite ? "Favorilerden çıkar" : "Favorilere ekle")
             .accessibilityIdentifier("favorite_toggle")
 
@@ -37,7 +33,7 @@ struct RecipeLibraryToolbarItems: View {
             } label: {
                 Image(systemName: "text.badge.plus")
                     .foregroundStyle(Color.ink)
-                    .frame(width: 44, height: 44)
+                    .frame(minWidth: Theme.minHit, minHeight: Theme.minHit)
             }
             .accessibilityLabel("Koleksiyona ekle")
             .accessibilityIdentifier("add_to_collection")
@@ -55,7 +51,7 @@ struct RecipeLibraryToolbarItems: View {
             Button {
                 library.toggleFavorite(recipe)
             } label: {
-                checkLabel(RecipeLibrarySnapshot.favoritesName.localizedKey, emoji: "❤️", isOn: library.isFavorite(recipe))
+                checkLabel(RecipeLibrarySnapshot.favoritesName.localizedKey, emoji: "", isOn: library.isFavorite(recipe))
             }
             ForEach(library.collections) { collection in
                 Button {
@@ -74,17 +70,19 @@ struct RecipeLibraryToolbarItems: View {
 
     @ViewBuilder
     private func checkLabel(_ name: String, emoji: String, isOn: Bool) -> some View {
+        let title: String = emoji.isEmpty ? name : "\(emoji) \(name)"
         if isOn {
-            Label("\(emoji) \(name)", systemImage: "checkmark")
+            Label(title, systemImage: "checkmark")
         } else {
-            Text("\(emoji) \(name)")
+            Text(verbatim: title)
         }
     }
 }
 
-// MARK: - Notes card
+// MARK: - Notes
 
-/// "Notlarım" card: the user's private note and star rating, with an edit sheet.
+/// "Notlarım" (recipe-detail.md ⑫): kicker header with a cobalt "Düzenle"/"Not ekle", the note in
+/// New York italic, the rating and the date. No card.
 struct RecipeNoteSection: View {
     @Environment(RecipeLibrary.self) private var library
     let recipe: Recipe
@@ -96,40 +94,45 @@ struct RecipeNoteSection: View {
 
     var body: some View {
         let note = library.note(for: recipe)
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .firstTextBaseline) {
-                SectionHeading(title: String(localized: "Notlarım"), symbol: "note.text", tint: .plum)
-                Button(note == nil ? "Not ekle" : "Düzenle") {
-                    isEditing = true
+        VStack(alignment: .leading, spacing: Space.s3) {
+            VStack(alignment: .leading, spacing: Space.s2) {
+                Rule(.section)
+                HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
+                    Kicker(String(localized: "Notlarım"))
+                        .accessibilityAddTraits(.isHeader)
+                    Spacer(minLength: Space.s2)
+                    Button(note == nil ? "Not ekle" : "Düzenle") {
+                        isEditing = true
+                    }
+                    .buttonStyle(TextButtonStyle())
+                    .accessibilityIdentifier("recipe_note_edit")
                 }
-                .font(.system(.subheadline, design: .rounded, weight: .bold))
-                .foregroundStyle(Color.tomato)
-                .accessibilityIdentifier("recipe_note_edit")
             }
             if let note {
-                if let rating = note.rating {
-                    StarRatingView(rating: rating)
-                }
                 if !note.text.isEmpty {
                     Text(note.text)
-                        .font(.body)
+                        .typeStyle(.reading)
+                        .italic()
                         .foregroundStyle(Color.ink)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("recipe_note_text")
                 }
-                Text("Son güncelleme: \(note.updatedAt.formatted(date: .abbreviated, time: .omitted))")
-                    .font(.caption)
-                    .foregroundStyle(Color.inkSoft)
+                HStack(alignment: .firstTextBaseline, spacing: Space.s3) {
+                    if let rating = note.rating {
+                        StarRatingView(rating: rating)
+                    }
+                    Text("Son güncelleme: \(note.updatedAt.formatted(date: .abbreviated, time: .omitted))")
+                        .typeStyle(.caption)
+                        .foregroundStyle(Color.inkSoft)
+                }
             } else {
                 Text("Kendine küçük notlar bırak: tuzu azalt, fırını biraz daha uzun tut… Puanını da ekleyebilirsin.")
-                    .font(.subheadline)
+                    .typeStyle(.reading)
                     .foregroundStyle(Color.inkSoft)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .cardSurface()
         .sheet(isPresented: $isEditing) {
             RecipeNoteEditorSheet(recipe: recipe, note: note) { text, rating in
                 library.setNote(text, rating: rating, for: recipe)
@@ -138,17 +141,17 @@ struct RecipeNoteSection: View {
     }
 }
 
-/// Read-only row of five stars.
+/// Read-only row of five stars in `ink` (system symbols, not numerals).
 struct StarRatingView: View {
     let rating: Int
     var size: CGFloat = 16
 
     var body: some View {
-        HStack(spacing: 3) {
+        HStack(spacing: Space.s1 / 2) {
             ForEach(1...5, id: \.self) { index in
                 Image(systemName: index <= rating ? "star.fill" : "star")
-                    .font(.system(size: size, weight: .semibold))
-                    .foregroundStyle(index <= rating ? Color.saffron : Color.inkSoft.opacity(0.4))
+                    .font(.system(size: size, weight: .regular))
+                    .foregroundStyle(index <= rating ? Color.ink : Color.ruleStrong)
             }
         }
         .accessibilityElement(children: .ignore)
@@ -159,23 +162,26 @@ struct StarRatingView: View {
 /// Tappable stars; tapping the current rating clears it.
 private struct StarRatingPicker: View {
     @Binding var rating: Int?
+    @ScaledMetric(relativeTo: .title2) private var starSize: CGFloat = 26
+
+    init(rating: Binding<Int?>) {
+        _rating = rating
+    }
 
     var body: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: Space.s2) {
             ForEach(1...5, id: \.self) { index in
                 let isOn = index <= (rating ?? 0)
                 Button {
-                    withAnimation(.spring(response: 0.25, dampingFraction: 0.6)) {
-                        rating = rating == index ? nil : index
-                    }
+                    rating = rating == index ? nil : index
                 } label: {
                     Image(systemName: isOn ? "star.fill" : "star")
-                        .font(.system(size: 28, weight: .semibold))
-                        .foregroundStyle(isOn ? Color.saffron : Color.inkSoft.opacity(0.45))
-                        .symbolEffect(.bounce, value: isOn)
-                        .frame(width: 44, height: 44)
+                        .font(.system(size: starSize, weight: .regular))
+                        .foregroundStyle(isOn ? Color.ink : Color.ruleStrong)
+                        .frame(minWidth: Theme.minHit, minHeight: Theme.minHit)
+                        .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressableRowStyle())
                 .accessibilityLabel("\(index) yıldız")
                 .accessibilityAddTraits(rating == index ? .isSelected : [])
                 .accessibilityIdentifier("recipe_note_star_\(index)")
@@ -274,17 +280,17 @@ struct CollectionEditorSheet: View {
         return library.isNameTaken(cleanedName, excluding: excludedID)
     }
 
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: 8), count: 8)
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: Space.s2), count: 8)
 
     var body: some View {
         NavigationStack {
             Form {
                 Section {
-                    HStack(spacing: 12) {
+                    HStack(spacing: Space.s3) {
                         Text(emoji)
                             .font(.system(size: 30))
                             .frame(width: 48, height: 48)
-                            .background(Color.well, in: RoundedRectangle(cornerRadius: Theme.tileRadius, style: .continuous))
+                            .overlay(Circle().strokeBorder(Color.ruleStrong, lineWidth: 1))
                             .accessibilityHidden(true)
                         TextField("Ör. Hafta içi akşam", text: $name)
                             .focused($isNameFocused)
@@ -295,11 +301,11 @@ struct CollectionEditorSheet: View {
                 } footer: {
                     if isTaken {
                         Text("Bu adda bir koleksiyonun zaten var.")
-                            .foregroundStyle(Color.tomato)
+                            .foregroundStyle(Color.accent)
                     }
                 }
                 Section("Simge") {
-                    LazyVGrid(columns: columns, spacing: 8) {
+                    LazyVGrid(columns: columns, spacing: Space.s2) {
                         ForEach(Self.emojiChoices, id: \.self) { choice in
                             Button {
                                 emoji = choice
@@ -307,16 +313,13 @@ struct CollectionEditorSheet: View {
                                 Text(choice)
                                     .font(.system(size: 24))
                                     .frame(width: 38, height: 38)
-                                    .background(
-                                        Circle().fill(choice == emoji ? Color.tomato.opacity(0.16) : Color.clear)
-                                    )
-                                    .overlay(Circle().strokeBorder(choice == emoji ? Color.tomato : Color.clear, lineWidth: 1.5))
+                                    .overlay(Circle().strokeBorder(choice == emoji ? Color.cobalt : Color.clear, lineWidth: Rule.heavyWidth))
                             }
                             .buttonStyle(.plain)
                             .accessibilityAddTraits(choice == emoji ? .isSelected : [])
                         }
                     }
-                    .padding(.vertical, 4)
+                    .padding(.vertical, Space.s1)
                 }
             }
             .readableContentWidth()
@@ -345,9 +348,11 @@ struct CollectionEditorSheet: View {
     }
 }
 
-// MARK: - Artwork and tiles
+// MARK: - Artwork and rows
 
-/// Recipe artwork that prefers the user's own photo for custom recipes.
+/// Recipe image on a plate circle that prefers the user's own photo for custom recipes. Fills the
+/// (square) frame it is given. `cornerRadius` / `emojiSize` are v1 parameters, kept for source
+/// compatibility and ignored.
 struct LibraryRecipeArtwork: View {
     @Environment(RecipeLibrary.self) private var library
     let recipe: Recipe
@@ -356,66 +361,44 @@ struct LibraryRecipeArtwork: View {
 
     var body: some View {
         if let photo = library.photo(for: recipe) {
-            Color.well
-                .overlay {
-                    Image(uiImage: photo)
-                        .resizable()
-                        .scaledToFill()
-                }
-                .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-                .accessibilityHidden(true)
+            RecipePhotoPlate(image: photo, size: .hero)
         } else {
-            RecipeArtwork(recipe: recipe, cornerRadius: cornerRadius, emojiSize: emojiSize)
+            PlateImage(recipe: recipe, size: .hero)
         }
     }
 }
 
-/// Grid tile for the library: artwork with category tag, serif title, time/difficulty pills.
+/// Library list row (derived from RecipeRow, SYSTEM.md §5.4): plate (user photo first), title,
+/// fact line, rating, favorite mark, and the pantry match on the trailing edge. No card.
 struct LibraryRecipeTile: View {
     @Environment(RecipeLibrary.self) private var library
+    @Environment(KitchenStore.self) private var store
     let recipe: Recipe
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            LibraryRecipeArtwork(recipe: recipe, cornerRadius: 0, emojiSize: 48)
-                .frame(height: 120)
-                .frame(maxWidth: .infinity)
-                .clipped()
-                .overlay(alignment: .topLeading) {
-                    CategoryTag(category: recipe.category)
-                        .padding(8)
-                }
-                .overlay(alignment: .topTrailing) {
+        VStack(alignment: .leading, spacing: Space.s1) {
+            RuledRecipeRow(match: store.match(for: recipe), photo: library.photo(for: recipe))
+            if hasExtras {
+                HStack(spacing: Space.s3) {
+                    if let rating = library.note(for: recipe)?.rating {
+                        StarRatingView(rating: rating, size: 11)
+                    }
                     if library.isFavorite(recipe) {
                         Image(systemName: "heart.fill")
-                            .font(.system(size: 12, weight: .bold))
-                            .foregroundStyle(Color.white)
-                            .frame(width: 26, height: 26)
-                            .background(Color.tomato, in: Circle())
-                            .padding(8)
+                            .imageScale(.small)
+                            .foregroundStyle(Color.ink)
+                            .accessibilityLabel(Text("Favoriler"))
                     }
                 }
-            VStack(alignment: .leading, spacing: 8) {
-                Text(recipe.title)
-                    .font(.system(.subheadline, design: .serif, weight: .bold))
-                    .foregroundStyle(Color.ink)
-                    .multilineTextAlignment(.leading)
-                    .lineLimit(2, reservesSpace: true)
-                RecipePills(recipe: recipe)
-                if let rating = library.note(for: recipe)?.rating {
-                    StarRatingView(rating: rating, size: 11)
-                }
+                .padding(.bottom, Space.s2)
             }
-            .padding(12)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.card)
-        .clipShape(RoundedRectangle(cornerRadius: Theme.cornerRadius, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: Theme.cornerRadius, style: .continuous)
-                .strokeBorder(Color.rule.opacity(0.7), lineWidth: 0.5)
-        )
-        .softShadow()
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+
+    private var hasExtras: Bool {
+        library.note(for: recipe)?.rating != nil || library.isFavorite(recipe)
     }
 }

@@ -1,143 +1,41 @@
 import NeYesemCore
 import SwiftUI
 
+/// Profil (docs/design/screens/profile.md): a ruled paper list, not a grouped `Form`. Section
+/// heads are kicker rows (`Rule.section` + KICKER), rows carry no icons, allergies are underlined
+/// words. `List` stays the container so the system swipe-to-delete and the Premium section
+/// (`PremiumStatusView`, a `Section`) keep working.
 struct ProfileView: View {
     @Environment(KitchenStore.self) private var store
     @Environment(AppSettings.self) private var settings
     @Environment(RemoteFlags.self) private var flags
     @Environment(\.dismiss) private var dismiss
     @State private var newDisliked = ""
+    @FocusState private var isDislikedFocused: Bool
 
     var body: some View {
         NavigationStack {
-            Form {
+            List {
                 AccountSection()
 
                 PremiumStatusView()
+                    .profileRow()
 
-                Section {
-                    AllergenPicker(
-                        selection: store.preferences.allergies,
-                        onToggle: { allergen in
-                            store.setAllergy(allergen, enabled: !store.preferences.allergies.contains(allergen))
-                        }
-                    )
-                    .listRowInsets(EdgeInsets(top: 12, leading: 12, bottom: 14, trailing: 12))
-                } header: {
-                    HStack(alignment: .firstTextBaseline) {
-                        Text("Alerjilerim")
-                        Spacer()
-                        Text(allergyCountText)
-                            .monospacedDigit()
-                            .foregroundStyle(store.preferences.allergies.isEmpty ? Color.inkSoft : Color.tomato)
-                    }
-                    .accessibilityElement(children: .combine)
-                    .accessibilityIdentifier("profile_allergies_header")
-                } footer: {
-                    Text("Seçtiğin alerjenleri içeren tarifler gösterilmez. Bu kontrol malzeme listesine göre yapılır; etiketleri yine de kontrol et. Alerji seçimin sağlık bilgisi sayılabilir; yalnızca tarifleri filtrelemek için kullanılır, giriş yaptıysan hesabınla eşitlenir ve istediğin an kaldırabilirsin. Seçim yaparak bu kullanıma açık rıza vermiş olursun.")
-                }
-
-                Section {
-                    ForEach(store.preferences.dislikedIngredients, id: \.self) { name in
-                        Text(TextNormalizer.capitalizedTurkish(name))
-                    }
-                    .onDelete { offsets in
-                        offsets.map { store.preferences.dislikedIngredients[$0] }.forEach(store.removeDisliked)
-                    }
-                    HStack {
-                        TextField("Ör. patlıcan", text: $newDisliked)
-                            .onSubmit(addDisliked)
-                        Button("Ekle", action: addDisliked)
-                            .disabled(newDisliked.trimmingCharacters(in: .whitespaces).isEmpty)
-                    }
-                } header: {
-                    Text("Sevmediğim malzemeler")
-                } footer: {
-                    Text("Tarifler ekranındaki filtreden \"Sevmediklerimi çıkar\" seçeneğiyle gizleyebilirsin.")
-                }
-
-                Section {
-                    NavigationLink {
-                        FavoritesView()
-                    } label: {
-                        Label("Favorilerim ve koleksiyonlar", systemImage: "heart.text.square")
-                    }
-                    .accessibilityIdentifier("profile_library")
-                    NavigationLink {
-                        CookHistoryView()
-                    } label: {
-                        Label("Pişirdiklerim", systemImage: "frying.pan")
-                    }
-                    .accessibilityIdentifier("profile_cook_history")
-                    NavigationLink {
-                        RecipeImportView()
-                    } label: {
-                        Label("Linkten tarif ekle", systemImage: "square.and.arrow.down")
-                    }
-                    .accessibilityIdentifier("profile_recipe_import")
-                    NavigationLink {
-                        DishAnalysisView()
-                    } label: {
-                        Label("Tabağımı analiz et", systemImage: "chart.pie")
-                    }
-                    .accessibilityIdentifier("profile_dish_analysis")
-                    NavigationLink {
-                        KitchenGuideHub(remoteJSON: flags.curatedCollectionsJSON)
-                    } label: {
-                        Label("Mutfak rehberi", systemImage: "book.pages")
-                    }
-                    .accessibilityIdentifier("profile_kitchen_guide")
-                } header: {
-                    Text("Tarif defterim")
-                }
-
-                Section {
-                    NavigationLink {
-                        HouseholdView()
-                    } label: {
-                        Label("Evim", systemImage: "house")
-                    }
-                    .accessibilityIdentifier("profile_household")
-                    NavigationLink {
-                        ReminderSettingsView()
-                    } label: {
-                        Label("Bildirimler", systemImage: "bell")
-                    }
-                    .accessibilityIdentifier("profile_reminders")
-                    EngagementNotificationToggle()
-                }
+                allergiesSection
+                dislikedSection
+                librarySection
+                homeSection
 
                 Section {
                     InviteFriendsCard()
-                        .listRowInsets(EdgeInsets())
-                        .listRowBackground(Color.clear)
+                        .profileRow()
                 }
 
-                Section {
-                    Toggle(isOn: Binding(
-                        get: { settings.analyticsEnabled },
-                        set: { settings.analyticsEnabled = $0 }
-                    )) {
-                        Label("Anonim kullanım verileri ve çökme raporları", systemImage: "chart.bar.xaxis")
-                    }
-                    .tint(Color.olive)
-                    .accessibilityIdentifier("profile_analytics_toggle")
-                } header: {
-                    Text("Gizlilik")
-                } footer: {
-                    Text("Uygulamayı iyileştirmek için anonim kullanım istatistikleri ve çökme raporları toplarız. Kişisel bilgi, dolap içeriği veya alerji bilgisi gönderilmez. Kapatırsan analiz hemen, çökme raporları en geç bir sonraki açılışta durur.")
-                }
-
-                Section("Hakkında") {
-                    LabeledContent("Sürüm", value: Bundle.main.appVersion)
-                    Link(destination: PremiumConfig.privacyURL) {
-                        Label("Gizlilik Politikası", systemImage: "hand.raised")
-                    }
-                    Link(destination: PremiumConfig.termsURL) {
-                        Label("Kullanım Koşulları", systemImage: "doc.text")
-                    }
-                }
+                privacySection
+                aboutSection
             }
+            .listStyle(.plain)
+            .environment(\.defaultMinListRowHeight, Theme.minRowHeight)
             .readableContentWidth()
             .paperBackground()
             .navigationTitle("Profil")
@@ -147,6 +45,173 @@ struct ProfileView: View {
                 }
             }
         }
+    }
+
+    // MARK: Allergies
+
+    private var allergiesSection: some View {
+        Section {
+            ProfileSectionHead(title: String(localized: "Alerjilerim"), trailing: allergyCountText)
+                .accessibilityIdentifier("profile_allergies_header")
+                .profileRow(separator: false)
+            AllergenPicker(
+                selection: store.preferences.allergies,
+                onToggle: { allergen in
+                    store.setAllergy(allergen, enabled: !store.preferences.allergies.contains(allergen))
+                }
+            )
+            .profileRow(separator: false)
+            ProfileFootnote(text: String(localized: "Seçtiğin alerjenleri içeren tarifler gösterilmez. Bu kontrol malzeme listesine göre yapılır; etiketleri yine de kontrol et. Alerji seçimin sağlık bilgisi sayılabilir; yalnızca tarifleri filtrelemek için kullanılır, giriş yaptıysan hesabınla eşitlenir ve istediğin an kaldırabilirsin. Seçim yaparak bu kullanıma açık rıza vermiş olursun."))
+                .profileRow(separator: false)
+        }
+    }
+
+    private var dislikedSection: some View {
+        Section {
+            ProfileSectionHead(title: String(localized: "Sevmediğim malzemeler"))
+                .profileRow(separator: false)
+            ForEach(store.preferences.dislikedIngredients, id: \.self) { name in
+                Text(verbatim: TextNormalizer.capitalizedTurkish(name))
+                    .typeStyle(.body)
+                    .foregroundStyle(Color.ink)
+                    .profileRow()
+            }
+            .onDelete { offsets in
+                offsets.map { store.preferences.dislikedIngredients[$0] }.forEach(store.removeDisliked)
+            }
+            HStack(spacing: Space.s2) {
+                TextField("Ör. patlıcan", text: $newDisliked)
+                    .typeStyle(.body)
+                    .focused($isDislikedFocused)
+                    .onSubmit(addDisliked)
+                    .folioField(isFocused: isDislikedFocused)
+                Button("Ekle", action: addDisliked)
+                    .buttonStyle(TextButtonStyle())
+                    .disabled(newDisliked.trimmingCharacters(in: .whitespaces).isEmpty)
+            }
+            .padding(.vertical, Space.s2)
+            .profileRow(separator: false)
+            ProfileFootnote(text: String(localized: "Tarifler ekranındaki filtreden \"Sevmediklerimi çıkar\" seçeneğiyle gizleyebilirsin."))
+                .profileRow(separator: false)
+        }
+    }
+
+    // MARK: Links
+
+    private var librarySection: some View {
+        Section {
+            ProfileSectionHead(title: String(localized: "Tarif defterim"))
+                .profileRow(separator: false)
+            NavigationLink {
+                FavoritesView()
+            } label: {
+                ProfileLinkText(title: String(localized: "Favorilerim ve koleksiyonlar"))
+            }
+            .accessibilityIdentifier("profile_library")
+            .profileRow()
+            NavigationLink {
+                CookHistoryView()
+            } label: {
+                ProfileLinkText(title: String(localized: "Pişirdiklerim"))
+            }
+            .accessibilityIdentifier("profile_cook_history")
+            .profileRow()
+            NavigationLink {
+                RecipeImportView()
+            } label: {
+                ProfileLinkText(title: String(localized: "Linkten tarif ekle"))
+            }
+            .accessibilityIdentifier("profile_recipe_import")
+            .profileRow()
+            NavigationLink {
+                DishAnalysisView()
+            } label: {
+                ProfileLinkText(title: String(localized: "Tabağımı analiz et"))
+            }
+            .accessibilityIdentifier("profile_dish_analysis")
+            .profileRow()
+            NavigationLink {
+                KitchenGuideHub(remoteJSON: flags.curatedCollectionsJSON)
+            } label: {
+                ProfileLinkText(title: String(localized: "Mutfak rehberi"))
+            }
+            .accessibilityIdentifier("profile_kitchen_guide")
+            .profileRow()
+        }
+    }
+
+    private var homeSection: some View {
+        Section {
+            ProfileSectionHead(title: String(localized: "Evim"))
+                .profileRow(separator: false)
+            NavigationLink {
+                HouseholdView()
+            } label: {
+                ProfileLinkText(title: String(localized: "Evim"))
+            }
+            .accessibilityIdentifier("profile_household")
+            .profileRow()
+            NavigationLink {
+                ReminderSettingsView()
+            } label: {
+                ProfileLinkText(title: String(localized: "Bildirimler"))
+            }
+            .accessibilityIdentifier("profile_reminders")
+            .profileRow()
+            EngagementNotificationToggle()
+                .profileRow()
+        }
+    }
+
+    // MARK: Privacy, about
+
+    private var privacySection: some View {
+        Section {
+            ProfileSectionHead(title: String(localized: "Gizlilik"))
+                .profileRow(separator: false)
+            FolioToggleRow(
+                String(localized: "Anonim kullanım verileri ve çökme raporları"),
+                isOn: Binding(
+                    get: { settings.analyticsEnabled },
+                    set: { settings.analyticsEnabled = $0 }
+                )
+            )
+            .accessibilityIdentifier("profile_analytics_toggle")
+            .profileRow(separator: false)
+            ProfileFootnote(text: String(localized: "Uygulamayı iyileştirmek için anonim kullanım istatistikleri ve çökme raporları toplarız. Kişisel bilgi, dolap içeriği veya alerji bilgisi gönderilmez. Kapatırsan analiz hemen, çökme raporları en geç bir sonraki açılışta durur."))
+                .profileRow(separator: false)
+        }
+    }
+
+    /// Footnote links and version (profile.md ⑦).
+    private var aboutSection: some View {
+        Section {
+            ProfileSectionHead(title: String(localized: "Hakkında"))
+                .profileRow(separator: false)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Space.s4) { legalLinks }
+                VStack(alignment: .leading, spacing: 0) { legalLinks }
+            }
+            .profileRow(separator: false)
+            HStack(spacing: Space.s1) {
+                Text("Sürüm")
+                Text(verbatim: Bundle.main.appVersion)
+                    .monospacedDigit()
+            }
+            .typeStyle(.footnote)
+            .foregroundStyle(Color.inkSoft)
+            .accessibilityElement(children: .combine)
+            .padding(.bottom, Space.s6)
+            .profileRow(separator: false)
+        }
+    }
+
+    @ViewBuilder
+    private var legalLinks: some View {
+        Link("Gizlilik Politikası", destination: PremiumConfig.privacyURL)
+            .buttonStyle(TextButtonStyle())
+        Link("Kullanım Koşulları", destination: PremiumConfig.termsURL)
+            .buttonStyle(TextButtonStyle())
     }
 
     private var allergyCountText: String {
@@ -162,6 +227,70 @@ struct ProfileView: View {
     }
 }
 
+// MARK: - Ruled list pieces (shared with AccountSection)
+
+extension View {
+    /// Plain-list row on paper: screen-margin insets, `rule` separator (or none).
+    func profileRow(separator: Bool = true) -> some View {
+        listRowBackground(Color.paper)
+            .listRowInsets(EdgeInsets(top: 0, leading: Theme.screenMargin, bottom: 0, trailing: Theme.screenMargin))
+            .listRowSeparator(separator ? .visible : .hidden)
+            .listRowSeparatorTint(Color.rule)
+    }
+}
+
+/// Section head inside the list: `Rule.section` + kicker, optional trailing meta (count).
+struct ProfileSectionHead: View {
+    let title: String
+    var trailing: String? = nil
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.s2) {
+            Rule(.section)
+            HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
+                Kicker(title)
+                Spacer(minLength: Space.s2)
+                if let trailing {
+                    Text(verbatim: trailing)
+                        .typeStyle(.meta)
+                        .monospacedDigit()
+                        .foregroundStyle(Color.inkSoft)
+                        .countTransition(value: trailing)
+                }
+            }
+        }
+        .padding(.top, Space.s8)
+        .padding(.bottom, Space.s1)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// `footnote` explanation under a block.
+struct ProfileFootnote: View {
+    let text: String
+
+    var body: some View {
+        Text(verbatim: text)
+            .typeStyle(.footnote)
+            .foregroundStyle(Color.inkSoft)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.vertical, Space.s2)
+    }
+}
+
+/// Icon-less link title (the list draws the disclosure chevron).
+private struct ProfileLinkText: View {
+    let title: String
+
+    var body: some View {
+        Text(verbatim: title)
+            .typeStyle(.body)
+            .foregroundStyle(Color.ink)
+            .padding(.vertical, Theme.rowPadding)
+    }
+}
+
 extension Bundle {
     var appVersion: String {
         let version = infoDictionary?["CFBundleShortVersionString"] as? String ?? "-"
@@ -172,30 +301,22 @@ extension Bundle {
 
 // MARK: - Allergen picker
 
-/// Grouped grid of selectable allergen chips (emoji, name, short examples).
+/// Allergens as underlined word rows grouped under small kickers (profile.md ③). Selected words
+/// are `ink`, underlined, with a check (not coral). Wraps; one word per line at AX sizes.
 /// Selection lives in `KitchenStore`; this view only reports taps.
 private struct AllergenPicker: View {
     let selection: Set<Allergen>
     let onToggle: (Allergen) -> Void
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
-    /// Two columns; one at accessibility text sizes so names and hints are not squeezed.
-    private var columns: [GridItem] {
-        let count = dynamicTypeSize.isAccessibilitySize ? 1 : 2
-        return Array(repeating: GridItem(.flexible(), spacing: 10, alignment: .top), count: count)
-    }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: Space.s3) {
             ForEach(AllergenGroup.allCases, id: \.self) { group in
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(group.title)
-                        .font(.eyebrow)
-                        .foregroundStyle(Color.inkSoft)
+                VStack(alignment: .leading, spacing: 0) {
+                    Kicker(group.title)
                         .accessibilityAddTraits(.isHeader)
-                    LazyVGrid(columns: columns, alignment: .leading, spacing: 10) {
+                    ChefFlowLayout(spacing: Space.s4) {
                         ForEach(group.members, id: \.self) { allergen in
-                            AllergenChip(
+                            AllergenWord(
                                 allergen: allergen,
                                 isSelected: selection.contains(allergen),
                                 action: { onToggle(allergen) }
@@ -205,60 +326,46 @@ private struct AllergenPicker: View {
                 }
             }
         }
+        .padding(.vertical, Space.s2)
         .sensoryFeedback(.selection, trigger: selection)
     }
 }
 
-private struct AllergenChip: View {
+private struct AllergenWord: View {
     let allergen: Allergen
     let isSelected: Bool
     let action: () -> Void
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var body: some View {
         Button(action: action) {
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(alignment: .center, spacing: 6) {
-                    Text(allergen.emoji)
-                        .font(.title3)
-                        .accessibilityHidden(true)
-                    Text(allergen.displayName.localizedKey)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Color.ink)
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.85)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 0)
-                    Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                        .font(.body)
-                        .foregroundStyle(isSelected ? Color.tomato : Color.inkSoft.opacity(0.5))
-                        .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: Space.s1) {
+                HStack(spacing: Space.s1) {
+                    Text(verbatim: allergen.displayName.localizedKey)
+                        .typeStyle(.button)
+                        .foregroundStyle(isSelected ? Color.ink : Color.inkSoft)
+                    if isSelected {
+                        Image(systemName: "checkmark")
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(Color.ink)
+                    }
                 }
-                Text(allergen.hint)
-                    .font(.caption)
-                    .foregroundStyle(Color.inkSoft)
-                    .lineLimit(3)
-                    .fixedSize(horizontal: false, vertical: true)
+                Rectangle()
+                    .fill(isSelected ? Color.ink : Color.clear)
+                    .frame(height: Rule.heavyWidth)
             }
-            .padding(10)
-            .frame(maxWidth: .infinity, minHeight: 78, alignment: .topLeading)
-            .background(
-                RoundedRectangle(cornerRadius: Theme.tileRadius, style: .continuous)
-                    .fill(isSelected ? Color.tomato.opacity(0.1) : Color.well)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: Theme.tileRadius, style: .continuous)
-                    .strokeBorder(isSelected ? Color.tomato : Color.clear, lineWidth: 1.5)
-            )
-            .contentShape(RoundedRectangle(cornerRadius: Theme.tileRadius, style: .continuous))
+            .fixedSize()
+            .frame(minHeight: Theme.minHit)
+            .contentShape(Rectangle())
         }
-        // Several buttons share one Form row: a plain style keeps taps on the tapped chip only.
-        .buttonStyle(.plain)
-        .animation(.easeOut(duration: 0.15), value: isSelected)
+        // Several buttons share one list row: a custom style keeps taps on the tapped word only.
+        .buttonStyle(PressableRowStyle())
+        .animation(Motion.state.animation(reduceMotion: reduceMotion), value: isSelected)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(allergen.displayName.localizedKey)
-        .accessibilityHint(allergen.hint)
-        .accessibilityAddTraits(.isButton)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityLabel(Text(verbatim: allergen.displayName.localizedKey))
+        .accessibilityHint(Text(verbatim: allergen.hint))
+        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
         .accessibilityIdentifier("allergy_\(allergen.rawValue)")
     }
 }
@@ -282,7 +389,7 @@ private enum AllergenGroup: CaseIterable {
 }
 
 /// Profile-only presentation of allergens. Exhaustive switches: a new `Allergen` case fails the
-/// build here until it gets a group, an emoji and a hint.
+/// build here until it gets a group and a hint.
 private extension Allergen {
     var group: AllergenGroup {
         switch self {
@@ -290,25 +397,6 @@ private extension Allergen {
         case .yerfistigi, .kuruyemis, .susam, .hardal, .acibakla: return .nutsAndSeeds
         case .balik, .kabuklu, .yumusakca: return .seafood
         case .kereviz, .sulfit: return .other
-        }
-    }
-
-    var emoji: String {
-        switch self {
-        case .gluten: return "🌾"
-        case .sut: return "🥛"
-        case .yumurta: return "🥚"
-        case .soya: return "🫘"
-        case .yerfistigi: return "🥜"
-        case .kuruyemis: return "🌰"
-        case .susam: return "🥯"
-        case .hardal: return "🌭"
-        case .acibakla: return "🫛"
-        case .balik: return "🐟"
-        case .kabuklu: return "🦐"
-        case .yumusakca: return "🦑"
-        case .kereviz: return "🥬"
-        case .sulfit: return "🍷"
         }
     }
 

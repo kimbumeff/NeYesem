@@ -165,7 +165,8 @@ struct RootView: View {
     @State private var isAddSheetPresented = false
     @State private var deepLinkedRecipe: Recipe?
 
-    /// The middle "+" tab opens a sheet instead of switching tabs.
+    /// The middle "+" tab opens a sheet instead of switching tabs. Tab glyphs are the outline
+    /// symbols (SYSTEM.md §5.2); the system tab bar fills the selected one, tint `cobalt`.
     private var tabSelection: Binding<AppTab> {
         Binding(
             get: { selection },
@@ -185,24 +186,24 @@ struct RootView: View {
                 // With nothing ready, "one ingredient away" is the useful view.
                 recipeMode = store.cookableNow.isEmpty ? .oneMissing : .canCookNow
                 selection = .recipes
-            })
-                .tabItem { Label("Ana Sayfa", systemImage: "house.fill") }
+            }, onShowPantry: { selection = .inventory })
+                .tabItem { Label("Ana Sayfa", systemImage: "house") }
                 .tag(AppTab.home)
 
             RecipeBrowserView(mode: $recipeMode)
-                .tabItem { Label("Tarifler", systemImage: "book.fill") }
+                .tabItem { Label("Tarifler", systemImage: "book") }
                 .tag(AppTab.recipes)
 
             Color.clear
-                .tabItem { Label("Ekle", systemImage: "plus.circle.fill") }
+                .tabItem { Label("Ekle", systemImage: "plus.circle") }
                 .tag(AppTab.add)
 
             InventoryView(onAddTapped: { isAddSheetPresented = true })
-                .tabItem { Label("Dolabım", systemImage: "refrigerator.fill") }
+                .tabItem { Label("Dolabım", systemImage: "refrigerator") }
                 .tag(AppTab.inventory)
 
             ShoppingView()
-                .tabItem { Label("Alışveriş", systemImage: "cart.fill") }
+                .tabItem { Label("Alışveriş", systemImage: "cart") }
                 .tag(AppTab.shopping)
         }
         .sheet(isPresented: $isAddSheetPresented) {

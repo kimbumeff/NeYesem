@@ -95,42 +95,47 @@ struct PantryTray: Equatable, Sendable {
 
 // MARK: - Views
 
-/// The tray list with − amount + steppers. Shows a friendly hint while empty.
+/// The tray (pantry-input.md E): "EKLENECEKLER · 2" kicker, then ruled rows with a 40pt plate,
+/// name, amount and `[ − | + ]`. Shows a quiet hint while empty.
 struct PantryTrayList: View {
     let tray: PantryTray
     let emptyHint: String
     let onStep: (UUID, Double) -> Void
     let onRemove: (UUID) -> Void
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            SectionHeading(
-                title: String(localized: "Eklenecekler"),
-                trailing: tray.isEmpty ? nil : String(localized: "\(tray.count) ürün"),
-                symbol: "tray.full.fill",
-                tint: .olive
-            )
+        VStack(alignment: .leading, spacing: Space.s2) {
+            SectionHeader(String(localized: "Eklenecekler"), count: tray.isEmpty ? nil : tray.count)
             if tray.isEmpty {
                 Text(emptyHint)
-                    .font(.subheadline)
+                    .typeStyle(.reading)
                     .foregroundStyle(Color.inkSoft)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(16)
-                    .background(Color.well, in: RoundedRectangle(cornerRadius: Theme.cornerRadius, style: .continuous))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.vertical, Space.s2)
                     .accessibilityIdentifier("tray_empty")
             } else {
-                ForEach(tray.items) { item in
-                    PantryTrayRow(
-                        item: item,
-                        onMinus: { onStep(item.id, -1) },
-                        onPlus: { onStep(item.id, 1) },
-                        onRemove: { onRemove(item.id) }
-                    )
-                    .transition(.move(edge: .top).combined(with: .opacity))
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(tray.items) { item in
+                        PantryTrayRow(
+                            item: item,
+                            onMinus: { onStep(item.id, -1) },
+                            onPlus: { onStep(item.id, 1) },
+                            onRemove: { onRemove(item.id) }
+                        )
+                        .transition(rowTransition)
+                    }
                 }
             }
         }
-        .animation(.spring(response: 0.35, dampingFraction: 0.8), value: tray)
+        .motion(.settle, value: tray)
+    }
+
+    /// Rows settle in from `Motion.settleDrop` above; opacity only under Reduce Motion.
+    private var rowTransition: AnyTransition {
+        reduceMotion ? AnyTransition.opacity : AnyTransition.opacity.combined(with: .offset(y: -Motion.settleDrop))
     }
 }
 
@@ -140,37 +145,29 @@ private struct PantryTrayRow: View {
     let onPlus: () -> Void
     let onRemove: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
-        HStack(spacing: 12) {
-            IngredientThumbnail(normalizedName: item.name, category: item.category, size: 44)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(item.displayName)
-                    .font(.display(18))
-                    .foregroundStyle(Color.ink)
-                    .lineLimit(2)
-                Text(item.category.displayName.localizedKey)
-                    .font(.caption)
-                    .foregroundStyle(Color.inkSoft)
+        VStack(spacing: 0) {
+            Group {
+                if dynamicTypeSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: Space.s2) {
+                        nameBlock
+                        controls
+                    }
+                } else {
+                    HStack(alignment: .center, spacing: Space.s3) {
+                        nameBlock
+                        Spacer(minLength: Space.s2)
+                        controls
+                    }
+                }
             }
-            .accessibilityElement(children: .combine)
-            Spacer(minLength: 4)
-            HStack(spacing: 0) {
-                stepButton("minus", label: String(localized: "\(item.displayName) azalt"), id: "tray_minus_\(item.slug)", action: onMinus)
-                Text(item.amountText)
-                    .font(.footnote.weight(.semibold))
-                    .monospacedDigit()
-                    .foregroundStyle(Color.tomato)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .frame(minWidth: 52)
-                    .contentTransition(.numericText())
-                    .accessibilityIdentifier("tray_amount_\(item.slug)")
-                stepButton("plus", label: String(localized: "\(item.displayName) artır"), id: "tray_plus_\(item.slug)", action: onPlus)
-            }
-            .background(Color.tomato.opacity(0.1), in: Capsule())
+            .padding(.vertical, Space.s3)
+            .frame(minHeight: Theme.minRowHeight)
+            Rule(.hair)
         }
-        .padding(12)
-        .cardSurface()
+        .contentShape(Rectangle())
         .contextMenu {
             Button(role: .destructive, action: onRemove) {
                 Label("Listeden çıkar", systemImage: "trash")
@@ -181,36 +178,57 @@ private struct PantryTrayRow: View {
         .accessibilityAction(named: "Listeden çıkar", onRemove)
     }
 
-    private func stepButton(_ symbol: String, label: String, id: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: symbol)
-                .font(.footnote.weight(.bold))
-                .foregroundStyle(Color.tomato)
-                .frame(width: 44, height: 44)
-                .contentShape(Rectangle())
+    private var nameBlock: some View {
+        HStack(alignment: .center, spacing: Space.s3) {
+            PlateImage(ingredient: item.name, size: .xs)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(item.displayName)
+                    .typeStyle(.body)
+                    .foregroundStyle(Color.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(item.category.displayName.localizedKey)
+                    .typeStyle(.footnote)
+                    .foregroundStyle(Color.inkSoft)
+            }
+            .accessibilityElement(children: .combine)
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(label)
-        .accessibilityValue(item.amountText)
-        .accessibilityIdentifier(id)
+    }
+
+    private var controls: some View {
+        HStack(alignment: .center, spacing: Space.s3) {
+            ShelfAmountText(text: item.amountText)
+                .countTransition(value: item.amountText)
+                .accessibilityIdentifier("tray_amount_\(item.slug)")
+            ShelfStepper(
+                name: item.displayName,
+                minusID: "tray_minus_\(item.slug)",
+                plusID: "tray_plus_\(item.slug)",
+                spokenValue: item.amountText,
+                onMinus: onMinus,
+                onPlus: onPlus
+            )
+        }
     }
 }
 
-/// Bottom bar: "Dolaba ekle · N ürün".
+/// Bottom action bar: "Dolaba ekle · N ürün", the screen's single coral button.
 struct PantryTrayCommitBar: View {
     let count: Int
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
-            Label(count == 0 ? "Dolaba ekle" : "Dolaba ekle · \(count) ürün", systemImage: "checkmark")
+        VStack(spacing: 0) {
+            Rule(.hair)
+            Button(action: action) {
+                Text(count == 0 ? "Dolaba ekle" : "Dolaba ekle · \(count) ürün")
+                    .countTransition(value: count)
+            }
+            .buttonStyle(PrimaryButtonStyle())
+            .disabled(count == 0)
+            .accessibilityIdentifier("tray_commit")
+            .padding(.horizontal, Theme.screenMargin)
+            .padding(.vertical, Space.s4)
         }
-        .buttonStyle(PrimaryButtonStyle(color: count > 0 ? .olive : .inkSoft))
-        .disabled(count == 0)
-        .accessibilityIdentifier("tray_commit")
-        .padding(.horizontal, 20)
-        .padding(.top, 12)
-        .padding(.bottom, 8)
         .background(Color.paper.ignoresSafeArea())
     }
 }

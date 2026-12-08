@@ -199,13 +199,13 @@ extension CuisineRegion {
     /// Colour for region chips and tiles.
     var discoveryTint: Color {
         switch self {
-        case .karadeniz: return Color(light: 0x23798F, dark: 0x6CC3D9)
+        case .karadeniz: return .cobalt
         case .ege: return .olive
-        case .akdeniz: return .saffron
-        case .icAnadolu: return .amber
-        case .doguAnadolu: return .plum
-        case .guneydogu: return .tomato
-        case .marmara: return Color(light: 0x3E5C9A, dark: 0x9DB4E8)
+        case .akdeniz: return .mustard
+        case .icAnadolu: return .mustard
+        case .doguAnadolu: return .cobalt
+        case .guneydogu: return .accent
+        case .marmara: return .cobalt
         case .genel: return .inkSoft
         }
     }

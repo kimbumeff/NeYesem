@@ -23,7 +23,6 @@ struct ChefView: View {
     @State private var servings = 2
     @State private var dietTags: Set<DietaryTag> = []
     @State private var note = ""
-    @State private var showsAllIngredients = false
     @State private var didPrepare = false
 
     @State private var phase: ChefPhase = .idle
@@ -31,17 +30,16 @@ struct ChefView: View {
     @State private var lastRequest: ChefRequest?
     @State private var result: Recipe?
     @State private var showsPaywall = false
+    @FocusState private var isNoteFocused: Bool
 
     private static let preselectLimit = 8
-    private static let collapsedChipLimit = 18
     private static let seasonalLimit = 8
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 26) {
+                VStack(alignment: .leading, spacing: Theme.sectionGap) {
                     header
-                    if flags.isChefChatEnabled { chatLink }
                     ingredientsSection
                     ChefModeSection(
                         options: $modeOptions,
@@ -51,12 +49,11 @@ struct ChefView: View {
                         tasteSummary: tasteProfile.promptSummary
                     )
                     constraintsSection
-                    dietSection
-                    noteSection
                     if hasPreferenceNotes { preferencesNotice }
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 24)
+                .screenMargin()
+                .padding(.top, Space.s4)
+                .padding(.bottom, Space.s6)
                 .disabled(isLoading)
                 .opacity(isLoading ? 0.5 : 1)
             }
@@ -72,7 +69,7 @@ struct ChefView: View {
                         .accessibilityIdentifier("chef_close")
                 }
             }
-            .safeAreaInset(edge: .bottom) { bottomPanel.readableContentWidth() }
+            .safeAreaInset(edge: .bottom, spacing: 0) { bottomPanel.readableContentWidth() }
             .navigationDestination(item: $result) { recipe in
                 ChefResultView(recipe: recipe, onRetry: retry, onClose: close)
             }
@@ -88,166 +85,104 @@ struct ChefView: View {
 
     // MARK: Sections
 
+    /// Archivo headline, the Chef's line in cobalt (chef.md ①). No gradient hero.
     private var header: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            FoodHopAnimation(size: 20)
-                .padding(.bottom, 2)
+        VStack(alignment: .leading, spacing: Space.s3) {
             Text("Bugün sana ne pişireyim?")
-                .font(.display(30, weight: .bold))
-                .foregroundStyle(Color.white)
+                .typeStyle(.display)
+                .foregroundStyle(Color.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
             Text("Malzemeleri seç, gerisini birlikte düşünelim.")
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(Color.white.opacity(0.9))
+                .typeStyle(.lede)
+                .foregroundStyle(Color.cobalt)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            RoundedRectangle(cornerRadius: 26, style: .continuous)
-                .fill(LinearGradient(colors: [Color.plum, Color.tomato, Color.saffron],
-                                     startPoint: .topLeading, endPoint: .bottomTrailing))
-                .overlay(alignment: .topTrailing) {
-                    Image(systemName: "wand.and.stars")
-                        .font(.system(size: 64, weight: .bold))
-                        .foregroundStyle(Color.white.opacity(0.16))
-                        .rotationEffect(.degrees(-12))
-                        .offset(x: -14, y: 14)
-                        .accessibilityHidden(true)
-                }
-        }
-        .softShadow(strength: 1.4)
-        .padding(.top, 8)
     }
 
-    /// Entry to the conversational chef ("Şefe sor").
-    private var chatLink: some View {
-        NavigationLink {
-            ChefChatView()
-        } label: {
-            HStack(spacing: 12) {
-                Image(systemName: "bubble.left.and.text.bubble.right.fill")
-                    .font(.system(size: 18, weight: .bold))
-                    .foregroundStyle(Color.white)
-                    .frame(width: 42, height: 42)
-                    .background(Circle().fill(LinearGradient(colors: [Color.plum, Color.tomato],
-                                                             startPoint: .topLeading, endPoint: .bottomTrailing)))
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Şefe sor")
-                        .font(.system(.headline, design: .rounded, weight: .bold))
-                        .foregroundStyle(Color.ink)
-                    Text("Ne pişsem, yerine ne koysam… sohbet ederek sor.")
-                        .font(.caption)
-                        .foregroundStyle(Color.inkSoft)
-                        .lineLimit(2)
-                }
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 14, weight: .bold))
-                    .foregroundStyle(Color.inkSoft)
-            }
-            .padding(14)
-            .cardSurface(radius: 18)
-        }
-        .buttonStyle(PressableCardStyle())
-        .accessibilityElement(children: .combine)
-        .accessibilityHint("Şefle sohbet ekranını açar")
-        .accessibilityIdentifier("chef_open_chat")
-    }
-
-    @ViewBuilder
     private var ingredientsSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            SectionHeading(
-                title: String(localized: "Malzemeler"),
-                trailing: selectedIds.isEmpty ? nil : String(localized: "\(selectedNames.count) seçili"),
-                symbol: "basket.fill",
-                tint: .olive
-            )
+        VStack(alignment: .leading, spacing: Space.s3) {
+            SectionHeader(String(localized: "Malzemeler"), count: selectedNames.isEmpty ? nil : selectedNames.count)
             if pantryItems.isEmpty {
                 Text("Dolabın şu an boş. Ne istediğini aşağıdaki nota yazabilirsin.")
-                    .font(.subheadline)
+                    .typeStyle(.reading)
                     .foregroundStyle(Color.inkSoft)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
-                ChefFlowLayout(spacing: 8) {
-                    ForEach(visiblePantryItems) { item in
-                        ChefChip(title: item.displayName, isSelected: selectedIds.contains(item.id)) {
-                            toggle(item)
-                        }
-                    }
-                }
-                if pantryItems.count > Self.collapsedChipLimit {
-                    Button(showsAllIngredients ? "Daha az göster" : "Tümünü göster (\(pantryItems.count))") {
-                        withAnimation(.easeOut(duration: 0.2)) { showsAllIngredients.toggle() }
-                    }
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Color.tomato)
-                }
+                ChefIngredientShelf(
+                    items: pantryItems,
+                    selectedIds: selectedIds,
+                    soonIds: Set(soonItems.map(\.id)),
+                    daysLeft: { store.daysLeft($0) },
+                    onToggle: toggle
+                )
             }
-            Toggle(isOn: $onlyWhatIHave) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Sadece dolabımdakilerle")
-                        .foregroundStyle(Color.ink)
-                    Text(onlyWhatIHave
-                         ? String(localized: "Tuz, su gibi temel şeyler dışında eksik malzeme önermez.")
-                         : String(localized: "Gerekirse birkaç eksik malzeme önerebilir."))
-                        .font(.caption)
-                        .foregroundStyle(Color.inkSoft)
-                }
-            }
-            .tint(Color.olive)
-            .padding(14)
-            .cardSurface(radius: 14)
+            FolioToggleRow(
+                String(localized: "Sadece dolabımdakilerle"),
+                detail: onlyWhatIHave
+                    ? String(localized: "Tuz, su gibi temel şeyler dışında eksik malzeme önermez.")
+                    : String(localized: "Gerekirse birkaç eksik malzeme önerebilir."),
+                isOn: $onlyWhatIHave
+            )
             .accessibilityIdentifier("chef_only_what_i_have")
         }
     }
 
+    /// Süre / kişi / diyet / not as labelled word rows (chef.md ⑤).
     private var constraintsSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            SectionHeading(title: String(localized: "Süre"), symbol: "clock.fill", tint: .saffron)
-            ChefFlowLayout(spacing: 8) {
-                ForEach(ChefTimeOption.allCases) { option in
-                    ChefChip(title: option.title, isSelected: time == option) { time = option }
-                }
-            }
-            SectionHeading(title: String(localized: "Kaç kişilik"), symbol: "person.2.fill", tint: .olive)
-                .padding(.top, 6)
-            Stepper(value: $servings, in: 1...12) {
-                Text("\(servings) kişilik")
-                    .font(.display(18))
-                    .monospacedDigit()
-                    .foregroundStyle(Color.ink)
-            }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 10)
-            .cardSurface(radius: 14)
-            .accessibilityIdentifier("chef_servings")
-        }
-    }
-
-    private var dietSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            SectionHeading(title: String(localized: "Diyet"), symbol: "leaf.fill", tint: .olive)
-            ChefFlowLayout(spacing: 8) {
-                ForEach(DietaryTag.allCases, id: \.self) { tag in
-                    ChefChip(title: tag.displayName.localizedKey, isSelected: dietTags.contains(tag)) {
-                        if dietTags.contains(tag) { dietTags.remove(tag) } else { dietTags.insert(tag) }
+        VStack(alignment: .leading, spacing: Space.s4) {
+            Rule(.section)
+            constraintRow(String(localized: "Süre")) {
+                ChefFlowLayout(spacing: Space.s5) {
+                    ForEach(ChefTimeOption.allCases) { option in
+                        FolioWord(option.title, isSelected: time == option) { time = option }
                     }
                 }
             }
+            constraintRow(String(localized: "Kaç kişilik")) {
+                QuantityStepper(
+                    value: $servings,
+                    in: 1...12,
+                    label: String(localized: "Kaç kişilik")
+                )
+                .accessibilityIdentifier("chef_servings")
+            }
+            constraintRow(String(localized: "Diyet")) {
+                ChefFlowLayout(spacing: Space.s5) {
+                    ForEach(DietaryTag.allCases, id: \.self) { tag in
+                        FolioWord(tag.displayName.localizedKey, isSelected: dietTags.contains(tag)) {
+                            if dietTags.contains(tag) { dietTags.remove(tag) } else { dietTags.insert(tag) }
+                        }
+                    }
+                }
+            }
+            noteField
         }
     }
 
-    private var noteSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            SectionHeading(title: String(localized: "Not"), trailing: "\(note.count)/\(ChefRequest.maxNoteLength)",
-                           symbol: "text.bubble.fill", tint: .plum)
+    private func constraintRow<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: Space.s1) {
+            SectionHeader(title, variant: .inline)
+            content()
+        }
+    }
+
+    private var noteField: some View {
+        VStack(alignment: .leading, spacing: Space.s2) {
+            HStack(alignment: .firstTextBaseline) {
+                SectionHeader(String(localized: "Not"), variant: .inline)
+                Text(verbatim: "\(note.count)/\(ChefRequest.maxNoteLength)")
+                    .typeStyle(.numeralS)
+                    .foregroundStyle(Color.inkSoft)
+                    .accessibilityHidden(true)
+            }
             TextField("Örn. hafif bir akşam yemeği olsun", text: $note, axis: .vertical)
                 .lineLimit(2...5)
+                .typeStyle(.body)
                 .foregroundStyle(Color.ink)
-                .padding(14)
-                .cardSurface(radius: 14)
+                .focused($isNoteFocused)
+                .folioField(isFocused: isNoteFocused)
                 .accessibilityIdentifier("chef_note")
                 .onChange(of: note) { _, newValue in
                     if newValue.count > ChefRequest.maxNoteLength {
@@ -258,131 +193,132 @@ struct ChefView: View {
     }
 
     private var preferencesNotice: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: Space.s1) {
             if !allergyNames.isEmpty {
-                Label("Alerjilerin dikkate alınacak: \(allergyNames)", systemImage: "exclamationmark.shield")
+                Text("Alerjilerin dikkate alınacak: \(allergyNames)")
             }
             if !dislikedNames.isEmpty {
-                Label("Sevmediklerin kullanılmayacak: \(dislikedNames)", systemImage: "hand.thumbsdown")
+                Text("Sevmediklerin kullanılmayacak: \(dislikedNames)")
             }
         }
-        .font(.footnote)
+        .typeStyle(.footnote)
         .foregroundStyle(Color.inkSoft)
         .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("chef_preferences_notice")
     }
 
     // MARK: Bottom panel
 
-    @ViewBuilder
     private var bottomPanel: some View {
-        VStack(spacing: 10) {
+        FolioBottomBar {
             switch phase {
             case .loading:
-                loadingCard
+                workingLine
             case let .failed(error):
-                errorCard(error)
+                errorBlock(error)
                 if !isOnline, !error.isLikelyOffline(isOnline: isOnline) { OfflineNoticeCard() }
+                remainingLine
                 generateButton
             case .idle:
                 if !isOnline { OfflineNoticeCard() }
+                remainingLine
                 generateButton
             }
-            Text(remainingText)
-                .font(.footnote)
-                .monospacedDigit()
-                .foregroundStyle(Color.inkSoft)
-                .accessibilityIdentifier("chef_remaining")
+            if flags.isChefChatEnabled, !isLoading { chatLink }
         }
-        .animation(.spring(response: 0.4, dampingFraction: 0.85), value: isLoading)
-        .padding(.horizontal, 20)
-        .padding(.top, 12)
-        .padding(.bottom, 8)
-        .background(
-            LinearGradient(colors: [Color.paper.opacity(0), Color.paper.opacity(0.95), Color.paper],
-                           startPoint: .top, endPoint: .init(x: 0.5, y: 0.3))
-                .ignoresSafeArea()
-        )
+        .motion(.appear, value: isLoading)
+    }
+
+    private var remainingLine: some View {
+        Text(remainingText)
+            .typeStyle(.footnote)
+            .monospacedDigit()
+            .foregroundStyle(Color.inkSoft)
+            .accessibilityIdentifier("chef_remaining")
     }
 
     private var generateButton: some View {
         Button {
             startGeneration(makeRequest())
         } label: {
-            Label("Tarif oluştur", systemImage: "wand.and.stars")
+            Text("Tarif oluştur")
         }
-        .buttonStyle(PrimaryButtonStyle(color: .tomato))
+        .buttonStyle(PrimaryButtonStyle())
         .disabled(!canGenerate)
-        .opacity(canGenerate ? 1 : 0.45)
         .accessibilityIdentifier("chef_generate")
     }
 
-    private var loadingCard: some View {
-        VStack(spacing: 14) {
-            HStack(spacing: 14) {
-                FoodHopAnimation(symbols: ["carrot.fill", "leaf.fill", "flame.fill"], size: 18)
-                    .frame(width: 92)
-                VStack(alignment: .leading, spacing: 2) {
+    /// Secondary entry to "Şefe sor": cobalt text in the bar (chef.md ⑧).
+    private var chatLink: some View {
+        NavigationLink {
+            ChefChatView()
+        } label: {
+            HStack(spacing: Space.s1) {
+                Text("Şefe sor")
+                Image(systemName: "arrow.right")
+                    .font(.footnote.weight(.semibold))
+                    .accessibilityHidden(true)
+            }
+        }
+        .buttonStyle(TextButtonStyle())
+        .accessibilityHint("Şefle sohbet ekranını açar")
+        .accessibilityIdentifier("chef_open_chat")
+    }
+
+    /// AIWorking (chef.md §Üretim): cobalt Chef line, note and "Vazgeç"; the form dims in place.
+    private var workingLine: some View {
+        VStack(alignment: .leading, spacing: Space.s3) {
+            HStack(alignment: .top, spacing: Space.s3) {
+                ProgressView()
+                    .tint(Color.cobalt)
+                VStack(alignment: .leading, spacing: Space.s1) {
                     Text("Dolabına bakıp tarifini yazıyorum…")
-                        .font(.system(.subheadline, design: .rounded, weight: .bold))
-                        .foregroundStyle(Color.ink)
+                        .typeStyle(.callout)
+                        .foregroundStyle(Color.cobalt)
+                        .fixedSize(horizontal: false, vertical: true)
                     Text("Bu birkaç saniye sürebilir.")
-                        .font(.caption)
+                        .typeStyle(.footnote)
                         .foregroundStyle(Color.inkSoft)
                 }
                 Spacer(minLength: 0)
             }
             .accessibilityElement(children: .combine)
-            RecipeSkeleton()
             Button("Vazgeç", action: cancelGeneration)
                 .buttonStyle(SecondaryButtonStyle())
                 .accessibilityIdentifier("chef_cancel")
         }
-        .padding(16)
-        .cardSurface()
-        .transition(.opacity.combined(with: .move(edge: .bottom)))
     }
 
     @ViewBuilder
-    private func errorCard(_ error: AIServiceError) -> some View {
+    private func errorBlock(_ error: AIServiceError) -> some View {
         if error.isLikelyOffline(isOnline: isOnline) {
             // Calm offline note instead of a red provider error; retry comes back with the connection.
             OfflineNoticeCard()
         } else {
-            onlineErrorCard(error)
+            onlineErrorBlock(error)
         }
     }
 
-    private func onlineErrorCard(_ error: AIServiceError) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Label(error.message, systemImage: "exclamationmark.triangle.fill")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Color.tomato)
-                .fixedSize(horizontal: false, vertical: true)
+    private func onlineErrorBlock(_ error: AIServiceError) -> some View {
+        VStack(alignment: .leading, spacing: Space.s2) {
+            FolioErrorLine(message: error.message, code: diagnosticCode(for: error))
                 .accessibilityIdentifier("chef_error")
-            if case .unavailable = error, isOnline, let code = AIDiagnostics.lastFailure {
-                Text("Kod: \(code)")
-                    .font(.caption2.monospaced())
-                    .foregroundStyle(Color.inkSoft)
-                    .textSelection(.enabled)
-            }
             if case .quotaExceeded = error {
                 Button("Planlara göz at") { showsPaywall = true }
-                    .buttonStyle(SecondaryButtonStyle())
+                    .buttonStyle(TextButtonStyle())
             } else if let lastRequest {
                 Button("Tekrar dene") { startGeneration(lastRequest) }
-                    .buttonStyle(SecondaryButtonStyle())
+                    .buttonStyle(TextButtonStyle())
                     .accessibilityIdentifier("chef_retry")
             }
         }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.tomato.opacity(0.1), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(Color.tomato.opacity(0.25), lineWidth: 1)
-        )
+    }
+
+    private func diagnosticCode(for error: AIServiceError) -> String? {
+        guard case .unavailable = error, isOnline else { return nil }
+        return AIDiagnostics.lastFailure
     }
 
     // MARK: Derived state
@@ -398,14 +334,6 @@ struct ChefView: View {
     /// Newest first, so what was just bought is easy to reach.
     private var pantryItems: [InventoryItem] {
         store.inventory.sorted { $0.createdAt > $1.createdAt }
-    }
-
-    private var visiblePantryItems: [InventoryItem] {
-        guard !showsAllIngredients, pantryItems.count > Self.collapsedChipLimit else { return pantryItems }
-        let head = Array(pantryItems.prefix(Self.collapsedChipLimit))
-        // Keep selected chips visible even when the list is collapsed.
-        let hiddenSelected = pantryItems.dropFirst(Self.collapsedChipLimit).filter { selectedIds.contains($0.id) }
-        return head + hiddenSelected
     }
 
     /// Normalized names of selected pantry items, newest first, without duplicates.
@@ -617,64 +545,6 @@ private enum ChefTimeOption: CaseIterable, Identifiable {
     }
 }
 
-/// Toggleable capsule: tomato gradient when selected, card with a hairline otherwise.
-struct ChefChip: View {
-    let title: String
-    let isSelected: Bool
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 5) {
-                if isSelected {
-                    Image(systemName: "checkmark")
-                        .font(.caption.weight(.bold))
-                }
-                Text(title)
-                    .font(.subheadline.weight(.semibold))
-                    .lineLimit(1)
-            }
-            .foregroundStyle(isSelected ? Color.white : Color.ink)
-            .padding(.horizontal, 14)
-            .frame(minHeight: 40)
-            .background {
-                if isSelected {
-                    Capsule().fill(Theme.tomatoGradient)
-                } else {
-                    Capsule().fill(Color.card)
-                }
-            }
-            .overlay(Capsule().strokeBorder(isSelected ? Color.clear : Color.rule, lineWidth: 1))
-            .shadow(color: Color.tomato.opacity(isSelected ? 0.25 : 0), radius: 6, x: 0, y: 3)
-            .contentShape(Capsule())
-        }
-        .buttonStyle(PressableCardStyle())
-        .accessibilityLabel(title)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
-        .animation(.spring(response: 0.3, dampingFraction: 0.7), value: isSelected)
-    }
-}
-
-/// Placeholder recipe card with a moving shimmer while the AI writes.
-private struct RecipeSkeleton: View {
-    var body: some View {
-        HStack(spacing: 12) {
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(LinearGradient(colors: [Color.saffron.opacity(0.35), Color.tomato.opacity(0.25)],
-                                     startPoint: .topLeading, endPoint: .bottomTrailing))
-                .frame(width: 56, height: 56)
-            VStack(alignment: .leading, spacing: 8) {
-                Capsule().fill(Color.well).frame(height: 12)
-                Capsule().fill(Color.well).frame(width: 140, height: 10)
-                Capsule().fill(Color.well).frame(width: 90, height: 10)
-            }
-            Spacer(minLength: 0)
-        }
-        .shimmering()
-        .accessibilityHidden(true)
-    }
-}
-
 /// Lays chips out left to right and wraps onto new lines.
 struct ChefFlowLayout: Layout {
     var spacing: CGFloat = 8
@@ -718,5 +588,129 @@ struct ChefFlowLayout: Layout {
             usedWidth = max(usedWidth, x - spacing)
         }
         return (origins, sizes, CGSize(width: usedWidth, height: y + rowHeight))
+    }
+}
+
+// MARK: - Ingredient shelf
+
+/// Selectable counter shelf (chef.md ②, SYSTEM.md §5.20): ingredient plates on paper, no tiles.
+/// Selected = 2pt `ink` ring + check; items going off soon show their days in `mustard`.
+/// Horizontal on regular text sizes, a vertical list at accessibility sizes.
+private struct ChefIngredientShelf: View {
+    let items: [InventoryItem]
+    let selectedIds: Set<UUID>
+    let soonIds: Set<UUID>
+    let daysLeft: (InventoryItem) -> Int?
+    let onToggle: (InventoryItem) -> Void
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(items) { item in
+                    button(for: item) { ChefShelfListRow(item: item, isSelected: isSelected(item), dayText: dayText(item)) }
+                    Rule(.hair)
+                }
+            }
+        } else {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(alignment: .top, spacing: Space.s5) {
+                    ForEach(items) { item in
+                        button(for: item) { ChefShelfItem(item: item, isSelected: isSelected(item), dayText: dayText(item)) }
+                    }
+                }
+                .screenMargin()
+                .padding(.vertical, Space.s1)
+            }
+            .padding(.horizontal, -Theme.screenMargin)
+        }
+    }
+
+    private func button<RowLabel: View>(for item: InventoryItem, @ViewBuilder label: () -> RowLabel) -> some View {
+        Button {
+            onToggle(item)
+        } label: {
+            label()
+        }
+        .buttonStyle(PressableRowStyle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: spokenLabel(item)))
+        .accessibilityAddTraits(isSelected(item) ? [.isButton, .isSelected] : .isButton)
+        .sensoryFeedback(.selection, trigger: isSelected(item))
+    }
+
+    private func isSelected(_ item: InventoryItem) -> Bool { selectedIds.contains(item.id) }
+
+    /// "yarın", "2 gün kaldı" — only for items going off soon.
+    private func dayText(_ item: InventoryItem) -> String? {
+        guard soonIds.contains(item.id), let left = daysLeft(item) else { return nil }
+        if left <= 0 { return String(localized: "Bugün") }
+        if left == 1 { return String(localized: "Yarın") }
+        return String(localized: "\(left) gün kaldı")
+    }
+
+    private func spokenLabel(_ item: InventoryItem) -> String {
+        guard let day = dayText(item) else { return item.displayName }
+        return "\(item.displayName), \(day)"
+    }
+}
+
+/// Plate + name + days under it, for the horizontal shelf.
+private struct ChefShelfItem: View {
+    let item: InventoryItem
+    let isSelected: Bool
+    let dayText: String?
+
+    var body: some View {
+        VStack(alignment: .center, spacing: Space.s1) {
+            PlateImage(ingredient: item.normalizedName, size: .s)
+                .padding(Space.s1)
+                .overlay {
+                    Circle()
+                        .strokeBorder(isSelected ? Color.ink : Color.clear, lineWidth: Rule.heavyWidth)
+                }
+                .overlay(alignment: .topTrailing) {
+                    if isSelected {
+                        CheckCircle(isChecked: true)
+                    }
+                }
+            Text(verbatim: item.displayName)
+                .typeStyle(.meta)
+                .foregroundStyle(isSelected ? Color.ink : Color.inkSoft)
+                .lineLimit(1)
+            Text(verbatim: dayText ?? " ")
+                .typeStyle(.footnote)
+                .foregroundStyle(Color.mustard)
+                .lineLimit(1)
+        }
+        .frame(minWidth: Theme.minRowHeight)
+    }
+}
+
+/// Accessibility-size row of the shelf: check circle, name, days.
+private struct ChefShelfListRow: View {
+    let item: InventoryItem
+    let isSelected: Bool
+    let dayText: String?
+
+    var body: some View {
+        HStack(alignment: .center, spacing: Space.s3) {
+            CheckCircle(isChecked: isSelected)
+            VStack(alignment: .leading, spacing: Space.s1) {
+                Text(verbatim: item.displayName)
+                    .typeStyle(.body)
+                    .foregroundStyle(Color.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let dayText {
+                    Text(verbatim: dayText)
+                        .typeStyle(.footnote)
+                        .foregroundStyle(Color.mustard)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.vertical, Theme.rowPadding)
+        .frame(minHeight: Theme.minRowHeight)
     }
 }

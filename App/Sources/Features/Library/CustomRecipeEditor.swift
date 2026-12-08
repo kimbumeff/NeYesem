@@ -78,31 +78,25 @@ struct CustomRecipeEditor: View {
 
     private var photoSection: some View {
         Section {
-            VStack(spacing: 12) {
+            VStack(spacing: Space.s3) {
                 Group {
                     if let previewImage, !removesPhoto {
-                        Color.well
-                            .overlay {
-                                Image(uiImage: previewImage)
-                                    .resizable()
-                                    .scaledToFill()
-                            }
+                        RecipePhotoPlate(image: previewImage, size: .l)
                     } else {
-                        CategoryArtwork(category: draft.category, cornerRadius: 0, emojiSize: 56)
+                        PlateImage(assetName: nil, title: draft.title, size: .l)
                     }
                 }
-                .frame(height: 170)
                 .frame(maxWidth: .infinity)
-                .clipShape(RoundedRectangle(cornerRadius: Theme.tileRadius, style: .continuous))
                 .overlay {
                     if isLoadingPhoto { ProgressView() }
                 }
                 .accessibilityHidden(true)
 
-                HStack(spacing: 12) {
+                HStack(spacing: Space.s3) {
                     PhotosPicker(selection: $photoItem, matching: .images, photoLibrary: .shared()) {
                         Label(hasPhoto ? "Fotoğrafı değiştir" : "Fotoğraf seç", systemImage: "photo.on.rectangle")
-                            .font(.system(.subheadline, design: .rounded, weight: .semibold))
+                            .typeStyle(.button)
+                            .foregroundStyle(Color.cobalt)
                     }
                     .accessibilityIdentifier("custom_recipe_photo")
                     if hasPhoto {
@@ -112,12 +106,12 @@ struct CustomRecipeEditor: View {
                             photoData = nil
                             photoItem = nil
                         }
-                        .font(.system(.subheadline, design: .rounded, weight: .semibold))
+                        .typeStyle(.button)
                     }
                 }
                 .buttonStyle(.borderless)
             }
-            .listRowInsets(EdgeInsets(top: 12, leading: 12, bottom: 12, trailing: 12))
+            .listRowInsets(EdgeInsets(top: Space.s3, leading: Space.s3, bottom: Space.s3, trailing: Space.s3))
         } footer: {
             Text("Fotoğraf yalnızca bu cihazda saklanır.")
         }
@@ -128,7 +122,7 @@ struct CustomRecipeEditor: View {
     private var basicsSection: some View {
         Section("Tarif") {
             TextField("Tarifin adı", text: $draft.title)
-                .font(.system(.headline, design: .serif, weight: .bold))
+                .typeStyle(.rowTitle)
                 .accessibilityIdentifier("custom_recipe_title")
             TextField("Kısa açıklama (isteğe bağlı)", text: $draft.summary, axis: .vertical)
                 .lineLimit(2...4)
@@ -140,7 +134,7 @@ struct CustomRecipeEditor: View {
         Section("Detaylar") {
             Picker("Kategori", selection: $draft.category) {
                 ForEach(RecipeCategory.allCases, id: \.self) { category in
-                    Text("\(category.emoji) \(category.displayName.localizedKey)").tag(category)
+                    Text(category.displayName.localizedKey).tag(category)
                 }
             }
             Stepper(value: $draft.cookingTimeMinutes, in: CustomRecipeDraft.timeRange, step: 5) {
@@ -169,7 +163,8 @@ struct CustomRecipeEditor: View {
             Button {
                 withAnimation { draft.ingredients.append(CustomRecipeDraft.Ingredient()) }
             } label: {
-                Label("Malzeme ekle", systemImage: "plus.circle.fill")
+                Label("Malzeme ekle", systemImage: "plus")
+                    .foregroundStyle(Color.cobalt)
             }
             .accessibilityIdentifier("custom_recipe_add_ingredient")
         } header: {
@@ -193,7 +188,8 @@ struct CustomRecipeEditor: View {
             Button {
                 withAnimation { draft.steps.append(CustomRecipeDraft.Step()) }
             } label: {
-                Label("Adım ekle", systemImage: "plus.circle.fill")
+                Label("Adım ekle", systemImage: "plus")
+                    .foregroundStyle(Color.cobalt)
             }
             .accessibilityIdentifier("custom_recipe_add_step")
         } header: {
@@ -204,7 +200,8 @@ struct CustomRecipeEditor: View {
                     Button(stepsEditMode.isEditing ? "Bitti" : "Sırala") {
                         withAnimation { stepsEditMode = stepsEditMode.isEditing ? .inactive : .active }
                     }
-                    .font(.system(.footnote, design: .rounded, weight: .bold))
+                    .typeStyle(.footnote)
+                    .foregroundStyle(Color.cobalt)
                     .textCase(nil)
                 }
             }
@@ -214,8 +211,8 @@ struct CustomRecipeEditor: View {
     private var issuesSection: some View {
         Section {
             ForEach(draft.issues, id: \.self) { issue in
-                Label(issue.localizedMessage, systemImage: "exclamationmark.circle.fill")
-                    .foregroundStyle(Color.tomato)
+                Label(issue.localizedMessage, systemImage: "exclamationmark.circle")
+                    .foregroundStyle(Color.accent)
             }
         }
     }
@@ -263,17 +260,18 @@ private struct IngredientDraftRow: View {
     @Binding var ingredient: CustomRecipeDraft.Ingredient
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Space.s2) {
             TextField("Malzeme (ör. domates)", text: $ingredient.name)
                 .textInputAutocapitalization(.never)
                 .accessibilityIdentifier("custom_recipe_ingredient_name")
-            HStack(spacing: 10) {
+            HStack(spacing: Space.s2) {
                 TextField("Miktar", text: $ingredient.amount)
                     .keyboardType(.decimalPad)
                     .frame(width: 80)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
-                    .background(Color.well, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .padding(.horizontal, Space.s3)
+                    .padding(.vertical, Space.s2)
+                    .background(Color.raised, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: Radius.control, style: .continuous).strokeBorder(Color.ruleStrong, lineWidth: 1))
                     .accessibilityLabel("Miktar")
                 Picker("Birim", selection: $ingredient.unit) {
                     Text("Birim yok").tag(MeasureUnit?.none)
@@ -286,13 +284,13 @@ private struct IngredientDraftRow: View {
                 Spacer(minLength: 0)
                 Toggle("İsteğe bağlı", isOn: $ingredient.isOptional)
                     .toggleStyle(.button)
-                    .font(.caption)
-                    .tint(Color.olive)
+                    .typeStyle(.caption)
+                    .tint(Color.cobalt)
             }
             // Several controls share one Form row: keep taps on the tapped control only.
             .buttonStyle(.borderless)
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, Space.s1)
     }
 }
 
@@ -308,14 +306,11 @@ private struct StepDraftRow: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .top, spacing: 10) {
-                Text("\(number)")
-                    .font(.system(.subheadline, design: .rounded, weight: .heavy))
-                    .monospacedDigit()
-                    .foregroundStyle(Color.white)
-                    .frame(width: 26, height: 26)
-                    .background(Color.tomato, in: Circle())
+        VStack(alignment: .leading, spacing: Space.s2) {
+            HStack(alignment: .firstTextBaseline, spacing: Space.s3) {
+                Text(verbatim: number < 10 ? "0\(number)" : "\(number)")
+                    .typeStyle(.numeralM)
+                    .foregroundStyle(Color.accent)
                     .accessibilityHidden(true)
                 TextField("Adım \(number)", text: $step.instruction, axis: .vertical)
                     .lineLimit(1...6)
@@ -327,11 +322,11 @@ private struct StepDraftRow: View {
                     step.timerMinutes.map { (minutes: Int) in String(localized: "Zamanlayıcı: \(minutes) dk") } ?? String(localized: "Zamanlayıcı yok"),
                     systemImage: "timer"
                 )
-                .font(.system(.footnote, design: .rounded, weight: .semibold))
-                .foregroundStyle(step.timerMinutes == nil ? Color.inkSoft : Color.saffron)
+                .typeStyle(.footnote)
+                .foregroundStyle(step.timerMinutes == nil ? Color.inkSoft : Color.cobalt)
             }
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, Space.s1)
     }
 }
 

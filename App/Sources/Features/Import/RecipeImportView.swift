@@ -20,6 +20,7 @@ struct RecipeImportView: View {
     @State private var savedTitle: String?
     @State private var showsPaywall = false
     @FocusState private var isEditorFocused: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// Shows "Kapat" in the toolbar; only for modal presentation (a pushed screen has "Geri").
     private let showsCloseButton: Bool
@@ -31,14 +32,14 @@ struct RecipeImportView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
+            VStack(alignment: .leading, spacing: Theme.sectionGap) {
                 ImportHeader()
                 if let savedTitle { savedBanner(savedTitle) }
                 inputCard
                 sourcesCard
             }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 24)
+            .screenMargin()
+            .padding(.bottom, Space.s6)
         }
         .readableContentWidth()
         .paperBackground()
@@ -49,7 +50,7 @@ struct RecipeImportView: View {
             if showsCloseButton {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Kapat") { close() }
-                        .foregroundStyle(Color.ink)
+                        .buttonStyle(TextButtonStyle())
                         .accessibilityIdentifier("import_close")
                 }
             }
@@ -71,40 +72,44 @@ struct RecipeImportView: View {
     // MARK: Sections
 
     private var inputCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            SectionHeading(title: String(localized: "Bağlantı ya da metin"), symbol: "link", tint: .olive)
+        VStack(alignment: .leading, spacing: Space.s3) {
+            SectionHeader(String(localized: "Bağlantı ya da metin"))
             ZStack(alignment: .topLeading) {
                 if input.isEmpty {
                     Text("https://… ya da tarifin kendisi: malzemeler ve yapılışı")
-                        .font(.body)
-                        .foregroundStyle(Color.inkSoft.opacity(0.8))
-                        .padding(.horizontal, 5)
-                        .padding(.vertical, 8)
+                        .typeStyle(.body)
+                        .foregroundStyle(Color.inkSoft)
+                        .padding(.horizontal, Space.s1)
+                        .padding(.vertical, Space.s2)
                         .allowsHitTesting(false)
                         .accessibilityHidden(true)
                 }
                 TextEditor(text: $input)
-                    .font(.body)
+                    .typeStyle(.body)
                     .foregroundStyle(Color.ink)
                     .scrollContentBackground(.hidden)
-                    .frame(minHeight: 150, maxHeight: 260)
+                    .frame(minHeight: Self.editorMinHeight, maxHeight: Self.editorMaxHeight)
                     .focused($isEditorFocused)
                     .textInputAutocapitalization(.sentences)
                     .accessibilityLabel("Tarif bağlantısı ya da metni")
                     .accessibilityIdentifier("import_input")
             }
-            .padding(10)
-            .background(Color.well, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .padding(Space.s3)
+            .background(Color.raised, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: Radius.control, style: .continuous)
+                    .strokeBorder(isEditorFocused ? Color.cobalt : Color.ruleStrong, lineWidth: isEditorFocused ? Rule.heavyWidth : 1)
+            )
             .disabled(isLoading)
 
-            HStack(spacing: 10) {
+            HStack(spacing: Space.s3) {
                 PasteButton(payloadType: String.self) { strings in
                     guard let pasted = strings.first else { return }
                     Task { @MainActor in input = pasted }
                 }
-                .buttonBorderShape(.capsule)
+                .buttonBorderShape(.roundedRectangle(radius: Radius.control))
                 .labelStyle(.titleAndIcon)
-                .tint(Color.olive)
+                .tint(Color.cobalt)
                 .disabled(isLoading)
                 .accessibilityIdentifier("import_paste")
 
@@ -114,55 +119,61 @@ struct RecipeImportView: View {
                         input = ""
                         phase = .idle
                     }
-                    .font(.system(.subheadline, design: .rounded, weight: .semibold))
-                    .foregroundStyle(Color.inkSoft)
+                    .buttonStyle(TextButtonStyle())
                     .accessibilityIdentifier("import_clear")
                 }
             }
         }
-        .padding(16)
-        .cardSurface()
     }
+
+    /// TextEditor height range (SYSTEM.md §5.13 field, multi-line).
+    private static let editorMinHeight: CGFloat = 150
+    private static let editorMaxHeight: CGFloat = 260
 
     private var sourcesCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            SectionHeading(title: String(localized: "Neleri okuyabilirim?"), symbol: "sparkles", tint: .saffron)
-            ImportSourceRow(symbol: "globe", tint: .olive, title: String(localized: "Tarif siteleri"),
+        VStack(alignment: .leading, spacing: 0) {
+            SectionHeader(String(localized: "Neleri okuyabilirim?"))
+                .padding(.bottom, Space.s1)
+            ImportSourceRow(title: String(localized: "Tarif siteleri"),
                             detail: String(localized: "Bağlantıyı yapıştır; sayfadaki tarifi doğrudan okurum."))
-            ImportSourceRow(symbol: "play.rectangle.fill", tint: .tomato, title: String(localized: "Instagram ve YouTube"),
+            Rule(.hair)
+            ImportSourceRow(title: String(localized: "Instagram ve YouTube"),
                             detail: String(localized: "Açıklamadaki tarifi kopyalayıp yapıştırman en iyisi."))
-            ImportSourceRow(symbol: "note.text", tint: .plum, title: String(localized: "Notların"),
+            Rule(.hair)
+            ImportSourceRow(title: String(localized: "Notların"),
                             detail: String(localized: "Defterindeki ya da mesajdaki tarifi olduğu gibi yapıştır."))
+            Rule(.hair)
             Text("Kaydetmeden önce her şeyi düzenleyebilirsin.")
-                .font(.footnote)
+                .typeStyle(.footnote)
                 .foregroundStyle(Color.inkSoft)
+                .padding(.top, Space.s3)
         }
-        .padding(16)
-        .cardSurface()
     }
 
+    /// "“Mercimek çorbası” Tariflerine eklendi." in olive with a check glyph; no fill.
     private func savedBanner(_ title: String) -> some View {
-        Label {
+        HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
+            Image(systemName: "checkmark")
+                .foregroundStyle(Color.olive)
+                .accessibilityHidden(true)
             Text("“\(title)” Tariflerine eklendi.")
+                .typeStyle(.callout)
+                .foregroundStyle(Color.ink)
                 .fixedSize(horizontal: false, vertical: true)
-        } icon: {
-            Image(systemName: "checkmark.seal.fill")
         }
-        .font(.system(.subheadline, design: .rounded, weight: .bold))
-        .foregroundStyle(Color.olive)
-        .padding(14)
+        .padding(.vertical, Space.s3)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.olive.opacity(0.12), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(alignment: .bottom) { Rule(.hair) }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("import_saved_banner")
-        .transition(.move(edge: .top).combined(with: .opacity))
+        .transition(.opacity)
     }
 
     // MARK: Bottom panel
 
     @ViewBuilder
     private var bottomPanel: some View {
-        VStack(spacing: 10) {
+        VStack(alignment: .leading, spacing: Space.s3) {
             switch phase {
             case let .loading(stage):
                 loadingCard(stage)
@@ -175,46 +186,37 @@ struct RecipeImportView: View {
                 submitButton
             }
             Text(remainingText)
-                .font(.footnote)
-                .monospacedDigit()
+                .typeStyle(.footnote)
                 .foregroundStyle(Color.inkSoft)
-                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("import_remaining")
         }
-        .animation(.spring(response: 0.4, dampingFraction: 0.85), value: isLoading)
-        .padding(.horizontal, 20)
-        .padding(.top, 12)
-        .padding(.bottom, 8)
-        .background(
-            LinearGradient(colors: [Color.paper.opacity(0), Color.paper.opacity(0.95), Color.paper],
-                           startPoint: .top, endPoint: .init(x: 0.5, y: 0.3))
-                .ignoresSafeArea()
-        )
+        .motion(.appear, value: isLoading)
+        .screenMargin()
+        .padding(.vertical, Space.s4)
+        .background(alignment: .top) {
+            VStack(spacing: 0) {
+                Rule(.hair)
+                Color.paper
+            }
+            .ignoresSafeArea()
+        }
     }
 
     private var submitButton: some View {
-        Button(action: start) {
-            Label("Tarifi getir", systemImage: "arrow.down.doc.fill")
-        }
-        .buttonStyle(PrimaryButtonStyle(color: .tomato))
-        .disabled(!canSubmit)
-        .accessibilityIdentifier("import_submit")
+        Button("Tarifi getir", action: start)
+            .buttonStyle(PrimaryButtonStyle())
+            .disabled(!canSubmit)
+            .accessibilityIdentifier("import_submit")
     }
 
     private func loadingCard(_ stage: RecipeImportStage) -> some View {
-        VStack(spacing: 14) {
-            HStack(spacing: 14) {
-                FoodHopAnimation(symbols: ["book.fill", "carrot.fill", "frying.pan.fill"], size: 18)
-                    .frame(width: 92)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(stage.message)
-                        .font(.system(.subheadline, design: .rounded, weight: .bold))
-                        .foregroundStyle(Color.ink)
-                    Text("Bu birkaç saniye sürebilir.")
-                        .font(.caption)
-                        .foregroundStyle(Color.inkSoft)
-                }
-                Spacer(minLength: 0)
+        VStack(alignment: .leading, spacing: Space.s3) {
+            VStack(alignment: .leading, spacing: Space.s1) {
+                LoadingLine(text: stage.message)
+                Text("Bu birkaç saniye sürebilir.")
+                    .typeStyle(.caption)
+                    .foregroundStyle(Color.inkSoft)
             }
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("import_loading")
@@ -222,9 +224,7 @@ struct RecipeImportView: View {
                 .buttonStyle(SecondaryButtonStyle())
                 .accessibilityIdentifier("import_cancel")
         }
-        .padding(16)
-        .cardSurface()
-        .transition(.opacity.combined(with: .move(edge: .bottom)))
+        .transition(.opacity)
     }
 
     @ViewBuilder
@@ -250,10 +250,11 @@ struct RecipeImportView: View {
     }
 
     private func onlineErrorCard(_ failure: RecipeImportFailure) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Label(failure.message, systemImage: "exclamationmark.triangle.fill")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Color.tomato)
+        VStack(alignment: .leading, spacing: Space.s2) {
+            Kicker(String(localized: "Bir sorun oluştu"), color: .accent)
+            Label(failure.message, systemImage: "exclamationmark.circle")
+                .typeStyle(.callout)
+                .foregroundStyle(Color.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("import_error")
             if case .ai(.unavailable) = failure, isOnline, let code = AIDiagnostics.lastFailure {
@@ -267,13 +268,14 @@ struct RecipeImportView: View {
                     .buttonStyle(SecondaryButtonStyle())
             }
         }
-        .padding(14)
+        .padding(.leading, Space.s3)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.tomato.opacity(0.1), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(Color.tomato.opacity(0.25), lineWidth: 1)
-        )
+        .overlay(alignment: .leading) {
+            Rectangle()
+                .fill(Color.accent)
+                .frame(width: Rule.heavyWidth)
+                .accessibilityHidden(true)
+        }
     }
 
     // MARK: State
@@ -338,7 +340,7 @@ struct RecipeImportView: View {
     private func didSave(_ recipe: Recipe) {
         result = nil
         input = ""
-        withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) { savedTitle = recipe.title }
+        withAnimation(Motion.appear.animation(reduceMotion: reduceMotion)) { savedTitle = recipe.title }
     }
 
     private func close() {
@@ -355,69 +357,35 @@ private enum ImportPhase {
     case failed(RecipeImportFailure)
 }
 
+/// Headline section (SYSTEM.md §5.7 `.headline`): heavy rule, Archivo title, meta subtitle.
 private struct ImportHeader: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Image(systemName: "square.and.arrow.down.on.square.fill")
-                .font(.system(size: 26, weight: .bold))
-                .foregroundStyle(Color.white)
-                .accessibilityHidden(true)
-            Text("Beğendiğin tarifi getir")
-                .font(.display(28, weight: .bold))
-                .foregroundStyle(Color.white)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-            Text("Bir bağlantı ya da tarif metni yapıştır; düzenleyip Tariflerine ekleyelim.")
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(Color.white.opacity(0.92))
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(20)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            RoundedRectangle(cornerRadius: 26, style: .continuous)
-                .fill(LinearGradient(colors: [Color.olive, Color.saffron],
-                                     startPoint: .topLeading, endPoint: .bottomTrailing))
-                .overlay(alignment: .bottomTrailing) {
-                    Image(systemName: "book.pages.fill")
-                        .font(.system(size: 70, weight: .bold))
-                        .foregroundStyle(Color.white.opacity(0.15))
-                        .rotationEffect(.degrees(-10))
-                        .offset(x: -12, y: -8)
-                        .accessibilityHidden(true)
-                }
-                .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
-        }
-        .softShadow(strength: 1.4)
-        .padding(.top, 8)
+        SectionHeader(
+            String(localized: "Beğendiğin tarifi getir"),
+            variant: .headline,
+            subtitle: String(localized: "Bir bağlantı ya da tarif metni yapıştır; düzenleyip Tariflerine ekleyelim.")
+        )
+        .padding(.top, Space.s4)
     }
 }
 
+/// A source the importer understands: title + one-line explanation, hairline-separated.
 private struct ImportSourceRow: View {
-    let symbol: String
-    let tint: Color
     let title: String
     let detail: String
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: symbol)
-                .font(.system(size: 15, weight: .bold))
-                .foregroundStyle(tint)
-                .frame(width: 34, height: 34)
-                .background(tint.opacity(0.13), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(.system(.subheadline, design: .rounded, weight: .bold))
-                    .foregroundStyle(Color.ink)
-                Text(detail)
-                    .font(.footnote)
-                    .foregroundStyle(Color.inkSoft)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: 0)
+        VStack(alignment: .leading, spacing: Space.s1) {
+            Text(verbatim: title)
+                .typeStyle(.rowTitle)
+                .foregroundStyle(Color.ink)
+            Text(verbatim: detail)
+                .typeStyle(.meta)
+                .foregroundStyle(Color.inkSoft)
+                .fixedSize(horizontal: false, vertical: true)
         }
+        .padding(.vertical, Theme.rowPadding)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
 }

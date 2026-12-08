@@ -8,7 +8,7 @@ struct ReminderSettingsView: View {
     @Environment(\.openURL) private var openURL
 
     var body: some View {
-        Form {
+        List {
             introSection
             if scheduler.permission == .denied {
                 permissionSection
@@ -18,13 +18,16 @@ struct ReminderSettingsView: View {
             dinnerSection
             shoppingSection
         }
+        .listStyle(.plain)
+        .environment(\.defaultMinListRowHeight, Theme.minRowHeight)
         .readableContentWidth()
         .paperBackground()
-        .tint(Color.olive)
-        .animation(.easeOut(duration: 0.2), value: scheduler.settings)
-        .animation(.easeOut(duration: 0.2), value: scheduler.permission)
-        .animation(.easeOut(duration: 0.2), value: scheduler.expiryRemindersEnabled)
+        .tint(Color.cobalt)
+        .motion(.state, value: scheduler.settings)
+        .motion(.state, value: scheduler.permission)
+        .motion(.state, value: scheduler.expiryRemindersEnabled)
         .navigationTitle("Bildirimler")
+        .navigationBarTitleDisplayMode(.inline)
         .task { await scheduler.refreshAuthorizationStatus() }
     }
 
@@ -32,41 +35,43 @@ struct ReminderSettingsView: View {
 
     private var introSection: some View {
         Section {
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: Space.s2) {
                 Text("Ne zaman haber verelim?")
-                    .font(.display(22))
+                    .typeStyle(.title1)
                     .foregroundStyle(Color.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
                 Text("Sadece açtığın hatırlatmalar gelir. Hepsi bu cihazda hazırlanır.")
-                    .font(.subheadline)
+                    .typeStyle(.reading)
                     .foregroundStyle(Color.inkSoft)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(.vertical, 4)
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets(top: 4, leading: 4, bottom: 4, trailing: 4))
+            .padding(.vertical, Space.s4)
+            .profileRow(separator: false)
         }
     }
 
     private var permissionSection: some View {
         Section {
-            VStack(alignment: .leading, spacing: 10) {
-                Label("Bildirim izni kapalı", systemImage: "bell.slash")
-                    .font(.headline)
-                    .foregroundStyle(Color.tomato)
+            VStack(alignment: .leading, spacing: Space.s3) {
+                Kicker(String(localized: "Bildirim izni kapalı"), color: .accent)
                 Text("Hatırlatmaların gelebilmesi için Ayarlar'dan Ne Yesem? bildirimlerine izin vermen gerekiyor.")
-                    .font(.subheadline)
-                    .foregroundStyle(Color.inkSoft)
+                    .typeStyle(.callout)
+                    .foregroundStyle(Color.ink)
                     .fixedSize(horizontal: false, vertical: true)
                 Button("Ayarlar'dan izin ver", action: openSettings)
-                    .buttonStyle(PrimaryButtonStyle(color: .tomato))
+                    .buttonStyle(PrimaryButtonStyle())
                     .accessibilityIdentifier("reminders.openSettings")
             }
-            .padding(.vertical, 6)
+            .padding(.vertical, Space.s3)
+            .profileRow(separator: false)
         }
     }
 
     private var finishUpSection: some View {
         Section {
+            ProfileSectionHead(title: String(localized: "Gıda israfı"))
+                .profileRow(separator: false)
             reminderToggle(
                 .finishUp,
                 title: String(localized: "Bunları bitirelim"),
@@ -75,32 +80,29 @@ struct ReminderSettingsView: View {
             if scheduler.settings.finishUpEnabled {
                 timePicker(.finishUp)
             }
-        } header: {
-            Text("Gıda israfı")
-        } footer: {
-            Text("En az \(ReminderPlanner.waitingThresholdDays) gündür dolabında duran taze ürünler için günde en fazla bir kez haber veririz. Bekleyen ürün yoksa bildirim gelmez.")
+            ProfileFootnote(text: String(localized: "En az \(ReminderPlanner.waitingThresholdDays) gündür dolabında duran taze ürünler için günde en fazla bir kez haber veririz. Bekleyen ürün yoksa bildirim gelmez."))
+                .profileRow(separator: false)
         }
     }
 
     private var expirySection: some View {
         Section {
-            Toggle(isOn: expiryBinding) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Son kullanma hatırlatmaları")
-                        .foregroundStyle(Color.ink)
-                    Text("Bozulmadan bir gün önce, sabah 09:00'da")
-                        .font(.footnote)
-                        .foregroundStyle(Color.inkSoft)
-                }
-            }
+            FolioToggleRow(
+                String(localized: "Son kullanma hatırlatmaları"),
+                detail: String(localized: "Bozulmadan bir gün önce, sabah 09:00'da"),
+                isOn: expiryBinding
+            )
             .accessibilityIdentifier("reminders.expiry.toggle")
-        } footer: {
-            Text("Aynı gün bozulacak ürünleri tek bildirimde toplarız. Tarihleri Dolabım'da ürüne dokunarak değiştirebilirsin.")
+            .profileRow()
+            ProfileFootnote(text: String(localized: "Aynı gün bozulacak ürünleri tek bildirimde toplarız. Tarihleri Dolabım'da ürüne dokunarak değiştirebilirsin."))
+                .profileRow(separator: false)
         }
     }
 
     private var dinnerSection: some View {
         Section {
+            ProfileSectionHead(title: String(localized: "Her gün"))
+                .profileRow(separator: false)
             reminderToggle(
                 .dinner,
                 title: String(localized: "Akşam ne pişirsem?"),
@@ -109,15 +111,15 @@ struct ReminderSettingsView: View {
             if scheduler.settings.dinnerEnabled {
                 timePicker(.dinner)
             }
-        } header: {
-            Text("Her gün")
-        } footer: {
-            Text("Seçtiğin saatte, elindekilerle hemen yapabileceğin tarif sayısını söyleriz.")
+            ProfileFootnote(text: String(localized: "Seçtiğin saatte, elindekilerle hemen yapabileceğin tarif sayısını söyleriz."))
+                .profileRow(separator: false)
         }
     }
 
     private var shoppingSection: some View {
         Section {
+            ProfileSectionHead(title: String(localized: "Her hafta"))
+                .profileRow(separator: false)
             reminderToggle(
                 .shopping,
                 title: String(localized: "Alışveriş listesi"),
@@ -129,34 +131,31 @@ struct ReminderSettingsView: View {
                         Text(ReminderSettings.weekdayName(weekday)).tag(weekday)
                     }
                 }
+                .typeStyle(.body)
                 .accessibilityIdentifier("reminders.shopping.weekday")
+                .profileRow()
                 timePicker(.shopping)
             }
-        } header: {
-            Text("Her hafta")
-        } footer: {
-            Text("Listende alınacak ürün yoksa hatırlatma gelmez.")
+            ProfileFootnote(text: String(localized: "Listende alınacak ürün yoksa hatırlatma gelmez."))
+                .padding(.bottom, Space.s6)
+                .profileRow(separator: false)
         }
     }
 
     // MARK: Rows
 
     private func reminderToggle(_ kind: ReminderKind, title: String, subtitle: String) -> some View {
-        Toggle(isOn: enabledBinding(kind)) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .foregroundStyle(Color.ink)
-                Text(subtitle)
-                    .font(.footnote)
-                    .foregroundStyle(Color.inkSoft)
-            }
-        }
-        .accessibilityIdentifier("reminders.\(kind.rawValue).toggle")
+        FolioToggleRow(title, detail: subtitle, isOn: enabledBinding(kind))
+            .accessibilityIdentifier("reminders.\(kind.rawValue).toggle")
+            .profileRow()
     }
 
     private func timePicker(_ kind: ReminderKind) -> some View {
         DatePicker("Saat", selection: timeBinding(kind), displayedComponents: .hourAndMinute)
+            .typeStyle(.body)
+            .foregroundStyle(Color.ink)
             .accessibilityIdentifier("reminders.\(kind.rawValue).time")
+            .profileRow()
     }
 
     // MARK: Bindings

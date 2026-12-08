@@ -1,13 +1,21 @@
 import NeYesemCore
 import SwiftUI
+import UIKit
 
+/// Recipe detail (docs/design/screens/recipe-detail.md): a square "sofra" image, the title in
+/// Archivo on paper below it, a one-line fact line, the ingredient ledger (amount | name), the
+/// numbered steps, a typographic nutrition table, notes and tags — ruled, no cards — and one
+/// coral "Pişirmeye başla" bar pinned at the bottom.
 struct RecipeDetailView: View {
     @Environment(KitchenStore.self) private var store
     @Environment(AppAnalytics.self) private var analytics
+    @Environment(RecipeLibrary.self) private var library
     let recipe: Recipe
     /// Where the recipe was opened from, for analytics ("home", "browse"…).
     var source: String = "detail"
     @State private var isCooking = false
+    /// Step cooking mode opens at (tapping a step opens it there).
+    @State private var cookingStartStep = 0
     @State private var addedMessage: String?
     @State private var isConfirmingRemoval = false
     /// Chosen servings; `nil` until the user changes it (then the recipe's own servings apply).
@@ -15,9 +23,6 @@ struct RecipeDetailView: View {
     @State private var substitutionTarget: SubstitutionTarget?
     @State private var hasLoggedOpen = false
     @Environment(\.dismiss) private var dismiss
-
-    /// 320pt at the default text size; grows with Dynamic Type so the overlaid title fits.
-    @ScaledMetric(relativeTo: .largeTitle) private var heroHeight: CGFloat = 320
 
     private var servings: Int {
         min(max(chosenServings ?? recipe.servings, RecipeServingsStepper.range.lowerBound),
@@ -38,11 +43,8 @@ struct RecipeDetailView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 0) {
-                StretchyHeader(height: heroHeight) {
-                    RecipeArtwork(recipe: recipe, cornerRadius: 0, emojiSize: 120)
-                }
-                .overlay(alignment: .bottomLeading) { heroTitle }
+            VStack(alignment: .leading, spacing: 0) {
+                DetailSofraImage(recipe: recipe, photo: library.photo(for: recipe))
                 content
             }
         }
@@ -58,11 +60,9 @@ struct RecipeDetailView: View {
             }
             Button("Vazgeç", role: .cancel) {}
         }
-        .safeAreaInset(edge: .bottom) {
-            if !recipe.steps.isEmpty { startCookingButton.readableContentWidth() }
-        }
+        .safeAreaInset(edge: .bottom) { startCookingBar.readableContentWidth() }
         .fullScreenCover(isPresented: $isCooking) {
-            CookingModeView(recipe: scaledRecipe)
+            CookingModeView(recipe: scaledRecipe, startStep: cookingStartStep)
         }
         .sheet(item: $substitutionTarget) { SubstitutionsSheet(target: $0) }
         .onAppear {
@@ -79,29 +79,25 @@ struct RecipeDetailView: View {
         }
     }
 
-    /// The scrolling body: a paper "sheet" that overlaps the hero with rounded top corners.
+    /// ②–⑬ on paper, screen margins, section gaps; separation by rules only.
     private var content: some View {
-        VStack(alignment: .leading, spacing: 28) {
-            overview
+        VStack(alignment: .leading, spacing: Theme.sectionGap) {
+            header
             if !allergenConflicts.isEmpty { allergenWarning }
+            ingredientsSection
+            stepsSection
             if let nutrition = recipe.nutrition {
                 RecipeNutritionCard(nutrition: nutrition, servings: servings)
             }
-            ingredientsSection
-            stepsSection
             RecipeTechniqueSection(recipe: recipe)
             RecipeNoteSection(recipe: recipe)
+            let tags = RecipeTagCloud(recipe: recipe)
+            if !tags.isEmpty { tags }
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 26)
-        .padding(.bottom, 24)
+        .screenMargin()
+        .padding(.top, Space.s5)
+        .padding(.bottom, Space.s8)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            UnevenRoundedRectangle(topLeadingRadius: 28, topTrailingRadius: 28, style: .continuous)
-                .fill(Color.paper)
-                .shadow(color: Color.shadowTint.opacity(0.12), radius: 12, x: 0, y: -4)
-        )
-        .padding(.top, -28)
     }
 
     @ToolbarContentBuilder
@@ -122,101 +118,88 @@ struct RecipeDetailView: View {
                 } label: {
                     Image(systemName: "ellipsis")
                         .foregroundStyle(Color.ink)
-                        .frame(width: 44, height: 44)
+                        .frame(minWidth: Theme.minHit, minHeight: Theme.minHit)
                 }
                 .accessibilityLabel("Diğer seçenekler")
             }
         }
     }
 
-    private var startCookingButton: some View {
-        Button {
-            isCooking = true
-        } label: {
-            Label("Pişirmeye başla", systemImage: "flame.fill")
+    /// ⑭ The screen's only coral fill, on plain paper with a top hairline.
+    private var startCookingBar: some View {
+        VStack(spacing: 0) {
+            Rule(.hair)
+            Button("Pişirmeye başla") {
+                cookingStartStep = 0
+                isCooking = true
+            }
+            .buttonStyle(PrimaryButtonStyle())
+            .accessibilityIdentifier("start_cooking")
+            .screenMargin()
+            .padding(.vertical, Space.s4)
         }
-        .buttonStyle(PrimaryButtonStyle(color: .tomato))
-        .padding(.horizontal, 20)
-        .padding(.top, 18)
-        .padding(.bottom, 8)
-        .background(
-            LinearGradient(colors: [Color.paper.opacity(0), Color.paper.opacity(0.92), Color.paper],
-                           startPoint: .top, endPoint: .center)
-                .ignoresSafeArea()
-        )
-        .accessibilityIdentifier("start_cooking")
+        .background(Color.paper.ignoresSafeArea())
     }
 
     // MARK: Header
 
-    /// Category and title in white over a dark scrim at the bottom of the artwork.
-    private var heroTitle: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 6) {
-                CategoryTag(category: recipe.category)
+    /// ② kicker, ③ title, ④ summary, ⑤ fact line.
+    private var header: some View {
+        VStack(alignment: .leading, spacing: Space.s3) {
+            HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
+                Kicker(kickerText)
                 if recipe.isAiGenerated {
-                    Label("AI tarifi", systemImage: "sparkles")
-                        .font(.system(.caption2, design: .rounded, weight: .bold))
-                        .foregroundStyle(Color.white)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .background(Color.plum, in: Capsule())
+                    Kicker(String(localized: "AI tarifi"), color: .cobalt)
                 }
             }
-            Text(recipe.title)
-                .font(.system(.largeTitle, design: .serif, weight: .bold))
-                .foregroundStyle(Color.white)
-                .shadow(color: .black.opacity(0.35), radius: 8, y: 2)
+            Text(verbatim: recipe.title)
+                .typeStyle(.display)
+                .foregroundStyle(Color.ink)
                 .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(.horizontal, 20)
-        .padding(.top, 60)
-        .padding(.bottom, 46)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            LinearGradient(colors: [Color.black.opacity(0), Color.black.opacity(0.7)],
-                           startPoint: .top, endPoint: .bottom)
-        )
-    }
-
-    private var overview: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text(recipe.summary)
-                .font(.body)
-                .foregroundStyle(Color.inkSoft)
-                .fixedSize(horizontal: false, vertical: true)
-            AdaptiveStack(spacing: 10) {
-                StatTile(symbol: "clock.fill", value: String(localized: "\(recipe.cookingTimeMinutes) dk"), label: String(localized: "Süre"), tint: .saffron)
-                StatTile(symbol: "person.2.fill", value: String(localized: "\(servings) kişi"), label: String(localized: "Porsiyon"), tint: .olive)
-                StatTile(symbol: recipe.difficulty.symbolName, value: recipe.difficulty.displayName,
-                         label: String(localized: "Zorluk"), tint: recipe.difficulty.tint)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilitySortPriority(1)
+            if !recipe.summary.isEmpty {
+                Text(verbatim: recipe.summary)
+                    .typeStyle(.lede)
+                    .foregroundStyle(Color.inkSoft)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: Theme.readingWidth, alignment: .leading)
             }
-            let tags = RecipeTagCloud(recipe: recipe)
-            if !tags.isEmpty { tags }
+            RecipeFactLine(recipe: scaledRecipe, showsServings: true)
         }
     }
 
+    /// "KAHVALTI · EGE"
+    private var kickerText: String {
+        let category: String = recipe.category.displayName.localizedKey
+        guard let region = recipe.region, region != .genel else { return category }
+        return "\(category) · \(region.displayName.localizedKey)"
+    }
+
+    /// Coral leading rule + text, no box (recipe-detail.md "Alerjen çakışması").
     private var allergenWarning: some View {
         let substitutions = AllergyGuard.substitutions(in: recipe, avoiding: store.preferences.allergies)
-        return VStack(alignment: .leading, spacing: 8) {
-            Label(
-                String(localized: "Alerjen listendekileri içeriyor: \(allergenConflictNames)"),
-                systemImage: "exclamationmark.triangle.fill"
-            )
-            .font(.subheadline.weight(.semibold))
+        return VStack(alignment: .leading, spacing: Space.s2) {
+            Text("Alerjen listendekileri içeriyor: \(allergenConflictNames)")
+                .typeStyle(.callout)
+                .fontWeight(.semibold)
+                .foregroundStyle(Color.accent)
             ForEach(substitutions, id: \.self) { item in
-                Text(substitutionText(item))
-                    .font(.subheadline)
+                Text(verbatim: substitutionText(item))
+                    .typeStyle(.meta)
+                    .foregroundStyle(Color.ink)
             }
         }
-        .foregroundStyle(Color.tomato)
-        .padding(14)
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.leading, Space.s3)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.tomato.opacity(0.1), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(Color.tomato.opacity(0.25), lineWidth: 1)
-        )
+        .overlay(alignment: .leading) {
+            Rectangle()
+                .fill(Color.accent)
+                .frame(width: Rule.heavyWidth)
+                .accessibilityHidden(true)
+        }
+        .accessibilityElement(children: .combine)
     }
 
     private var allergenConflictNames: String {
@@ -233,60 +216,119 @@ struct RecipeDetailView: View {
 
     // MARK: Ingredients
 
+    /// ⑥ "01 Malzemeler  [− 2 +] kişi", MatchMark, ⑦ ledger, ⑧ "Eksik n malzemeyi listeye ekle".
     private var ingredientsSection: some View {
         let match = self.match
         let ingredients = match.recipe.ingredients
         let pantry = Set(store.inventory.map(\.normalizedName))
-        return VStack(alignment: .leading, spacing: 12) {
-            SectionHeading(title: String(localized: "Malzemeler"), trailing: match.localizedSummary, symbol: "basket.fill", tint: .olive)
-            PantryProgressBar(owned: match.ownedCount, total: match.ownedCount + match.missingCount)
-            RecipeServingsStepper(servings: servingsBinding, originalServings: recipe.servings)
-            VStack(spacing: 0) {
-                ForEach(Array(ingredients.enumerated()), id: \.offset) { index, ingredient in
-                    if index > 0 { Divider().overlay(Color.rule).padding(.leading, 68) }
-                    let availability = state(of: ingredient, in: match)
-                    VStack(alignment: .leading, spacing: 6) {
-                        IngredientRow(ingredient: ingredient, state: availability)
-                        if availability == .missing, let target = makeSubstitutionTarget(for: ingredient, pantry: pantry) {
-                            SubstitutionHintButton(target: target) { substitutionTarget = target }
-                                .padding(.leading, 54)
-                        }
-                    }
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 9)
+        return VStack(alignment: .leading, spacing: Space.s3) {
+            AdaptiveStack(spacing: Space.s3) {
+                HStack(alignment: .firstTextBaseline, spacing: Space.s3) {
+                    Text(verbatim: "01")
+                        .typeStyle(.numeralM)
+                        .foregroundStyle(Color.accent)
+                        .accessibilityHidden(true)
+                    Text("Malzemeler")
+                        .typeStyle(.rowTitle)
+                        .foregroundStyle(Color.ink)
+                        .accessibilityAddTraits(.isHeader)
+                }
+                Spacer(minLength: Space.s2)
+                RecipeServingsStepper(servings: servingsBinding, originalServings: recipe.servings)
+            }
+            if servings != recipe.servings {
+                Button("Tarif \(recipe.servings) kişilik · sıfırla") {
+                    chosenServings = recipe.servings
+                }
+                .buttonStyle(TextButtonStyle())
+                .accessibilityIdentifier("servings_reset")
+            }
+            Rule(.hair)
+            MatchMark(match: match, style: .large)
+                .padding(.vertical, Space.s1)
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(ingredients.enumerated()), id: \.offset) { _, ingredient in
+                    ingredientLine(ingredient, match: match, pantry: pantry)
+                    Rule(.hair)
                 }
             }
-            .padding(.vertical, 4)
-            .cardSurface()
             if !match.missing.isEmpty {
-                Button {
-                    let added: Int = store.addMissingToShopping(match)
-                    addedMessage = added > 0
-                        ? String(localized: "\(added) malzeme alışveriş listene eklendi.")
-                        : String(localized: "Eksik malzemeler zaten alışveriş listende.")
-                } label: {
-                    Label("Eksikleri listeye ekle (\(match.missingCount))", systemImage: "cart.badge.plus")
-                }
-                .buttonStyle(SecondaryButtonStyle())
-                .accessibilityIdentifier("add_missing_to_shopping")
+                addMissingButton(match)
             }
         }
     }
 
+    private func ingredientLine(_ ingredient: RecipeIngredient, match: RecipeMatch, pantry: Set<String>) -> some View {
+        let availability = state(of: ingredient, in: match)
+        return VStack(alignment: .leading, spacing: 0) {
+            IngredientRow(ingredient: ingredient, state: availability)
+            if availability == .missing, let target = makeSubstitutionTarget(for: ingredient, pantry: pantry) {
+                SubstitutionHintButton(target: target) { substitutionTarget = target }
+                    .padding(.leading, IngredientRow.nameIndent)
+            }
+        }
+        .padding(.vertical, Space.s2)
+    }
+
+    private func addMissingButton(_ match: RecipeMatch) -> some View {
+        Button {
+            let added: Int = store.addMissingToShopping(match)
+            addedMessage = added > 0
+                ? String(localized: "\(added) malzeme alışveriş listene eklendi.")
+                : String(localized: "Eksik malzemeler zaten alışveriş listende.")
+        } label: {
+            HStack(alignment: .firstTextBaseline, spacing: Space.s1) {
+                Text("Eksik \(match.missingCount) malzemeyi listeye ekle")
+                Image(systemName: "arrow.right")
+                    .imageScale(.small)
+                    .accessibilityHidden(true)
+            }
+        }
+        .buttonStyle(TextButtonStyle())
+        .accessibilityIdentifier("add_missing_to_shopping")
+    }
+
     // MARK: Steps
 
+    /// ⑨ "HAZIRLANIŞI  5 adım  Şefe sor", then numbered steps; tapping one opens cooking mode there.
     private var stepsSection: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            SectionHeading(title: String(localized: "Hazırlanışı"), trailing: String(localized: "\(recipe.steps.count) adım"),
-                           symbol: "list.number", tint: .tomato)
-            VStack(alignment: .leading, spacing: 0) {
-                ForEach(Array(recipe.steps.enumerated()), id: \.offset) { index, step in
-                    StepPreviewRow(number: index + 1, step: step, isLast: index == recipe.steps.count - 1)
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: Space.s2) {
+                Rule(.section)
+                HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
+                    Kicker(String(localized: "Hazırlanışı"))
+                        .accessibilityAddTraits(.isHeader)
+                    Text("\(recipe.steps.count) adım")
+                        .typeStyle(.meta)
+                        .foregroundStyle(Color.inkSoft)
+                    Spacer(minLength: Space.s2)
+                    NavigationLink {
+                        ChefChatView()
+                    } label: {
+                        Text("Şefe sor")
+                    }
+                    .buttonStyle(TextButtonStyle())
                 }
             }
-            .padding(16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .cardSurface()
+            if recipe.steps.isEmpty {
+                Text("Bu tarifin adımları yok")
+                    .typeStyle(.reading)
+                    .foregroundStyle(Color.inkSoft)
+                    .padding(.vertical, Space.s3)
+            } else {
+                ForEach(Array(recipe.steps.enumerated()), id: \.offset) { index, step in
+                    Button {
+                        cookingStartStep = index
+                        isCooking = true
+                    } label: {
+                        StepLedgerRow(number: index + 1, step: step)
+                    }
+                    .buttonStyle(PressableRowStyle())
+                    if index < recipe.steps.count - 1 {
+                        Rule(.hair)
+                    }
+                }
+            }
         }
     }
 
@@ -312,10 +354,13 @@ extension RecipeDetailView {
 
 // MARK: - Pieces
 
-/// Header that grows when pulled down and drifts slower than the content when scrolled up.
-private struct StretchyHeader<Content: View>: View {
-    let height: CGFloat
-    @ViewBuilder let content: Content
+/// ① Edge-to-edge square image (no scrim, no text on it). While scrolling the first
+/// `Motion.PlateTurn.scrollDistance` points the image turns up to `maxDegrees` (`Motion.plateTurn`);
+/// it is slightly enlarged inside its square so the turned corners never show paper. Off under
+/// Reduce Motion. Without artwork: a paper square with the placeholder plate.
+private struct DetailSofraImage: View {
+    let recipe: Recipe
+    let photo: UIImage?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Resting position in the scroll view, captured on first layout (depends on bar insets).
     @State private var restingMinY: CGFloat?
@@ -323,181 +368,205 @@ private struct StretchyHeader<Content: View>: View {
     var body: some View {
         GeometryReader { proxy in
             let minY = proxy.frame(in: .scrollView).minY
-            let delta = minY - (restingMinY ?? minY)
-            let stretch = max(delta, 0)
-            let parallax = reduceMotion ? 0 : max(-delta, 0) * 0.35
-            content
-                .frame(width: proxy.size.width, height: height + stretch)
-                .clipped()
-                .offset(y: -stretch + parallax)
+            let scrolled = max(0, (restingMinY ?? minY) - minY)
+            let progress = reduceMotion ? 0 : min(scrolled / Motion.PlateTurn.scrollDistance, 1)
+            artwork
+                .frame(width: proxy.size.width, height: proxy.size.height)
+                .scaleEffect(coverScale(progress: progress))
+                .rotationEffect(.degrees(Motion.PlateTurn.maxDegrees * Double(progress)))
                 .onAppear {
                     if restingMinY == nil { restingMinY = minY }
                 }
         }
-        .frame(height: height)
-    }
-}
-
-private struct StatTile: View {
-    let symbol: String
-    let value: String
-    let label: String
-    let tint: Color
-
-    var body: some View {
-        VStack(spacing: 6) {
-            Image(systemName: symbol)
-                .font(.system(size: 15, weight: .bold))
-                .foregroundStyle(Color.white)
-                .frame(width: 34, height: 34)
-                .background(tint, in: Circle())
-                .accessibilityHidden(true)
-            Text(value)
-                .font(.system(.headline, design: .rounded, weight: .bold))
-                .monospacedDigit()
-                .foregroundStyle(Color.ink)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-            Text(label)
-                .font(.caption)
-                .foregroundStyle(Color.inkSoft)
-        }
+        .aspectRatio(1, contentMode: .fit)
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 12)
-        .background(tint.opacity(0.1), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .accessibilityElement(children: .combine)
-    }
-}
-
-/// "5 / 7 malzeme dolabında" as an olive bar.
-private struct PantryProgressBar: View {
-    let owned: Int
-    let total: Int
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var isFilled = false
-
-    private var fraction: CGFloat { total == 0 ? 1 : CGFloat(owned) / CGFloat(total) }
-
-    var body: some View {
-        HStack(spacing: 10) {
-            GeometryReader { proxy in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(Color.well)
-                    Capsule()
-                        .fill(LinearGradient(colors: [Color.olive.opacity(0.75), Color.olive],
-                                             startPoint: .leading, endPoint: .trailing))
-                        .frame(width: proxy.size.width * (isFilled ? fraction : 0))
-                }
-            }
-            .frame(height: 8)
-            Text("\(owned)/\(total)")
-                .font(.system(.footnote, design: .rounded, weight: .bold))
-                .monospacedDigit()
-                .foregroundStyle(Color.olive)
-        }
-        .onAppear {
-            withAnimation(reduceMotion ? nil : .spring(response: 0.8, dampingFraction: 0.85).delay(0.15)) {
-                isFilled = true
-            }
-        }
+        .background(Color.paper)
+        .clipped()
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(total) malzemeden \(owned) tanesi dolabında")
+        .accessibilityLabel(Text("Tarif fotoğrafı"))
+        .accessibilityAddTraits(.isImage)
+    }
+
+    @ViewBuilder
+    private var artwork: some View {
+        if let photo {
+            Image(uiImage: photo)
+                .resizable()
+                .scaledToFill()
+        } else if let name = Illustration.recipe(recipe) {
+            Image(name)
+                .resizable()
+                .scaledToFill()
+        } else {
+            PlateImage(recipe: recipe, size: .l)
+        }
+    }
+
+    /// Scale that keeps a square covered when turned by the current angle (cos θ + sin θ).
+    private func coverScale(progress: CGFloat) -> CGFloat {
+        let radians = Motion.PlateTurn.maxDegrees * Double(progress) * .pi / 180
+        return CGFloat(cos(radians) + sin(radians))
     }
 }
 
-/// Numbered step with a connecting line to the next one.
-private struct StepPreviewRow: View {
+/// ⑨ One step: Archivo number, New York text with quantities/durations in coral, optional timer.
+private struct StepLedgerRow: View {
     let number: Int
     let step: RecipeStep
-    let isLast: Bool
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        HStack(alignment: .top, spacing: 14) {
-            VStack(spacing: 0) {
-                Text("\(number)")
-                    .font(.system(.subheadline, design: .rounded, weight: .heavy))
-                    .monospacedDigit()
-                    .foregroundStyle(Color.white)
-                    .frame(width: 30, height: 30)
-                    .background(Theme.tomatoGradient, in: Circle())
-                if !isLast {
-                    Rectangle()
-                        .fill(Color.tomato.opacity(0.2))
-                        .frame(width: 2)
-                        .frame(maxHeight: .infinity)
-                        .padding(.vertical, 4)
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: Space.s2) {
+                    numberText
+                    texts
+                }
+            } else {
+                HStack(alignment: .firstTextBaseline, spacing: Space.s3) {
+                    numberText
+                        .frame(minWidth: Space.s8, alignment: .leading)
+                    texts
                 }
             }
-            VStack(alignment: .leading, spacing: 8) {
-                Text(step.instruction)
-                    .foregroundStyle(Color.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 4)
-                if let seconds = step.timerSeconds {
-                    MetaPill(symbol: "timer", text: String(localized: "\(Int(max(1, seconds / 60))) dk"), tint: .saffron)
-                }
-            }
-            .padding(.bottom, isLast ? 0 : 18)
         }
+        .padding(.vertical, Space.s4)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+
+    private var numberText: some View {
+        Text(verbatim: "\(number)")
+            .typeStyle(.numeralM)
+            .foregroundStyle(Color.ink)
+    }
+
+    private var texts: some View {
+        VStack(alignment: .leading, spacing: Space.s2) {
+            Text(StepTextHighlighter.attributed(step.instruction, color: .accent))
+                .typeStyle(.reading)
+                .foregroundStyle(Color.ink)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: Theme.readingWidth, alignment: .leading)
+            if let seconds = step.timerSeconds {
+                Label(String(localized: "\(Int(max(1, seconds / 60))) dk"), systemImage: "timer")
+                    .typeStyle(.meta)
+                    .foregroundStyle(Color.cobalt)
+            }
+        }
     }
 }
 
+/// ⑦ Ingredient ledger line: hanging amount column (right-aligned) | name; owned = small olive
+/// check, missing = dashed coral ring + coral underline (readable without colour).
 struct IngredientRow: View {
     enum Availability { case owned, missing, optional, assumed }
 
     let ingredient: RecipeIngredient
     let state: Availability
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ScaledMetric(relativeTo: .body) private var amountWidth: CGFloat = IngredientRow.amountColumn
+
+    /// Amount column width at the default size.
+    static let amountColumn: CGFloat = 76
+    /// Where the name column starts (amount column + gap), for hints placed under the name.
+    static let nameIndent: CGFloat = amountColumn + Space.s3
+    /// Missing-ring diameter (matches `MatchMark` large dots).
+    private static let markSize: CGFloat = 10
+
+    init(ingredient: RecipeIngredient, state: Availability) {
+        self.ingredient = ingredient
+        self.state = state
+    }
 
     var body: some View {
-        HStack(spacing: 12) {
-            IngredientThumbnail(
-                normalizedName: ingredient.name,
-                category: CategoryGuesser.guess(ingredient.name),
-                size: 42
-            )
-            .overlay(alignment: .bottomTrailing) { stateBadge.offset(x: 5, y: 5) }
-            .opacity(state == .optional ? 0.7 : 1)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(ingredient.displayName)
-                    .font(.body.weight(.medium))
-                    .foregroundStyle(state == .missing ? Color.tomato : Color.ink)
-                if let details {
-                    Text(details)
-                        .font(.caption)
-                        .foregroundStyle(Color.inkSoft)
-                        .fixedSize(horizontal: false, vertical: true)
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: Space.s1) {
+                    if let amount = IngredientAmountText(ingredient) {
+                        amountView(amount, alignment: .leading)
+                    }
+                    HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
+                        nameColumn
+                        stateMark
+                    }
                 }
-                // Accessibility text sizes: the amount goes under the name instead of squeezing it.
-                if dynamicTypeSize.isAccessibilitySize, let amount = IngredientAmountText(ingredient) {
-                    amountView(amount, leading: true)
+            } else {
+                HStack(alignment: .firstTextBaseline, spacing: Space.s3) {
+                    Group {
+                        if let amount = IngredientAmountText(ingredient) {
+                            amountView(amount, alignment: .trailing)
+                        } else {
+                            Text(verbatim: " ")
+                                .typeStyle(.callout)
+                        }
+                    }
+                    .frame(width: amountWidth, alignment: .trailing)
+                    nameColumn
+                    Spacer(minLength: Space.s2)
+                    stateMark
                 }
-            }
-            Spacer(minLength: 8)
-            if !dynamicTypeSize.isAccessibilitySize, let amount = IngredientAmountText(ingredient) {
-                amountView(amount, leading: false)
             }
         }
+        .padding(.vertical, Space.s1)
         .accessibilityElement(children: .combine)
         .accessibilityValue(accessibilityState)
     }
 
-    private func amountView(_ amount: IngredientAmountText, leading: Bool) -> some View {
-        VStack(alignment: leading ? .leading : .trailing, spacing: 1) {
-            Text(amount.primary)
-                .font(.system(.subheadline, design: .rounded, weight: .semibold))
+    private func amountView(_ amount: IngredientAmountText, alignment: HorizontalAlignment) -> some View {
+        VStack(alignment: alignment, spacing: 0) {
+            Text(verbatim: amount.primary)
+                .typeStyle(.callout)
                 .foregroundStyle(Color.ink)
             if let secondary = amount.secondary {
-                Text(secondary)
-                    .font(.system(.caption2, design: .rounded, weight: .medium))
+                Text(verbatim: secondary)
+                    .typeStyle(.caption)
                     .foregroundStyle(Color.inkSoft)
             }
         }
-        .monospacedDigit()
-        .multilineTextAlignment(leading ? .leading : .trailing)
-        .contentTransition(.numericText())
-        .animation(.snappy, value: amount)
+        .multilineTextAlignment(alignment == .leading ? .leading : .trailing)
+        .countTransition(value: amount)
+    }
+
+    private var nameColumn: some View {
+        VStack(alignment: .leading, spacing: Space.s1 / 2) {
+            Text(verbatim: ingredient.displayName)
+                .underline(state == .missing, color: Color.accent)
+                .typeStyle(.body)
+                .foregroundStyle(state == .optional ? Color.inkSoft : Color.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            if let details {
+                Text(verbatim: details)
+                    .typeStyle(.meta)
+                    .foregroundStyle(Color.inkSoft)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var stateMark: some View {
+        switch state {
+        case .owned:
+            Image(systemName: "checkmark")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Color.olive)
+                .accessibilityHidden(true)
+        case .missing:
+            Circle()
+                .strokeBorder(Color.accent, style: StrokeStyle(lineWidth: 1.5, dash: [2, 2]))
+                .frame(width: Self.markSize, height: Self.markSize)
+                .accessibilityHidden(true)
+        case .optional:
+            Text("İsteğe bağlı")
+                .typeStyle(.caption)
+                .foregroundStyle(Color.inkSoft)
+                .accessibilityHidden(true)
+        case .assumed:
+            EmptyView()
+        }
     }
 
     /// Recipe note ("olgun") and listed alternatives ("ya da Biber") under the name.
@@ -509,34 +578,6 @@ struct IngredientRow: View {
             parts.append(String(localized: "ya da \(alternatives)"))
         }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
-    }
-
-    private var stateBadge: some View {
-        Image(systemName: badgeSymbol)
-            .font(.system(size: 10, weight: .heavy))
-            .foregroundStyle(Color.white)
-            .frame(width: 18, height: 18)
-            .background(badgeColor, in: Circle())
-            .overlay(Circle().strokeBorder(Color.card, lineWidth: 2))
-            .accessibilityHidden(true)
-    }
-
-    private var badgeSymbol: String {
-        switch state {
-        case .owned: return "checkmark"
-        case .missing: return "plus"
-        case .optional: return "questionmark"
-        case .assumed: return "drop.fill"
-        }
-    }
-
-    private var badgeColor: Color {
-        switch state {
-        case .owned: return .olive
-        case .missing: return .tomato
-        case .optional: return .inkSoft
-        case .assumed: return .saffron
-        }
     }
 
     private var accessibilityState: String {

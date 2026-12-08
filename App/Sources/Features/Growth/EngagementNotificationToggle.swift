@@ -20,19 +20,19 @@ struct EngagementNotificationToggle: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Space.s2) {
             Toggle(isOn: binding) {
-                VStack(alignment: .leading, spacing: 3) {
+                VStack(alignment: .leading, spacing: Space.s1) {
                     Text("Akıllı öneriler")
-                        .font(.body.weight(.semibold))
+                        .typeStyle(.body)
                         .foregroundStyle(Color.ink)
                     Text("Günde en fazla bir bildirim: akşam yemeği fikri, pazar menüsü hatırlatması. 22:00–08:00 arası sessiz.")
-                        .font(.footnote)
+                        .typeStyle(.footnote)
                         .foregroundStyle(Color.inkSoft)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .tint(Color.olive)
+            .tint(Color.cobalt)
             .disabled(isBusy || !EngagementNotifications.shared.isEnabled)
             .accessibilityIdentifier("settings.engagementNotifications")
 
@@ -40,16 +40,15 @@ struct EngagementNotificationToggle: View {
                 Button {
                     if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
                 } label: {
-                    Label("Bildirim izni kapalı — Ayarlar'dan aç", systemImage: "bell.slash")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(Color.tomato)
+                    Text("Bildirim izni kapalı — Ayarlar'dan aç")
+                        .typeStyle(.footnote)
+                        .multilineTextAlignment(.leading)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(TextButtonStyle())
                 .accessibilityIdentifier("engagement.openSettings")
             }
         }
-        .padding(.vertical, 2)
-        .animation(.easeOut(duration: 0.2), value: isPermissionDenied)
+        .motion(.state, value: isPermissionDenied)
         .task { await load() }
     }
 
