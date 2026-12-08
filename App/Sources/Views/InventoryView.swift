@@ -6,6 +6,7 @@ import SwiftUI
 struct InventoryView: View {
     @Environment(KitchenStore.self) private var store
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     let onAddTapped: () -> Void
     @State private var editingItem: InventoryItem?
     @State private var showsInputHub = false
@@ -191,7 +192,12 @@ struct InventoryView: View {
         .listStyle(.plain)
         .readableContentWidth()
         .paperBackground()
-        .searchable(text: $searchText, prompt: "Dolabında ara")
+        // iPad: keep the field visible under the title instead of a toolbar magnifier.
+        .searchable(
+            text: $searchText,
+            placement: horizontalSizeClass == .regular ? .navigationBarDrawer(displayMode: .always) : .automatic,
+            prompt: "Dolabında ara"
+        )
         .overlay(alignment: .bottom) { toastStrip }
         .motion(.appear, value: toast?.id)
         .task(id: toast?.id) { await expireToast() }

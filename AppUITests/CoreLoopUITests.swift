@@ -126,7 +126,9 @@ final class CoreLoopUITests: XCTestCase {
     func test07_quickAddAddsSeveralProductsAtOnce() {
         app.nyTab("Ekle").tap()
         let pepper = app.buttons["quick_sivri-biber"]
-        XCTAssertTrue(pepper.waitForExistence(timeout: 5), "Add sheet should open on illustrated quick-add tiles")
+        XCTAssertTrue(app.buttons["quick_domates"].waitForExistence(timeout: 5), "Add sheet should open on illustrated quick-add tiles")
+        // The grid is lazy and the iPad form sheet is short: scroll the pepper tile into view.
+        XCTAssertTrue(app.nyScrollUntilExists(pepper), "Sivri biber tile should be reachable")
 
         // Tap a tile to add one portion, then fine-tune with − / + on the tile.
         pepper.tap()

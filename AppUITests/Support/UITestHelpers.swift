@@ -97,6 +97,17 @@ extension XCUIElement {
         return true
     }
 
+    /// Taps and waits for `result`; taps once more if it did not appear. A tap that lands while a
+    /// scroll view is still decelerating only stops the scroll (seen on the larger simulators).
+    @discardableResult
+    func nyTap(revealing result: XCUIElement, attempts: Int = 2) -> Bool {
+        for _ in 0..<max(attempts, 1) {
+            tap()
+            if result.waitForExistence(timeout: UITestTimeout.short) { return true }
+        }
+        return result.waitForExistence(timeout: UITestTimeout.short)
+    }
+
     /// Focuses a text field, deletes what is in it (placeholders are left alone) and types `text`.
     func nyReplaceText(_ text: String, timeout: TimeInterval = UITestTimeout.standard) {
         nyTapWhenHittable(timeout: timeout)

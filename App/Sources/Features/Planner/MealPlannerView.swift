@@ -64,6 +64,9 @@ struct MealPlannerView: View {
             .padding(.top, Space.s4)
             .padding(.bottom, Space.s6)
         }
+        // On the scroll view only: on the whole screen it would also rename the bottom bar's
+        // buttons (`planner_generate`, `planner_add_shopping`).
+        .accessibilityIdentifier("planner_screen")
         .readableContentWidth()
         .paperBackground()
         .navigationTitle("Haftalık Menü")
@@ -92,7 +95,6 @@ struct MealPlannerView: View {
             showStoreMessage()
         }
         .onChange(of: plans.userMessage) { showStoreMessage() }
-        .accessibilityIdentifier("planner_screen")
     }
 
     // MARK: Sections

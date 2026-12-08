@@ -471,14 +471,25 @@ struct PaywallTableScene: View {
     var plateFraction: CGFloat = 0.5
     var maxPlate: CGFloat = 300
 
+    private func plateSize(_ width: CGFloat) -> CGFloat { min(width * plateFraction, maxPlate) }
+
+    /// The row is wider than the screen on purpose (plates cut by the edges). It sits in an
+    /// overlay over a one-plate-tall box, so it never widens the scroll content: a too-wide row
+    /// pushes the whole paywall, legal links included, partly off-screen.
     var body: some View {
-        HStack(spacing: Space.s3) {
-            ForEach(Array(assets.enumerated()), id: \.offset) { index, asset in
-                PlateImage(assetName: asset, title: titles.indices.contains(index) ? titles[index] : "", size: .hero)
-                    .containerRelativeFrame(.horizontal) { width, _ in min(width * plateFraction, maxPlate) }
+        Color.clear
+            .aspectRatio(1, contentMode: .fit)
+            .containerRelativeFrame(.horizontal) { width, _ in plateSize(width) }
+            .frame(maxWidth: .infinity)
+            .overlay {
+                HStack(spacing: Space.s3) {
+                    ForEach(Array(assets.enumerated()), id: \.offset) { index, asset in
+                        PlateImage(assetName: asset, title: titles.indices.contains(index) ? titles[index] : "", size: .hero)
+                            .containerRelativeFrame(.horizontal) { width, _ in plateSize(width) }
+                    }
+                }
+                .fixedSize()
             }
-        }
-        .frame(maxWidth: .infinity)
-        .accessibilityHidden(true)
+            .accessibilityHidden(true)
     }
 }

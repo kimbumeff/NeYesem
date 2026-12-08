@@ -46,10 +46,8 @@ final class LibraryUITests: XCTestCase {
 
         let edit = app.buttons["recipe_note_edit"]
         scrollUntilHittable(edit)
-        edit.tap()
-
         let editor = app.textViews["recipe_note_editor"]
-        XCTAssertTrue(editor.waitForExistence(timeout: 5))
+        XCTAssertTrue(edit.nyTap(revealing: editor), "Note editor should open")
         app.buttons["recipe_note_star_4"].tap()
         editor.tap()
         editor.typeText("Biraz daha az tuz")

@@ -67,9 +67,8 @@ final class ChefUITests: XCTestCase {
         let useSoon = app.descendants(matching: .any)["chef_mode_use_soon"].firstMatch
         XCTAssertTrue(useSoon.waitForExistence(timeout: 5))
         XCTAssertTrue(app.nyDragIntoView(useSoon), "Use-it-up tile should be reachable above the bottom panel")
-        useSoon.tap()
         let soonList = app.descendants(matching: .any)["chef_use_soon_list"].firstMatch
-        XCTAssertTrue(soonList.waitForExistence(timeout: 5))
+        XCTAssertTrue(useSoon.nyTap(revealing: soonList), "Use-it-up should open its list")
         XCTAssertTrue(soonList.label.contains("Yoğurt"), "Use-it-up should list the seeded yoğurt")
 
         let kids = app.descendants(matching: .any)["chef_mode_kids"].firstMatch

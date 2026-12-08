@@ -101,15 +101,23 @@ private struct OnboardingWordToggle: View {
 private struct OnboardingTableScene: View {
     let assets: [(name: String, title: String)]
 
-    static let plateFraction: CGFloat = 0.46
-    static let maxPlate: CGFloat = 280
+    static let maxPlate: CGFloat = 220
+
+    /// Three plates side by side inside the screen margins: the row must never be wider than the
+    /// screen, or it pushes the whole onboarding (and its top bar) off-screen.
+    static func plateSize(for width: CGFloat, count: Int) -> CGFloat {
+        let plates = CGFloat(max(count, 1))
+        let gaps = Space.s3 * (plates - 1)
+        let available = width - 2 * Theme.screenMargin - gaps
+        return max(0, min(available / plates, maxPlate))
+    }
 
     var body: some View {
         HStack(spacing: Space.s3) {
             ForEach(Array(assets.enumerated()), id: \.offset) { _, asset in
                 PlateImage(assetName: asset.name, title: asset.title, size: .hero)
                     .containerRelativeFrame(.horizontal) { width, _ in
-                        min(width * OnboardingTableScene.plateFraction, OnboardingTableScene.maxPlate)
+                        OnboardingTableScene.plateSize(for: width, count: assets.count)
                     }
             }
         }
