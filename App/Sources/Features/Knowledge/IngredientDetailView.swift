@@ -277,7 +277,7 @@ struct IngredientDetailView: View {
                     NavigationLink {
                         RecipeDetailView(recipe: match.recipe, source: "encyclopedia")
                     } label: {
-                        RecipeRow(match: match)
+                        RuledRecipeRow(match: match, detail: .missingCount)
                     }
                     .buttonStyle(PressableRowStyle())
                     Rule(.hair)

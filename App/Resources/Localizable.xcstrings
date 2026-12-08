@@ -795,16 +795,6 @@
         }
       }
     },
-    "%lld kcal": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld kcal"
-          }
-        }
-      }
-    },
     "%lld kcal · %@": {
       "localizations": {
         "en": {
@@ -939,16 +929,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%2$@ of %1$lld ingredients on hand"
-          }
-        }
-      }
-    },
-    "%lld malzemen var · %lld malzeme eksik": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "You have %lld · %lld missing"
           }
         }
       }
@@ -2143,6 +2123,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Clear search"
+          }
+        }
+      }
+    },
+    "Archivo yazı tipi: SIL Open Font License 1.1": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archivo typeface: SIL Open Font License 1.1"
           }
         }
       }
@@ -10385,16 +10375,6 @@
         }
       }
     },
-    "Tüm malzemeler dolabında": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "You have every ingredient"
-          }
-        }
-      }
-    },
     "Tüm malzemeleri dolabında olan bir tarif bulamadık. \"1 Malzeme Al\" sekmesine bak.": {
       "localizations": {
         "en": {
@@ -11671,6 +11651,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "‘%@’ isn't in your pantry."
+          }
+        }
+      }
+    },
+    "“%@” tarifi hakkında: ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About the “%@” recipe: "
           }
         }
       }

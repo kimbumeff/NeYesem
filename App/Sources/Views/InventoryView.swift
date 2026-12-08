@@ -109,7 +109,7 @@ struct InventoryView: View {
             .sensoryFeedback(.increase, trigger: plusTick)
             .sensoryFeedback(.decrease, trigger: minusTick)
             .sheet(isPresented: $showsInputHub) { PantryInputHub() }
-            .sheet(isPresented: $showsChef) { ChefView() }
+            .sheet(isPresented: $showsChef) { ChefView(startsWithUseSoon: true) }
             .sheet(item: $editingItem) { item in
                 NavigationStack {
                     ItemEditorView(mode: .edit(item)) {}
@@ -265,7 +265,8 @@ struct InventoryView: View {
         }
     }
 
-    /// "Bunlarla ne pişer? →" under the expiring items: opens the AI Chef.
+    /// "Bunlarla ne pişer? →" under the expiring items: opens the AI Chef with "Bozulacakları
+    /// kullan" already on.
     private var cookSuggestionRow: some View {
         Button {
             showsChef = true

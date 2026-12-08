@@ -4,6 +4,8 @@ import SwiftUI
 /// "Şefe sor": a short cooking conversation with the AI chef. Uses the pantry, allergies,
 /// dislikes and onboarding diets as context. Must be shown inside a NavigationStack
 /// (ChefView pushes it); wrap it in one when presenting it as a sheet.
+/// Opened from a recipe ("Şefe sor" on the detail), the composer starts with a question
+/// naming that recipe; nothing is sent until the user taps send.
 struct ChefChatView: View {
     @Environment(AIClient.self) private var ai
     @Environment(KitchenStore.self) private var store
@@ -17,6 +19,7 @@ struct ChefChatView: View {
     @State private var failure: AIServiceError?
     @State private var sendTask: Task<Void, Never>?
     @State private var showsPaywall = false
+    @State private var didPrefill = false
     @FocusState private var isInputFocused: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -27,6 +30,19 @@ struct ChefChatView: View {
     ]
     private static let maxDraftLength = ChefChatPrompts.maxMessageLength
     private static let bottomAnchor = "chef_chat_bottom"
+
+    /// Title of the recipe the chat was opened from, if any.
+    private let recipeTitle: String?
+
+    init(recipeTitle: String? = nil) {
+        self.recipeTitle = recipeTitle
+    }
+
+    /// Prefilled first question when the chat is opened from a recipe.
+    static func recipeQuestion(for recipeTitle: String) -> String {
+        let title: String = recipeTitle
+        return String(localized: "“\(title)” tarifi hakkında: ")
+    }
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -66,6 +82,7 @@ struct ChefChatView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) { composer.readableContentWidth() }
         .navigationTitle("Şefe sor")
         .navigationBarTitleDisplayMode(.inline)
+        .onAppear(perform: prefillRecipeQuestion)
         .onDisappear { sendTask?.cancel() }
         .onChange(of: messages.count) { _, _ in announceLatestReply() }
         .sheet(isPresented: $showsPaywall) { PaywallView(source: "chef_chat") }
@@ -286,6 +303,14 @@ struct ChefChatView: View {
     }
 
     // MARK: Actions
+
+    /// Starts the composer with a question naming the recipe (once, only while nothing was asked).
+    private func prefillRecipeQuestion() {
+        guard !didPrefill else { return }
+        didPrefill = true
+        guard let recipeTitle, messages.isEmpty, draft.isEmpty else { return }
+        draft = String(Self.recipeQuestion(for: recipeTitle).prefix(Self.maxDraftLength))
+    }
 
     private func send(_ text: String) {
         let question = String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(Self.maxDraftLength))

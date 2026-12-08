@@ -198,7 +198,7 @@ struct DishAnalysisView: View {
                         NavigationLink {
                             RecipeDetailView(recipe: recipe, source: "dish_analysis")
                         } label: {
-                            RecipeRow(match: store.match(for: recipe))
+                            RuledRecipeRow(match: store.match(for: recipe), detail: .missingCount)
                         }
                         .buttonStyle(PressableRowStyle())
                         .accessibilityIdentifier("dish_similar_\(recipe.id)")

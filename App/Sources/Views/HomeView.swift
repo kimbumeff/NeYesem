@@ -191,7 +191,7 @@ struct HomeView: View {
                     .padding(.bottom, Space.s2)
                 ForEach(Array(cookable.prefix(Self.cookListLimit))) { match in
                     NavigationLink(value: match.recipe) {
-                        RecipeRow(match: match)
+                        RuledRecipeRow(match: match)
                     }
                     .buttonStyle(PressableRowStyle())
                     Rule(.hair)

@@ -193,14 +193,19 @@ struct ProfileView: View {
                 VStack(alignment: .leading, spacing: 0) { legalLinks }
             }
             .profileRow(separator: false)
-            HStack(spacing: Space.s1) {
-                Text("Sürüm")
-                Text(verbatim: Bundle.main.appVersion)
-                    .monospacedDigit()
+            VStack(alignment: .leading, spacing: Space.s1) {
+                HStack(spacing: Space.s1) {
+                    Text("Sürüm")
+                    Text(verbatim: Bundle.main.appVersion)
+                        .monospacedDigit()
+                }
+                .accessibilityElement(children: .combine)
+                // Font acknowledgement (App/Resources/Fonts/OFL.txt).
+                Text("Archivo yazı tipi: SIL Open Font License 1.1")
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .typeStyle(.footnote)
             .foregroundStyle(Color.inkSoft)
-            .accessibilityElement(children: .combine)
             .padding(.bottom, Space.s6)
             .profileRow(separator: false)
         }

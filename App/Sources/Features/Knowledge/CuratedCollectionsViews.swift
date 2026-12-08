@@ -96,7 +96,7 @@ struct CuratedCollectionView: View {
                             NavigationLink {
                                 RecipeDetailView(recipe: match.recipe, source: "collection")
                             } label: {
-                                RecipeRow(match: match)
+                                RuledRecipeRow(match: match, detail: .missingCount)
                             }
                             .buttonStyle(PressableRowStyle())
                             Rule(.hair)

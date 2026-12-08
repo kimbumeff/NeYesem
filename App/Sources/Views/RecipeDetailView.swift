@@ -303,7 +303,7 @@ struct RecipeDetailView: View {
                         .foregroundStyle(Color.inkSoft)
                     Spacer(minLength: Space.s2)
                     NavigationLink {
-                        ChefChatView()
+                        ChefChatView(recipeTitle: recipe.title)
                     } label: {
                         Text("Şefe sor")
                     }

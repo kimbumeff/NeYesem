@@ -4,7 +4,7 @@ import SwiftUI
 /// plate (1pt `ruleStrong` ring), `title1` Archivo title, `reading` message in `inkSoft`, then an
 /// optional button and an optional text button. Left-aligned, never centred, no symbol.
 ///
-/// Local to group B screens until the shared `EmptyStateView` (Views/Components.swift) is migrated.
+/// Local to group B screens (the v1 shared `EmptyStateView` was removed).
 struct RecipeEmptyBlock: View {
     struct Action {
         let title: String

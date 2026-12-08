@@ -35,6 +35,13 @@ struct ChefView: View {
     private static let preselectLimit = 8
     private static let seasonalLimit = 8
 
+    /// Opens with "Bozulacakları kullan" already on (Pantry's "Bunlarla ne pişer?").
+    private let startsWithUseSoon: Bool
+
+    init(startsWithUseSoon: Bool = false) {
+        self.startsWithUseSoon = startsWithUseSoon
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -428,6 +435,10 @@ struct ChefView: View {
             .sorted { $0.createdAt > $1.createdAt }
             .prefix(Self.preselectLimit)
         selectedIds = Set(recentPerishables.map(\.id))
+        if startsWithUseSoon, !soonItems.isEmpty {
+            modeOptions.useSoon = true
+            selectedIds.formUnion(soonItems.map(\.id))
+        }
     }
 
     private func toggle(_ item: InventoryItem) {

@@ -79,9 +79,6 @@ extension Color {
     static var saffron: Color { mustard }
     /// v1 plum (AI, special moments) → `cobalt`, the Chef's colour.
     static var plum: Color { cobalt }
-    /// v1 shadow colour. Elevation is zero in v2, so every remaining `.shadow(color: .shadowTint…)`
-    /// draws nothing.
-    static var shadowTint: Color { .clear }
 
     init(light: UInt32, dark: UInt32) {
         self.init(uiColor: UIColor.dynamic(light: light, dark: dark))
@@ -189,20 +186,6 @@ enum Theme {
     /// v1 button radius → `Radius.control`.
     static let buttonRadius: CGFloat = Radius.control
 
-    /// v1 primary gradient. Flat `accent` in v2 (gradient budget zero).
-    static let tomatoGradient = LinearGradient(
-        colors: [Color.accent, Color.accent],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-    )
-
-    /// v1 sunrise wash. Flat `accent` in v2 (gradient budget zero) until each screen drops it.
-    static let sunriseGradient = LinearGradient(
-        colors: [Color.accent, Color.accent],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-    )
-
     /// Navigation and tab bars (SYSTEM.md §5.2, §5.3): Archivo large titles, SF Pro inline titles,
     /// `ink` text. iOS 17/18: `paper` bars with a `rule` hairline once scrolled. iOS 26: the system
     /// Liquid Glass background is left alone; only fonts and colours change.
@@ -273,11 +256,6 @@ extension View {
     /// v1 card. Content has no container in v2 (SYSTEM.md §0.2), so this draws nothing; rows get
     /// their separation from `Rule` and spacing when each screen is migrated.
     func cardSurface(radius: CGFloat = Theme.cornerRadius) -> some View {
-        self
-    }
-
-    /// v1 shadow. Elevation is zero in v2, so this draws nothing.
-    func softShadow(strength: Double = 1) -> some View {
         self
     }
 }
