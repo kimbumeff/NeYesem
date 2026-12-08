@@ -2,7 +2,7 @@ import NeYesemCore
 import SwiftUI
 import UIKit
 
-/// Bundled flat illustrations (Assets.xcassets/Illustrations). Recipes use `recipe-<id>`,
+/// Bundled food photographs (Assets.xcassets/Illustrations). Recipes use `recipe-<id>`,
 /// pantry items `ing-<slug>`. Anything without artwork (AI recipes, rare items) falls back
 /// to the category symbol.
 @MainActor
