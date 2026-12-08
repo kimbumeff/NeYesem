@@ -165,7 +165,6 @@ struct CookingIngredientsSheet: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Bitti") { dismiss() }
-                        .buttonStyle(TextButtonStyle())
                 }
             }
         }

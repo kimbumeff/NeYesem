@@ -76,7 +76,6 @@ struct CookReviewSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Vazgeç") { dismiss() }
-                        .buttonStyle(TextButtonStyle())
                 }
             }
             .safeAreaInset(edge: .bottom) { actions(current).readableContentWidth() }

@@ -65,7 +65,6 @@ struct WhatsNewSheet: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Kapat") { dismiss() }
-                        .buttonStyle(TextButtonStyle())
                 }
             }
         }

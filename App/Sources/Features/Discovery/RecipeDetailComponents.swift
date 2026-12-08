@@ -151,7 +151,6 @@ struct SubstitutionsSheet: View {
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Tamam") { dismiss() }
-                        .buttonStyle(TextButtonStyle())
                         .accessibilityIdentifier("substitutions_done")
                 }
             }

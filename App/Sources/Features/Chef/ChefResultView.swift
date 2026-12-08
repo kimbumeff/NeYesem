@@ -30,7 +30,6 @@ struct ChefResultView: View {
                     Button(action: onRetry) {
                         Text("Yeniden dene")
                     }
-                    .buttonStyle(TextButtonStyle())
                     .accessibilityIdentifier("chef_retry")
                     Spacer()
                     Button {
@@ -42,7 +41,6 @@ struct ChefResultView: View {
                         )
                         .labelStyle(.titleAndIcon)
                     }
-                    .buttonStyle(TextButtonStyle())
                     .disabled(isSaved)
                     .accessibilityIdentifier("chef_save")
                 }

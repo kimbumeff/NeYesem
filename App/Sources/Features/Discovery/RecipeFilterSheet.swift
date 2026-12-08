@@ -39,7 +39,6 @@ struct RecipeFilterSheet: View {
                     Button("Temizle") {
                         filters = .empty
                     }
-                    .buttonStyle(TextButtonStyle())
                     .disabled(filters.isEmpty)
                     .accessibilityIdentifier("filter_clear")
                 }

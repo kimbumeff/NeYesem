@@ -50,7 +50,6 @@ struct RecipeImportView: View {
             if showsCloseButton {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Kapat") { close() }
-                        .buttonStyle(TextButtonStyle())
                         .accessibilityIdentifier("import_close")
                 }
             }

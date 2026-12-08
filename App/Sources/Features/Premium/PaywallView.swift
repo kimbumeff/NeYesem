@@ -38,7 +38,6 @@ struct PaywallView: View {
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button("Kapat") { dismiss() }
-                            .buttonStyle(TextButtonStyle())
                             .accessibilityIdentifier("paywall_close")
                     }
                 }

@@ -142,7 +142,6 @@ struct CookingModeView: View {
                     dismiss()
                 }
             }
-            .buttonStyle(TextButtonStyle())
         }
         ToolbarItem(placement: .topBarTrailing) {
             Button {
