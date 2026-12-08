@@ -3,19 +3,22 @@ import UIKit
 import WidgetKit
 
 // The extension cannot see the app's Theme.swift, so the few colours the widgets use are
-// mirrored here with the same light/dark values.
+// mirrored here with the same light/dark values (docs/design/SYSTEM.md §1.1, v2 palette).
+// v1 names are kept until the widget screens are migrated: card → paper, well → raised,
+// tomato → accent, amber/saffron → mustard.
 
 extension Color {
-    static let wPaper = Color(widgetLight: 0xFBF6EE, dark: 0x17110E)
-    static let wCard = Color(widgetLight: 0xFFFFFF, dark: 0x251C17)
-    static let wWell = Color(widgetLight: 0xF4ECE0, dark: 0x33271F)
-    static let wInk = Color(widgetLight: 0x2B1F19, dark: 0xF8EFE5)
-    static let wInkSoft = Color(widgetLight: 0x76655A, dark: 0xBBA999)
-    static let wRule = Color(widgetLight: 0xECE1D3, dark: 0x3B2E26)
-    static let wTomato = Color(widgetLight: 0xC8432A, dark: 0xFF7656)
-    static let wOlive = Color(widgetLight: 0x3C7A38, dark: 0x82C873)
-    static let wAmber = Color(widgetLight: 0xA65C0A, dark: 0xF3B04A)
-    static let wSaffron = Color(widgetLight: 0xE3A21A, dark: 0xF6C04F)
+    static let wPaper = Color(widgetLight: 0xF4F1EA, dark: 0x131210)
+    static let wCard = Color(widgetLight: 0xF4F1EA, dark: 0x131210)
+    static let wWell = Color(widgetLight: 0xECE7DD, dark: 0x1D1B18)
+    static let wInk = Color(widgetLight: 0x191612, dark: 0xEEE9E0)
+    static let wInkSoft = Color(widgetLight: 0x6A6359, dark: 0xA29B90)
+    static let wRule = Color(widgetLight: 0xD8D2C6, dark: 0x33302B)
+    static let wTomato = Color(widgetLight: 0xB8331E, dark: 0xF0674C)
+    static let wOlive = Color(widgetLight: 0x4C6A27, dark: 0xA6C27A)
+    static let wAmber = Color(widgetLight: 0x8A5E00, dark: 0xE6B847)
+    static let wSaffron = Color(widgetLight: 0x8A5E00, dark: 0xE6B847)
+    static let wCobalt = Color(widgetLight: 0x24439A, dark: 0x93A9F2)
 
     init(widgetLight light: UInt32, dark: UInt32) {
         self.init(uiColor: UIColor { traits in

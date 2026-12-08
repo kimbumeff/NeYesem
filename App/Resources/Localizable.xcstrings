@@ -945,6 +945,16 @@
         }
       }
     },
+    "%lld malzemeden %@ elinde": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$@ of %1$lld ingredients on hand"
+          }
+        }
+      }
+    },
     "%lld malzemeden %lld tanesi dolabında": {
       "localizations": {
         "en": {
@@ -1353,6 +1363,16 @@
         }
       }
     },
+    "+1 dk": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+1 min"
+          }
+        }
+      }
+    },
     ", önerilen": {
       "localizations": {
         "en": {
@@ -1369,6 +1389,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "₺000.00 / year"
+          }
+        }
+      }
+    },
+    "1 dakika ekle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add 1 minute"
           }
         }
       }
@@ -2459,6 +2489,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Legumes"
+          }
+        }
+      }
+    },
+    "Bakıyorum…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Looking…"
           }
         }
       }
@@ -4517,6 +4557,16 @@
         }
       }
     },
+    "Durdu": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paused"
+          }
+        }
+      }
+    },
     "Durdur": {
       "localizations": {
         "en": {
@@ -4747,6 +4797,16 @@
         }
       }
     },
+    "eksik: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "missing: %@"
+          }
+        }
+      }
+    },
     "Eksikler reyon reyon alışveriş listende": {
       "localizations": {
         "en": {
@@ -4773,6 +4833,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Add missing to list (%lld)"
+          }
+        }
+      }
+    },
+    "elinde": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "on hand"
           }
         }
       }
@@ -9391,22 +9461,22 @@
         }
       }
     },
-    "Süre doldu": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Time's up"
-          }
-        }
-      }
-    },
     "süre doldu": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "time's up"
+          }
+        }
+      }
+    },
+    "Süre doldu": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time's up"
           }
         }
       }
@@ -9687,6 +9757,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "In season"
+          }
+        }
+      }
+    },
+    "tamam": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "all set"
           }
         }
       }

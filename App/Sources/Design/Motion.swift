@@ -1,117 +1,121 @@
 import SwiftUI
 
-// Small, reusable motion pieces. Everything here respects Reduce Motion and avoids blurs, so it
-// stays cheap inside scrolling content.
+// Motion tokens (docs/design/SYSTEM.md §3.8). Character: "lid settling" — short, decisive,
+// damped, no bounce. Every token has a Reduce Motion substitute (opacity only or nothing).
 
-/// Fades and lifts content in once, delayed by its position so lists cascade.
-/// Starts from a low (not zero) opacity so the view stays in the accessibility tree.
-private struct StaggeredAppear: ViewModifier {
-    let index: Int
+enum Motion {
+    /// Buttons and rows: opacity 1 → `Motion.pressedOpacity`. No scale.
+    case press
+    /// Checkbox fill, filter underline slide, toggles.
+    case state
+    /// Sheet content, toast in (opacity + `Motion.appearRise` rise).
+    case appear
+    /// Item "sits" into pantry/list (`Motion.settleDrop` drop + opacity), with a success haptic.
+    case settle
+    /// Shopping strike-through drawn leading → trailing.
+    case strike
+    /// Match/progress numerals, with `.contentTransition(.numericText())`.
+    case count
+    /// Plate from row into detail (zoom transition on iOS 18+, plain push on iOS 17).
+    case hero
+
+    /// Pressed opacity for buttons and rows.
+    static let pressedOpacity: Double = 0.6
+    /// Rise of appearing content (pt). Zero under Reduce Motion.
+    static let appearRise: CGFloat = 8
+    /// Drop of a settling item (pt). Zero under Reduce Motion.
+    static let settleDrop: CGFloat = 2
+
+    /// `Motion.plateTurn`: scroll-linked plate rotation on the detail screen (off under Reduce Motion).
+    enum PlateTurn {
+        static let maxDegrees: Double = 8
+        static let minScale: CGFloat = 0.92
+        static let scrollDistance: CGFloat = 240
+    }
+
+    /// The animation for this token, or its Reduce Motion substitute.
+    func animation(reduceMotion: Bool) -> Animation {
+        switch self {
+        case .press:
+            return .easeOut(duration: 0.12)
+        case .state:
+            return reduceMotion ? .linear(duration: 0.12) : .easeOut(duration: 0.18)
+        case .appear:
+            return reduceMotion ? .easeOut(duration: 0.2) : .easeOut(duration: 0.24)
+        case .settle:
+            return reduceMotion ? .easeOut(duration: 0.2) : .timingCurve(0.2, 0.8, 0.2, 1, duration: 0.28)
+        case .strike:
+            return reduceMotion ? .easeOut(duration: 0.15) : .easeOut(duration: 0.28)
+        case .count:
+            return .easeOut(duration: 0.24)
+        case .hero:
+            return .easeOut(duration: 0.28)
+        }
+    }
+}
+
+private struct MotionAnimation<Value: Equatable>: ViewModifier {
+    let motion: Motion
+    let value: Value
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var isVisible = false
+
+    func body(content: Content) -> some View {
+        content.animation(motion.animation(reduceMotion: reduceMotion), value: value)
+    }
+}
+
+/// Numeral that animates its digits (`Motion.count`); a cross-fade under Reduce Motion.
+private struct CountTransition<Value: Equatable>: ViewModifier {
+    let value: Value
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func body(content: Content) -> some View {
         content
-            .opacity(isVisible ? 1 : 0.15)
-            .offset(y: isVisible || reduceMotion ? 0 : 18)
-            .onAppear {
-                guard !isVisible else { return }
-                let delay = Double(min(index, 8)) * 0.06
-                withAnimation(reduceMotion ? .easeOut(duration: 0.2) : .spring(response: 0.5, dampingFraction: 0.82).delay(delay)) {
-                    isVisible = true
-                }
-            }
+            .contentTransition(reduceMotion ? ContentTransition.opacity : ContentTransition.numericText())
+            .animation(Motion.count.animation(reduceMotion: reduceMotion), value: value)
     }
 }
 
 extension View {
+    /// `.animation(_:value:)` with a motion token, honouring Reduce Motion.
+    func motion<Value: Equatable>(_ motion: Motion, value: Value) -> some View {
+        modifier(MotionAnimation(motion: motion, value: value))
+    }
+
+    /// Numeric content transition + `Motion.count` for changing numbers.
+    func countTransition<Value: Equatable>(value: Value) -> some View {
+        modifier(CountTransition(value: value))
+    }
+}
+
+// MARK: - v1 motion helpers (kept so unmigrated screens compile; all are inert in v2)
+
+extension View {
+    /// v1 cascading entrance. Removed in v2 (SYSTEM.md §3.8): content is simply there.
     func staggeredAppear(_ index: Int) -> some View {
-        modifier(StaggeredAppear(index: index))
+        self
     }
 
-    /// Cards in horizontal rails shrink and fade slightly as they leave the viewport
-    /// (fade only under Reduce Motion).
+    /// v1 rail scale/fade. Removed in v2.
     func railScrollTransition() -> some View {
-        modifier(RailScrollTransition())
+        self
     }
 
-    /// Moving highlight used on skeleton placeholders while something loads.
+    /// v1 moving skeleton highlight. v2 skeletons are static (`SkeletonBlock`).
     func shimmering(active: Bool = true) -> some View {
-        modifier(Shimmer(isActive: active))
+        self
     }
 }
 
-private struct RailScrollTransition: ViewModifier {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    func body(content: Content) -> some View {
-        let scalesOut = !reduceMotion
-        return content.scrollTransition(.interactive, axis: .horizontal) { view, phase in
-            view
-                .scaleEffect(phase.isIdentity || !scalesOut ? 1 : 0.93)
-                .opacity(phase.isIdentity ? 1 : 0.75)
-        }
-    }
-}
-
-private struct Shimmer: ViewModifier {
-    let isActive: Bool
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    func body(content: Content) -> some View {
-        if isActive && !reduceMotion {
-            content.overlay {
-                TimelineView(.animation) { timeline in
-                    let time = timeline.date.timeIntervalSinceReferenceDate
-                    let phase = CGFloat(time.truncatingRemainder(dividingBy: 1.6) / 1.6)
-                    GeometryReader { proxy in
-                        LinearGradient(
-                            colors: [Color.white.opacity(0), Color.white.opacity(0.55), Color.white.opacity(0)],
-                            startPoint: .leading,
-                            endPoint: .trailing
-                        )
-                        .frame(width: proxy.size.width * 0.6)
-                        .offset(x: (proxy.size.width * 1.6) * phase - proxy.size.width * 0.6)
-                    }
-                }
-                .mask { content }
-                .allowsHitTesting(false)
-            }
-        } else {
-            content
-        }
-    }
-}
-
-/// A row of food symbols that hop one after another, like ingredients tossed in a pan.
-/// Static (but still colourful) under Reduce Motion.
+/// v1 hopping food symbols. Removed in v2 (loading uses `LoadingLine`, empty states show nothing),
+/// so this renders an empty, zero-size view. The parameters are kept for source compatibility.
 struct FoodHopAnimation: View {
-    var symbols: [String] = ["carrot.fill", "fish.fill", "leaf.fill", "frying.pan.fill", "birthday.cake.fill"]
+    var symbols: [String] = []
     var size: CGFloat = 22
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    private static let colors: [Color] = [.tomato, .saffron, .olive, .plum, .amber]
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: reduceMotion)) { timeline in
-            let time = timeline.date.timeIntervalSinceReferenceDate
-            HStack(spacing: size * 0.6) {
-                ForEach(Array(symbols.enumerated()), id: \.offset) { index, symbol in
-                    Image(systemName: symbol)
-                        .font(.system(size: size, weight: .semibold))
-                        .foregroundStyle(Self.colors[index % Self.colors.count])
-                        .offset(y: reduceMotion ? 0 : hop(time: time, index: index))
-                }
-            }
-        }
-        .accessibilityHidden(true)
-    }
-
-    /// 0 most of the time, a quick upward arc when it is this symbol's turn.
-    private func hop(time: Double, index: Int) -> CGFloat {
-        let cycle = 1.4
-        let local = (time + Double(symbols.count - index) * 0.18).truncatingRemainder(dividingBy: cycle) / cycle
-        guard local < 0.3 else { return 0 }
-        return -CGFloat(sin(local / 0.3 * .pi)) * size * 0.55
+        Color.clear
+            .frame(width: 0, height: 0)
+            .accessibilityHidden(true)
     }
 }

@@ -1,25 +1,27 @@
 import SwiftUI
 
-/// The phone app's warm palette, dark variants only (watchOS is always dark).
-/// Mirrors App/Sources/Design/Theme.swift; kept local because the watch does not link the app.
+/// The phone app's palette, dark variants only (watchOS is always dark, on #000000).
+/// Mirrors docs/design/SYSTEM.md §1.1 (v2); kept local because the watch does not link the app.
+/// v1 names are kept until the watch screens are migrated.
 enum WatchPalette {
-    /// Main accent (ripe tomato).
-    static let tomato = Color(watchHex: 0xFF7656)
-    static let tomatoDeep = Color(watchHex: 0xE2502F)
-    /// "Bought" / success (olive).
-    static let olive = Color(watchHex: 0x82C873)
-    /// Time and freshness (saffron).
-    static let saffron = Color(watchHex: 0xF6C04F)
-    /// Special moments (plum).
-    static let plum = Color(watchHex: 0xD394C4)
-    /// Primary text.
-    static let ink = Color(watchHex: 0xF8EFE5)
-    /// Secondary text.
-    static let inkSoft = Color(watchHex: 0xBBA999)
-    /// Row surfaces.
-    static let card = Color(watchHex: 0x251C17)
-    /// Dark roast: text placed on tomato / saffron.
-    static let paper = Color(watchHex: 0x17110E)
+    /// Coral accent (`accent`).
+    static let tomato = Color(watchHex: 0xF0674C)
+    /// Pressed coral (`accentPressed`).
+    static let tomatoDeep = Color(watchHex: 0xFF8A72)
+    /// "Bought" / success (`olive`).
+    static let olive = Color(watchHex: 0xA6C27A)
+    /// Time and freshness (`mustard`).
+    static let saffron = Color(watchHex: 0xE6B847)
+    /// Chef / special moments (`cobalt`).
+    static let plum = Color(watchHex: 0x93A9F2)
+    /// Primary text (`ink`).
+    static let ink = Color(watchHex: 0xEEE9E0)
+    /// Secondary text (`inkSoft`).
+    static let inkSoft = Color(watchHex: 0xA29B90)
+    /// Row surfaces (`raised`).
+    static let card = Color(watchHex: 0x1D1B18)
+    /// Charcoal (`paper` / `onAccent`): text placed on the accent.
+    static let paper = Color(watchHex: 0x131210)
 }
 
 extension Color {

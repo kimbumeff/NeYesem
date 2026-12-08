@@ -28,7 +28,7 @@ struct NeYesemApp: App {
                 .environment(services.mealPlans)
                 .environment(services.watchSync)
                 .environment(services.network)
-                .tint(Color.tomato)
+                .tint(Color.cobalt)
                 .task { services.account.start() }
                 .task { await services.subscriptions.start() }
                 .onChange(of: services.account.signedInUID) { oldUID, newUID in

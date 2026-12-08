@@ -68,6 +68,11 @@ targets:
         CFBundleLocalizations: [tr, en]
         UILaunchScreen: {}
         UIApplicationSupportsIndirectInputEvents: true
+        # Archivo Condensed (SIL OFL 1.1, App/Resources/Fonts/OFL.txt): headlines and numerals.
+        # The .ttf files are copied to the bundle root by the App/Resources source above.
+        UIAppFonts:
+          - ArchivoCondensed-ExtraBold.ttf
+          - ArchivoCondensed-SemiBold.ttf
         # iPhone stays portrait-only. iPad supports all four orientations (and no
         # UIRequiresFullScreen) so Split View / Slide Over / Stage Manager work, as the App Store
         # requires for iPad apps that support multitasking.
@@ -109,6 +114,11 @@ targets:
         TARGETED_DEVICE_FAMILY: "1,2"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        # No generated asset-symbol extensions: Xcode would emit `Color.accent` for the AccentColor
+        # asset, which collides with the design token `Color.accent` (Theme.swift). Assets are
+        # looked up by name in code (Image("recipe-…"), UIImage(named:)).
+        ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS: NO
+        ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: NO
         ENABLE_PREVIEWS: YES
         CODE_SIGN_ENTITLEMENTS: App/NeYesem.entitlements
         # Google sign-in iOS OAuth client (public identifier, not a secret). The app hides the

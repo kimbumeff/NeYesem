@@ -12,6 +12,60 @@ extension Theme {
     static let readableWidth: CGFloat = 720
     /// Smallest recipe tile width in adaptive grids on regular-width windows.
     static let gridTileMinWidth: CGFloat = 200
+
+    // v2 layout constants (docs/design/SYSTEM.md §3.1)
+
+    /// Standard horizontal screen margin. Use `.screenMargin()` to get 16 on narrow phones.
+    static let screenMargin: CGFloat = Space.s5
+    /// Screen margin when the container is narrower than `narrowContainerWidth` (iPhone SE/mini).
+    static let compactScreenMargin: CGFloat = Space.s4
+    /// Container width below which `compactScreenMargin` applies.
+    static let narrowContainerWidth: CGFloat = 390
+    /// Gap between sections on a scrolling screen.
+    static let sectionGap: CGFloat = Space.s10
+    /// Vertical padding of list rows.
+    static let rowPadding: CGFloat = Space.s3
+    /// Minimum list row height (≥ 44 hit area).
+    static let minRowHeight: CGFloat = 56
+    /// Maximum text measure for reading roles (≈ 65 characters of New York 17).
+    static let readingWidth: CGFloat = 600
+    /// Minimum size of every tappable control.
+    static let minHit: CGFloat = 44
+
+    /// One device pixel, for hairlines: `Theme.hairline(displayScale)` with
+    /// `@Environment(\.displayScale)`.
+    static func hairline(_ displayScale: CGFloat) -> CGFloat {
+        1 / max(displayScale, 1)
+    }
+}
+
+extension View {
+    /// Horizontal screen margin: 20pt, or 16pt when the container is narrower than 390pt.
+    /// Reads the container width (no `UIScreen`).
+    func screenMargin() -> some View {
+        modifier(ScreenMargin())
+    }
+}
+
+private struct ScreenMargin: ViewModifier {
+    @State private var containerWidth: CGFloat = 0
+
+    private var margin: CGFloat {
+        guard containerWidth > 0, containerWidth < Theme.narrowContainerWidth else { return Theme.screenMargin }
+        return Theme.compactScreenMargin
+    }
+
+    func body(content: Content) -> some View {
+        content
+            .padding(.horizontal, margin)
+            .background {
+                GeometryReader { proxy in
+                    Color.clear
+                        .onAppear { containerWidth = proxy.size.width }
+                        .onChange(of: proxy.size.width) { _, width in containerWidth = width }
+                }
+            }
+    }
 }
 
 extension View {

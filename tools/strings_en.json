@@ -1262,5 +1262,13 @@
   "Seçili": "Selected",
   "Seçili değil": "Not selected",
   "Saat": "Time",
-  "Tarih": "Date"
+  "Tarih": "Date",
+  "Bakıyorum…": "Looking…",
+  "Durdu": "Paused",
+  "+1 dk": "+1 min",
+  "1 dakika ekle": "Add 1 minute",
+  "tamam": "all set",
+  "eksik: %@": "missing: %@",
+  "elinde": "on hand",
+  "%lld malzemeden %@ elinde": "%2$@ of %1$lld ingredients on hand"
 }

@@ -9,15 +9,17 @@ struct RecipeShareCard: View {
 
     static let size = CGSize(width: 1080, height: 1350)
 
+    /// Light values of docs/design/SYSTEM.md §1.1 (v1 names: card → paper, well → raised,
+    /// tomato → accent, saffron → mustard).
     private enum Palette {
-        static let paper = Color(uiColor: UIColor(hex: 0xFBF6EE))
-        static let card = Color(uiColor: UIColor(hex: 0xFFFFFF))
-        static let well = Color(uiColor: UIColor(hex: 0xF4ECE0))
-        static let ink = Color(uiColor: UIColor(hex: 0x2B1F19))
-        static let inkSoft = Color(uiColor: UIColor(hex: 0x76655A))
-        static let tomato = Color(uiColor: UIColor(hex: 0xC8432A))
-        static let saffron = Color(uiColor: UIColor(hex: 0xE3A21A))
-        static let olive = Color(uiColor: UIColor(hex: 0x3C7A38))
+        static let paper = Color(uiColor: UIColor(hex: 0xF4F1EA))
+        static let card = Color(uiColor: UIColor(hex: 0xF4F1EA))
+        static let well = Color(uiColor: UIColor(hex: 0xECE7DD))
+        static let ink = Color(uiColor: UIColor(hex: 0x191612))
+        static let inkSoft = Color(uiColor: UIColor(hex: 0x6A6359))
+        static let tomato = Color(uiColor: UIColor(hex: 0xB8331E))
+        static let saffron = Color(uiColor: UIColor(hex: 0x8A5E00))
+        static let olive = Color(uiColor: UIColor(hex: 0x4C6A27))
     }
 
     private static let maxIngredients = 5
