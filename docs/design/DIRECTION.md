@@ -261,3 +261,12 @@ rakam. Site — `sofra` sahneleri büyük, gazete düzeninde.
 2. **Font gömme:** Archivo (OFL, ücretsiz) uygulamaya eklenecek, ~300-500 KB. Onay?
 3. **Aksan:** Mercan ana aksan, kobalt ikincil. Kobaltın AI Şef'in rengi olması sana uygun mu,
    yoksa Şef de mürekkep/mercan mı konuşsun?
+
+## Onay kayıtları (2026-12-08)
+
+Sahip onayı alındı, Faz 3'e geçildi:
+
+1. **Fotoğraf:** 15 görsellik pilot onaylandı. Tüm tarif ve malzeme görselleri bu brief ile Flux'ta kuşbakışı fotoğraf olarak üretilir, düz illüstrasyonlar emekliye ayrılır.
+2. **Font:** Archivo Condensed (SemiBold + ExtraBold, SIL OFL 1.1) uygulamaya ve widget target'ına gömülür.
+3. **AI Şef rengi:** kobalt (`cobalt` token). Mercan yalnız birincil eylem ve "eksik" vurgusu için kalır.
+4. **iPad istisnası:** manşet ve tarif detay görselleri okuma kolonunun dışına taşabilir.
