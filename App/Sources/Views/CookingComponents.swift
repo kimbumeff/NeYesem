@@ -61,6 +61,9 @@ struct TimerRing: View {
                         .font(.system(.title2, design: .rounded, weight: .bold))
                         .monospacedDigit()
                         .foregroundStyle(Color.ink)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                        .padding(.horizontal, 8)
                         .contentTransition(.numericText(countsDown: true))
                 }
             }
@@ -192,6 +195,7 @@ struct StepTimerCard: View {
     let canReset: Bool
     let onToggle: () -> Void
     let onReset: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var status: String {
         if isFinished { return String(localized: "Süre doldu!") }
@@ -200,7 +204,8 @@ struct StepTimerCard: View {
     }
 
     var body: some View {
-        HStack(spacing: 18) {
+        // Ring above the controls at accessibility text sizes.
+        AdaptiveStack(spacing: 18) {
             TimerRing(total: total, remaining: remaining, isFinished: isFinished)
                 .frame(width: 96, height: 96)
             VStack(alignment: .leading, spacing: 10) {
@@ -241,7 +246,7 @@ struct StepTimerCard: View {
                         .buttonStyle(PressableCardStyle())
                         .accessibilityLabel("Sıfırla")
                         .accessibilityIdentifier("cooking_timer_reset")
-                        .transition(.scale.combined(with: .opacity))
+                        .transition(reduceMotion ? .opacity : .scale.combined(with: .opacity))
                     }
                 }
             }
@@ -272,7 +277,10 @@ struct RunningTimersStrip: View {
                     .accessibilityIdentifier("cooking_timer_chip_\(timer.id + 1)")
                 }
             }
+            // Room for the chips' 44pt touch area inside the scroll view; layout is unchanged.
+            .padding(.vertical, 6)
         }
+        .padding(.vertical, -6)
     }
 
     private func chip(_ timer: CookingTimer) -> some View {
@@ -291,7 +299,7 @@ struct RunningTimersStrip: View {
                 .foregroundStyle(tint)
         }
         .padding(.horizontal, 10)
-        .frame(height: 32)
+        .frame(minHeight: 32)
         .background(Color.card, in: Capsule())
         .overlay(Capsule().strokeBorder(timer.id == currentStep ? tint : Color.rule, lineWidth: timer.id == currentStep ? 1.5 : 0.5))
         .accessibilityElement(children: .combine)
@@ -299,6 +307,7 @@ struct RunningTimersStrip: View {
             ? String(localized: "süre doldu")
             : String(localized: "\(left / 60) dakika \(Int(left % 60)) saniye")))
         .accessibilityHint("Adıma git")
+        .expandedHitArea(6, edges: .vertical)
     }
 
     static func clock(_ seconds: Int) -> String {

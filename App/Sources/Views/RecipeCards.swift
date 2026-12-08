@@ -5,6 +5,7 @@ import SwiftUI
 struct RecipeCard: View {
     let match: RecipeMatch
     var width: CGFloat = 228
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -28,6 +29,7 @@ struct RecipeCard: View {
                             .frame(width: 26, height: 26)
                             .background(Color.olive, in: Circle())
                             .padding(10)
+                            .accessibilityHidden(true)
                     }
                 }
             VStack(alignment: .leading, spacing: 8) {
@@ -35,7 +37,7 @@ struct RecipeCard: View {
                     .font(.system(.headline, design: .serif, weight: .bold))
                     .foregroundStyle(Color.ink)
                     .multilineTextAlignment(.leading)
-                    .lineLimit(2, reservesSpace: true)
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? 4 : 2, reservesSpace: true)
                 RecipePills(recipe: match.recipe)
             }
             .padding(14)
@@ -58,7 +60,7 @@ struct RegionBadge: View {
 
     var body: some View {
         HStack(spacing: 4) {
-            Text(region.emoji).font(.system(size: 11))
+            Text(region.emoji).font(.system(size: 11)).accessibilityHidden(true)
             Text(region.displayName.localizedKey)
                 .font(.system(.caption2, design: .rounded, weight: .bold))
                 .foregroundStyle(Color.white)
@@ -78,7 +80,7 @@ struct CategoryTag: View {
 
     var body: some View {
         HStack(spacing: 4) {
-            Text(category.emoji).font(.system(size: 11))
+            Text(category.emoji).font(.system(size: 11)).accessibilityHidden(true)
             Text(category.displayName.localizedKey)
                 .font(.system(.caption2, design: .rounded, weight: .bold))
                 .foregroundStyle(Color.white)
@@ -97,12 +99,14 @@ struct HomeHeroCard: View {
     let ready: Int
     let oneAway: Int
     let pantryCount: Int
+    /// 290pt at the default text size; grows with Dynamic Type so the text never clips.
+    @ScaledMetric(relativeTo: .largeTitle) private var height: CGFloat = 290
 
     var body: some View {
         ZStack(alignment: .bottomLeading) {
             artwork
                 .frame(maxWidth: .infinity)
-                .frame(height: 290)
+                .frame(height: height)
             // Light scrim: clear over most of the artwork, darkening only behind the text.
             LinearGradient(
                 stops: [
@@ -117,7 +121,7 @@ struct HomeHeroCard: View {
             content
                 .padding(18)
         }
-        .frame(height: 290)
+        .frame(height: height)
         .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
         .softShadow(strength: 1.6)
     }
@@ -136,10 +140,12 @@ struct HomeHeroCard: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 6) {
                 Image(systemName: "sparkles")
+                    .accessibilityHidden(true)
                 Text(headline)
                 Spacer(minLength: 0)
                 Image(systemName: "arrow.right.circle.fill")
-                    .font(.system(size: 24))
+                    .scaledFont(size: 24, relativeTo: .subheadline)
+                    .accessibilityHidden(true)
             }
             .font(.system(.subheadline, design: .rounded, weight: .bold))
             .foregroundStyle(Color.white.opacity(0.95))
@@ -151,7 +157,8 @@ struct HomeHeroCard: View {
                     .minimumScaleFactor(0.7)
                     .shadow(color: .black.opacity(0.45), radius: 8, y: 2)
             }
-            HStack(spacing: 8) {
+            // Stats stack vertically at accessibility text sizes.
+            AdaptiveStack(spacing: 8) {
                 HeroStat(value: ready, label: String(localized: "hazır tarif"), tint: .olive)
                 HeroStat(value: oneAway, label: String(localized: "1 malzeme uzakta"), tint: .saffron)
                 HeroStat(value: pantryCount, label: String(localized: "ürün dolabında"), tint: .tomato)

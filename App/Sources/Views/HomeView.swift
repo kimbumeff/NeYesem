@@ -141,6 +141,7 @@ struct HomeView: View {
                         .overlay(Circle().strokeBorder(Color.white, lineWidth: 2))
                 }
             }
+            .accessibilityHidden(true)
             Text("Dolabını tanıyalım")
                 .font(.display(26))
                 .foregroundStyle(Color.white)
@@ -207,7 +208,7 @@ struct HomeView: View {
 
     /// Small shortcuts to the kitchen guide and the conversational chef.
     private var toolsRow: some View {
-        HStack(spacing: 12) {
+        AdaptiveStack(spacing: 12) {
             NavigationLink {
                 KitchenGuideHub(remoteJSON: flags.curatedCollectionsJSON)
             } label: {
@@ -302,6 +303,7 @@ struct HomeView: View {
                             Image(systemName: "chevron.right")
                                 .font(.footnote.weight(.bold))
                                 .foregroundStyle(Color.inkSoft.opacity(0.5))
+                                .accessibilityHidden(true)
                         }
                         .padding(.horizontal, 14)
                     }
@@ -328,6 +330,7 @@ private struct HomeToolTile: View {
                 .foregroundStyle(tint)
                 .frame(width: 40, height: 40)
                 .background(Circle().fill(tint.opacity(0.14)))
+                .accessibilityHidden(true)
             Text(title)
                 .font(.system(.headline, design: .rounded, weight: .bold))
                 .foregroundStyle(Color.ink)

@@ -29,18 +29,28 @@ extension View {
         modifier(StaggeredAppear(index: index))
     }
 
-    /// Cards in horizontal rails shrink and fade slightly as they leave the viewport.
+    /// Cards in horizontal rails shrink and fade slightly as they leave the viewport
+    /// (fade only under Reduce Motion).
     func railScrollTransition() -> some View {
-        scrollTransition(.interactive, axis: .horizontal) { content, phase in
-            content
-                .scaleEffect(phase.isIdentity ? 1 : 0.93)
-                .opacity(phase.isIdentity ? 1 : 0.75)
-        }
+        modifier(RailScrollTransition())
     }
 
     /// Moving highlight used on skeleton placeholders while something loads.
     func shimmering(active: Bool = true) -> some View {
         modifier(Shimmer(isActive: active))
+    }
+}
+
+private struct RailScrollTransition: ViewModifier {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        let scalesOut = !reduceMotion
+        return content.scrollTransition(.interactive, axis: .horizontal) { view, phase in
+            view
+                .scaleEffect(phase.isIdentity || !scalesOut ? 1 : 0.93)
+                .opacity(phase.isIdentity ? 1 : 0.75)
+        }
     }
 }
 

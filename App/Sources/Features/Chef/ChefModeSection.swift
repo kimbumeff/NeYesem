@@ -26,8 +26,12 @@ struct ChefModeSection: View {
     let seasonalNames: [String]
     let monthName: String
     let tasteSummary: String
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    private let columns = [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
+    /// Two columns; one at accessibility text sizes so the tile titles stay readable.
+    private var columns: [GridItem] {
+        Array(repeating: GridItem(.flexible(), spacing: 10), count: dynamicTypeSize.isAccessibilitySize ? 1 : 2)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -272,6 +276,7 @@ private struct ChefLeftoversPanel: View {
                     Image(systemName: "plus.circle.fill")
                         .font(.system(size: 24, weight: .semibold))
                         .foregroundStyle(Color.tomato)
+                        .expandedHitArea(10)
                 }
                 .disabled(trimmedDraft.isEmpty)
                 .accessibilityLabel("Artık ekle")

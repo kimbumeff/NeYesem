@@ -54,6 +54,7 @@ struct CategoryRecipesView: View {
                 .font(.system(size: 44))
                 .frame(width: 76, height: 76)
                 .background(Color.white.opacity(0.25), in: Circle())
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
                 Text(category.displayName.localizedKey)
                     .font(.display(28))

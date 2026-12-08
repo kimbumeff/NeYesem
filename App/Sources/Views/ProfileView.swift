@@ -177,11 +177,13 @@ extension Bundle {
 private struct AllergenPicker: View {
     let selection: Set<Allergen>
     let onToggle: (Allergen) -> Void
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    private let columns = [
-        GridItem(.flexible(), spacing: 10, alignment: .top),
-        GridItem(.flexible(), spacing: 10, alignment: .top)
-    ]
+    /// Two columns; one at accessibility text sizes so names and hints are not squeezed.
+    private var columns: [GridItem] {
+        let count = dynamicTypeSize.isAccessibilitySize ? 1 : 2
+        return Array(repeating: GridItem(.flexible(), spacing: 10, alignment: .top), count: count)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {

@@ -93,7 +93,7 @@ struct OnboardingView: View {
             Button("Geç", action: finish)
                 .font(.system(.subheadline, design: .rounded, weight: .semibold))
                 .foregroundStyle(Color.inkSoft)
-                .frame(width: 44, height: 44)
+                .frame(minWidth: 44, minHeight: 44)
                 .accessibilityLabel("Tanıtımı geç")
                 .accessibilityIdentifier("onboarding_skip")
         }

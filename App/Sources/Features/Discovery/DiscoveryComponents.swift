@@ -72,7 +72,7 @@ struct DiscoveryFilterChip: View {
                     .lineLimit(1)
                 if isSelected {
                     Image(systemName: "checkmark")
-                        .font(.system(size: 11, weight: .heavy))
+                        .scaledFont(size: 11, weight: .heavy, relativeTo: .subheadline)
                 }
             }
             .foregroundStyle(isSelected ? Color.white : Color.ink)
@@ -81,6 +81,7 @@ struct DiscoveryFilterChip: View {
             .background(Capsule().fill(isSelected ? tint : tint.opacity(0.12)))
             .overlay(Capsule().strokeBorder(tint.opacity(isSelected ? 0 : 0.28), lineWidth: 1))
             .contentShape(Capsule())
+            .expandedHitArea(3, edges: .vertical)
         }
         .buttonStyle(PressableCardStyle())
         .accessibilityLabel(title)
@@ -97,7 +98,7 @@ struct RecipeInfoChip: View {
 
     var body: some View {
         HStack(spacing: 5) {
-            Text(emoji).font(.system(size: 13))
+            Text(emoji).font(.system(size: 13)).accessibilityHidden(true)
             Text(text)
                 .font(.system(.footnote, design: .rounded, weight: .semibold))
                 .foregroundStyle(Color.ink)
@@ -220,6 +221,7 @@ struct FavoritesEntryCard: View {
                     LinearGradient(colors: [Color.plum, Color.tomato], startPoint: .topLeading, endPoint: .bottomTrailing),
                     in: Circle()
                 )
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Favorilerim")
                     .font(.display(19))
@@ -233,6 +235,7 @@ struct FavoritesEntryCard: View {
             Image(systemName: "chevron.right")
                 .font(.footnote.weight(.bold))
                 .foregroundStyle(Color.inkSoft.opacity(0.6))
+                .accessibilityHidden(true)
         }
         .padding(14)
         .cardSurface()

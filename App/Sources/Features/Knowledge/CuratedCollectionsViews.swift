@@ -101,6 +101,7 @@ struct CuratedCollectionCard: View {
                     .frame(width: 46, height: 46)
                     .background(tint, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     .padding(.bottom, 4)
+                    .accessibilityHidden(true)
                 Text(collection.title)
                     .font(.system(.title3, design: .serif, weight: .bold))
                     .foregroundStyle(Color.white)

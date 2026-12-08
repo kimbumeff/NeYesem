@@ -115,6 +115,7 @@ struct PlanOptionRow: View {
     let badge: String?
     /// "7 gün ücretsiz deneme" when this Apple ID can redeem the product's trial.
     var trialText: String? = nil
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         HStack(spacing: 14) {
@@ -144,13 +145,16 @@ struct PlanOptionRow: View {
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(Color.olive)
                 }
+                // Accessibility text sizes: the price goes under the plan name instead of squeezing it.
+                if dynamicTypeSize.isAccessibilitySize {
+                    price
+                }
             }
             Spacer(minLength: 8)
-            Text("\(product.displayPrice)\(product.periodSuffix)")
-                .font(.headline)
-                .monospacedDigit()
-                .foregroundStyle(Color.ink)
-                .multilineTextAlignment(.trailing)
+            if !dynamicTypeSize.isAccessibilitySize {
+                price
+                    .multilineTextAlignment(.trailing)
+            }
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -164,6 +168,13 @@ struct PlanOptionRow: View {
         )
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+
+    private var price: some View {
+        Text("\(product.displayPrice)\(product.periodSuffix)")
+            .font(.headline)
+            .monospacedDigit()
+            .foregroundStyle(Color.ink)
     }
 }
 
@@ -290,9 +301,14 @@ struct PaywallLegalFooter: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
 
-            HStack(spacing: 18) {
-                Link("Kullanım Koşulları", destination: PremiumConfig.termsURL)
-                Link("Gizlilik Politikası", destination: PremiumConfig.privacyURL)
+            // Side by side, stacked at accessibility text sizes; each link gets a 44pt touch area.
+            AdaptiveStack(horizontalAlignment: .center, spacing: 18) {
+                Link(destination: PremiumConfig.termsURL) {
+                    Text("Kullanım Koşulları").expandedHitArea(14, edges: .vertical)
+                }
+                Link(destination: PremiumConfig.privacyURL) {
+                    Text("Gizlilik Politikası").expandedHitArea(14, edges: .vertical)
+                }
             }
             .font(.caption.weight(.semibold))
             .foregroundStyle(Color.ink)

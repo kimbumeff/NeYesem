@@ -16,7 +16,8 @@ struct RecipeDetailView: View {
     @State private var hasLoggedOpen = false
     @Environment(\.dismiss) private var dismiss
 
-    private static let heroHeight: CGFloat = 320
+    /// 320pt at the default text size; grows with Dynamic Type so the overlaid title fits.
+    @ScaledMetric(relativeTo: .largeTitle) private var heroHeight: CGFloat = 320
 
     private var servings: Int {
         min(max(chosenServings ?? recipe.servings, RecipeServingsStepper.range.lowerBound),
@@ -38,7 +39,7 @@ struct RecipeDetailView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 0) {
-                StretchyHeader(height: Self.heroHeight) {
+                StretchyHeader(height: heroHeight) {
                     RecipeArtwork(recipe: recipe, cornerRadius: 0, emojiSize: 120)
                 }
                 .overlay(alignment: .bottomLeading) { heroTitle }
@@ -184,7 +185,7 @@ struct RecipeDetailView: View {
                 .font(.body)
                 .foregroundStyle(Color.inkSoft)
                 .fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: 10) {
+            AdaptiveStack(spacing: 10) {
                 StatTile(symbol: "clock.fill", value: String(localized: "\(recipe.cookingTimeMinutes) dk"), label: String(localized: "Süre"), tint: .saffron)
                 StatTile(symbol: "person.2.fill", value: String(localized: "\(servings) kişi"), label: String(localized: "Porsiyon"), tint: .olive)
                 StatTile(symbol: recipe.difficulty.symbolName, value: recipe.difficulty.displayName,
@@ -350,6 +351,7 @@ private struct StatTile: View {
                 .foregroundStyle(Color.white)
                 .frame(width: 34, height: 34)
                 .background(tint, in: Circle())
+                .accessibilityHidden(true)
             Text(value)
                 .font(.system(.headline, design: .rounded, weight: .bold))
                 .monospacedDigit()
@@ -446,6 +448,7 @@ struct IngredientRow: View {
 
     let ingredient: RecipeIngredient
     let state: Availability
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         HStack(spacing: 12) {
@@ -466,27 +469,35 @@ struct IngredientRow: View {
                         .foregroundStyle(Color.inkSoft)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                // Accessibility text sizes: the amount goes under the name instead of squeezing it.
+                if dynamicTypeSize.isAccessibilitySize, let amount = IngredientAmountText(ingredient) {
+                    amountView(amount, leading: true)
+                }
             }
             Spacer(minLength: 8)
-            if let amount = IngredientAmountText(ingredient) {
-                VStack(alignment: .trailing, spacing: 1) {
-                    Text(amount.primary)
-                        .font(.system(.subheadline, design: .rounded, weight: .semibold))
-                        .foregroundStyle(Color.ink)
-                    if let secondary = amount.secondary {
-                        Text(secondary)
-                            .font(.system(.caption2, design: .rounded, weight: .medium))
-                            .foregroundStyle(Color.inkSoft)
-                    }
-                }
-                .monospacedDigit()
-                .multilineTextAlignment(.trailing)
-                .contentTransition(.numericText())
-                .animation(.snappy, value: amount)
+            if !dynamicTypeSize.isAccessibilitySize, let amount = IngredientAmountText(ingredient) {
+                amountView(amount, leading: false)
             }
         }
         .accessibilityElement(children: .combine)
         .accessibilityValue(accessibilityState)
+    }
+
+    private func amountView(_ amount: IngredientAmountText, leading: Bool) -> some View {
+        VStack(alignment: leading ? .leading : .trailing, spacing: 1) {
+            Text(amount.primary)
+                .font(.system(.subheadline, design: .rounded, weight: .semibold))
+                .foregroundStyle(Color.ink)
+            if let secondary = amount.secondary {
+                Text(secondary)
+                    .font(.system(.caption2, design: .rounded, weight: .medium))
+                    .foregroundStyle(Color.inkSoft)
+            }
+        }
+        .monospacedDigit()
+        .multilineTextAlignment(leading ? .leading : .trailing)
+        .contentTransition(.numericText())
+        .animation(.snappy, value: amount)
     }
 
     /// Recipe note ("olgun") and listed alternatives ("ya da Biber") under the name.

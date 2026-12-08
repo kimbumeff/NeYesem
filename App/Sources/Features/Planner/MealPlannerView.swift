@@ -247,6 +247,7 @@ struct MealPlannerView: View {
                     .font(.caption.weight(.bold))
                     .foregroundStyle(Color.inkSoft)
                     .frame(width: 32, height: 32)
+                    .expandedHitArea(6)
             }
             .accessibilityLabel("Kapat")
         }

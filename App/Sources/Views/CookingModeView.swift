@@ -29,7 +29,7 @@ struct CookingModeView: View {
             Group {
                 if isFinished {
                     finishContent
-                        .transition(.opacity.combined(with: .scale(scale: 0.97)))
+                        .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.97)))
                 } else if let step {
                     stepContent(step)
                 } else {
@@ -137,7 +137,7 @@ struct CookingModeView: View {
             .scrollBounceBehavior(.basedOnSize)
             if let seconds = step.timerSeconds, seconds > 0 {
                 timerCard(total: seconds)
-                    .transition(.opacity.combined(with: .scale(scale: 0.95)))
+                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.95)))
             }
             navigationButtons
         }
@@ -213,7 +213,8 @@ struct CookingModeView: View {
     // MARK: Navigation
 
     private var navigationButtons: some View {
-        HStack(spacing: 12) {
+        // Stacked at accessibility text sizes so the labels are not cut off.
+        AdaptiveStack(spacing: 12) {
             Button {
                 move(by: -1)
             } label: {

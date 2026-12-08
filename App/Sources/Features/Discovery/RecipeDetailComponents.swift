@@ -11,35 +11,41 @@ struct RecipeServingsStepper: View {
     static let range = 1...12
 
     var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: "person.2.fill")
-                .font(.system(size: 15, weight: .bold))
-                .foregroundStyle(Color.white)
-                .frame(width: 36, height: 36)
-                .background(Color.olive, in: Circle())
-            VStack(alignment: .leading, spacing: 1) {
-                Text("\(servings) kişilik")
-                    .font(.system(.headline, design: .rounded, weight: .bold))
-                    .monospacedDigit()
-                    .foregroundStyle(Color.ink)
-                    .contentTransition(.numericText(value: Double(servings)))
-                    .accessibilityIdentifier("servings_value")
-                if servings != originalServings {
-                    Button("Tarif \(originalServings) kişilik · sıfırla") {
-                        servings = originalServings
+        // At accessibility text sizes the − / + buttons drop below the label.
+        AdaptiveStack(spacing: 12) {
+            HStack(spacing: 12) {
+                Image(systemName: "person.2.fill")
+                    .font(.system(size: 15, weight: .bold))
+                    .foregroundStyle(Color.white)
+                    .frame(width: 36, height: 36)
+                    .background(Color.olive, in: Circle())
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("\(servings) kişilik")
+                        .font(.system(.headline, design: .rounded, weight: .bold))
+                        .monospacedDigit()
+                        .foregroundStyle(Color.ink)
+                        .contentTransition(.numericText(value: Double(servings)))
+                        .accessibilityIdentifier("servings_value")
+                    if servings != originalServings {
+                        Button("Tarif \(originalServings) kişilik · sıfırla") {
+                            servings = originalServings
+                        }
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Color.tomato)
+                        .accessibilityIdentifier("servings_reset")
+                    } else {
+                        Text("Miktarlar porsiyona göre ayarlanır")
+                            .font(.caption)
+                            .foregroundStyle(Color.inkSoft)
                     }
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(Color.tomato)
-                    .accessibilityIdentifier("servings_reset")
-                } else {
-                    Text("Miktarlar porsiyona göre ayarlanır")
-                        .font(.caption)
-                        .foregroundStyle(Color.inkSoft)
                 }
             }
             Spacer(minLength: 0)
-            stepButton(symbol: "minus", delta: -1, identifier: "servings_minus", label: String(localized: "Porsiyonu azalt"))
-            stepButton(symbol: "plus", delta: 1, identifier: "servings_plus", label: String(localized: "Porsiyonu artır"))
+            HStack(spacing: 12) {
+                stepButton(symbol: "minus", delta: -1, identifier: "servings_minus", label: String(localized: "Porsiyonu azalt"))
+                stepButton(symbol: "plus", delta: 1, identifier: "servings_plus", label: String(localized: "Porsiyonu artır"))
+            }
         }
         .padding(12)
         .background(Color.olive.opacity(0.1), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
@@ -91,8 +97,8 @@ struct RecipeNutritionCard: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text("\(nutrition.kcal)")
-                    .font(.system(size: 34, weight: .heavy, design: .rounded))
                     .monospacedDigit()
+                    .scaledFont(size: 34, weight: .heavy, design: .rounded, relativeTo: .largeTitle)
                     .foregroundStyle(Color.tomato)
                 Text("kcal")
                     .font(.system(.headline, design: .rounded, weight: .bold))
@@ -102,7 +108,7 @@ struct RecipeNutritionCard: View {
                     .font(.system(.caption, design: .rounded, weight: .semibold))
                     .foregroundStyle(Color.inkSoft)
             }
-            HStack(spacing: 8) {
+            AdaptiveStack(spacing: 8) {
                 macro(String(localized: "Protein"), nutrition.protein, tint: .plum)
                 macro(String(localized: "Karbonhidrat"), nutrition.carbs, tint: .saffron)
                 macro(String(localized: "Yağ"), nutrition.fat, tint: .amber)

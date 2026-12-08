@@ -286,6 +286,7 @@ struct InventoryRow: View {
     let item: InventoryItem
     /// Calendar days until expiry; nil hides the freshness badge (unknown shelf life).
     var daysLeft: Int?
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         HStack(spacing: 12) {
@@ -296,17 +297,27 @@ struct InventoryRow: View {
                 if let daysLeft {
                     FreshnessBadge(daysLeft: daysLeft)
                 }
+                // Accessibility text sizes: the amount moves under the name instead of squeezing it.
+                if dynamicTypeSize.isAccessibilitySize {
+                    amount
+                }
             }
             Spacer()
-            Text(item.quantityText ?? "Miktar yok")
-                .font(.subheadline)
-                .monospacedDigit()
-                .contentTransition(.numericText())
-                .foregroundStyle(item.quantityText == nil ? Color.inkSoft : Color.inkSoft)
+            if !dynamicTypeSize.isAccessibilitySize {
+                amount
+            }
         }
         .padding(.vertical, 4)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityHint("Düzenlemek için dokun; miktarı yanındaki − / + ile değiştir")
+    }
+
+    private var amount: some View {
+        Text(item.quantityText ?? "Miktar yok")
+            .font(.subheadline)
+            .monospacedDigit()
+            .contentTransition(.numericText())
+            .foregroundStyle(item.quantityText == nil ? Color.inkSoft : Color.inkSoft)
     }
 }

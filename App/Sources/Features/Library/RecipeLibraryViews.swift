@@ -285,6 +285,7 @@ struct CollectionEditorSheet: View {
                             .font(.system(size: 30))
                             .frame(width: 48, height: 48)
                             .background(Color.well, in: RoundedRectangle(cornerRadius: Theme.tileRadius, style: .continuous))
+                            .accessibilityHidden(true)
                         TextField("Ör. Hafta içi akşam", text: $name)
                             .focused($isNameFocused)
                             .submitLabel(.done)

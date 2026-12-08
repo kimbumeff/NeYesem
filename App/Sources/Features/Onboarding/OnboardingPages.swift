@@ -41,7 +41,8 @@ private struct OnboardingChip: View {
             HStack(spacing: 6) {
                 if isSelected {
                     Image(systemName: "checkmark")
-                        .font(.system(size: 12, weight: .heavy))
+                        .scaledFont(size: 12, weight: .heavy, relativeTo: .subheadline)
+                        .accessibilityHidden(true)
                 }
                 Text(title)
                     .font(.system(.subheadline, design: .rounded, weight: .semibold))
@@ -138,9 +139,14 @@ struct OnboardingPreferencesPage: View {
 
     @Environment(KitchenStore.self) private var store
     @AppStorage(OnboardingPreferencesPage.dietTagsKey) private var dietTagsRaw = ""
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private static let diets: [DietaryTag] = [.vejetaryen, .vegan, .saglikli, .ekonomik]
-    private let columns = [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
+
+    /// Two columns; one at accessibility text sizes so chip titles are not cut off.
+    private var columns: [GridItem] {
+        Array(repeating: GridItem(.flexible(), spacing: 10), count: dynamicTypeSize.isAccessibilitySize ? 1 : 2)
+    }
 
     private var selectedDiets: Set<DietaryTag> {
         Set(dietTagsRaw.split(separator: ",").compactMap { DietaryTag(rawValue: String($0)) })
@@ -226,7 +232,9 @@ struct OnboardingPantryPage: View {
         _selection = selection
     }
 
-    private let columns = [GridItem(.adaptive(minimum: 96), spacing: 12)]
+    /// 96pt tiles at the default text size; wider (so fewer per row) as Dynamic Type grows.
+    @ScaledMetric(relativeTo: .footnote) private var tileMinimumWidth: CGFloat = 96
+    private var columns: [GridItem] { [GridItem(.adaptive(minimum: tileMinimumWidth), spacing: 12)] }
     private var allSelected: Bool { selection.count == StarterPack.items.count }
     private var toggleAllTitle: String { allSelected ? String(localized: "Temizle") : String(localized: "Hepsini seç") }
 

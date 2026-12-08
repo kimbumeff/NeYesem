@@ -127,6 +127,7 @@ struct QuickAddView<Header: View>: View {
                         .foregroundStyle(Color.inkSoft)
                         .frame(width: 32, height: 32)
                         .contentShape(Rectangle())
+                        .expandedHitArea(6)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Aramayı temizle")
@@ -344,6 +345,7 @@ struct QuickAddTile: View {
                 .foregroundStyle(Color.tomato)
                 .frame(width: 34, height: 34)
                 .contentShape(Rectangle())
+                .expandedHitArea(5)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)

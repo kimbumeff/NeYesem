@@ -73,7 +73,7 @@ struct SectionHeading: View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             if let symbol {
                 Image(systemName: symbol)
-                    .font(.system(size: 15, weight: .bold))
+                    .scaledFont(size: 15, weight: .bold, relativeTo: .title2)
                     .foregroundStyle(tint)
             }
             Text(title)
@@ -96,10 +96,11 @@ struct SectionHeading: View {
 /// "Hepsi dolabında" in a green pill, or what is missing in a tomato pill.
 struct AvailabilityBadge: View {
     let match: RecipeMatch
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         Label {
-            Text(text).lineLimit(1)
+            Text(text).lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1)
         } icon: {
             Image(systemName: match.missing.isEmpty ? "checkmark.circle.fill" : "cart.badge.plus")
         }
@@ -123,15 +124,17 @@ struct AvailabilityBadge: View {
 struct RecipeRow: View {
     let match: RecipeMatch
     var thumbnailSize: CGFloat = 76
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        HStack(spacing: 14) {
+        // Artwork above the text at accessibility sizes, so the title is not squeezed.
+        AdaptiveStack(spacing: 14) {
             RecipeThumbnail(recipe: match.recipe, size: thumbnailSize)
             VStack(alignment: .leading, spacing: 6) {
                 Text(match.recipe.title)
                     .font(.system(.headline, design: .serif, weight: .bold))
                     .foregroundStyle(Color.ink)
-                    .lineLimit(2)
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? 4 : 2)
                 RecipePills(recipe: match.recipe)
                 AvailabilityBadge(match: match)
             }
@@ -169,9 +172,18 @@ extension RecipeMatch {
 struct RecipePills: View {
     let recipe: Recipe
     var showsCalories = true
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        if showsCalories, let kcal = recipe.nutrition?.kcal {
+        if dynamicTypeSize.isAccessibilitySize {
+            // Accessibility text sizes: stack the pills instead of clipping them.
+            VStack(alignment: .leading, spacing: 6) {
+                basePills
+                if showsCalories, let kcal = recipe.nutrition?.kcal {
+                    MetaPill(symbol: "bolt.heart.fill", text: String(localized: "\(Int(kcal)) kcal"), tint: .tomato)
+                }
+            }
+        } else if showsCalories, let kcal = recipe.nutrition?.kcal {
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 6) {
                     basePills
@@ -201,8 +213,9 @@ struct MetaPill: View {
     var body: some View {
         HStack(spacing: 4) {
             Image(systemName: symbol)
-                .font(.system(size: 10, weight: .bold))
+                .scaledFont(size: 10, weight: .bold, relativeTo: .caption)
                 .foregroundStyle(tint)
+                .accessibilityHidden(true)
             Text(text)
                 .font(.system(.caption, design: .rounded, weight: .semibold))
                 .monospacedDigit()
@@ -292,7 +305,7 @@ struct CategoryChip: View {
     var body: some View {
         HStack(spacing: 6) {
             Text(emoji)
-                .font(.system(size: emojiSize))
+                .scaledFont(size: emojiSize, relativeTo: .subheadline)
             Text(title)
                 .font(.system(.subheadline, design: .rounded, weight: .semibold))
                 .lineLimit(1)
@@ -311,6 +324,7 @@ struct CategoryChip: View {
         }
         .overlay(Capsule().strokeBorder(tint.opacity(isSelected ? 0 : 0.25), lineWidth: 1))
         .contentShape(Capsule())
+        .expandedHitArea(2, edges: .vertical)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title)
         .accessibilityAddTraits(isSelected ? .isSelected : [])

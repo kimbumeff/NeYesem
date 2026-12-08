@@ -59,6 +59,7 @@ struct TechniqueGuideRow: View {
                 .font(.system(size: 30))
                 .frame(width: 58, height: 58)
                 .background(guide.group.tint.opacity(0.14), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 5) {
                 Text(guide.title)
                     .font(.system(.headline, design: .serif, weight: .bold))
@@ -75,6 +76,7 @@ struct TechniqueGuideRow: View {
             Image(systemName: "chevron.right")
                 .font(.footnote.weight(.bold))
                 .foregroundStyle(Color.inkSoft.opacity(0.5))
+                .accessibilityHidden(true)
         }
         .padding(14)
         .cardSurface()
