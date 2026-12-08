@@ -140,9 +140,13 @@ final class CoreLoopUITests: XCTestCase {
 
         // The iPad form sheet is short: scroll the pepper tile into view.
         let pepper = app.buttons["quick_sivri-biber"]
+        // Hittable, not just loaded: on iPad a tap below the form sheet's edge dismisses the sheet.
         XCTAssertTrue(app.nyScrollUntilExists(pepper), "Sivri biber tile should be reachable")
+        XCTAssertTrue(app.nyDragIntoView(pepper), "Sivri biber tile should be on screen, clear of the commit bar")
         pepper.tap()
-        pepper.tap()
+        let pepperPlus = app.buttons["quick_plus_sivri-biber"]
+        XCTAssertTrue(pepperPlus.waitForExistence(timeout: 5), "The picked pepper tile should show − / +")
+        pepperPlus.tap()
 
         let commit = app.buttons["quick_commit"]
         XCTAssertTrue(commit.isEnabled)

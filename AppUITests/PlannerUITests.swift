@@ -42,8 +42,8 @@ final class PlannerUITests: XCTestCase {
         // Mock AI keeps the recipes and adds a note per day.
         let refine = app.buttons["planner_ai_refine"]
         scrollTo(refine)
-        refine.tap()
-        XCTAssertTrue(app.descendants(matching: .any)["planner_ai_badge"].waitForExistence(timeout: 15))
+        XCTAssertTrue(refine.nyTap(revealing: app.descendants(matching: .any)["planner_ai_badge"], timeout: 15),
+                      "Mock AI should mark the plan as balanced")
         XCTAssertTrue(app.descendants(matching: .any)["planner_day_note_0"].waitForExistence(timeout: 5))
         snapshot("71-haftalik-menu-ai")
 

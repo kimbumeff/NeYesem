@@ -99,13 +99,20 @@ extension XCUIElement {
 
     /// Taps and waits for `result`; taps once more if it did not appear. A tap that lands while a
     /// scroll view is still decelerating only stops the scroll (seen on the larger simulators).
+    /// The retry only happens while `self` is still hittable: if a sheet is already sliding over
+    /// it, the first tap worked and we just wait longer for `result`.
     @discardableResult
-    func nyTap(revealing result: XCUIElement, attempts: Int = 2) -> Bool {
+    func nyTap(
+        revealing result: XCUIElement,
+        attempts: Int = 2,
+        timeout: TimeInterval = UITestTimeout.short
+    ) -> Bool {
         for _ in 0..<max(attempts, 1) {
+            guard exists, isHittable else { break }
             tap()
-            if result.waitForExistence(timeout: UITestTimeout.short) { return true }
+            if result.waitForExistence(timeout: timeout) { return true }
         }
-        return result.waitForExistence(timeout: UITestTimeout.short)
+        return result.waitForExistence(timeout: UITestTimeout.standard)
     }
 
     /// Focuses a text field, deletes what is in it (placeholders are left alone) and types `text`.
