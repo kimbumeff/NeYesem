@@ -178,15 +178,23 @@ extension XCUIApplication {
     /// 15 % and 60 % of the window height. Use it for controls in a `ScrollView` with a bar pinned
     /// by `safeAreaInset(edge: .bottom)`: content under that bar still reports `isHittable`, but a
     /// tap there lands on the bar.
+    /// Pass the bar's button as `bar` when the control is the last thing on the screen: it may
+    /// never reach 60 %, so then "clear" means its bottom edge sits above the bar's top edge
+    /// (with room for the bar's own padding).
     @discardableResult
-    func nyDragIntoView(_ element: XCUIElement, maxDrags: Int = 10) -> Bool {
+    func nyDragIntoView(_ element: XCUIElement, above bar: XCUIElement? = nil, maxDrags: Int = 10) -> Bool {
         let window = frame
         let upperLimit = window.minY + window.height * 0.15
         let lowerLimit = window.minY + window.height * 0.6
+        let barPadding: CGFloat = 24
         func isClear() -> Bool {
             guard element.exists, element.isHittable else { return false }
             let midY = element.frame.midY
-            return midY > upperLimit && midY < lowerLimit
+            guard midY > upperLimit else { return false }
+            if let bar, bar.exists {
+                return element.frame.maxY <= bar.frame.minY - barPadding
+            }
+            return midY < lowerLimit
         }
         var drags = 0
         while !isClear() && drags < maxDrags {

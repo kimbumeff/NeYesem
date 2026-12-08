@@ -46,6 +46,8 @@ final class LibraryUITests: XCTestCase {
 
         let edit = app.buttons["recipe_note_edit"]
         scrollUntilHittable(edit)
+        // The note row sits near the "Pişirmeye başla" bar; a tap under it would start cooking.
+        XCTAssertTrue(app.nyDragIntoView(edit, above: app.buttons["start_cooking"]), "Not ekle should be clear of the bottom bar")
         let editor = app.textViews["recipe_note_editor"]
         XCTAssertTrue(edit.nyTap(revealing: editor), "Note editor should open")
         app.buttons["recipe_note_star_4"].tap()
