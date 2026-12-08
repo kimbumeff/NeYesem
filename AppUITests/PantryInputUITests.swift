@@ -132,14 +132,14 @@ final class PantryInputUITests: XCTestCase {
     // MARK: - Helpers
 
     private func openHub() {
-        app.tabBars.buttons["Ekle"].tap()
+        app.nyTab("Ekle").tap()
         let hub = app.buttons["add_hub"]
         XCTAssertTrue(hub.waitForExistence(timeout: 5), "AddItemSheet should link PantryInputHub as add_hub")
         hub.tap()
     }
 
     private func assertPantryContains(_ name: String) {
-        let tab = app.tabBars.buttons["Dolabım"]
+        let tab = app.nyTab("Dolabım")
         XCTAssertTrue(tab.waitForExistence(timeout: 5))
         tab.tap()
         let search = app.searchFields.firstMatch

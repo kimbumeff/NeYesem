@@ -181,6 +181,7 @@ struct ItemEditorView: View {
             }
             freshnessSection
         }
+        .readableContentWidth()
         .paperBackground()
         .navigationTitle(isEditing ? String(localized: "Düzenle") : String(localized: "Elle Ekle"))
         .toolbar {
@@ -343,6 +344,7 @@ struct PurchasedItemsView: View {
                 Text("Bu ürünler Dolabım'a eklenecek ve alışveriş listesinden kaldırılacak.")
             }
         }
+        .readableContentWidth()
         .paperBackground()
         .navigationTitle("Alışverişten Ekle")
         .toolbar {

@@ -21,7 +21,7 @@ final class CoreLoopUITests: XCTestCase {
     }
 
     func test02_recipeDiscoveryAndDetail() {
-        app.tabBars.buttons["Tarifler"].tap()
+        app.nyTab("Tarifler").tap()
         XCTAssertTrue(app.navigationBars["Tarifler"].waitForExistence(timeout: 5))
         let menemen = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Menemen'")).firstMatch
         XCTAssertTrue(menemen.waitForExistence(timeout: 5), "Seeded pantry should make Menemen cookable")
@@ -48,7 +48,7 @@ final class CoreLoopUITests: XCTestCase {
     }
 
     func test03_missingIngredientsGoToShoppingList() {
-        app.tabBars.buttons["Tarifler"].tap()
+        app.nyTab("Tarifler").tap()
         app.segmentedControls.buttons["1 Malzeme Al"].tap()
         let recipe = app.buttons.matching(NSPredicate(format: "label CONTAINS '1 malzeme eksik'")).firstMatch
         XCTAssertTrue(recipe.waitForExistence(timeout: 5))
@@ -60,13 +60,13 @@ final class CoreLoopUITests: XCTestCase {
         XCTAssertTrue(app.alerts.firstMatch.waitForExistence(timeout: 5))
         app.alerts.buttons["Tamam"].tap()
 
-        app.tabBars.buttons["Alışveriş"].tap()
+        app.nyTab("Alışveriş").tap()
         XCTAssertTrue(app.buttons["shopping_row"].firstMatch.waitForExistence(timeout: 5))
         snapshot("06-alisveris-listesi")
     }
 
     func test04_manualAddParsesQuantity() {
-        app.tabBars.buttons["Ekle"].tap()
+        app.nyTab("Ekle").tap()
         let manual = app.buttons["add_manual"]
         XCTAssertTrue(manual.waitForExistence(timeout: 5))
         snapshot("07-ekle")
@@ -79,14 +79,14 @@ final class CoreLoopUITests: XCTestCase {
         snapshot("08-elle-ekle")
         app.buttons["item_save"].tap()
 
-        app.tabBars.buttons["Dolabım"].tap()
+        app.nyTab("Dolabım").tap()
         let milk = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Süt' AND label CONTAINS '2 L'")).firstMatch
         XCTAssertTrue(milk.waitForExistence(timeout: 5), "'2L süt' should be stored as Süt, 2 L")
         snapshot("09-dolabim")
     }
 
     func test05_purchasedItemMovesToPantry() {
-        app.tabBars.buttons["Alışveriş"].tap()
+        app.nyTab("Alışveriş").tap()
         let input = app.textFields["shopping_input"]
         XCTAssertTrue(input.waitForExistence(timeout: 5))
         input.tap()
@@ -101,7 +101,7 @@ final class CoreLoopUITests: XCTestCase {
         snapshot("10-dolabina-ekleyelim-mi")
         addToPantry.tap()
 
-        app.tabBars.buttons["Dolabım"].tap()
+        app.nyTab("Dolabım").tap()
         // The pantry list is lazy; search instead of relying on the row being on screen.
         let search = app.searchFields.firstMatch
         XCTAssertTrue(search.waitForExistence(timeout: 5))
@@ -123,7 +123,7 @@ final class CoreLoopUITests: XCTestCase {
     }
 
     func test07_quickAddAddsSeveralProductsAtOnce() {
-        app.tabBars.buttons["Ekle"].tap()
+        app.nyTab("Ekle").tap()
         let pepper = app.buttons["quick_sivri-biber"]
         XCTAssertTrue(pepper.waitForExistence(timeout: 5), "Add sheet should open on illustrated quick-add tiles")
 
@@ -144,7 +144,7 @@ final class CoreLoopUITests: XCTestCase {
         snapshot("12-meyve-sebze")
         commit.tap()
 
-        app.tabBars.buttons["Dolabım"].tap()
+        app.nyTab("Dolabım").tap()
         let search = app.searchFields.firstMatch
         XCTAssertTrue(search.waitForExistence(timeout: 5))
         search.tap()
@@ -156,7 +156,7 @@ final class CoreLoopUITests: XCTestCase {
     }
 
     func test08_pantryRowAdjustsAmountInline() {
-        app.tabBars.buttons["Dolabım"].tap()
+        app.nyTab("Dolabım").tap()
         let search = app.searchFields.firstMatch
         XCTAssertTrue(search.waitForExistence(timeout: 5))
         search.tap()

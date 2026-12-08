@@ -42,6 +42,7 @@ struct CookingModeView: View {
                     )
                 }
             }
+            .readableContentWidth()
             .background(PaperBackdrop().ignoresSafeArea())
             .navigationTitle(recipe.title)
             .navigationBarTitleDisplayMode(.inline)

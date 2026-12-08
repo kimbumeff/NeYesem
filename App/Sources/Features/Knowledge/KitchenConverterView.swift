@@ -33,6 +33,7 @@ struct KitchenConverterView: View {
             .padding(.bottom, 36)
         }
         .scrollDismissesKeyboard(.interactively)
+        .readableContentWidth()
         .paperBackground()
         .navigationTitle("Ölçü Çevirici")
         .navigationBarTitleDisplayMode(.inline)

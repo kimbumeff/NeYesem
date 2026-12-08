@@ -60,6 +60,7 @@ struct ChefChatView: View {
             .onChange(of: messages.count) { _, _ in scrollToBottom(proxy) }
             .onChange(of: isSending) { _, _ in scrollToBottom(proxy) }
         }
+        .readableContentWidth()
         .paperBackground()
         .safeAreaInset(edge: .bottom, spacing: 0) { composer }
         .navigationTitle("Şefe sor")
@@ -188,6 +189,7 @@ struct ChefChatView: View {
         .padding(.horizontal, 16)
         .padding(.top, 10)
         .padding(.bottom, 8)
+        .readableContentWidth()
         .background(
             LinearGradient(colors: [Color.paper.opacity(0), Color.paper.opacity(0.95), Color.paper],
                            startPoint: .top, endPoint: .init(x: 0.5, y: 0.25))

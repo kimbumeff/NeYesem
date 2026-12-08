@@ -61,6 +61,7 @@ struct CookReviewSheet: View {
                     }
                 }
             }
+            .readableContentWidth()
             .paperBackground()
             .navigationTitle("Afiyet olsun!")
             .navigationBarTitleDisplayMode(.inline)
@@ -70,7 +71,7 @@ struct CookReviewSheet: View {
                         .foregroundStyle(Color.ink)
                 }
             }
-            .safeAreaInset(edge: .bottom) { actions(current) }
+            .safeAreaInset(edge: .bottom) { actions(current).readableContentWidth() }
         }
     }
 

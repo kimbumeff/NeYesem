@@ -134,6 +134,7 @@ struct RecipeBrowserView: View {
                 }
             }
             .listSectionSpacing(18)
+            .readableContentWidth()
             .paperBackground()
             .animation(.easeOut(duration: 0.25), value: mode)
             .animation(.easeOut(duration: 0.25), value: filters)

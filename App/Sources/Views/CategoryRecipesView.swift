@@ -42,6 +42,7 @@ struct CategoryRecipesView: View {
             .padding(.horizontal, 20)
             .padding(.bottom, 32)
         }
+        .readableContentWidth()
         .paperBackground()
         .navigationTitle(category.displayName.localizedKey)
         .navigationBarTitleDisplayMode(.inline)

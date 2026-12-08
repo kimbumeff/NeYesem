@@ -84,6 +84,7 @@ struct RecipeFilterSheet: View {
                 }
                 .padding(20)
             }
+            .readableContentWidth()
             .paperBackground()
             .navigationTitle("Filtrele")
             .navigationBarTitleDisplayMode(.inline)
@@ -107,7 +108,7 @@ struct RecipeFilterSheet: View {
                     .accessibilityLabel("Kapat")
                 }
             }
-            .safeAreaInset(edge: .bottom) { applyButton }
+            .safeAreaInset(edge: .bottom) { applyButton.readableContentWidth() }
             .animation(.snappy, value: filters)
         }
         .presentationDetents([.large])

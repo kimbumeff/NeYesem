@@ -56,6 +56,7 @@ struct DishAnalysisView: View {
             .padding(.bottom, 24)
             .animation(.spring(response: 0.45, dampingFraction: 0.85), value: analysis)
         }
+        .readableContentWidth()
         .paperBackground()
         .navigationTitle("Tabak analizi")
         .navigationBarTitleDisplayMode(.inline)
@@ -68,7 +69,7 @@ struct DishAnalysisView: View {
                 }
             }
         }
-        .safeAreaInset(edge: .bottom) { bottomPanel }
+        .safeAreaInset(edge: .bottom) { bottomPanel.readableContentWidth() }
         .onAppear { history.loadIfNeeded() }
         .onDisappear { cancelAnalysis() }
         .onChange(of: pickerItem) { _, item in

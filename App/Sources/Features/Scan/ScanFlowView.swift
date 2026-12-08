@@ -59,8 +59,9 @@ struct ScanFlowView: View {
             }
             .padding(20)
         }
+        .readableContentWidth()
         .background(PaperBackdrop().ignoresSafeArea())
-        .safeAreaInset(edge: .bottom) { bottomBar }
+        .safeAreaInset(edge: .bottom) { bottomBar.readableContentWidth() }
         .navigationTitle(mode.navigationTitle)
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(isScanning)

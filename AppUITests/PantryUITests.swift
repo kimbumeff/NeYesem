@@ -13,7 +13,7 @@ final class PantryUITests: XCTestCase {
     }
 
     func test01_expiringItemsComeFirstWithBadge() {
-        app.tabBars.buttons["Dolabım"].tap()
+        app.nyTab("Dolabım").tap()
         let soonSection = app.descendants(matching: .any)["inventory_section_soon"]
         XCTAssertTrue(soonSection.waitForExistence(timeout: 5), "Seeded yoğurt expires tomorrow")
 
@@ -29,7 +29,7 @@ final class PantryUITests: XCTestCase {
     }
 
     func test02_cookingDeductsFromPantryAndLogsHistory() {
-        app.tabBars.buttons["Tarifler"].tap()
+        app.nyTab("Tarifler").tap()
         let menemen = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Menemen'")).firstMatch
         XCTAssertTrue(menemen.waitForExistence(timeout: 5))
         menemen.tap()
@@ -59,7 +59,7 @@ final class PantryUITests: XCTestCase {
 
         // Saving closes the review sheet and cooking mode, back on the recipe.
         XCTAssertTrue(app.buttons["start_cooking"].waitForExistence(timeout: 5))
-        app.tabBars.buttons["Dolabım"].tap()
+        app.nyTab("Dolabım").tap()
         let history = app.buttons["inventory_cook_history"]
         XCTAssertTrue(history.waitForExistence(timeout: 5))
         history.tap()

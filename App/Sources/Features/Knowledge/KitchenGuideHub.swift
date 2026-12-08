@@ -57,6 +57,7 @@ struct KitchenGuideHub: View {
             .padding(.horizontal, 20)
             .padding(.bottom, 36)
         }
+        .readableContentWidth()
         .paperBackground()
         .navigationTitle("Mutfak Rehberi")
         .navigationBarTitleDisplayMode(.large)

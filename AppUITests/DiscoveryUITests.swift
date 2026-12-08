@@ -12,7 +12,7 @@ final class DiscoveryUITests: XCTestCase {
     }
 
     func test01_searchFindsRecipesIgnoringTurkishLetters() {
-        app.tabBars.buttons["Tarifler"].tap()
+        app.nyTab("Tarifler").tap()
         XCTAssertTrue(app.navigationBars["Tarifler"].waitForExistence(timeout: 10))
         app.segmentedControls.buttons["Tüm Tarifler"].tap()
 
@@ -33,7 +33,7 @@ final class DiscoveryUITests: XCTestCase {
     }
 
     func test02_filterSheetNarrowsAndClears() {
-        app.tabBars.buttons["Tarifler"].tap()
+        app.nyTab("Tarifler").tap()
         XCTAssertTrue(app.navigationBars["Tarifler"].waitForExistence(timeout: 10))
         app.segmentedControls.buttons["Tüm Tarifler"].tap()
 

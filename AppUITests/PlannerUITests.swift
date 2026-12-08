@@ -79,7 +79,7 @@ final class PlannerUITests: XCTestCase {
     // MARK: - Helpers
 
     private func openPlanner() {
-        app.tabBars.buttons["Ana Sayfa"].tap()
+        app.nyTab("Ana Sayfa").tap()
         let entry = app.buttons["home_meal_planner"]
         scrollTo(entry)
         XCTAssertTrue(entry.waitForExistence(timeout: 5), "Home should link to Haftalık menü")

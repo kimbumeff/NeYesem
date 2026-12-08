@@ -40,6 +40,7 @@ struct TechniqueGuidesView: View {
             .padding(.top, 8)
             .padding(.bottom, 32)
         }
+        .readableContentWidth()
         .paperBackground()
         .navigationTitle("Teknik Rehberleri")
         .navigationBarTitleDisplayMode(.inline)
@@ -98,6 +99,7 @@ struct TechniqueGuideDetailView: View {
             .padding(.horizontal, 20)
             .padding(.bottom, 36)
         }
+        .readableContentWidth()
         .paperBackground()
         .navigationTitle(guide.title)
         .navigationBarTitleDisplayMode(.inline)

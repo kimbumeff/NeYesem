@@ -28,6 +28,7 @@ struct HouseholdDetailView: View {
             membersSection
             leaveSection
         }
+        .readableContentWidth()
         .paperBackground()
         .disabled(household.isWorking)
         .confirmationDialog(

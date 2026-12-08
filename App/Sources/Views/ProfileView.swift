@@ -138,6 +138,7 @@ struct ProfileView: View {
                     }
                 }
             }
+            .readableContentWidth()
             .paperBackground()
             .navigationTitle("Profil")
             .toolbar {

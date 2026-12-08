@@ -45,6 +45,7 @@ struct RecipeDetailView: View {
                 content
             }
         }
+        .readableContentWidth()
         .paperBackground()
         .navigationTitle(recipe.title)
         .navigationBarTitleDisplayMode(.inline)
@@ -57,7 +58,7 @@ struct RecipeDetailView: View {
             Button("Vazgeç", role: .cancel) {}
         }
         .safeAreaInset(edge: .bottom) {
-            if !recipe.steps.isEmpty { startCookingButton }
+            if !recipe.steps.isEmpty { startCookingButton.readableContentWidth() }
         }
         .fullScreenCover(isPresented: $isCooking) {
             CookingModeView(recipe: scaledRecipe)

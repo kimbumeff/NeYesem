@@ -39,6 +39,7 @@ struct OnboardingView: View {
             .clipped()
             bottomBar
         }
+        .readableContentWidth()
         .background(PaperBackdrop().ignoresSafeArea())
         .sensoryFeedback(.selection, trigger: page)
     }

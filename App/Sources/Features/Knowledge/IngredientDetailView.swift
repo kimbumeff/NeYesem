@@ -34,6 +34,7 @@ struct IngredientDetailView: View {
             .padding(.horizontal, 20)
             .padding(.bottom, 36)
         }
+        .readableContentWidth()
         .paperBackground()
         .navigationTitle(guide.displayName)
         .navigationBarTitleDisplayMode(.inline)

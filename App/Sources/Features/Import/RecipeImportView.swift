@@ -40,6 +40,7 @@ struct RecipeImportView: View {
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
         }
+        .readableContentWidth()
         .paperBackground()
         .scrollDismissesKeyboard(.interactively)
         .navigationTitle("Tarif içe aktar")
@@ -53,7 +54,7 @@ struct RecipeImportView: View {
                 }
             }
         }
-        .safeAreaInset(edge: .bottom) { bottomPanel }
+        .safeAreaInset(edge: .bottom) { bottomPanel.readableContentWidth() }
         .navigationDestination(item: $result) { imported in
             RecipeImportPreviewView(imported: imported) { recipe in
                 didSave(recipe)

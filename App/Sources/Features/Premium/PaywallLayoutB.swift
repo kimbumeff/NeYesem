@@ -39,6 +39,7 @@ struct PaywallLayoutB: View {
             }
         }
         .ignoresSafeArea(edges: .top)
+        .readableContentWidth()
         .paperBackground()
         .toolbarBackground(.hidden, for: .navigationBar)
     }

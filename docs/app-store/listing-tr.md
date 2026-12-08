@@ -129,6 +129,13 @@ Uygulamadaki `PremiumConfig` (`App/Sources/Features/Premium/SubscriptionStore.sw
 
 **Not (gizlilik etiketi):** Yayınlanan gizlilik politikası Firebase Crashlytics ve Google Analytics for Firebase'i (uygulamadan kapatılabilir), barkod sorgularını (Open Food Facts), konuşma tanımayı (Apple), fiş ve tabak fotoğraflarının Gemini'ye gönderilmesini ve bağlantıdan tarif içe aktarmayı kapsar; aşağıdaki "App Privacy" tablosu bunlara göre güncellendi (8 Aralık 2026). Giriş yöntemleri (Apple, Google, e-posta) Firebase Authentication üzerinden çalışır; etiket üçü için de aynıdır (Ad, E-posta Adresi, Kullanıcı Kimliği: kullanıcıya bağlı, izleme yok, amaç Uygulama İşlevselliği).
 
+## Ekran görüntüleri
+
+- Uygulama evrensel (iPhone + iPad, `TARGETED_DEVICE_FAMILY "1,2"`), bu yüzden App Store Connect iki set ister:
+  - **iPhone 6,9"** (1320×2868): CI `ios/screenshots-store/`, çerçeveli hâli `ios/screenshots-framed/` (`tools/screenshot_captions.json`).
+  - **iPad 13"** (2064×2752, iPad Pro 13-inch simülatörü): CI `ios/screenshots-ipad/` (zorunlu; iPad seti olmadan iPad destekli sürüm gönderilemez). Çerçeveleme şimdilik yalnızca iPhone için; iPad görüntüleri ham yüklenebilir.
+- Her iki sette de en az 1, en fazla 10 görüntü; sıra `screenshot_captions.json` sırasını izlesin.
+
 ## Kategori
 
 - **Birincil:** Yemek ve İçecek (Food & Drink)

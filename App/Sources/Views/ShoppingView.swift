@@ -70,6 +70,7 @@ struct ShoppingView: View {
                     }
                 }
             }
+            .readableContentWidth()
             .paperBackground()
             .animation(.spring(response: 0.4, dampingFraction: 0.85), value: store.shopping)
             .sensoryFeedback(.selection, trigger: purchased.count)

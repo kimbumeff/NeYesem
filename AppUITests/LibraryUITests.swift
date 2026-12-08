@@ -23,7 +23,7 @@ final class LibraryUITests: XCTestCase {
         wait(for: [filled], timeout: 5)
         snapshot("library-01-favori")
 
-        app.tabBars.buttons["Ana Sayfa"].tap()
+        app.nyTab("Ana Sayfa").tap()
         let profile = app.buttons["Profil ve tercihler"]
         XCTAssertTrue(profile.waitForExistence(timeout: 5))
         profile.tap()
@@ -64,7 +64,7 @@ final class LibraryUITests: XCTestCase {
     // MARK: Helpers
 
     private func openMenemen() {
-        app.tabBars.buttons["Tarifler"].tap()
+        app.nyTab("Tarifler").tap()
         XCTAssertTrue(app.navigationBars["Tarifler"].waitForExistence(timeout: 5))
         let menemen = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Menemen'")).firstMatch
         XCTAssertTrue(menemen.waitForExistence(timeout: 5), "Seeded pantry should make Menemen cookable")

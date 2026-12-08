@@ -177,6 +177,7 @@ struct CuratedCollectionView: View {
             .padding(.horizontal, 20)
             .padding(.bottom, 32)
         }
+        .readableContentWidth()
         .paperBackground()
         .navigationTitle(collection.title)
         .navigationBarTitleDisplayMode(.inline)
@@ -242,6 +243,7 @@ struct CuratedCollectionsListView: View {
             .padding(.top, 8)
             .padding(.bottom, 32)
         }
+        .readableContentWidth()
         .paperBackground()
         .navigationTitle("Koleksiyonlar")
         .navigationBarTitleDisplayMode(.inline)

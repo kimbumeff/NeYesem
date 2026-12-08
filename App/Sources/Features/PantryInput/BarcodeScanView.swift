@@ -42,9 +42,11 @@ struct BarcodeScanView: View {
             .padding(20)
         }
         .scrollDismissesKeyboard(.interactively)
+        .readableContentWidth()
         .background(PaperBackdrop().ignoresSafeArea())
         .safeAreaInset(edge: .bottom) {
             PantryTrayCommitBar(count: session.tray.count, action: commit)
+                .readableContentWidth()
         }
         .navigationTitle("Barkodla Ekle")
         .navigationBarTitleDisplayMode(.inline)

@@ -167,6 +167,7 @@ struct CookingIngredientsSheet: View {
                     .accessibilityElement(children: .combine)
                 }
             }
+            .readableContentWidth()
             .paperBackground()
             .navigationTitle("Malzemeler")
             .navigationBarTitleDisplayMode(.inline)

@@ -61,8 +61,12 @@ Facts that bite:
 - App target compiles in **Swift 5 mode**; NeYesemCore in **Swift 6** (strict concurrency).
 - Deployment target **iOS 17.0**. CI builds with Xcode 26, so iOS 26 APIs (Liquid Glass etc.)
   need `if #available(iOS 26, *)` with an iOS 17 fallback.
-- `project.yml` currently ships **iPhone only, portrait only** (`TARGETED_DEVICE_FAMILY: "1"`).
-  iPad runs it in compatibility mode. A native iPad layout is an owner decision.
+- The app is **universal** (`TARGETED_DEVICE_FAMILY: "1,2"` for the app, widgets and UI tests).
+  iPhone is portrait only; iPad supports all four orientations and multitasking (no
+  `UIRequiresFullScreen`). On regular width, screen roots (`ScrollView`/`List`/`Form`, bottom
+  bars in `safeAreaInset`) use `.readableContentWidth()` (`Design/Layout.swift`, 720pt centred
+  column, a no-op on compact width so iPhone is unchanged); recipe grids use
+  `AdaptiveGridColumns`. New screens must apply both. Do not use `UIScreen.main` or fixed widths.
 - New Swift files under `App/Sources` are picked up automatically (folder source); no project edit.
 - Illustrations: `Assets.xcassets/Illustrations` has 305 `recipe-<id>` (every recipe) and 114 `ing-<slug>` image
   sets (flat style, generated locally with ComfyUI Flux; samples in `docs/illustration-samples/`).
@@ -81,8 +85,9 @@ This is a Windows machine: **no Xcode, no Swift compiler**. GitHub Actions is th
    `site/**` pushes trigger `.github/workflows/pages.yml` (site deploy) instead.
 2. Jobs: `core-tests` (Linux `swift test` + coverage), `rules-tests` (Firestore emulator),
    `ios` (XcodeGen → build-for-testing → UI tests on an iPhone simulator, then a dark-mode pass and
-   a 6.9" Pro Max App Store pass, framed screenshots, watch build), `publish-results`.
-3. Put `[skip-shots]` in the commit message to skip the dark and App Store screenshot passes
+   a 6.9" Pro Max App Store pass, an iPad Pro 13" App Store pass (subset: `IPAD_TESTS` in
+   ci.yml), framed screenshots, watch build), `publish-results`.
+3. Put `[skip-shots]` in the commit message to skip the dark, App Store and iPad screenshot passes
    (faster; use for non-visual changes).
 4. Results are force-pushed to branch `ci-results` (only the latest run is kept):
 
@@ -104,6 +109,7 @@ git ls-tree -r --name-only origin/ci-results     # what this run produced
    - `ios/screenshots-dark/` same device, dark appearance
    - `ios/screenshots-store/` light, largest Pro Max (6.9" App Store size)
    - `ios/screenshots-framed/` store shots framed with captions (`tools/screenshot_captions.json`)
+   - `ios/screenshots-ipad/` light, largest iPad Pro 13" (App Store iPad size, not framed)
    Names follow the tests: `01-ana-sayfa`, `04-tarif-detay`, `05-pisirme-modu`, `09-dolabim`,
    `30-ai-sef`, `paywall-a`, `40-onboarding-hosgeldin` ... (grep `nySnapshot(` / `shot(` in AppUITests).
    Extract to a folder outside the repo to view them:
@@ -155,7 +161,8 @@ constraint) that do not change the design; say so explicitly when you skip.
 - Light + dark, Dynamic Type up to AX5 (layouts switch to vertical stacks, nothing clipped),
   VoiceOver labels on every icon-only control, `accessibilityIdentifier` on anything a UI test
   taps, hit targets ≥ 44pt, Reduce Motion respected (no movement; fades only).
-- Works on iPhone SE (3rd gen, 375×667) through the largest Pro Max; iPad compatibility mode not broken.
+- Works on iPhone SE (3rd gen, 375×667) through the largest Pro Max, and on iPad (13" full screen,
+  landscape, Split View) with `.readableContentWidth()` at the screen root.
 - Empty, loading, error and offline states designed and implemented (see `OfflineBanner`).
 - Turkish and English copy fit; new strings run through `python tools/extract_strings.py` (`--check` = report only) and get
   an English entry in `tools/strings_en.json`.

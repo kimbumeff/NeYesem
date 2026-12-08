@@ -48,6 +48,7 @@ struct WhatsNewSheet: View {
                 .padding(.top, 12)
                 .padding(.bottom, 24)
             }
+            .readableContentWidth()
             .paperBackground()
             .safeAreaInset(edge: .bottom) {
                 Button("Hadi başlayalım") { dismiss() }
@@ -56,6 +57,7 @@ struct WhatsNewSheet: View {
                     .padding(.vertical, 12)
                     .background(Color.paper.opacity(0.95))
                     .accessibilityIdentifier("whatsnew_continue")
+                    .readableContentWidth()
             }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {

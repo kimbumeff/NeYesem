@@ -83,8 +83,9 @@ struct QuickAddView<Header: View>: View {
             .padding(.bottom, 20)
         }
         .scrollDismissesKeyboard(.immediately)
+        .readableContentWidth()
         .background(Color.paper.ignoresSafeArea())
-        .safeAreaInset(edge: .bottom) { commitBar }
+        .safeAreaInset(edge: .bottom) { commitBar.readableContentWidth() }
         .navigationTitle("Dolabına ekle")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

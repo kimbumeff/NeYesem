@@ -13,7 +13,7 @@ final class ScanUITests: XCTestCase {
     }
 
     func test01_scanReviewAndConfirmAddsToPantry() {
-        app.tabBars.buttons["Ekle"].tap()
+        app.nyTab("Ekle").tap()
         let scanEntry = app.buttons["add_scan"]
         XCTAssertTrue(scanEntry.waitForExistence(timeout: 5))
         scanEntry.tap()
@@ -41,7 +41,7 @@ final class ScanUITests: XCTestCase {
 
         confirm.tap()
 
-        app.tabBars.buttons["Dolabım"].tap()
+        app.nyTab("Dolabım").tap()
         // The pantry list is lazy; search instead of relying on the row being on screen.
         let search = app.searchFields.firstMatch
         XCTAssertTrue(search.waitForExistence(timeout: 5))

@@ -18,6 +18,7 @@ struct ReminderSettingsView: View {
             dinnerSection
             shoppingSection
         }
+        .readableContentWidth()
         .paperBackground()
         .tint(Color.olive)
         .animation(.easeOut(duration: 0.2), value: scheduler.settings)

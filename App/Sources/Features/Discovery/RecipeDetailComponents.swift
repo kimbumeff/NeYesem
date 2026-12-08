@@ -212,6 +212,7 @@ struct SubstitutionsSheet: View {
                 }
                 .padding(20)
             }
+            .readableContentWidth()
             .paperBackground()
             .navigationTitle("\(target.ingredient.displayName) yerine")
             .navigationBarTitleDisplayMode(.inline)

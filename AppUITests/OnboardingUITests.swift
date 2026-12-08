@@ -43,7 +43,7 @@ final class OnboardingUITests: XCTestCase {
         snapshot("43-onboarding-hatirlatma")
         next.tap()
 
-        let pantryTab = app.tabBars.buttons["Dolabım"]
+        let pantryTab = app.nyTab("Dolabım")
         XCTAssertTrue(pantryTab.waitForExistence(timeout: 10), "Finishing should reveal the app")
         XCTAssertFalse(app.buttons["onboarding_next"].exists)
         pantryTab.tap()
@@ -65,7 +65,7 @@ final class OnboardingUITests: XCTestCase {
         let skip = app.buttons["onboarding_skip"]
         XCTAssertTrue(skip.waitForExistence(timeout: 10))
         skip.tap()
-        XCTAssertTrue(app.tabBars.buttons["Ana Sayfa"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.nyTab("Ana Sayfa").waitForExistence(timeout: 10))
         XCTAssertFalse(app.buttons["onboarding_next"].exists)
     }
 

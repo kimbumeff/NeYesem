@@ -50,6 +50,7 @@ struct HomeView: View {
             // Keep the last section clear of the (floating) tab bar.
             .contentMargins(.bottom, 24, for: .scrollContent)
             .safeAreaPadding(.bottom, 12)
+            .readableContentWidth()
             .paperBackground()
             .navigationTitle("Ne Yesem?")
             .toolbar {

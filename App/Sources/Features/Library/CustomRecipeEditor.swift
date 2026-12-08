@@ -48,6 +48,7 @@ struct CustomRecipeEditor: View {
                 }
             }
             .environment(\.editMode, $stepsEditMode)
+            .readableContentWidth()
             .paperBackground()
             .navigationTitle(isEditing ? "Tarifi düzenle" : "Yeni tarif")
             .navigationBarTitleDisplayMode(.inline)

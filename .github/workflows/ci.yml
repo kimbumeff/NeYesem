@@ -2,7 +2,8 @@ name: CI
 
 # Results are force-pushed to the `ci-results` branch (SUMMARY.md, core/, rules/, ios/ with
 # ios-summary.log and screenshots*/ folders); local tooling reads those paths, keep them stable.
-# Put "[skip-shots]" in a commit message to skip the dark-mode and App Store screenshot passes.
+# Put "[skip-shots]" in a commit message to skip the dark-mode and App Store screenshot passes
+# (iPhone 6.9-inch and iPad 13-inch).
 
 on:
   push:
@@ -106,7 +107,9 @@ jobs:
   ios:
     name: iOS build + UI tests (macOS)
     runs-on: macos-26
-    timeout-minutes: 60
+    # Light + dark + 6.9-inch store + iPad 13-inch store passes; the job alone was ~57 min before
+    # the iPad pass was added.
+    timeout-minutes: 90
     env:
       # Shared by every xcodebuild call: one DerivedData, packages cloned to SourcePackages
       # (cached), no index store (CI never needs it), only the simulator's architecture.
@@ -121,6 +124,16 @@ jobs:
         CODE_SIGNING_ALLOWED=NO
         COMPILER_INDEX_STORE_ENABLE=NO
         ONLY_ACTIVE_ARCH=YES
+      # UI test classes the iPad 13-inch App Store pass runs: the screens behind the store
+      # screenshots (tools/screenshot_captions.json) plus a few more, not the whole suite, to keep
+      # the job inside its timeout.
+      IPAD_TESTS: >-
+        -only-testing:NeYesemUITests/CoreLoopUITests
+        -only-testing:NeYesemUITests/ScanUITests
+        -only-testing:NeYesemUITests/ChefUITests
+        -only-testing:NeYesemUITests/ChefChatUITests
+        -only-testing:NeYesemUITests/PlannerUITests
+        -only-testing:NeYesemUITests/PaywallUITests
       # UI tests share one simulator and write screenshots by name: run them serially, and
       # stop a hung test after 5 minutes instead of eating the job timeout.
       XCB_TEST_FLAGS: >-
@@ -136,7 +149,7 @@ jobs:
           mkdir -p ci-out
           echo "JOB_START=$(date +%s)" >> "$GITHUB_ENV"
           case "$HEAD_MESSAGE" in
-            *"[skip-shots]"*) echo "SKIP_SHOTS=1" >> "$GITHUB_ENV"; echo "Dark/store screenshot passes skipped ([skip-shots])" ;;
+            *"[skip-shots]"*) echo "SKIP_SHOTS=1" >> "$GITHUB_ENV"; echo "Dark/store/iPad screenshot passes skipped ([skip-shots])" ;;
             *) echo "SKIP_SHOTS=0" >> "$GITHUB_ENV" ;;
           esac
       - name: Tooling
@@ -163,7 +176,14 @@ jobs:
           ios = sorted((k for k in data if "iOS" in k), key=lambda k: [int(x) for x in k.split("iOS-")[-1].split("-")])
           for runtime in reversed(ios):
               phones = [d for d in data[runtime] if d["name"].startswith("iPhone")]
-              if want == "big":
+              if want == "ipad":
+                  # Largest iPad Pro: "iPad Pro 13-inch (M4/M5)", older runtimes "iPad Pro (12.9-inch)".
+                  pads = [d for d in data[runtime] if d["name"].startswith("iPad Pro 13")]
+                  if not pads:
+                      pads = [d for d in data[runtime] if d["name"].startswith("iPad Pro (12.9")]
+                  if pads:
+                      print(sorted(pads, key=lambda d: d["name"])[-1]["udid"]); break
+              elif want == "big":
                   big = [d for d in phones if "Pro Max" in d["name"]]
                   if big:
                       print(sorted(big, key=lambda d: d["name"])[-1]["udid"]); break
@@ -183,6 +203,9 @@ jobs:
             echo "BIG_ID=$BIG_ID" >> "$GITHUB_ENV"
             # Booted later, in its own step: two booted simulators during the build cost RAM.
             [ -z "$BIG_ID" ] || xcrun simctl list devices available | grep "$BIG_ID" || true
+            IPAD_ID=$(pick ipad)
+            echo "IPAD_ID=$IPAD_ID" >> "$GITHUB_ENV"
+            [ -z "$IPAD_ID" ] || xcrun simctl list devices available | grep "$IPAD_ID" || true
           fi
       - name: Resolve packages
         run: |
@@ -261,6 +284,29 @@ jobs:
             $XCB_SETTINGS \
             2>&1 | tee ci-out/ios-store.log | grep -E "Test Case .* (failed|passed)|\*\* TEST" || true
           gzip -f ci-out/ios-store.log
+      - name: App Store screenshots (iPad 13-inch)
+        if: ${{ !cancelled() && env.SKIP_SHOTS != '1' }}
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          if [ -z "$IPAD_ID" ]; then echo "No iPad Pro 13-inch simulator"; exit 0; fi
+          START=$(date +%s)
+          trap 'echo "ui tests (store iPad 13in): $(( $(date +%s) - START ))s" >> ci-out/timings.txt' EXIT
+          # Free RAM for the iPad simulator.
+          xcrun simctl shutdown "$SIM_ID" 2>/dev/null || true
+          [ -z "$BIG_ID" ] || xcrun simctl shutdown "$BIG_ID" 2>/dev/null || true
+          xcrun simctl boot "$IPAD_ID" 2>/dev/null || true
+          xcrun simctl ui "$IPAD_ID" appearance light || true
+          mkdir -p ci-out/screenshots-ipad
+          export TEST_RUNNER_SCREENSHOT_DIR="$PWD/ci-out/screenshots-ipad"
+          xcodebuild test-without-building $XCB_COMMON \
+            -destination "id=$IPAD_ID" \
+            -resultBundlePath build/ResultsIpad.xcresult \
+            $IPAD_TESTS \
+            $XCB_TEST_FLAGS \
+            $XCB_SETTINGS \
+            2>&1 | tee ci-out/ios-ipad.log | grep -E "Test Case .* (failed|passed)|\*\* TEST" || true
+          gzip -f ci-out/ios-ipad.log
       - name: Framed App Store screenshots
         if: ${{ !cancelled() && env.SKIP_SHOTS != '1' }}
         continue-on-error: true
@@ -291,7 +337,7 @@ jobs:
             xcrun xcresulttool export attachments --path build/Results.xcresult --output-path ci-out/screenshots || true
           fi
           # Per-test pass/fail lists (Xcode 16+ xcresulttool), one per pass.
-          for pair in "Results:ios-tests" "ResultsDark:ios-tests-dark" "ResultsStore:ios-tests-store"; do
+          for pair in "Results:ios-tests" "ResultsDark:ios-tests-dark" "ResultsStore:ios-tests-store" "ResultsIpad:ios-tests-ipad"; do
             bundle="build/${pair%%:*}.xcresult"; name="${pair##*:}"
             [ -d "$bundle" ] || continue
             xcrun xcresulttool get test-results tests --path "$bundle" > "ci-out/$name.json" 2>/dev/null || true
@@ -334,7 +380,13 @@ jobs:
             echo "- core-tests: ${{ needs.core-tests.result }}"
             echo "- rules-tests: ${{ needs.rules-tests.result }}"
             echo "- ios: ${{ needs.ios.result }}"
-            echo "- dark/store screenshots: ${SKIP_SHOTS_NOTE}"
+            echo "- dark/store/iPad screenshots: ${SKIP_SHOTS_NOTE}"
+            if [ -d ios/screenshots-ipad ]; then
+              echo "- iPad 13-inch screenshots: $(ls ios/screenshots-ipad | wc -l | tr -d ' ') (ios/screenshots-ipad/)"
+            fi
+            if [ -f ios/ios-tests-ipad.txt ]; then
+              echo "- ui tests (iPad): $(tail -n 1 ios/ios-tests-ipad.txt | sed 's/^# //')"
+            fi
             if [ -f core/core-coverage.txt ]; then
               echo "- core coverage: $(tail -n 1 core/core-coverage.txt | tr -s ' ')"
             fi

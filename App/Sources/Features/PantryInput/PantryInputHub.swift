@@ -118,6 +118,7 @@ private struct PantryInputHubContent: View {
             }
             .padding(20)
         }
+        .readableContentWidth()
         .background(PaperBackdrop().ignoresSafeArea())
         .navigationTitle("Dolaba Ekle")
         .navigationBarTitleDisplayMode(.inline)

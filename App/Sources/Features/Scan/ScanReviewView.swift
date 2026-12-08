@@ -39,8 +39,9 @@ struct ScanReviewView: View {
             .padding(20)
         }
         .scrollDismissesKeyboard(.interactively)
+        .readableContentWidth()
         .background(PaperBackdrop().ignoresSafeArea())
-        .safeAreaInset(edge: .bottom) { confirmBar }
+        .safeAreaInset(edge: .bottom) { confirmBar.readableContentWidth() }
         .navigationTitle("Kontrol et")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

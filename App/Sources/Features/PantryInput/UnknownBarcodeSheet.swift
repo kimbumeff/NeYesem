@@ -87,6 +87,7 @@ struct UnknownBarcodeSheet: View {
                     }
                 }
             }
+            .readableContentWidth()
             .paperBackground()
             .navigationTitle("Yeni ürün")
             .navigationBarTitleDisplayMode(.inline)

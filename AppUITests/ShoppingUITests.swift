@@ -12,7 +12,7 @@ final class ShoppingUITests: XCTestCase {
     }
 
     func test50_itemsAreGroupedByAisle() {
-        app.tabBars.buttons["Alışveriş"].tap()
+        app.nyTab("Alışveriş").tap()
         XCTAssertTrue(app.navigationBars["Alışveriş"].waitForExistence(timeout: 10))
         // The order choice is persisted; start from the default explicitly.
         chooseOrder("Reyona göre")

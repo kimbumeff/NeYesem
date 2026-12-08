@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 
 // Shared, flake-resistant helpers for the UI tests (roadmap #92).
@@ -17,7 +18,7 @@ import XCTest
 //     }
 //
 //     func test01_example() {
-//         app.tabBars.buttons["Tarifler"].nyTapWhenHittable()
+//         app.nyTab("Tarifler").nyTapWhenHittable()
 //         let row = app.buttons["shopping_row"].firstMatch
 //         app.nyScrollTo(row)
 //         row.nyTapWhenHittable()
@@ -140,9 +141,19 @@ extension XCUIApplication {
         descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
     }
 
+    /// A tab button by its visible title. iPhone (and iPad on iOS 17): the bottom tab bar's
+    /// button, exactly `tabBars.buttons[title]`. iPad on iOS 18+ draws the tab bar at the top and
+    /// may not expose it as a tab bar, so there the first button with that label is used instead.
+    func nyTab(_ title: String) -> XCUIElement {
+        let tabBarButton = tabBars.buttons[title]
+        guard UIDevice.current.userInterfaceIdiom == .pad else { return tabBarButton }
+        if tabBarButton.waitForExistence(timeout: UITestTimeout.short) { return tabBarButton }
+        return buttons.matching(NSPredicate(format: "label == %@", title)).firstMatch
+    }
+
     /// Switches tab by its visible title and waits for the tab bar to be usable first.
     func nyOpenTab(_ title: String, timeout: TimeInterval = UITestTimeout.standard) {
-        tabBars.buttons[title].nyTapWhenHittable(timeout: timeout)
+        nyTab(title).nyTapWhenHittable(timeout: timeout)
     }
 }
 

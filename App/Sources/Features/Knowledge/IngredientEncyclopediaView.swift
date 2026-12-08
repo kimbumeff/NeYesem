@@ -43,6 +43,7 @@ struct IngredientEncyclopediaView: View {
             .padding(.top, 8)
             .padding(.bottom, 32)
         }
+        .readableContentWidth()
         .paperBackground()
         .navigationTitle("Malzeme Ansiklopedisi")
         .navigationBarTitleDisplayMode(.inline)

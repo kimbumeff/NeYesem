@@ -56,6 +56,7 @@ struct CookHistoryView: View {
                 }
             }
         }
+        .readableContentWidth()
         .paperBackground()
         .accessibilityIdentifier("cook_history_list")
     }

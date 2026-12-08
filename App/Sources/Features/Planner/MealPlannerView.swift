@@ -61,6 +61,7 @@ struct MealPlannerView: View {
             .padding(.vertical, 12)
         }
         .contentMargins(.bottom, 24, for: .scrollContent)
+        .readableContentWidth()
         .paperBackground()
         .navigationTitle("Haftalık Menü")
         .navigationBarTitleDisplayMode(.large)

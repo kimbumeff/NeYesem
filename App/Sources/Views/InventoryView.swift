@@ -187,6 +187,7 @@ struct InventoryView: View {
                 }
             }
         }
+        .readableContentWidth()
         .paperBackground()
         .searchable(text: $searchText, prompt: "Dolabında ara")
     }

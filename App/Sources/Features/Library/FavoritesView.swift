@@ -50,6 +50,7 @@ struct FavoritesView: View {
             .padding(.top, 8)
             .padding(.bottom, 32)
         }
+        .readableContentWidth()
         .paperBackground()
         .navigationTitle("Tarif Defterim")
         .navigationBarTitleDisplayMode(.inline)
@@ -255,15 +256,25 @@ struct FavoritesView: View {
 
 // MARK: - Shared pieces
 
-/// Two-column grid of recipe tiles; each tile pushes the recipe detail.
+/// Grid of recipe tiles (two columns on iPhone, adaptive on iPad); each tile pushes the recipe detail.
 struct LibraryRecipeGrid<MenuItems: View>: View {
     let recipes: [Recipe]
     @ViewBuilder let menuItems: (Recipe) -> MenuItems
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
-    private let columns = [
+    private let compactColumns = [
         GridItem(.flexible(), spacing: 14, alignment: .top),
         GridItem(.flexible(), spacing: 14, alignment: .top)
     ]
+
+    private var columns: [GridItem] {
+        AdaptiveGridColumns.columns(
+            for: horizontalSizeClass,
+            compact: compactColumns,
+            spacing: 14,
+            alignment: .top
+        )
+    }
 
     var body: some View {
         LazyVGrid(columns: columns, spacing: 14) {
@@ -351,6 +362,7 @@ private struct FavoriteCollectionDetailView: View {
             }
             .padding(20)
         }
+        .readableContentWidth()
         .paperBackground()
         .navigationTitle("❤️ \(RecipeLibrarySnapshot.favoritesName.localizedKey)")
         .navigationBarTitleDisplayMode(.inline)
@@ -398,6 +410,7 @@ private struct CollectionDetailView: View {
             }
             .padding(20)
         }
+        .readableContentWidth()
         .paperBackground()
         .navigationTitle("\(collection.emoji) \(collection.name)")
         .navigationBarTitleDisplayMode(.inline)

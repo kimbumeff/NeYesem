@@ -74,6 +74,7 @@ struct HouseholdSetupView: View {
                      : String(localized: "Evin dolabını görürsün. Kişisel dolabın hesabında saklı kalır; evden ayrılınca geri döner."))
             }
         }
+        .readableContentWidth()
         .paperBackground()
         .disabled(household.isWorking)
     }

@@ -12,7 +12,7 @@ final class ChefUITests: XCTestCase {
     }
 
     func test30_chefGeneratesAndSavesRecipe() {
-        app.tabBars.buttons["Tarifler"].tap()
+        app.nyTab("Tarifler").tap()
         XCTAssertTrue(app.navigationBars["Tarifler"].waitForExistence(timeout: 10))
 
         let openChef = app.buttons["open_chef"]
@@ -54,7 +54,7 @@ final class ChefUITests: XCTestCase {
     }
 
     func test32_chefModesShapeTheRequest() {
-        app.tabBars.buttons["Tarifler"].tap()
+        app.nyTab("Tarifler").tap()
         XCTAssertTrue(app.navigationBars["Tarifler"].waitForExistence(timeout: 10))
         let openChef = app.buttons["open_chef"]
         XCTAssertTrue(openChef.waitForExistence(timeout: 5))

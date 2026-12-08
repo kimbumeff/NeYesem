@@ -31,6 +31,7 @@ struct RecipeImportPreviewView: View {
             stepsSection
             if showsIssues && !draft.issues.isEmpty { issuesSection }
         }
+        .readableContentWidth()
         .paperBackground()
         .navigationTitle("Önizleme")
         .navigationBarTitleDisplayMode(.inline)
@@ -43,6 +44,7 @@ struct RecipeImportPreviewView: View {
             .padding(.horizontal, 20)
             .padding(.vertical, 10)
             .background(Color.paper.opacity(0.96).ignoresSafeArea())
+            .readableContentWidth()
         }
     }
 

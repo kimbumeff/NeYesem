@@ -45,9 +45,11 @@ struct VoiceAddView: View {
             .padding(20)
         }
         .scrollDismissesKeyboard(.interactively)
+        .readableContentWidth()
         .background(PaperBackdrop().ignoresSafeArea())
         .safeAreaInset(edge: .bottom) {
             PantryTrayCommitBar(count: tray.count, action: commit)
+                .readableContentWidth()
         }
         .navigationTitle("Sesle Ekle")
         .navigationBarTitleDisplayMode(.inline)

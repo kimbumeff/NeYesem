@@ -218,6 +218,7 @@ private struct RecipeNoteEditorSheet: View {
                     Text("Notların yalnızca bu cihazda saklanır.")
                 }
             }
+            .readableContentWidth()
             .paperBackground()
             .navigationTitle(recipe.title)
             .navigationBarTitleDisplayMode(.inline)
@@ -317,6 +318,7 @@ struct CollectionEditorSheet: View {
                     .padding(.vertical, 4)
                 }
             }
+            .readableContentWidth()
             .paperBackground()
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)

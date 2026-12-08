@@ -60,6 +60,7 @@ struct ChefView: View {
                 .disabled(isLoading)
                 .opacity(isLoading ? 0.5 : 1)
             }
+            .readableContentWidth()
             .paperBackground()
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle("AI Şef")
@@ -71,7 +72,7 @@ struct ChefView: View {
                         .accessibilityIdentifier("chef_close")
                 }
             }
-            .safeAreaInset(edge: .bottom) { bottomPanel }
+            .safeAreaInset(edge: .bottom) { bottomPanel.readableContentWidth() }
             .navigationDestination(item: $result) { recipe in
                 ChefResultView(recipe: recipe, onRetry: retry, onClose: close)
             }
