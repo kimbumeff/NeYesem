@@ -5,11 +5,8 @@ import UIKit
 // v2 "Kuşbakışı Sofra" tokens (docs/design/SYSTEM.md §1, §3). Paper, ink and hairlines; one coral
 // fill per screen; cobalt for selection, links, Chef and timers. No cards, gradients or shadows.
 //
-// Transition note: the v1 names (`card`, `well`, `tomato`, `saffron`, `plum`, `amber` …) are kept
-// below as aliases that resolve to the v2 values, so every screen compiles and already looks flat
-// before it is migrated. They are removed in SYSTEM.md §8.2 step 6 (cleanup). They are plain
-// aliases rather than `@available(*, deprecated)` on purpose: ~900 call sites would flood the CI
-// warning summary (`ios-summary.log`) and hide real compiler errors.
+// The v1 aliases (`card`, `well`, `tomato`, `saffron`, `plum`, `amber` …) were removed in the
+// SYSTEM.md §8.2 step 6 cleanup; use the v2 names above.
 
 /// Raw light/dark pairs of the semantic colours. `Color` and `UIColor` (navigation/tab bar
 /// appearance) are both built from these, so every hex lives in exactly one place.
@@ -61,25 +58,6 @@ extension Color {
     /// Expiring soon ("yarın", "2 gün kaldı"): small text and glyphs only.
     static let mustard = Color(uiColor: Palette.mustard)
 
-    // MARK: v1 aliases (resolve to v2 values; removed in the cleanup step)
-
-    /// v1 card surface. Content has no container in v2, so this is `paper`.
-    static var card: Color { paper }
-    /// v1 quiet fill → `raised`.
-    static var well: Color { raised }
-    /// v1 main accent → `accent`.
-    static var tomato: Color { accent }
-    /// v1 deep tomato → `accentPressed`.
-    static var tomatoDeep: Color { accentPressed }
-    /// v1 label on tomato → `onAccent`.
-    static var onTomato: Color { onAccent }
-    /// v1 amber → `mustard`.
-    static var amber: Color { mustard }
-    /// v1 saffron measured 2.07:1 as text; it now resolves to the compliant `mustard`.
-    static var saffron: Color { mustard }
-    /// v1 plum (AI, special moments) → `cobalt`, the Chef's colour.
-    static var plum: Color { cobalt }
-
     init(light: UInt32, dark: UInt32) {
         self.init(uiColor: UIColor.dynamic(light: light, dark: dark))
     }
@@ -127,14 +105,6 @@ extension RecipeCategory {
         case .tatli: return Color(light: 0x9A3D5C, dark: 0xEB9BB6)
         case .icecek: return Color(light: 0x25657A, dark: 0x86C0D2)
         }
-    }
-
-    /// v1 gradient partner. Removed from the UI in v2; resolves to `tint` until the cleanup step.
-    var tintLight: Color { tint }
-
-    /// v1 two-stop gradient. Gradient budget is zero in v2, so both stops are `tint` (a flat fill).
-    var gradient: LinearGradient {
-        LinearGradient(colors: [tint, tint], startPoint: .topLeading, endPoint: .bottomTrailing)
     }
 
     var emoji: String {
@@ -244,7 +214,7 @@ enum Theme {
     }
 }
 
-// MARK: - Surfaces (v1 names, v2 bodies)
+// MARK: - Surfaces
 
 extension View {
     /// Plain `paper` behind scrolling screens and lists (no glow).
@@ -252,17 +222,5 @@ extension View {
         scrollContentBackground(.hidden)
             .background(Color.paper.ignoresSafeArea())
     }
-
-    /// v1 card. Content has no container in v2 (SYSTEM.md §0.2), so this draws nothing; rows get
-    /// their separation from `Rule` and spacing when each screen is migrated.
-    func cardSurface(radius: CGFloat = Theme.cornerRadius) -> some View {
-        self
-    }
 }
 
-/// v1 backdrop; plain `paper` in v2.
-struct PaperBackdrop: View {
-    var body: some View {
-        Color.paper
-    }
-}

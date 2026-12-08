@@ -68,7 +68,7 @@ struct ShoppingWidgetView: View {
                 Spacer(minLength: 0)
                 if pendingCount > items.count {
                     Text("+\(pendingCount - items.count) ürün daha")
-                        .font(.system(.caption2, design: .rounded, weight: .semibold))
+                        .font(.caption2.weight(.semibold))
                         .foregroundStyle(Color.wInkSoft)
                 }
             }
@@ -83,12 +83,9 @@ struct ShoppingWidgetView: View {
             Spacer(minLength: 4)
             if pendingCount > 0 {
                 Text("\(pendingCount)")
-                    .font(.system(.caption, design: .rounded, weight: .bold))
+                    .font(WidgetType.numeral(17, relativeTo: .caption))
                     .monospacedDigit()
-                    .foregroundStyle(Color.white)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 2)
-                    .background(Capsule().fill(Color.wTomato))
+                    .foregroundStyle(Color.wTomato)
                     .accessibilityLabel("\(pendingCount) ürün alınacak")
             }
         }
@@ -113,7 +110,7 @@ struct ShoppingWidgetView: View {
             Spacer(minLength: 4)
             if let detail = item.detail {
                 Text(detail)
-                    .font(.system(.caption, design: .rounded, weight: .medium))
+                    .font(.caption.weight(.medium))
                     .foregroundStyle(Color.wInkSoft)
                     .lineLimit(1)
             }

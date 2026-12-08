@@ -176,6 +176,9 @@ targets:
     sources:
       - path: Widgets/Sources
       - path: Widgets/Shared
+      # Same Archivo Condensed faces as the app (SIL OFL 1.1), for widget headlines and numerals.
+      - path: App/Resources/Fonts
+        buildPhase: resources
     info:
       path: Widgets/Info.plist
       properties:
@@ -183,6 +186,9 @@ targets:
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         CFBundleDevelopmentRegion: tr
+        UIAppFonts:
+          - ArchivoCondensed-ExtraBold.ttf
+          - ArchivoCondensed-SemiBold.ttf
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:

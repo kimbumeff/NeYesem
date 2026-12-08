@@ -33,6 +33,32 @@ extension Color {
     }
 }
 
+/// Archivo Condensed for headlines and numerals (bundled with the extension through
+/// `UIAppFonts`, like the app's Typography.swift); condensed SF Pro if the faces did not register.
+enum WidgetType {
+    static let extraBold = "ArchivoCondensed-ExtraBold"
+    static let semiBold = "ArchivoCondensed-SemiBold"
+    static let isAvailable: Bool =
+        UIFont(name: extraBold, size: 12) != nil && UIFont(name: semiBold, size: 12) != nil
+
+    /// Recipe titles and big words.
+    static func headline(_ size: CGFloat, relativeTo style: Font.TextStyle) -> Font {
+        archivo(extraBold, size, style)
+    }
+
+    /// Counts, minutes, day badges.
+    static func numeral(_ size: CGFloat, relativeTo style: Font.TextStyle) -> Font {
+        archivo(semiBold, size, style)
+    }
+
+    private static func archivo(_ name: String, _ size: CGFloat, _ style: Font.TextStyle) -> Font {
+        guard isAvailable else {
+            return Font.system(style, weight: name == semiBold ? .semibold : .heavy).width(.condensed)
+        }
+        return Font.custom(name, size: size, relativeTo: style)
+    }
+}
+
 /// Category look without NeYesemCore: keyed by `RecipeCategory.rawValue`.
 enum WidgetCategoryStyle {
     static func emoji(_ key: String) -> String {
@@ -49,28 +75,10 @@ enum WidgetCategoryStyle {
         }
     }
 
-    static func gradient(_ key: String) -> LinearGradient {
-        let pair: (UInt32, UInt32)
-        switch key {
-        case "kahvalti": pair = (0xF2C14E, 0xC7820E)
-        case "corba": pair = (0xF08A4B, 0xC94A26)
-        case "ana_yemek": pair = (0xD9663F, 0x9E3B22)
-        case "salata": pair = (0x8DBF4F, 0x3F8040)
-        case "makarna": pair = (0xE8B94A, 0xB07A12)
-        case "atistirmalik": pair = (0xB873C4, 0x7A3D8C)
-        case "tatli": pair = (0xF08BA8, 0xB8436E)
-        case "icecek": pair = (0x5BB8C9, 0x23798F)
-        default: pair = (0xF08A4B, 0xC8432A)
-        }
-        return LinearGradient(
-            colors: [Color(widgetLight: pair.0, dark: pair.0), Color(widgetLight: pair.1, dark: pair.1)],
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
-        )
-    }
 }
 
-/// Recipe picture: the JPEG the app exported to the App Group, else the category gradient + emoji.
+/// Recipe picture: the JPEG the app exported to the App Group, else a flat `raised` plate + emoji
+/// (v2 has no gradients).
 struct WidgetRecipeArt: View {
     let recipe: WidgetRecipe
     var cornerRadius: CGFloat = 14
@@ -84,7 +92,7 @@ struct WidgetRecipeArt: View {
                         .scaledToFill()
                 } else {
                     ZStack {
-                        WidgetCategoryStyle.gradient(recipe.categoryKey)
+                        Color.wWell
                         Text(WidgetCategoryStyle.emoji(recipe.categoryKey))
                             .font(.system(size: 34))
                     }
@@ -109,8 +117,8 @@ struct WidgetEyebrow: View {
     var body: some View {
         Label {
             Text(text.uppercased(with: Locale(identifier: "tr_TR")))
-                .font(.system(size: 10, weight: .bold, design: .rounded))
-                .tracking(0.6)
+                .font(.system(size: 10, weight: .semibold))
+                .tracking(1)
                 .lineLimit(1)
         } icon: {
             Image(systemName: symbol)
@@ -133,7 +141,7 @@ struct WidgetEmptyMessage: View {
                 .font(.system(size: 20, weight: .semibold))
                 .foregroundStyle(Color.wTomato)
             Text(title)
-                .font(.system(.subheadline, design: .serif, weight: .semibold))
+                .font(WidgetType.headline(17, relativeTo: .subheadline))
                 .foregroundStyle(Color.wInk)
                 .lineLimit(2)
             Text(message)

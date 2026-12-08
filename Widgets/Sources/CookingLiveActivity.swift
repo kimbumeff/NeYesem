@@ -15,7 +15,7 @@ struct CookingLiveActivityWidget: Widget {
                 DynamicIslandExpandedRegion(.leading) {
                     Label {
                         Text(context.state.stepLabel)
-                            .font(.system(.caption, design: .rounded, weight: .semibold))
+                            .font(WidgetType.numeral(14, relativeTo: .caption))
                             .lineLimit(1)
                     } icon: {
                         Image(systemName: CookingTimerFace.symbol(context.state, isStale: context.isStale))
@@ -25,14 +25,14 @@ struct CookingLiveActivityWidget: Widget {
                 }
                 DynamicIslandExpandedRegion(.trailing) {
                     CookingTimerFace(state: context.state, isStale: context.isStale)
-                        .font(.system(.title3, design: .rounded, weight: .bold))
+                        .font(WidgetType.numeral(24, relativeTo: .title3))
                         .foregroundStyle(Color.white)
                         .frame(maxWidth: 96, alignment: .trailing)
                         .padding(.trailing, 4)
                 }
                 DynamicIslandExpandedRegion(.center) {
                     Text(context.attributes.recipeTitle)
-                        .font(.system(.subheadline, design: .serif, weight: .bold))
+                        .font(WidgetType.headline(18, relativeTo: .subheadline))
                         .foregroundStyle(Color.white)
                         .lineLimit(1)
                 }
@@ -49,7 +49,7 @@ struct CookingLiveActivityWidget: Widget {
                     .foregroundStyle(Color.wSaffron)
             } compactTrailing: {
                 CookingTimerFace(state: context.state, isStale: context.isStale)
-                    .font(.system(.caption, design: .rounded, weight: .bold))
+                    .font(WidgetType.numeral(14, relativeTo: .caption))
                     .foregroundStyle(Color.wSaffron)
                     .frame(maxWidth: 52)
             } minimal: {
@@ -113,11 +113,11 @@ struct CookingLockScreenView: View {
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(attributes.recipeTitle)
-                    .font(.system(.headline, design: .serif, weight: .bold))
+                    .font(WidgetType.headline(20, relativeTo: .headline))
                     .foregroundStyle(Color.wInk)
                     .lineLimit(1)
                 Text(state.stepLabel)
-                    .font(.system(.caption, design: .rounded, weight: .semibold))
+                    .font(WidgetType.numeral(14, relativeTo: .caption))
                     .foregroundStyle(Color.wTomato)
                     .lineLimit(1)
                 Text(state.stepText)
@@ -129,7 +129,7 @@ struct CookingLockScreenView: View {
 
             VStack(alignment: .trailing, spacing: 2) {
                 CookingTimerFace(state: state, isStale: isStale)
-                    .font(.system(.title, design: .rounded, weight: .bold))
+                    .font(WidgetType.numeral(32, relativeTo: .title))
                     .foregroundStyle(isDone ? Color.wTomato : Color.wInk)
                     .frame(maxWidth: 110, alignment: .trailing)
                 Text(isDone ? "Süre doldu" : (state.phase == .paused ? "Duraklatıldı" : "kaldı"))

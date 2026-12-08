@@ -156,7 +156,7 @@ struct IngredientThumbnail: View {
                 IllustrationTile(name: name, cornerRadius: size * 0.26)
             } else {
                 RoundedRectangle(cornerRadius: size * 0.26, style: .continuous)
-                    .fill(Color.well)
+                    .fill(Color.raised)
                     .overlay {
                         Image(systemName: category.symbolName)
                             .font(.system(size: size * 0.42, weight: .medium))

@@ -295,7 +295,8 @@ struct PlannerSlotRow: View {
                     .typeStyle(.rowTitle)
                     .foregroundStyle(Color.ink)
                     .multilineTextAlignment(.leading)
-                    .lineLimit(2)
+                    .lineLimit(3)
+                    .fixedSize(horizontal: false, vertical: true)
                 statusLine(recipe)
             }
             Spacer(minLength: 0)

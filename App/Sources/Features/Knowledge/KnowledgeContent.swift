@@ -87,9 +87,9 @@ extension TechniqueGroup {
     var tint: Color {
         switch self {
         case .hazirlik: return .olive
-        case .pisirme: return .tomato
-        case .hamurTatli: return .plum
-        case .temel: return .amber
+        case .pisirme: return .accent
+        case .hamurTatli: return .cobalt
+        case .temel: return .mustard
         }
     }
 

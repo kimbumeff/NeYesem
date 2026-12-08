@@ -88,7 +88,7 @@ struct SuggestionWidgetView: View {
                 .frame(maxWidth: .infinity)
                 .frame(height: 62)
             Text(recipe.title)
-                .font(.system(.subheadline, design: .serif, weight: .bold))
+                .font(WidgetType.headline(19, relativeTo: .subheadline))
                 .foregroundStyle(Color.wInk)
                 .lineLimit(2)
                 .minimumScaleFactor(0.85)
@@ -111,7 +111,7 @@ struct SuggestionWidgetView: View {
             VStack(alignment: .leading, spacing: 6) {
                 WidgetEyebrow(text: "Bugün ne pişirsem?", symbol: "sparkles")
                 Text(recipe.title)
-                    .font(.system(.title3, design: .serif, weight: .bold))
+                    .font(WidgetType.headline(24, relativeTo: .title3))
                     .foregroundStyle(Color.wInk)
                     .lineLimit(2)
                     .minimumScaleFactor(0.8)
@@ -133,7 +133,7 @@ struct SuggestionWidgetView: View {
 
     private func timeLabel(_ recipe: WidgetRecipe) -> some View {
         Label("\(recipe.minutes) dk", systemImage: "clock")
-            .font(.system(.caption2, design: .rounded, weight: .semibold))
+            .font(WidgetType.numeral(13, relativeTo: .caption2))
             .foregroundStyle(Color.wInkSoft)
             .labelStyle(.titleAndIcon)
             .lineLimit(1)
@@ -148,12 +148,9 @@ struct SuggestionWidgetView: View {
     private func statusChip(_ recipe: WidgetRecipe) -> some View {
         let ready = recipe.missingCount == 0
         return Text(Self.statusText(recipe))
-            .font(.system(.caption2, design: .rounded, weight: .bold))
+            .font(.caption2.weight(.semibold))
             .foregroundStyle(ready ? Color.wOlive : Color.wAmber)
             .lineLimit(1)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 3)
-            .background(Capsule().fill(Color.wWell))
     }
 
     private func accessibilityText(_ recipe: WidgetRecipe) -> String {

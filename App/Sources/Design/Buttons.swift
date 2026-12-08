@@ -124,5 +124,3 @@ struct PressableRowStyle: ButtonStyle {
     }
 }
 
-/// v1 name of `PressableRowStyle`; removed in the cleanup step.
-typealias PressableCardStyle = PressableRowStyle
