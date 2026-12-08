@@ -40,6 +40,8 @@ final class ImportUITests: XCTestCase {
         snapshot("import-02-onizleme")
 
         save.tap()
+        XCTAssertTrue(app.navigationBars["Tarif içe aktar"].waitForExistence(timeout: 10),
+                      "Saving should pop back to the import screen, not further")
         XCTAssertTrue(app.descendants(matching: .any)["import_saved_banner"].waitForExistence(timeout: 10))
         snapshot("import-03-kaydedildi")
 

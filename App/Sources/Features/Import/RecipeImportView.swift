@@ -334,6 +334,7 @@ struct RecipeImportView: View {
         phase = .idle
     }
 
+    /// Pops the preview (clearing the destination item is the only pop) and shows the banner.
     private func didSave(_ recipe: Recipe) {
         result = nil
         input = ""

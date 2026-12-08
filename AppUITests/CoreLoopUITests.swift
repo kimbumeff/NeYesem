@@ -117,8 +117,9 @@ final class CoreLoopUITests: XCTestCase {
         // UI tests run without Firebase, so the app must stay fully usable offline.
         XCTAssertTrue(app.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS 'Bu cihazda saklanıyor'")).firstMatch.exists)
+        // Allergies come after the account and Premium sections; Form rows load only near the screen.
         let gluten = app.descendants(matching: .any)["allergy_gluten"]
-        XCTAssertTrue(gluten.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.nyScrollUntilExists(gluten), "Allergy chips should be reachable in Profil")
         snapshot("11-profil")
     }
 

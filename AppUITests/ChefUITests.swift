@@ -62,19 +62,24 @@ final class ChefUITests: XCTestCase {
         XCTAssertTrue(app.buttons["chef_generate"].waitForExistence(timeout: 5))
 
         // The seeded yoğurt goes off tomorrow, so "use it up" is available and lists it.
+        // The mode tiles sit below the ingredient chips, under the pinned "Tarif oluştur" panel:
+        // a tap there lands on the panel, so bring each tile into the open part of the screen.
         let useSoon = app.descendants(matching: .any)["chef_mode_use_soon"].firstMatch
         XCTAssertTrue(useSoon.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.nyDragIntoView(useSoon), "Use-it-up tile should be reachable above the bottom panel")
         useSoon.tap()
         let soonList = app.descendants(matching: .any)["chef_use_soon_list"].firstMatch
         XCTAssertTrue(soonList.waitForExistence(timeout: 5))
         XCTAssertTrue(soonList.label.contains("Yoğurt"), "Use-it-up should list the seeded yoğurt")
 
         let kids = app.descendants(matching: .any)["chef_mode_kids"].firstMatch
-        XCTAssertTrue(kids.exists)
+        XCTAssertTrue(kids.waitForExistence(timeout: UITestTimeout.short))
+        app.nyDragIntoView(kids)
         kids.tap()
 
         let leftovers = app.descendants(matching: .any)["chef_mode_leftovers"].firstMatch
-        XCTAssertTrue(leftovers.exists)
+        XCTAssertTrue(leftovers.waitForExistence(timeout: UITestTimeout.short))
+        app.nyDragIntoView(leftovers)
         leftovers.tap()
         XCTAssertTrue(app.descendants(matching: .any)["chef_leftover_input"].firstMatch.waitForExistence(timeout: 5))
         snapshot("32-ai-sef-modlar")

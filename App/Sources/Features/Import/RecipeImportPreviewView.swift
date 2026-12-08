@@ -4,10 +4,13 @@ import SwiftUI
 /// Editable preview of an imported recipe. Everything can be changed before "Tariflerime kaydet",
 /// which stores it as a custom recipe in `RecipeLibrary`. Ingredients that contain one of the
 /// user's allergens are called out at the top (the recipe is the user's own, so it is not hidden).
+///
+/// The caller owns the navigation: `onSaved` must pop this screen (RecipeImportView clears its
+/// `navigationDestination(item:)`). The preview does not call `dismiss()` itself as well: popping
+/// twice in one update can take the import screen down with it.
 struct RecipeImportPreviewView: View {
     @Environment(RecipeLibrary.self) private var library
     @Environment(KitchenStore.self) private var store
-    @Environment(\.dismiss) private var dismiss
 
     let imported: ImportedRecipe
     let onSaved: (Recipe) -> Void
@@ -227,7 +230,6 @@ struct RecipeImportPreviewView: View {
         }
         library.saveCustomRecipe(recipe)
         onSaved(recipe)
-        dismiss()
     }
 
     /// New custom recipe (never overwrites one), values clamped to what the editor accepts,

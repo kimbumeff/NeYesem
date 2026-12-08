@@ -53,13 +53,15 @@ final class DiscoveryUITests: XCTestCase {
 
         XCTAssertTrue(filterButton.waitForExistence(timeout: 5))
         XCTAssertEqual(filterButton.value as? String, "2 filtre etkin")
-        // Menemen is a quick breakfast.
-        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Menemen'")).firstMatch
-            .waitForExistence(timeout: 5))
+        // Menemen is a quick breakfast. The list is lazy and A-Z under the "Yöresel" carousel, so
+        // with ~17 quick breakfasts it can start below the fold.
+        let menemen = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Menemen'")).firstMatch
+        XCTAssertTrue(app.nyScrollUntilExists(menemen), "Menemen should be listed as a quick breakfast")
         snapshot("22-filtreli-liste")
 
+        // "Temizle" lives in the summary row at the top of the list.
         let clear = app.buttons["discovery_clear_filters"]
-        XCTAssertTrue(clear.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.nyScrollTo(clear, towardsBottom: false), "Clear filters should be reachable")
         clear.tap()
         XCTAssertEqual(filterButton.value as? String, "Filtre yok")
     }

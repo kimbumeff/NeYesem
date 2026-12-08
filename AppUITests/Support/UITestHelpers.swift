@@ -135,6 +135,56 @@ extension XCUIApplication {
         return element.exists && element.isHittable
     }
 
+    /// Slow swipes until `element` exists. Rows of lazy `List`s / `Form`s are only in the
+    /// hierarchy once they are near the screen; unlike `nyScrollTo` this stops as soon as the row
+    /// is loaded, so a tall row (or one partly under a bar) is not swiped past.
+    @discardableResult
+    func nyScrollUntilExists(
+        _ element: XCUIElement,
+        maxSwipes: Int = 8,
+        towardsBottom: Bool = true
+    ) -> Bool {
+        var swipes = 0
+        while !element.exists && swipes < maxSwipes {
+            if towardsBottom {
+                swipeUp(velocity: .slow)
+            } else {
+                swipeDown(velocity: .slow)
+            }
+            swipes += 1
+        }
+        return element.waitForExistence(timeout: UITestTimeout.short)
+    }
+
+    /// Drags the content in short steps until `element` is hittable and its centre sits between
+    /// 15 % and 60 % of the window height. Use it for controls in a `ScrollView` with a bar pinned
+    /// by `safeAreaInset(edge: .bottom)`: content under that bar still reports `isHittable`, but a
+    /// tap there lands on the bar.
+    @discardableResult
+    func nyDragIntoView(_ element: XCUIElement, maxDrags: Int = 10) -> Bool {
+        let window = frame
+        let upperLimit = window.minY + window.height * 0.15
+        let lowerLimit = window.minY + window.height * 0.6
+        func isClear() -> Bool {
+            guard element.exists, element.isHittable else { return false }
+            let midY = element.frame.midY
+            return midY > upperLimit && midY < lowerLimit
+        }
+        var drags = 0
+        while !isClear() && drags < maxDrags {
+            let isAbove = element.exists && element.frame.midY <= upperLimit
+            let high = coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35))
+            let low = coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
+            if isAbove {
+                high.press(forDuration: 0.1, thenDragTo: low)
+            } else {
+                low.press(forDuration: 0.1, thenDragTo: high)
+            }
+            drags += 1
+        }
+        return isClear()
+    }
+
     /// First element of any type whose label contains `text` (case and diacritics sensitive,
     /// like the rest of the suite).
     func nyElement(labelContaining text: String) -> XCUIElement {
