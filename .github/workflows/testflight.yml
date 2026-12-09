@@ -86,6 +86,38 @@ jobs:
           STATUS=$(curl -s -o "$RUNNER_TEMP/asc.json" -w '%{http_code}' -H "Authorization: Bearer $TOKEN" "https://api.appstoreconnect.apple.com/v1/apps?limit=1")
           ERR=$(ruby -rjson -e 'e = (JSON.parse(File.read(ARGV[0]))["errors"] || []).first; puts e ? "#{e["code"]}: #{e["title"]} / #{e["detail"]}" : "ok"' "$RUNNER_TEMP/asc.json" 2>/dev/null || echo "unparsed response")
           echo "ASC API check: HTTP $STATUS, $ERR" | sed -e "s/${ASC_KEY_ID}/<key>/g" -e "s/${ASC_ISSUER_ID}/<issuer>/g" | tee -a testflight.log
+          # The widget extension (com.neyesem.app.widgets) and the App Groups capability arrived after
+          # the first uploads. Make sure both bundle ids exist with APP_GROUPS enabled, which is what
+          # -allowProvisioningUpdates would otherwise have to do on its own. Logs ids and results only.
+          ASC_TOKEN="$TOKEN" ruby -rjson -rnet/http -e '
+            def api(method, path, body = nil)
+              uri = URI("https://api.appstoreconnect.apple.com" + path)
+              req = (method == :get ? Net::HTTP::Get : Net::HTTP::Post).new(uri)
+              req["Authorization"] = "Bearer " + ENV["ASC_TOKEN"]
+              req["Content-Type"] = "application/json"
+              req.body = JSON.dump(body) if body
+              res = Net::HTTP.start(uri.host, uri.port, use_ssl: true) { |h| h.request(req) }
+              [res.code.to_i, (JSON.parse(res.body) rescue {})]
+            end
+            def err(json); ((json["errors"] || []).first || {}).values_at("code", "title").compact.join(": "); end
+            { "com.neyesem.app" => "Ne Yesem", "com.neyesem.app.widgets" => "Ne Yesem Widgets" }.each do |ident, name|
+              code, json = api(:get, "/v1/bundleIds?filter%5Bidentifier%5D=#{ident}&include=bundleIdCapabilities&limit=5")
+              bid = (json["data"] || []).find { |b| b.dig("attributes", "identifier") == ident }
+              if bid.nil?
+                code, json = api(:post, "/v1/bundleIds", { data: { type: "bundleIds", attributes: { identifier: ident, name: name, platform: "IOS" } } })
+                puts "ASC bundle #{ident}: registered HTTP #{code} #{err(json)}"
+                bid = json["data"]
+                next unless bid
+                caps = []
+              else
+                ids = (bid.dig("relationships", "bundleIdCapabilities", "data") || []).map { |c| c["id"] }
+                caps = (json["included"] || []).select { |c| ids.include?(c["id"]) }.map { |c| c.dig("attributes", "capabilityType") }
+                puts "ASC bundle #{ident}: exists, capabilities #{caps.sort.join(",")}"
+              end
+              next if caps.include?("APP_GROUPS")
+              code, json = api(:post, "/v1/bundleIdCapabilities", { data: { type: "bundleIdCapabilities", attributes: { capabilityType: "APP_GROUPS" }, relationships: { bundleId: { data: { type: "bundleIds", id: bid["id"] } } } } })
+              puts "ASC bundle #{ident}: enable APP_GROUPS HTTP #{code} #{err(json)}"
+            end' 2>&1 | tee -a testflight.log || true
       - name: Select Xcode
         run: |
           sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
