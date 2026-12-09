@@ -41,12 +41,12 @@ public enum StepVisualParser {
             .oven: ["firinla"],
             .stir: ["karistir", "harmanla"],
             .whisk: ["cirp"],
-            .add: ["ekle", "dok", "koy", "aktar", "kir", "dagit"],
+            .add: ["ekle", "dok", "koy", "aktar", "kir", "dagit", "doldur"],
             .season: ["serp", "gezdir", "tatlandir", "tuzla"],
             .drain: ["suz", "suzdur"],
             .flip: ["cevir"],
             .rest: ["dinlendir", "beklet", "demlen", "sogut", "mayalandir", "bekle"],
-            .dough: ["yogur", "ac", "yay", "sekillendir", "sar", "yuvarla", "doldur"],
+            .dough: ["yogur", "ac", "yay", "sekillendir", "sar", "yuvarla"],
             .melt: ["erit"],
             .char: ["kozle", "koz"],
             .plate: ["diz", "paylastir", "yerlestir", "sun"]
@@ -79,6 +79,17 @@ public enum StepVisualParser {
     /// "al" means "put into" only after a dative ("tencereye al"), never "ocaktan al".
     static let takeVerbs: Set<String> = ["al", "alip", "alin"]
     static let takeExclusions: Set<String> = ["ocaga", "kenara"]
+    /// Where "al" puts things decides the picture: a plate, or a strainer / paper towel to drain.
+    static let takeTargets: [(prefix: String, action: CookAction)] = [
+        ("tabag", .plate), ("tabak", .plate), ("suzgec", .drain), ("havlu", .drain)
+    ]
+
+    /// "Çevir" is a real turn-over only for flat things or with "ters"; "ekleyip 2 dakika çevir"
+    /// means keep it moving in the pan.
+    static let flipObjects = [
+        "ters", "kofte", "balik", "krep", "dilim", "bazlama", "gozleme", "pankek", "omlet", "bonfile",
+        "biftek", "fileto", "pirzola", "hamsi", "sucuk", "hellim", "kaygana", "mucver", "spatula", "yuz", "tost"
+    ]
 
     static let softenedFinal: [Character: Character] = ["k": "g", "p": "b", "t": "d"]
 
@@ -153,7 +164,8 @@ public enum StepVisualParser {
             }
             if takeVerbs.contains(word), let previous,
                previous.hasSuffix("e") || previous.hasSuffix("a"), !takeExclusions.contains(previous) {
-                if word == "alip" { converb = (.add, nil) } else { finite = (.add, nil) }
+                let target = takeTargets.first { previous.hasPrefix($0.prefix) }?.action ?? .add
+                if word == "alip" { converb = (target, nil) } else { finite = (target, nil) }
                 continue
             }
             if word == "isit" {
@@ -196,6 +208,9 @@ public enum StepVisualParser {
             words.contains { word in prefixes.contains { word.hasPrefix($0) } }
         }
         if action == .simmer, mentions("firin") { return .oven }
+        if action == .flip, stem == "cevir", !words.contains(where: { word in flipObjects.contains { word.hasPrefix($0) } }) {
+            return .saute
+        }
         if action == .dough, stem == "ac" || stem == "yay",
            !mentions("hamur", "yufka", "beze", "harc", "kofte") {
             return .plate
