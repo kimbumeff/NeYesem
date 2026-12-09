@@ -132,8 +132,33 @@ public enum ShelfLife {
         set(pantry(180), ["tahin", "un", "irmik", "yulaf"])
         // Dry goods and pulses.
         set(pantry(365), ["pirinç", "bulgur", "mercimek", "nohut", "kuru fasulye", "şehriye"])
+        set(pantry(365), ["erişte", "kuskus", "barbunya", "börülce", "kuru bakla", "bisküvi", "bitter çikolata"])
+        set(pantry(365), ["kabartma tozu", "pudra şekeri", "mısır unu", "mısır nişastası", "nişasta", "galeta unu"])
         set(pantry(730), ["makarna"])
         set(pantry(1825), ["tuz"])
+        // Dried spices and herbs: shelf-stable (not the fresh "biber" or "nane" above).
+        set(pantry(730), [
+            "karabiber", "kimyon", "kekik", "kuru nane", "pul biber", "toz biber", "isot",
+            "tarçın", "sumak", "çörek otu", "karanfil", "susam", "vanilya", "kakao"
+        ])
+        set(pantry(365), ["çay", "kahve", "maya"])
+        // Nuts and dried fruit.
+        set(pantry(180, freezer: 365), ["ceviz", "fındık", "badem"])
+        set(pantry(180), ["kuru kayısı", "kuru incir", "kuru erik", "kuru üzüm"])
+        // Produce not listed above (fresh pulses keep in the freezer once blanched).
+        set(fridge(3, freezer: 240), ["mısır", "bezelye", "bamya", "vişne"])
+        set(fridge(4, freezer: 240), ["taze barbunya", "taze bakla", "taze börülce"])
+        set(fridge(4), ["pazı"])
+        set(fridge(3), ["semizotu"])
+        set(fridge(2), ["dut"])
+        set(fridge(5), ["enginar", "şeftali"])
+        set(fridge(14), ["kereviz"])
+        set(fridge(21), ["zencefil", "pancar"])
+        set(fridge(30), ["nar", "ayva", "kestane"])
+        // More meat and fish.
+        set(fridge(3, freezer: 180), ["kuzu"])
+        set(fridge(1, freezer: 90), ["uskumru", "palamut", "kalamar"])
+        set(fridge(30, freezer: 90), ["kolot peyniri"])
         return table
     }()
 

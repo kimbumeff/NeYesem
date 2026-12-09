@@ -44,11 +44,34 @@ struct ShelfLifeTests {
 
     @Test("Unknown products fall back to their category, or nil")
     func fallbacks() {
-        #expect(ShelfLife.days(for: "pancar") == 7) // sebzeMeyve
+        #expect(ShelfLife.days(for: "zzz", category: .sebzeMeyve) == 7)
         #expect(ShelfLife.days(for: "zzz", category: .etTavuk) == 2)
         #expect(ShelfLife.days(for: "zzz bilinmeyen") == nil)
         #expect(ShelfLife.days(for: "") == nil)
         #expect(ShelfLife.days(for: "elma sirkesi") == 365) // a vinegar, not an apple
+    }
+
+    @Test("Dried spices are shelf-stable, not fresh peppers or fresh mint", arguments: [
+        "pul biber", "toz biber", "karabiber", "kimyon", "kekik", "kuru nane", "sumak", "tarçın"
+    ])
+    func driedSpices(name: String) {
+        #expect(ShelfLife.defaultStorage(for: name) == .dolap)
+        #expect(ShelfLife.days(for: name) == 730)
+    }
+
+    @Test("Recipe staples added to the table", arguments: [(String, Int)]([
+        ("ceviz", 180), ("maya", 365), ("kabartma tozu", 365), ("erişte", 365), ("bezelye", 3),
+        ("mısır", 3), ("pancar", 21), ("zencefil", 21), ("kereviz", 14), ("nar", 30), ("uskumru", 1),
+        ("taze barbunya", 4), ("barbunya", 365)
+    ]))
+    func addedStaples(name: String, days: Int) {
+        #expect(ShelfLife.days(for: name) == days)
+    }
+
+    @Test("Fresh pulses and corn keep for months once frozen")
+    func frozenPulses() {
+        #expect(ShelfLife.days(for: "bezelye", storage: .dondurucu) == 240)
+        #expect(ShelfLife.days(for: "ceviz", storage: .dondurucu) == 365)
     }
 
     @Test("Expiry is the added date plus the shelf life")
