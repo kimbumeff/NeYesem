@@ -4019,6 +4019,16 @@
         }
       }
     },
+    "Devam etmek istersen bir şey yapmana gerek yok. İstemezsen Ayarlar > Apple Kimliği > Abonelikler'den iptal edebilirsin.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To keep Premium you don't need to do anything. If you'd rather not, cancel in Settings > Apple ID > Subscriptions."
+          }
+        }
+      }
+    },
     "Değişiklik kaydedilemedi. Lütfen tekrar dene.": {
       "localizations": {
         "en": {
@@ -8679,6 +8689,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Premium is on"
+          }
+        }
+      }
+    },
+    "Premium denemen 2 gün sonra bitiyor": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your Premium trial ends in 2 days"
           }
         }
       }

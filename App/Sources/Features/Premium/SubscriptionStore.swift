@@ -158,6 +158,7 @@ final class SubscriptionStore {
         guard isEnabled else { return }
         var activeID: String?
         var periodEnd: Date?
+        var isTrial = false
         for await verification in Transaction.currentEntitlements {
             guard case let .verified(transaction) = verification else {
                 logUnverified(verification)
@@ -167,11 +168,13 @@ final class SubscriptionStore {
             if activeID == nil || (transaction.expirationDate ?? .distantPast) > (periodEnd ?? .distantPast) {
                 activeID = transaction.productID
                 periodEnd = transaction.expirationDate
+                isTrial = transaction.offerType == .introductory
             }
         }
         activeProductID = activeID
         currentPeriodEnd = periodEnd
         isPremium = activeID != nil
+        await TrialEndReminder.update(trialEnd: isTrial ? periodEnd : nil)
         await refreshTrialEligibility()
     }
 

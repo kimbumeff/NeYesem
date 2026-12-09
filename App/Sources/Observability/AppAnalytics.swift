@@ -35,8 +35,9 @@ enum AnalyticsEvent: Equatable, Sendable {
     case scanSucceeded(count: Int)
     case scanFailed(code: String)
     case paywallShown(source: String)
-    case purchaseStarted(product: String)
-    case purchaseSucceeded(product: String)
+    /// `variant`: the paywall layout under test (A/B), so conversion can be compared per variant.
+    case purchaseStarted(product: String, variant: String)
+    case purchaseSucceeded(product: String, variant: String)
     case shareRecipe(id: String)
     case widgetOpened
     case signup(method: String)
@@ -48,6 +49,7 @@ enum AnalyticsEvent: Equatable, Sendable {
         static let code = "code"
         static let productID = "product_id"
         static let method = "method"
+        static let variant = "variant"
     }
 
     var name: String {
@@ -92,8 +94,8 @@ enum AnalyticsEvent: Equatable, Sendable {
             return [Param.source: Self.clean(source)]
         case let .aiChefFailed(code), let .scanFailed(code):
             return [Param.code: Self.clean(code)]
-        case let .purchaseStarted(product), let .purchaseSucceeded(product):
-            return [Param.productID: Self.clean(product)]
+        case let .purchaseStarted(product, variant), let .purchaseSucceeded(product, variant):
+            return [Param.productID: Self.clean(product), Param.variant: Self.clean(variant)]
         case let .signup(method):
             return [Param.method: Self.clean(method)]
         case .onboardingCompleted, .aiChefRequested, .aiChefSucceeded, .scanStarted, .widgetOpened:

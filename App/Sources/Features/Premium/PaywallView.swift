@@ -102,10 +102,11 @@ struct PaywallView: View {
     }
 
     private func purchase(_ product: Product) {
-        analytics.log(.purchaseStarted(product: product.id))
+        let variant = (shownVariant ?? resolvedVariant).rawValue
+        analytics.log(.purchaseStarted(product: product.id, variant: variant))
         Task {
             if await subscriptions.purchase(product) {
-                analytics.log(.purchaseSucceeded(product: product.id))
+                analytics.log(.purchaseSucceeded(product: product.id, variant: variant))
             }
         }
     }
