@@ -61,12 +61,14 @@ struct CookingStepProgress: View {
     let current: Int
     let total: Int
 
+    static let barHeight: CGFloat = 4
+
     var body: some View {
         HStack(spacing: Space.s1) {
             ForEach(0..<max(total, 1), id: \.self) { step in
-                Rectangle()
-                    .fill(step <= current ? Color.ink : Color.rule)
-                    .frame(height: Rule.heavyWidth)
+                Capsule()
+                    .fill(step <= current ? Color.accent : Color.rule)
+                    .frame(height: CookingStepProgress.barHeight)
             }
         }
         .frame(maxWidth: .infinity)
@@ -74,28 +76,23 @@ struct CookingStepProgress: View {
     }
 }
 
-/// ③ The giant step number "3" with a small "/ 7", as one Text so VoiceOver and UI tests read a
-/// single static text "Adım 3 / 7".
+/// ③ Step position as one Text so VoiceOver and UI tests read a single static text "Adım 3 / 7".
 struct CookingStepNumber: View {
     let number: Int
     let total: Int
-    @ScaledMetric(relativeTo: .largeTitle) private var bigSize: CGFloat = TypeRole.numeralXL.baseSize
-    @ScaledMetric(relativeTo: .largeTitle) private var smallSize: CGFloat = TypeRole.numeralL.baseSize
 
     init(number: Int, total: Int) {
         self.number = number
         self.total = total
     }
 
+    /// v3: a tomato kicker "ADIM 2 / 7" above the instruction instead of a giant numeral.
     var body: some View {
-        (Text(verbatim: "\(number)")
-            .font(TypeRole.numeralXL.font(scaledSize: bigSize))
-            .foregroundStyle(Color.ink)
-            + Text(verbatim: " / \(total)")
-            .font(TypeRole.numeralL.font(scaledSize: smallSize))
-            .foregroundStyle(Color.inkSoft))
+        Text(verbatim: AppLocale.uppercased(String(localized: "Adım \(number) / \(total)")))
+            .typeStyle(.kicker)
+            .foregroundStyle(Color.accent)
+            .monospacedDigit()
             .lineLimit(1)
-            .minimumScaleFactor(0.5)
             .contentTransition(.numericText())
             .accessibilityLabel(Text("Adım \(number) / \(total)"))
     }
@@ -132,6 +129,10 @@ struct StepIngredientStrip: View {
                     .foregroundStyle(Color.ink)
                     .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
             }
+            .padding(.leading, Space.s1)
+            .padding(.trailing, Space.s4)
+            .padding(.vertical, Space.s1)
+            .background(Color.raised, in: Capsule())
         }
     }
 
