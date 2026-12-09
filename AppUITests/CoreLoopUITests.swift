@@ -41,9 +41,13 @@ final class CoreLoopUITests: XCTestCase {
         let firstStep = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Adım 1 /'")).firstMatch
         XCTAssertTrue(firstStep.waitForExistence(timeout: 5))
         snapshot("05-pisirme-modu")
-        app.buttons["cooking_next"].tap()
-        let secondStep = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Adım 2 /'")).firstMatch
-        XCTAssertTrue(secondStep.waitForExistence(timeout: 5))
+        // Step pictures (cooking-step-visuals.md): Menemen walks through chop, melt, saute, add, stir.
+        for step in 2...5 {
+            app.buttons["cooking_next"].tap()
+            let shown = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Adım \(step) /'")).firstMatch
+            XCTAssertTrue(shown.waitForExistence(timeout: 5), "Cooking mode should reach step \(step)")
+            snapshot("05-pisirme-adim-\(step)")
+        }
         app.buttons["Kapat"].tap()
     }
 

@@ -45,7 +45,7 @@ struct StepVisualParserTests {
         Case(step: "Pideleri servis tabağına yay.", ingredients: ["pide"], action: .plate, subjects: ["pide"])
     ]
 
-    @Test("Real recipe steps map to the expected action and subject", arguments: cases)
+    @Test("Real recipe steps map to the expected action and subject", arguments: StepVisualParserTests.cases)
     func mapsSteps(_ testCase: Case) {
         let visual = StepVisualParser.visual(for: testCase.step, ingredientNames: testCase.ingredients)
         #expect(visual.action == testCase.action)

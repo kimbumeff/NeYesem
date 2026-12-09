@@ -11,6 +11,7 @@ struct CookingModeView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(AppAnalytics.self) private var analytics
     @Environment(WatchSyncService.self) private var watchSync
     let recipe: Recipe
@@ -24,16 +25,23 @@ struct CookingModeView: View {
     @State private var isConfirmingClose = false
     /// Width of the step area, for "tap the right half = İleri".
     @State private var stepAreaWidth: CGFloat = 0
+    /// One picture per step (cooking-step-visuals.md), parsed once.
+    private let visuals: [StepVisual]
 
     /// Horizontal swipe that changes the step (pt), and how much more horizontal than vertical.
     private static let swipeDistance: CGFloat = 60
     private static let swipeDominance: CGFloat = 1.5
     /// "İleri" is taller than the standard button (≥ 60pt, cooking-mode.md ⑦).
     private static let nextButtonHeight: CGFloat = Space.s12 + Space.s3
+    /// Step picture: at most this side, and at most this share of the visible height on phones
+    /// so the step text still starts on screen (iPhone SE).
+    private static let visualSide: CGFloat = 280
+    private static let visualHeightShare: CGFloat = 0.42
 
     /// `startStep` opens the recipe at that step (detail: tapping a step).
     init(recipe: Recipe, startStep: Int = 0) {
         self.recipe = recipe
+        self.visuals = StepVisualParser.visuals(for: recipe)
         let last = max(recipe.steps.count - 1, 0)
         _index = State(initialValue: min(max(startStep, 0), last))
     }
@@ -187,12 +195,60 @@ struct CookingModeView: View {
     }
 
     private func stepBody(_ step: RecipeStep) -> some View {
-        let used = StepIngredientMatcher.ingredients(for: step, in: recipe)
+        let visual = currentVisual
         return VStack(alignment: .leading, spacing: Space.s5) {
             CookingStepNumber(number: index + 1, total: recipe.steps.count)
                 .countTransition(value: index)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .modifier(StepTapArea(width: $stepAreaWidth, isEnabled: !voiceOverEnabled, onAdvance: advance))
+            if let visual, horizontalSizeClass == .regular {
+                // iPad: the picture sits beside the text.
+                HStack(alignment: .top, spacing: Space.s6) {
+                    stepVisual(visual)
+                        .frame(width: Self.visualSide)
+                    stepDetails(step)
+                }
+            } else {
+                if let visual {
+                    stepVisual(visual)
+                        .containerRelativeFrame(.vertical) { length, _ in
+                            min(length * Self.visualHeightShare, Self.visualSide)
+                        }
+                        .frame(maxWidth: .infinity)
+                }
+                stepDetails(step)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            GeometryReader { proxy in
+                Color.clear
+                    .onAppear { stepAreaWidth = proxy.size.width }
+                    .onChange(of: proxy.size.width) { _, width in stepAreaWidth = width }
+            }
+        }
+    }
+
+    private var currentVisual: StepVisual? {
+        guard visuals.indices.contains(index), StepVisualView.hasContent(visuals[index], in: recipe) else { return nil }
+        return visuals[index]
+    }
+
+    private func stepVisual(_ visual: StepVisual) -> some View {
+        StepVisualView(visual: visual, recipe: recipe, timerProgress: timerProgress)
+    }
+
+    /// 0…1 while this step's timer has started; `nil` before.
+    private var timerProgress: Double? {
+        guard let timer = timers.timer(for: index), timer.total > 0 else { return nil }
+        let remaining = Double(timer.remaining(at: timers.now))
+        return 1 - remaining / Double(timer.total)
+    }
+
+    @ViewBuilder
+    private func stepDetails(_ step: RecipeStep) -> some View {
+        let used = StepIngredientMatcher.ingredients(for: step, in: recipe)
+        VStack(alignment: .leading, spacing: Space.s5) {
             if !used.isEmpty {
                 VStack(alignment: .leading, spacing: Space.s2) {
                     Kicker(String(localized: "Bu adımda"))
@@ -205,14 +261,6 @@ struct CookingModeView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: Theme.readingWidth, alignment: .leading)
                 .modifier(StepTapArea(width: $stepAreaWidth, isEnabled: !voiceOverEnabled, onAdvance: advance))
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            GeometryReader { proxy in
-                Color.clear
-                    .onAppear { stepAreaWidth = proxy.size.width }
-                    .onChange(of: proxy.size.width) { _, width in stepAreaWidth = width }
-            }
         }
     }
 
