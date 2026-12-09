@@ -290,11 +290,15 @@ struct RecipeDetailView: View {
             MatchMark(match: match, style: .large)
                 .padding(.vertical, Space.s1)
             VStack(alignment: .leading, spacing: 0) {
-                ForEach(Array(ingredients.enumerated()), id: \.offset) { _, ingredient in
+                ForEach(Array(ingredients.enumerated()), id: \.offset) { index, ingredient in
                     ingredientLine(ingredient, match: match, pantry: pantry)
-                    Rule(.hair)
+                    if index < ingredients.count - 1 {
+                        Rule(.hair)
+                    }
                 }
             }
+            .padding(.horizontal, Space.s4)
+            .cardSurface()
             if !match.missing.isEmpty {
                 addMissingButton(match)
             }
@@ -397,7 +401,7 @@ extension RecipeDetailView {
 
 // MARK: - Pieces
 
-/// ① Edge-to-edge square image (no scrim, no text on it). While scrolling the first
+/// ① Edge-to-edge image (a square photo, or a 4:3 stage for cut-out art; no scrim, no text). While scrolling the first
 /// `Motion.PlateTurn.scrollDistance` points the image turns up to `maxDegrees` (`Motion.plateTurn`);
 /// it is slightly enlarged inside its square so the turned corners never show paper. Off under
 /// Reduce Motion. Without artwork: a paper square with the placeholder plate.
@@ -421,7 +425,9 @@ private struct DetailSofraImage: View {
                     if restingMinY == nil { restingMinY = minY }
                 }
         }
-        .aspectRatio(1, contentMode: .fit)
+        // A photo fills a square; a cut-out floats in a wider, shorter stage so the title and the
+        // first facts stay above the fold.
+        .aspectRatio(photo == nil ? Self.cutoutAspect : 1, contentMode: .fit)
         .frame(maxWidth: .infinity)
         .background(Color.paper)
         .clipped()
@@ -438,15 +444,19 @@ private struct DetailSofraImage: View {
                 .scaledToFill()
         } else if let name = Illustration.recipe(recipe) {
             // v3: the cut-out dish floats on paper and turns as the page scrolls.
+            // AI recipes borrow a main ingredient's art: keep it small, it is not the dish.
             Image(name)
                 .resizable()
                 .scaledToFit()
-                .padding(Space.s8)
+                .padding(recipe.isAiGenerated ? Space.s16 : Space.s4)
                 .objectShadow(1.2)
         } else {
             PlateImage(recipe: recipe, size: .l)
         }
     }
+
+    /// Width / height of the stage for cut-out artwork.
+    private static let cutoutAspect: CGFloat = 4 / 3
 
     /// Scale that keeps a square covered when turned by the current angle (cos θ + sin θ).
     private func coverScale(progress: CGFloat) -> CGFloat {
@@ -505,8 +515,9 @@ private struct StepLedgerRow: View {
     }
 }
 
-/// ⑦ Ingredient ledger line: hanging amount column (right-aligned) | name; owned = small olive
-/// check, missing = dashed coral ring + coral underline (readable without colour).
+/// ⑦ Ingredient line (v3, inside the ingredients card): hanging amount column (right-aligned) |
+/// ingredient cut-out in a state ring | name; owned = olive ring + check, missing = dashed tomato
+/// ring + underline (readable without colour).
 struct IngredientRow: View {
     enum Availability { case owned, missing, optional, assumed }
 
@@ -518,9 +529,12 @@ struct IngredientRow: View {
     /// Amount column width at the default size.
     static let amountColumn: CGFloat = 76
     /// Where the name column starts (amount column + gap), for hints placed under the name.
-    static let nameIndent: CGFloat = amountColumn + Space.s3
+    static let nameIndent: CGFloat = amountColumn + Space.s3 + thumbSize + Space.s3
     /// Missing-ring diameter (matches `MatchMark` large dots).
     private static let markSize: CGFloat = 10
+    /// The ingredient thumbnail ring and the art's scale inside it.
+    private static let thumbSize: CGFloat = 38
+    private static let thumbScale: CGFloat = 0.72
 
     init(ingredient: RecipeIngredient, state: Availability) {
         self.ingredient = ingredient
@@ -534,7 +548,8 @@ struct IngredientRow: View {
                     if let amount = IngredientAmountText(ingredient) {
                         amountView(amount, alignment: .leading)
                     }
-                    HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
+                    HStack(alignment: .center, spacing: Space.s2) {
+                        thumb
                         nameColumn
                         stateMark
                     }
@@ -550,6 +565,7 @@ struct IngredientRow: View {
                         }
                     }
                     .frame(width: amountWidth, alignment: .trailing)
+                    thumb
                     nameColumn
                     Spacer(minLength: Space.s2)
                     stateMark
@@ -574,6 +590,26 @@ struct IngredientRow: View {
         }
         .multilineTextAlignment(alignment == .leading ? .leading : .trailing)
         .countTransition(value: amount)
+    }
+
+    /// The ingredient's cut-out in a ring: olive when it is in the pantry, dashed tomato when it
+    /// is missing, a faint rule otherwise (the trailing mark repeats the state without colour).
+    private var thumb: some View {
+        PlateImage(ingredient: ingredient.name, size: .xs)
+            .scaleEffect(Self.thumbScale)
+            .frame(width: Self.thumbSize, height: Self.thumbSize)
+            .overlay {
+                switch state {
+                case .owned:
+                    Circle().strokeBorder(Color.olive, lineWidth: 2)
+                case .missing:
+                    Circle().strokeBorder(Color.accent, style: StrokeStyle(lineWidth: 1.5, dash: [3, 3]))
+                case .optional, .assumed:
+                    Circle().strokeBorder(Color.rule, lineWidth: 1)
+                }
+            }
+            .alignmentGuide(.firstTextBaseline) { dimensions in dimensions[VerticalAlignment.center] + Space.s1 }
+            .accessibilityHidden(true)
     }
 
     private var nameColumn: some View {

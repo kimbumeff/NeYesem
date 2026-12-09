@@ -52,7 +52,7 @@ struct KitchenConverterView: View {
         VStack(alignment: .leading, spacing: Space.s1) {
             SectionHeader(String(localized: "Malzeme"))
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: Space.s5) {
+                HStack(spacing: Space.s2) {
                     ForEach(KitchenConverter.commonIngredients, id: \.self) { name in
                         FolioWord(TextNormalizer.capitalizedTurkish(name), isSelected: name == ingredient) {
                             ingredient = name

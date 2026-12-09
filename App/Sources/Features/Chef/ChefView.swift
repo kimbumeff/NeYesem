@@ -493,24 +493,13 @@ struct ChefView: View {
         } catch {
             guard !Task.isCancelled else { return }
             let aiError = (error as? AIServiceError) ?? .unavailable
-            analytics.log(.aiChefFailed(code: Self.analyticsCode(aiError)))
+            analytics.log(.aiChefFailed(code: aiError.analyticsCode))
             phase = .failed(aiError)
             if case .quotaExceeded = aiError { showsPaywall = true }
         }
     }
 
     /// Non-sensitive failure code for analytics.
-    private static func analyticsCode(_ error: AIServiceError) -> String {
-        switch error {
-        case .notConfigured: return "not_configured"
-        case .signInRequired: return "sign_in_required"
-        case .quotaExceeded: return "quota_exceeded"
-        case .unsafeRecipe: return "unsafe_recipe"
-        case .unavailable: return "unavailable"
-        default: return "other"
-        }
-    }
-
     private func cancelGeneration() {
         generationTask?.cancel()
         generationTask = nil

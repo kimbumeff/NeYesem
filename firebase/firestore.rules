@@ -43,9 +43,11 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
-    // Optional freshness fields: expiry date and storage place (dolap, buzdolabi, dondurucu).
+    // Optional freshness fields: expiry date, storage place (dolap, buzdolabi, dondurucu) and
+    // noExpiry ("Tarih yok", written only as true).
     function validFreshness(data) {
       return (!('expiresAt' in data) || data.expiresAt == null || data.expiresAt is timestamp)
+        && (!('noExpiry' in data) || data.noExpiry is bool)
         && (!('storage' in data) || data.storage == null
             || (data.storage is string && data.storage.size() > 0 && data.storage.size() <= 40));
     }
@@ -54,7 +56,7 @@ service cloud.firestore {
       return validItem(itemId)
         && validFreshness(request.resource.data)
         && request.resource.data.keys().hasOnly(['id', 'normalizedName', 'displayName', 'quantity', 'unit',
-             'category', 'brand', 'source', 'createdAt', 'updatedAt', 'expiresAt', 'storage']);
+             'category', 'brand', 'source', 'createdAt', 'updatedAt', 'expiresAt', 'storage', 'noExpiry']);
     }
 
     function validShoppingItem(itemId) {

@@ -9,21 +9,27 @@ public struct KitchenSnapshot: Codable, Equatable, Sendable {
     public let preferences: UserPreferences
     /// AI recipes the user kept.
     public let savedRecipes: [SavedRecipe]
+    /// Device-only tombstones: ids of records deleted here, with when. A merge with the cloud copy
+    /// drops those records instead of bringing them back (a deletion made offline must stick).
+    /// Never uploaded; old entries are pruned with `prunedDeletions(before:)`.
+    public let deletions: [UUID: Date]
 
     public init(
         inventory: [InventoryItem],
         shopping: [ShoppingItem],
         preferences: UserPreferences,
-        savedRecipes: [SavedRecipe] = []
+        savedRecipes: [SavedRecipe] = [],
+        deletions: [UUID: Date] = [:]
     ) {
         self.inventory = inventory
         self.shopping = shopping
         self.preferences = preferences
         self.savedRecipes = savedRecipes
+        self.deletions = deletions
     }
 
     private enum CodingKeys: String, CodingKey {
-        case inventory, shopping, preferences, savedRecipes
+        case inventory, shopping, preferences, savedRecipes, deletions
     }
 
     /// Tolerates snapshots written by older versions.
@@ -33,7 +39,8 @@ public struct KitchenSnapshot: Codable, Equatable, Sendable {
             inventory: try c.decodeIfPresent([InventoryItem].self, forKey: .inventory) ?? [],
             shopping: try c.decodeIfPresent([ShoppingItem].self, forKey: .shopping) ?? [],
             preferences: try c.decodeIfPresent(UserPreferences.self, forKey: .preferences) ?? .empty,
-            savedRecipes: try c.decodeIfPresent([SavedRecipe].self, forKey: .savedRecipes) ?? []
+            savedRecipes: try c.decodeIfPresent([SavedRecipe].self, forKey: .savedRecipes) ?? [],
+            deletions: (try? c.decodeIfPresent([UUID: Date].self, forKey: .deletions)) ?? [:]
         )
     }
 
@@ -48,14 +55,37 @@ public struct KitchenSnapshot: Codable, Equatable, Sendable {
         inventory: [InventoryItem]? = nil,
         shopping: [ShoppingItem]? = nil,
         preferences: UserPreferences? = nil,
-        savedRecipes: [SavedRecipe]? = nil
+        savedRecipes: [SavedRecipe]? = nil,
+        deletions: [UUID: Date]? = nil
     ) -> KitchenSnapshot {
         KitchenSnapshot(
             inventory: inventory ?? self.inventory,
             shopping: shopping ?? self.shopping,
             preferences: preferences ?? self.preferences,
-            savedRecipes: savedRecipes ?? self.savedRecipes
+            savedRecipes: savedRecipes ?? self.savedRecipes,
+            deletions: deletions ?? self.deletions
         )
+    }
+
+    /// Every record id in the snapshot (inventory, shopping, saved recipes).
+    public var recordIds: Set<UUID> {
+        Set(inventory.map(\.id)).union(shopping.map(\.id)).union(savedRecipes.map(\.id))
+    }
+
+    /// `next` with tombstones for every record that disappeared since `self`, dated `date`.
+    /// Ids that reappear (restored, re-added) lose their tombstone.
+    public func recordingDeletions(into next: KitchenSnapshot, at date: Date) -> KitchenSnapshot {
+        let nextIds = next.recordIds
+        var tombstones = next.deletions.filter { !nextIds.contains($0.key) }
+        for id in recordIds.subtracting(nextIds) where tombstones[id] == nil {
+            tombstones[id] = date
+        }
+        return next.with(deletions: tombstones)
+    }
+
+    /// Drops tombstones older than `date` (they have long been pushed to the cloud).
+    public func prunedDeletions(before date: Date) -> KitchenSnapshot {
+        with(deletions: deletions.filter { $0.value >= date })
     }
 }
 
@@ -121,13 +151,26 @@ public enum SnapshotMerger {
     ///   A record that exists only on the device and was not edited after that moment was
     ///   deleted on another device, so it is dropped instead of being uploaded again.
     ///   `nil` (first sign-in on this device) keeps every local record.
+    ///   Cloud records this device deleted (`local.deletions`) stay deleted unless the cloud copy
+    ///   was edited after the deletion.
     public static func merge(local: KitchenSnapshot, remote: KitchenSnapshot, lastSync: Date? = nil) -> KitchenSnapshot {
-        KitchenSnapshot(
-            inventory: mergeRecords(local.inventory, remote.inventory, lastSync: lastSync),
-            shopping: mergeRecords(local.shopping, remote.shopping, lastSync: lastSync),
+        let tombstones = local.deletions
+        return KitchenSnapshot(
+            inventory: mergeRecords(local.inventory, surviving(remote.inventory, tombstones), lastSync: lastSync),
+            shopping: mergeRecords(local.shopping, surviving(remote.shopping, tombstones), lastSync: lastSync),
             preferences: mergePreferences(local.preferences, remote.preferences),
-            savedRecipes: mergeRecords(local.savedRecipes, remote.savedRecipes, lastSync: lastSync)
+            savedRecipes: mergeRecords(local.savedRecipes, surviving(remote.savedRecipes, tombstones), lastSync: lastSync),
+            deletions: tombstones
         )
+    }
+
+    /// Remote records minus the ones deleted on this device after their last cloud edit.
+    static func surviving<Record: SyncRecord>(_ remote: [Record], _ tombstones: [UUID: Date]) -> [Record] {
+        guard !tombstones.isEmpty else { return remote }
+        return remote.filter { record in
+            guard let deletedAt = tombstones[record.id] else { return true }
+            return record.updatedAt > deletedAt
+        }
     }
 
     /// Union by id; when both sides have a record, the most recently updated copy wins

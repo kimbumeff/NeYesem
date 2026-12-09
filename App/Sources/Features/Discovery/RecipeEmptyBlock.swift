@@ -26,10 +26,12 @@ struct RecipeEmptyBlock: View {
     var primary: Action? = nil
     var primaryStyle: PrimaryStyle = .outlined
     var secondary: Action? = nil
+    /// Ingredients of the still life above the title (v3).
+    var still: [String] = EmptyStill.recipes
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s4) {
-            PlateImage(assetName: nil, title: "", size: .m)
+            EmptyStill(still)
             if let kicker {
                 Kicker(kicker, color: kickerColor)
             }

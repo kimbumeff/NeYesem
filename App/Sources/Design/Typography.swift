@@ -190,6 +190,8 @@ struct Kicker: View {
         Text(verbatim: AppLocale.uppercased(text))
             .typeStyle(.kicker)
             .foregroundStyle(color)
+            // Already upper-cased with Turkish rules; Form headers must not re-case it ("ISTEĞE").
+            .textCase(nil)
     }
 }
 

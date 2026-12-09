@@ -1,10 +1,9 @@
 import NeYesemCore
 import SwiftUI
 
-/// Profil (docs/design/screens/profile.md): a ruled paper list, not a grouped `Form`. Section
-/// heads are kicker rows (`Rule.section` + KICKER), rows carry no icons, allergies are underlined
-/// words. `List` stays the container so the system swipe-to-delete and the Premium section
-/// (`PremiumStatusView`, a `Section`) keep working.
+/// Profil (docs/design/screens/profile.md, v3): grouped cards on paper. Section heads are kickers
+/// above each card, rows carry no icons, allergies are capsules. `List` stays the container so the
+/// system swipe-to-delete and the Premium section (`PremiumStatusView`, a `Section`) keep working.
 struct ProfileView: View {
     @Environment(KitchenStore.self) private var store
     @Environment(AppSettings.self) private var settings
@@ -34,7 +33,8 @@ struct ProfileView: View {
                 privacySection
                 aboutSection
             }
-            .listStyle(.plain)
+            .listStyle(.insetGrouped)
+            .scrollContentBackground(.hidden)
             .environment(\.defaultMinListRowHeight, Theme.minRowHeight)
             .readableContentWidth()
             .paperBackground()
@@ -51,9 +51,6 @@ struct ProfileView: View {
 
     private var allergiesSection: some View {
         Section {
-            ProfileSectionHead(title: String(localized: "Alerjilerim"), trailing: allergyCountText)
-                .accessibilityIdentifier("profile_allergies_header")
-                .profileRow(separator: false)
             AllergenPicker(
                 selection: store.preferences.allergies,
                 onToggle: { allergen in
@@ -61,15 +58,16 @@ struct ProfileView: View {
                 }
             )
             .profileRow(separator: false)
+        } header: {
+            ProfileSectionHead(title: String(localized: "Alerjilerim"), trailing: allergyCountText)
+                .accessibilityIdentifier("profile_allergies_header")
+        } footer: {
             ProfileFootnote(text: String(localized: "Seçtiğin alerjenleri içeren tarifler gösterilmez. Bu kontrol malzeme listesine göre yapılır; etiketleri yine de kontrol et. Alerji seçimin sağlık bilgisi sayılabilir; yalnızca tarifleri filtrelemek için kullanılır, giriş yaptıysan hesabınla eşitlenir ve istediğin an kaldırabilirsin. Seçim yaparak bu kullanıma açık rıza vermiş olursun."))
-                .profileRow(separator: false)
         }
     }
 
     private var dislikedSection: some View {
         Section {
-            ProfileSectionHead(title: String(localized: "Sevmediğim malzemeler"))
-                .profileRow(separator: false)
             ForEach(store.preferences.dislikedIngredients, id: \.self) { name in
                 Text(verbatim: TextNormalizer.capitalizedTurkish(name))
                     .typeStyle(.body)
@@ -91,8 +89,10 @@ struct ProfileView: View {
             }
             .padding(.vertical, Space.s2)
             .profileRow(separator: false)
+        } header: {
+            ProfileSectionHead(title: String(localized: "Sevmediğim malzemeler"))
+        } footer: {
             ProfileFootnote(text: String(localized: "Tarifler ekranındaki filtreden \"Sevmediklerimi çıkar\" seçeneğiyle gizleyebilirsin."))
-                .profileRow(separator: false)
         }
     }
 
@@ -100,8 +100,6 @@ struct ProfileView: View {
 
     private var librarySection: some View {
         Section {
-            ProfileSectionHead(title: String(localized: "Tarif defterim"))
-                .profileRow(separator: false)
             NavigationLink {
                 FavoritesView()
             } label: {
@@ -137,13 +135,13 @@ struct ProfileView: View {
             }
             .accessibilityIdentifier("profile_kitchen_guide")
             .profileRow()
+        } header: {
+            ProfileSectionHead(title: String(localized: "Tarif defterim"))
         }
     }
 
     private var homeSection: some View {
         Section {
-            ProfileSectionHead(title: String(localized: "Evim"))
-                .profileRow(separator: false)
             NavigationLink {
                 HouseholdView()
             } label: {
@@ -160,6 +158,8 @@ struct ProfileView: View {
             .profileRow()
             EngagementNotificationToggle()
                 .profileRow()
+        } header: {
+            ProfileSectionHead(title: String(localized: "Evim"))
         }
     }
 
@@ -167,8 +167,6 @@ struct ProfileView: View {
 
     private var privacySection: some View {
         Section {
-            ProfileSectionHead(title: String(localized: "Gizlilik"))
-                .profileRow(separator: false)
             FolioToggleRow(
                 String(localized: "Anonim kullanım verileri ve çökme raporları"),
                 isOn: Binding(
@@ -178,16 +176,16 @@ struct ProfileView: View {
             )
             .accessibilityIdentifier("profile_analytics_toggle")
             .profileRow(separator: false)
+        } header: {
+            ProfileSectionHead(title: String(localized: "Gizlilik"))
+        } footer: {
             ProfileFootnote(text: String(localized: "Uygulamayı iyileştirmek için anonim kullanım istatistikleri ve çökme raporları toplarız. Kişisel bilgi, dolap içeriği veya alerji bilgisi gönderilmez. Kapatırsan analiz hemen, çökme raporları en geç bir sonraki açılışta durur."))
-                .profileRow(separator: false)
         }
     }
 
     /// Footnote links and version (profile.md ⑦).
     private var aboutSection: some View {
         Section {
-            ProfileSectionHead(title: String(localized: "Hakkında"))
-                .profileRow(separator: false)
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: Space.s4) { legalLinks }
                 VStack(alignment: .leading, spacing: 0) { legalLinks }
@@ -208,6 +206,8 @@ struct ProfileView: View {
             .foregroundStyle(Color.inkSoft)
             .padding(.bottom, Space.s6)
             .profileRow(separator: false)
+        } header: {
+            ProfileSectionHead(title: String(localized: "Hakkında"))
         }
     }
 
@@ -235,36 +235,40 @@ struct ProfileView: View {
 // MARK: - Ruled list pieces (shared with AccountSection)
 
 extension View {
-    /// Plain-list row on paper: screen-margin insets, `rule` separator (or none).
-    func profileRow(separator: Bool = true) -> some View {
-        listRowBackground(Color.paper)
-            .listRowInsets(EdgeInsets(top: 0, leading: Theme.screenMargin, bottom: 0, trailing: Theme.screenMargin))
+    /// Row of a grouped card (v3): `raised` surface, inner insets, `rule` separator (or none).
+    /// `plain` rows sit on the paper itself (screen intros), so their section shows no card.
+    func profileRow(separator: Bool = true, plain: Bool = false) -> some View {
+        listRowBackground(plain ? Color.paper : Color.raised)
+            .listRowInsets(EdgeInsets(
+                top: 0,
+                leading: plain ? 0 : Space.s4,
+                bottom: 0,
+                trailing: plain ? 0 : Space.s4
+            ))
             .listRowSeparator(separator ? .visible : .hidden)
             .listRowSeparatorTint(Color.rule)
     }
 }
 
-/// Section head inside the list: `Rule.section` + kicker, optional trailing meta (count).
+/// Section header above a grouped card: kicker, optional trailing meta (count).
 struct ProfileSectionHead: View {
     let title: String
     var trailing: String? = nil
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.s2) {
-            Rule(.section)
-            HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
-                Kicker(title)
-                Spacer(minLength: Space.s2)
-                if let trailing {
-                    Text(verbatim: trailing)
-                        .typeStyle(.meta)
-                        .monospacedDigit()
-                        .foregroundStyle(Color.inkSoft)
-                        .countTransition(value: trailing)
-                }
+        HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
+            Kicker(title)
+            Spacer(minLength: Space.s2)
+            if let trailing {
+                Text(verbatim: trailing)
+                    .typeStyle(.meta)
+                    .monospacedDigit()
+                    .foregroundStyle(Color.inkSoft)
+                    .countTransition(value: trailing)
             }
         }
-        .padding(.top, Space.s8)
+        .textCase(nil)
+        .padding(.top, Space.s4)
         .padding(.bottom, Space.s1)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
@@ -306,8 +310,8 @@ extension Bundle {
 
 // MARK: - Allergen picker
 
-/// Allergens as underlined word rows grouped under small kickers (profile.md ③). Selected words
-/// are `ink`, underlined, with a check (not coral). Wraps; one word per line at AX sizes.
+/// Allergens as capsules grouped under small kickers (profile.md ③, v3). Selected ones fill with
+/// the accent and carry a check (word + mark, not colour alone). Wraps; one word per line at AX sizes.
 /// Selection lives in `KitchenStore`; this view only reports taps.
 private struct AllergenPicker: View {
     let selection: Set<Allergen>
@@ -316,10 +320,10 @@ private struct AllergenPicker: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
             ForEach(AllergenGroup.allCases, id: \.self) { group in
-                VStack(alignment: .leading, spacing: 0) {
+                VStack(alignment: .leading, spacing: Space.s2) {
                     Kicker(group.title)
                         .accessibilityAddTraits(.isHeader)
-                    ChefFlowLayout(spacing: Space.s4) {
+                    ChefFlowLayout(spacing: Space.s2) {
                         ForEach(group.members, id: \.self) { allergen in
                             AllergenWord(
                                 allergen: allergen,
@@ -341,36 +345,11 @@ private struct AllergenWord: View {
     let isSelected: Bool
     let action: () -> Void
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
     var body: some View {
-        Button(action: action) {
-            HStack(spacing: Space.s1) {
-                if isSelected {
-                    Image(systemName: "checkmark")
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(Color.raised)
-                }
-                Text(verbatim: allergen.displayName.localizedKey)
-                    .typeStyle(.callout)
-                    .foregroundStyle(isSelected ? Color.raised : Color.ink)
-            }
-            .padding(.horizontal, Space.s3)
-            .padding(.vertical, Space.s2)
-            .background(Capsule().fill(isSelected ? Color.accent : Color.raised))
-            .overlay(Capsule().strokeBorder(isSelected ? Color.clear : Color.rule, lineWidth: 1))
+        SelectableChip(title: allergen.displayName.localizedKey, isSelected: isSelected, action: action)
             .fixedSize()
-            .frame(minHeight: Theme.minHit)
-            .contentShape(Rectangle())
-        }
-        // Several buttons share one list row: a custom style keeps taps on the tapped word only.
-        .buttonStyle(PressableRowStyle())
-        .animation(Motion.state.animation(reduceMotion: reduceMotion), value: isSelected)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: allergen.displayName.localizedKey))
-        .accessibilityHint(Text(verbatim: allergen.hint))
-        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
-        .accessibilityIdentifier("allergy_\(allergen.rawValue)")
+            .accessibilityHint(Text(verbatim: allergen.hint))
+            .accessibilityIdentifier("allergy_\(allergen.rawValue)")
     }
 }
 

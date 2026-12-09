@@ -33,6 +33,10 @@ struct NeYesemApp: App {
                 .task { await services.subscriptions.start() }
                 .onChange(of: services.account.signedInUID) { oldUID, newUID in
                     CloudSession.userChanged(from: oldUID, to: newUID, services: services)
+                    // A sign-in made in this run (not a restored session at launch).
+                    if oldUID == nil, newUID != nil, let method = services.account.lastSignInMethod {
+                        services.analytics.log(.signup(method: method))
+                    }
                 }
                 .onChange(of: services.settings.analyticsEnabled) { _, enabled in
                     services.applyAnalyticsConsent(enabled)
@@ -156,6 +160,7 @@ enum AppTab: Hashable {
 struct RootView: View {
     @Environment(KitchenStore.self) private var store
     @Environment(AccountService.self) private var account
+    @Environment(AppAnalytics.self) private var analytics
     @Environment(ReminderScheduler.self) private var reminders
     @Environment(HouseholdService.self) private var household
     @Environment(\.scenePhase) private var scenePhase
@@ -220,6 +225,7 @@ struct RootView: View {
         .onOpenURL { url in
             if AccountService.handleOpenURL(url) { return }
             guard let link = DeepLinkRouter.link(from: url) else { return }
+            analytics.log(.widgetOpened)
             switch link {
             case .recipe: deepLinkedRecipe = DeepLinkRouter.recipe(for: link, in: store)
             case .shopping: selection = .shopping

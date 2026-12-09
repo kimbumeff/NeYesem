@@ -38,7 +38,7 @@ final class ChefChatUITests: XCTestCase {
         XCTAssertTrue(input.waitForExistence(timeout: 5))
         input.tap()
         input.typeText("Pirinç nasıl tane tane olur?")
-        app.buttons["chef_chat_send"].tap()
+        app.buttons["chef_chat_send"].nyTapWhenHittable()
 
         let riceAnswer = app.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS 'ılık suda'")).firstMatch

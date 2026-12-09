@@ -3669,6 +3669,26 @@
         }
       }
     },
+    "Bu ürün için bozulma uyarısı gelmez.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You won't get spoilage reminders for this item."
+          }
+        }
+      }
+    },
+    "Bu ürün için tahmin yok. Tarihi biliyorsan seç.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No estimate for this item. Pick the date if you know it."
+          }
+        }
+      }
+    },
     "Bu ürünler Dolabım'a eklenecek ve alışveriş listesinden kaldırılacak.": {
       "localizations": {
         "en": {
@@ -3785,16 +3805,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wheat, barley, rye, oats; flour, bread, pasta"
-          }
-        }
-      }
-    },
-    "Bölüm": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Section"
           }
         }
       }
@@ -6003,16 +6013,6 @@
         }
       }
     },
-    "Görünüm": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "View"
-          }
-        }
-      }
-    },
     "gün": {
       "localizations": {
         "en": {
@@ -6659,16 +6659,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Double-tap to check off"
-          }
-        }
-      }
-    },
-    "İşlem": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Action"
           }
         }
       }
@@ -9285,6 +9275,16 @@
         }
       }
     },
+    "Son kullanma": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use by"
+          }
+        }
+      }
+    },
     "Son kullanma hatırlatmaları": {
       "localizations": {
         "en": {
@@ -9301,16 +9301,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Expiry tracking"
-          }
-        }
-      }
-    },
-    "Son kullanma tarihi": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Expiry date"
           }
         }
       }
@@ -9725,12 +9715,32 @@
         }
       }
     },
+    "Tahmini": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimated"
+          }
+        }
+      }
+    },
     "Tahmini %lld kilokalori": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "About %lld kilocalories"
+          }
+        }
+      }
+    },
+    "Tahmini son gün: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimated last day: %@"
           }
         }
       }
@@ -10175,6 +10185,16 @@
         }
       }
     },
+    "Tarih seç": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick a date"
+          }
+        }
+      }
+    },
     "Tarih yok": {
       "localizations": {
         "en": {
@@ -10185,12 +10205,12 @@
         }
       }
     },
-    "Tarih ürüne ve saklama yerine göre tahmin edildi; istersen değiştir.": {
+    "tarih yok": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The date is estimated from the item and where it's stored; change it if you like."
+            "value": "no date"
           }
         }
       }

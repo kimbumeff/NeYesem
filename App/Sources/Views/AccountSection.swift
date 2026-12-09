@@ -15,6 +15,11 @@ struct AccountSection: View {
 
     var body: some View {
         Section {
+            content
+                .disabled(account.isWorking)
+                .padding(.bottom, Space.s2)
+                .profileRow(separator: false)
+        } header: {
             // Presentations hang off the head row: modifiers on a Section would be copied to every row.
             ProfileSectionHead(title: String(localized: "Hesap"))
                 .alert(
@@ -38,11 +43,6 @@ struct AccountSection: View {
                 .sheet(isPresented: $isShowingEmailSignIn) {
                     EmailSignInSheet()
                 }
-                .profileRow(separator: false)
-            content
-                .disabled(account.isWorking)
-                .padding(.bottom, Space.s2)
-                .profileRow(separator: false)
         }
     }
 

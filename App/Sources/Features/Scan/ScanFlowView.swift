@@ -12,6 +12,7 @@ private let scanLogger = Logger(subsystem: "com.neyesem.app", category: "Scan")
 /// Nothing is written to the pantry from here.
 struct ScanFlowView: View {
     @Environment(AIClient.self) private var aiClient
+    @Environment(AppAnalytics.self) private var analytics
     /// Optional so the view still works where no monitor is injected (previews).
     @Environment(NetworkMonitor.self) private var network: NetworkMonitor?
     @Environment(\.openURL) private var openURL
@@ -374,6 +375,7 @@ struct ScanFlowView: View {
         guard !images.isEmpty, !isScanning else { return }
         AIDiagnostics.lastFailure = nil
         phase = .scanning
+        analytics.log(.scanStarted)
         scanTask = Task { await runScan(images) }
     }
 
@@ -388,6 +390,7 @@ struct ScanFlowView: View {
             let items = try await performScan(data)
             guard !Task.isCancelled else { return }
             scannedItems = items
+            analytics.log(.scanSucceeded(count: items.count))
             phase = .idle
             scanTask = nil
             showReview = true
@@ -408,9 +411,11 @@ struct ScanFlowView: View {
         scanTask = nil
         guard let aiError = error as? AIServiceError else {
             scanLogger.error("Scan failed: \(String(describing: error), privacy: .public)")
+            analytics.log(.scanFailed(code: AIServiceError.unavailable.analyticsCode))
             phase = .failed(.unavailable)
             return
         }
+        analytics.log(.scanFailed(code: aiError.analyticsCode))
         phase = .failed(aiError)
         if case .quotaExceeded = aiError {
             showPaywall = true

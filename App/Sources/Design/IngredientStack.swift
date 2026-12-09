@@ -2,7 +2,8 @@ import NeYesemCore
 import SwiftUI
 
 /// v3 signature (SYSTEM.md §v3): the dish's owned ingredients as small overlapping cut-outs, then
-/// a tomato "+" disc per missing ingredient (at most one shown) or "Hepsi var" in olive.
+/// a tomato "+N" capsule for the missing ones, or "Hepsi var" in olive. With nothing owned to show
+/// it stays out of the way (the fact line already says "N malzeme eksik").
 /// Decorative except the status word; the row around it carries the full spoken label.
 struct IngredientStack: View {
     let match: RecipeMatch
@@ -16,26 +17,30 @@ struct IngredientStack: View {
     }
 
     var body: some View {
-        HStack(spacing: Space.s2) {
-            HStack(spacing: -size * 0.25) {
-                ForEach(Array(shownOwned.enumerated()), id: \.offset) { _, name in
-                    PlateImage(ingredient: name, size: .hero)
-                        .frame(width: size, height: size)
+        if !shownOwned.isEmpty || match.missing.isEmpty {
+            HStack(spacing: Space.s2) {
+                HStack(spacing: -size * 0.25) {
+                    ForEach(Array(shownOwned.enumerated()), id: \.offset) { _, name in
+                        PlateImage(ingredient: name, size: .hero)
+                            .frame(width: size, height: size)
+                    }
+                    if !match.missing.isEmpty {
+                        Text(verbatim: "+\(match.missing.count)")
+                            .font(.system(size: size * 0.5, weight: .bold))
+                            .monospacedDigit()
+                            .foregroundStyle(Color.accent)
+                            .padding(.horizontal, size * 0.25)
+                            .frame(minWidth: size, minHeight: size)
+                            .background(Color.accent.opacity(0.14), in: Capsule())
+                    }
                 }
-                if !match.missing.isEmpty {
-                    Text(verbatim: "+")
-                        .font(.system(size: size * 0.62, weight: .bold))
-                        .foregroundStyle(Color.accent)
-                        .frame(width: size, height: size)
-                        .background(Color.accent.opacity(0.14), in: Circle())
+                .accessibilityHidden(true)
+                if match.missing.isEmpty {
+                    Text("Hepsi var")
+                        .typeStyle(.footnote)
+                        .fontWeight(.semibold)
+                        .foregroundStyle(Color.olive)
                 }
-            }
-            .accessibilityHidden(true)
-            if match.missing.isEmpty {
-                Text("Hepsi var")
-                    .typeStyle(.footnote)
-                    .fontWeight(.semibold)
-                    .foregroundStyle(Color.olive)
             }
         }
     }

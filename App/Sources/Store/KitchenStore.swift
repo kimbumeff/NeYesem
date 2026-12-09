@@ -32,6 +32,11 @@ final class KitchenStore {
     private var hasMergedWithCloud = false
     /// Bumped on every connect/disconnect so a slow, outdated connect attempt cannot win.
     private var cloudGeneration = 0
+    /// Records deleted on this device, with when (saved with the kitchen, never uploaded): the
+    /// next merge with the cloud copy keeps them deleted even if the deletion was made offline.
+    private var deletions: [UUID: Date] = [:]
+    /// Tombstones older than this have long reached the cloud and are dropped after a merge.
+    private static let tombstoneLifetime: TimeInterval = 60 * 24 * 60 * 60
 
     init(persistence: any KitchenPersistence, defaults: UserDefaults = .standard, now: @escaping () -> Date = Date.init) {
         self.persistence = persistence
@@ -41,7 +46,13 @@ final class KitchenStore {
     }
 
     var snapshot: KitchenSnapshot {
-        KitchenSnapshot(inventory: inventory, shopping: shopping, preferences: preferences, savedRecipes: savedRecipes)
+        KitchenSnapshot(
+            inventory: inventory,
+            shopping: shopping,
+            preferences: preferences,
+            savedRecipes: savedRecipes,
+            deletions: deletions
+        )
     }
 
     // MARK: Loading and saving
@@ -80,6 +91,7 @@ final class KitchenStore {
         shopping = snapshot.shopping
         preferences = snapshot.preferences
         savedRecipes = snapshot.savedRecipes
+        deletions = snapshot.deletions
         if needsMatching {
             rerank()
         } else if needsFiltering {
@@ -103,12 +115,20 @@ final class KitchenStore {
         preferences newPreferences: UserPreferences? = nil,
         savedRecipes newSavedRecipes: [SavedRecipe]? = nil
     ) {
-        let next = snapshot.with(
-            inventory: newInventory,
-            shopping: newShopping,
-            preferences: newPreferences,
-            savedRecipes: newSavedRecipes
-        )
+        // Whatever disappears here was deleted by the user: remember it for the next cloud merge
+        // (old tombstones are dropped so the list stays small).
+        let date = now()
+        let next = snapshot
+            .recordingDeletions(
+                into: snapshot.with(
+                    inventory: newInventory,
+                    shopping: newShopping,
+                    preferences: newPreferences,
+                    savedRecipes: newSavedRecipes
+                ),
+                at: date
+            )
+            .prunedDeletions(before: date.addingTimeInterval(-Self.tombstoneLifetime))
         let changes = KitchenChanges.between(snapshot, next)
         guard !changes.isEmpty else { return }
         replaceState(with: next)
@@ -138,7 +158,7 @@ final class KitchenStore {
             let lastSync = defaults.object(forKey: Self.lastSyncKey(key)) as? Date
             let merged = SnapshotMerger.merge(local: snapshot, remote: remote, lastSync: lastSync)
             try newCloud.push(KitchenChanges.between(remote, merged))
-            replaceState(with: merged)
+            replaceState(with: merged.prunedDeletions(before: now().addingTimeInterval(-Self.tombstoneLifetime)))
             persistLocally()
             cloud = newCloud
             cloudKey = key
@@ -325,13 +345,15 @@ final class KitchenStore {
     /// - Parameters:
     ///   - expiresAt: a date the user picked; estimated with `ShelfLife` when nil.
     ///   - storage: where it is kept; the product's usual place when nil.
+    ///   - noExpiry: the user picked "Tarih yok": no date is estimated.
     func addInventory(
         name: String,
         quantity: Double?,
         unit: MeasureUnit?,
         category: FoodCategory,
         expiresAt: Date? = nil,
-        storage: StorageLocation? = nil
+        storage: StorageLocation? = nil,
+        noExpiry: Bool = false
     ) {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
@@ -346,7 +368,8 @@ final class KitchenStore {
             createdAt: date,
             updatedAt: date,
             expiresAt: expiresAt,
-            storage: storage
+            storage: storage,
+            noExpiry: noExpiry
         )
         commit(inventory: adding(item, to: inventory, at: date))
     }
@@ -356,7 +379,7 @@ final class KitchenStore {
         let current = inventory.first { $0.id == item.id } ?? item
         updateInventory(
             item, name: name, quantity: quantity, unit: unit, category: category,
-            expiresAt: current.expiresAt, storage: current.storage
+            expiresAt: current.expiresAt, storage: current.storage, noExpiry: current.noExpiry
         )
     }
 
@@ -368,7 +391,8 @@ final class KitchenStore {
         unit: MeasureUnit?,
         category: FoodCategory,
         expiresAt: Date?,
-        storage: StorageLocation?
+        storage: StorageLocation?,
+        noExpiry: Bool = false
     ) {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
@@ -381,7 +405,7 @@ final class KitchenStore {
                 category: category,
                 at: date
             )
-            .withFreshness(expiresAt: expiresAt, storage: storage, at: date)
+            .withFreshness(expiresAt: expiresAt, storage: storage, noExpiry: noExpiry, at: date)
         commit(inventory: inventory.map { $0.id == item.id ? updated : $0 })
     }
 

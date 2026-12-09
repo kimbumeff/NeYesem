@@ -39,7 +39,7 @@ struct PremiumStatusView: View {
             }
         } header: {
             // Presentations hang off the header: modifiers on a Section would be copied to every row.
-            Text("Premium")
+            ProfileSectionHead(title: String(localized: "Premium"))
                 .sheet(isPresented: $isPaywallPresented) {
                     PaywallView(source: "profile")
                 }

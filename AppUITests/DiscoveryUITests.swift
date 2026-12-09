@@ -14,7 +14,7 @@ final class DiscoveryUITests: XCTestCase {
     func test01_searchFindsRecipesIgnoringTurkishLetters() {
         app.nyTab("Tarifler").tap()
         XCTAssertTrue(app.navigationBars["Tarifler"].waitForExistence(timeout: 10))
-        app.segmentedControls.buttons["Tüm Tarifler"].tap()
+        app.buttons["Tüm Tarifler"].nyTapWhenHittable()
 
         let search = app.searchFields.firstMatch
         XCTAssertTrue(search.waitForExistence(timeout: 5))
@@ -35,7 +35,7 @@ final class DiscoveryUITests: XCTestCase {
     func test02_filterSheetNarrowsAndClears() {
         app.nyTab("Tarifler").tap()
         XCTAssertTrue(app.navigationBars["Tarifler"].waitForExistence(timeout: 10))
-        app.segmentedControls.buttons["Tüm Tarifler"].tap()
+        app.buttons["Tüm Tarifler"].nyTapWhenHittable()
 
         let filterButton = app.buttons["filter_button"]
         XCTAssertTrue(filterButton.waitForExistence(timeout: 5))
@@ -44,7 +44,7 @@ final class DiscoveryUITests: XCTestCase {
         let breakfast = app.buttons["filter_category_kahvalti"]
         XCTAssertTrue(breakfast.waitForExistence(timeout: 5), "Filter sheet should list categories")
         breakfast.tap()
-        app.buttons["filter_occasion_hizli"].tap()
+        app.buttons["filter_occasion_hizli"].nyTapWhenHittable()
         snapshot("21-filtre")
 
         let apply = app.buttons["filter_apply"]

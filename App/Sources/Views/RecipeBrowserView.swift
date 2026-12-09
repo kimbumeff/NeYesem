@@ -192,22 +192,9 @@ struct RecipeBrowserView: View {
     }
 
     /// System segmented control; a menu at accessibility sizes so the Turkish labels never clip.
-    @ViewBuilder
+    /// v3 segments (they stack vertically at accessibility sizes).
     private var modePicker: some View {
-        if dynamicTypeSize.isAccessibilitySize {
-            Picker("Görünüm", selection: $mode) {
-                ForEach(DiscoveryMode.allCases) { Text($0.title).tag($0) }
-            }
-            .pickerStyle(.menu)
-            .tint(Color.cobalt)
-            .accessibilityIdentifier("discovery_mode")
-        } else {
-            Picker("Görünüm", selection: $mode) {
-                ForEach(DiscoveryMode.allCases) { Text($0.title).tag($0) }
-            }
-            .pickerStyle(.segmented)
-            .accessibilityIdentifier("discovery_mode")
-        }
+        ChoiceSegments(selection: $mode, identifier: "discovery_mode") { $0.title }
     }
 
     /// "12 tarif · elindekiyle" / "17 tarif · 2 filtre  Temizle".

@@ -50,12 +50,14 @@ struct FilterWordBar: View {
     /// Optional leading label word ("Yöre"), `inkSoft` meta.
     var label: String? = nil
     var wraps = false
+    /// v3 filter sheet: words as `SelectableChip`s; the Tarifler category tabs keep the underline.
+    var chips = false
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         if wraps || dynamicTypeSize.isAccessibilitySize {
-            DiscoveryFlowLayout(spacing: Space.s5, lineSpacing: 0) {
+            DiscoveryFlowLayout(spacing: chips ? Space.s2 : Space.s5, lineSpacing: chips ? Space.s2 : 0) {
                 content
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -82,8 +84,15 @@ struct FilterWordBar: View {
                 .accessibilityHidden(true)
         }
         ForEach(words) { word in
-            FilterWordButton(title: word.title, isSelected: word.isSelected, action: word.action)
-                .accessibilityIdentifier(word.id)
+            if chips {
+                SelectableChip(title: word.title, isSelected: word.isSelected, action: word.action)
+                    .fixedSize()
+                    .sensoryFeedback(.selection, trigger: word.isSelected)
+                    .accessibilityIdentifier(word.id)
+            } else {
+                FilterWordButton(title: word.title, isSelected: word.isSelected, action: word.action)
+                    .accessibilityIdentifier(word.id)
+            }
         }
     }
 }

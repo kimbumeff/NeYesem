@@ -180,17 +180,27 @@ struct OnboardingView: View {
     }
 }
 
-/// "1 / 4" in Archivo numerals; VoiceOver reads "Adım 1 / 4".
+/// v3: one capsule per page, done and current ones in tomato; VoiceOver reads "Adım 1 / 4".
 private struct OnboardingPageIndicator: View {
     let current: Int
     let total: Int
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private static let segmentWidth: CGFloat = 22
+    private static let segmentHeight: CGFloat = 4
+
     var body: some View {
-        (Text(verbatim: "\(current + 1)").foregroundStyle(Color.ink)
-            + Text(verbatim: " / \(total)").foregroundStyle(Color.inkSoft))
-            .typeStyle(.numeralS)
-            .countTransition(value: current)
-            .accessibilityElement(children: .ignore)
+        HStack(spacing: Space.s1) {
+            ForEach(0..<total, id: \.self) { index in
+                Capsule()
+                    .fill(index <= current ? Color.accent : Color.rule)
+                    .frame(width: Self.segmentWidth, height: Self.segmentHeight)
+            }
+        }
+        .animation(Motion.state.animation(reduceMotion: reduceMotion), value: current)
+        .frame(minHeight: Theme.minHit)
+        .accessibilityElement(children: .ignore)
             .accessibilityLabel("Adım \(current + 1) / \(total)")
             .accessibilityIdentifier("onboarding_page_indicator")
     }

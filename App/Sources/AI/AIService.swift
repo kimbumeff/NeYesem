@@ -117,3 +117,17 @@ final class AIClient {
         guard await gate.reserve(feature) else { throw .quotaExceeded(feature) }
     }
 }
+
+extension AIServiceError {
+    /// Stable snake_case code for analytics events (`ai_chef_failed`, `scan_failed`).
+    var analyticsCode: String {
+        switch self {
+        case .notConfigured: return "not_configured"
+        case .signInRequired: return "sign_in_required"
+        case .quotaExceeded: return "quota_exceeded"
+        case .nothingFound: return "nothing_found"
+        case .unsafeRecipe: return "unsafe_recipe"
+        case .unavailable: return "unavailable"
+        }
+    }
+}

@@ -73,25 +73,26 @@ struct PaywallBenefitList: View {
     let limits: UsageLimits
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: Space.s3) {
             SectionHeader(String(localized: "Premium'da neler var?"), variant: .inline)
-                .padding(.bottom, Space.s1)
-            Rule(.section)
-            ForEach(AIFeature.allCases, id: \.self) { feature in
-                PaywallRuledRow(
-                    title: feature.premiumTitle,
-                    text: PaywallBenefitText.summary(for: feature),
-                    quota: PaywallBenefitText.quota(
-                        free: limits.limit(for: feature, tier: .free),
-                        premium: limits.limit(for: feature, tier: .premium)
+            PaywallCard {
+                ForEach(AIFeature.allCases, id: \.self) { feature in
+                    PaywallRuledRow(
+                        symbol: feature.premiumSymbol,
+                        title: feature.premiumTitle,
+                        text: PaywallBenefitText.summary(for: feature),
+                        quota: PaywallBenefitText.quota(
+                            free: limits.limit(for: feature, tier: .free),
+                            premium: limits.limit(for: feature, tier: .premium)
+                        ),
+                        showsRule: feature != AIFeature.allCases.last
                     )
-                )
+                }
             }
             Text("Premium'da da adil kullanım için aylık bir üst sınır var; tüm haklar her ayın başında yenilenir.")
                 .typeStyle(.footnote)
                 .foregroundStyle(Color.inkSoft)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, Space.s3)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .contain)

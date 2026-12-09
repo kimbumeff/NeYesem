@@ -143,12 +143,12 @@ struct CustomRecipeEditor: View {
             Stepper(value: $draft.servings, in: CustomRecipeDraft.servingsRange) {
                 LabeledContent("Porsiyon", value: String(localized: "\(Int(draft.servings)) kişilik"))
             }
-            Picker("Zorluk", selection: $draft.difficulty) {
-                ForEach(Difficulty.allCases, id: \.self) { difficulty in
-                    Text(difficulty.displayName.localizedKey).tag(difficulty)
-                }
-            }
-            .pickerStyle(.segmented)
+            ChoiceSegments(
+                Difficulty.allCases.map { ChoiceSegments<Difficulty>.Option(value: $0, title: $0.displayName.localizedKey) },
+                selection: $draft.difficulty,
+                identifier: "difficulty_picker"
+            )
+            .accessibilityLabel(Text("Zorluk"))
         }
     }
 

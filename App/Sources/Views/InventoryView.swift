@@ -536,6 +536,10 @@ private struct PantryRow: View {
                             .typeStyle(.footnote)
                             .fontWeight(.semibold)
                             .foregroundStyle(FreshnessRing.tint(daysLeft: daysLeft))
+                    } else if item.noExpiry {
+                        Text("tarih yok")
+                            .typeStyle(.footnote)
+                            .foregroundStyle(Color.inkSoft)
                     }
                 }
             }
@@ -582,7 +586,11 @@ private struct PantryRow: View {
     private var spokenLabel: String {
         var parts = [item.displayName]
         if let quantity = item.quantityText { parts.append(quantity) }
-        if let daysLeft { parts.append(ShelfLife.localizedBadgeText(daysLeft: daysLeft)) }
+        if let daysLeft {
+            parts.append(ShelfLife.localizedBadgeText(daysLeft: daysLeft))
+        } else if item.noExpiry {
+            parts.append(String(localized: "Tarih yok"))
+        }
         return parts.joined(separator: ", ")
     }
 }
@@ -598,7 +606,7 @@ private struct PantryEmptyBlock: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s4) {
-                PlateImage(assetName: nil, title: "", size: .m)
+                EmptyStill(EmptyStill.pantry)
                 Text("Dolabın henüz boş")
                     .typeStyle(.title1)
                     .foregroundStyle(Color.ink)

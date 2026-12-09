@@ -203,6 +203,9 @@ public struct InventoryItem: Identifiable, Codable, Hashable, Sendable {
     public let expiresAt: Date?
     /// Where the product is kept; `nil` = unknown (older data).
     public let storage: StorageLocation?
+    /// The user said this product has no expiry date ("Tarih yok"): never estimate one.
+    /// Different from an unknown product, whose date is simply not known yet.
+    public let noExpiry: Bool
 
     public init(
         id: UUID = UUID(),
@@ -216,7 +219,8 @@ public struct InventoryItem: Identifiable, Codable, Hashable, Sendable {
         createdAt: Date,
         updatedAt: Date,
         expiresAt: Date? = nil,
-        storage: StorageLocation? = nil
+        storage: StorageLocation? = nil,
+        noExpiry: Bool = false
     ) {
         self.id = id
         self.normalizedName = normalizedName
@@ -230,11 +234,13 @@ public struct InventoryItem: Identifiable, Codable, Hashable, Sendable {
         self.updatedAt = updatedAt
         self.expiresAt = expiresAt
         self.storage = storage
+        // A real date always wins over "Tarih yok".
+        self.noExpiry = noExpiry && expiresAt == nil
     }
 
     private enum CodingKeys: String, CodingKey {
         case id, normalizedName, displayName, quantity, unit, category, brand, source, createdAt, updatedAt
-        case expiresAt, storage
+        case expiresAt, storage, noExpiry
     }
 
     /// Writes the same keys as before freshness existed; `expiresAt` and `storage` only when set.
@@ -252,6 +258,7 @@ public struct InventoryItem: Identifiable, Codable, Hashable, Sendable {
         try c.encode(updatedAt, forKey: .updatedAt)
         try c.encodeIfPresent(expiresAt, forKey: .expiresAt)
         try c.encodeIfPresent(storage, forKey: .storage)
+        if noExpiry { try c.encode(true, forKey: .noExpiry) }
     }
 
     /// Tolerates data written before freshness existed and storage places from newer versions.
@@ -271,7 +278,8 @@ public struct InventoryItem: Identifiable, Codable, Hashable, Sendable {
             createdAt: try c.decode(Date.self, forKey: .createdAt),
             updatedAt: try c.decode(Date.self, forKey: .updatedAt),
             expiresAt: decodedExpiry,
-            storage: rawStorage.flatMap(StorageLocation.init(rawValue:))
+            storage: rawStorage.flatMap(StorageLocation.init(rawValue:)),
+            noExpiry: (try? c.decodeIfPresent(Bool.self, forKey: .noExpiry)) ?? false
         )
     }
 
@@ -297,7 +305,8 @@ public struct InventoryItem: Identifiable, Codable, Hashable, Sendable {
             createdAt: createdAt,
             updatedAt: date,
             expiresAt: expiresAt,
-            storage: storage
+            storage: storage,
+            noExpiry: noExpiry
         )
     }
 
@@ -315,13 +324,20 @@ public struct InventoryItem: Identifiable, Codable, Hashable, Sendable {
             createdAt: createdAt,
             updatedAt: date,
             expiresAt: expiresAt,
-            storage: storage
+            storage: storage,
+            noExpiry: noExpiry
         )
     }
 
     /// Returns a copy with the expiry date and storage place replaced (both may become `nil`).
     /// `date` becomes `updatedAt`, so the change syncs; pass the current `updatedAt` to keep it.
-    public func withFreshness(expiresAt: Date?, storage: StorageLocation?, at date: Date) -> InventoryItem {
+    /// `noExpiry` nil keeps the current choice (a non-nil `expiresAt` always clears it).
+    public func withFreshness(
+        expiresAt: Date?,
+        storage: StorageLocation?,
+        noExpiry: Bool? = nil,
+        at date: Date
+    ) -> InventoryItem {
         InventoryItem(
             id: id,
             normalizedName: normalizedName,
@@ -334,7 +350,8 @@ public struct InventoryItem: Identifiable, Codable, Hashable, Sendable {
             createdAt: createdAt,
             updatedAt: date,
             expiresAt: expiresAt,
-            storage: storage
+            storage: storage,
+            noExpiry: noExpiry ?? self.noExpiry
         )
     }
 }

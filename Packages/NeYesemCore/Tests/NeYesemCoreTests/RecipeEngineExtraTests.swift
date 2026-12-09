@@ -255,6 +255,32 @@ struct ShoppingListBuilderExtraTests {
         #expect(item.category == .sutUrunleri)
         #expect(item.source == .shoppingList)
     }
+
+    @Test("A recipe measure is not carried into the pantry, so the item merges with the existing row")
+    func recipeMeasureDropped() {
+        let shopping = ShoppingItem(normalizedName: "tereyağı", displayName: "Tereyağı", quantity: 2, unit: .yemekKasigi,
+                                    isChecked: true, source: .recipe, createdAt: now)
+        let item = ShoppingListBuilder.inventoryItem(from: shopping, at: now)
+        #expect(item.quantity == nil)
+        #expect(item.unit == nil)
+
+        let butter = InventoryItem(normalizedName: "tereyağı", displayName: "Tereyağı", quantity: 250, unit: .gram,
+                                   category: .sutUrunleri, source: .manual, createdAt: now, updatedAt: now)
+        let pantry = InventoryMerger.adding(item, to: [butter], at: now)
+        #expect(pantry.count == 1)
+        #expect(pantry[0].quantity == 250)
+        #expect(pantry[0].unit == .gram)
+    }
+
+    @Test("A pantry unit (or none) keeps its amount")
+    func pantryUnitKept() {
+        let eggs = ShoppingItem(normalizedName: "yumurta", displayName: "Yumurta", quantity: 10, unit: .adet,
+                                isChecked: true, source: .manual, createdAt: now)
+        #expect(ShoppingListBuilder.inventoryItem(from: eggs, at: now).quantity == 10)
+        let bread = ShoppingItem(normalizedName: "ekmek", displayName: "Ekmek", quantity: 1, unit: nil,
+                                 isChecked: true, source: .manual, createdAt: now)
+        #expect(ShoppingListBuilder.inventoryItem(from: bread, at: now).quantity == 1)
+    }
 }
 
 @Suite("TimeFilter and RecipeFilter – extra cases")

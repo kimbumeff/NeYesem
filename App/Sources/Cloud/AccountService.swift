@@ -41,6 +41,9 @@ final class AccountService {
     private(set) var isWorking = false
     /// Human-readable problem to show in UI; never a raw error.
     var errorMessage: String?
+    /// How the last successful sign-in happened ("apple", "email", "email_new", "google"), for the
+    /// `sign_up` analytics event; nil until one succeeds in this run.
+    private(set) var lastSignInMethod: String?
 
     private var authHandle: AuthStateDidChangeListenerHandle?
     private var pendingNonce: String?
@@ -94,6 +97,7 @@ final class AccountService {
         defer { isWorking = false }
         do {
             try await Auth.auth().signIn(with: apple.credential)
+            lastSignInMethod = "apple"
         } catch {
             report(error, "Giriş yapılamadı. Lütfen tekrar dene.")
         }
@@ -115,8 +119,10 @@ final class AccountService {
             if isNewAccount {
                 let result = try await Auth.auth().createUser(withEmail: email, password: password)
                 try? await result.user.sendEmailVerification()
+                lastSignInMethod = "email_new"
             } else {
                 try await Auth.auth().signIn(withEmail: email, password: password)
+                lastSignInMethod = "email"
             }
         } catch {
             report(error, Self.emailMessage(for: error, isNewAccount: isNewAccount))
@@ -188,6 +194,7 @@ final class AccountService {
         guard let credential = await googleCredential() else { return }
         do {
             try await Auth.auth().signIn(with: credential)
+            lastSignInMethod = "google"
         } catch {
             report(error, Self.googleMessage(for: error))
         }

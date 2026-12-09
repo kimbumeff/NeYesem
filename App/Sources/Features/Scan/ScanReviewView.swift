@@ -32,8 +32,7 @@ struct ScanReviewView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s5) {
                 header
-                VStack(alignment: .leading, spacing: 0) {
-                    Rule(.hair)
+                VStack(alignment: .leading, spacing: Space.s3) {
                     ForEach($drafts) { $draft in
                         ScanReviewRow(draft: $draft, focus: $focusedField)
                     }
@@ -173,7 +172,7 @@ private struct ScanDraft: Identifiable {
 
 // MARK: - Row
 
-/// RuledRow: name field + system toggle (label = name), then inline quantity, unit and category.
+/// Card: ingredient cut-out, name field + olive toggle (label = name), then inline quantity, unit and category.
 /// Doubtful items (low confidence) carry the word "EMİN DEĞİLİZ" in `mustard` and start off;
 /// unselected rows turn `inkSoft` (word + tone, not colour alone).
 private struct ScanReviewRow: View {
@@ -183,6 +182,8 @@ private struct ScanReviewRow: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private static let quantityFieldWidth: CGFloat = 104
+    /// Rows left out stay readable but step back (the word "kapalı" is the toggle's state).
+    private static let offOpacity: Double = 0.6
 
     private var isDoubtful: Bool { draft.source.confidence < ScanDraft.preselectThreshold }
 
@@ -202,8 +203,9 @@ private struct ScanReviewRow: View {
             }
             categoryLine
         }
-        .padding(.vertical, Space.s4)
-        .overlay(alignment: .bottom) { Rule(.hair) }
+        .padding(Space.s4)
+        .cardSurface()
+        .opacity(draft.isSelected ? 1 : Self.offOpacity)
         .motion(.state, value: draft.isSelected)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("scan_item")
@@ -211,6 +213,8 @@ private struct ScanReviewRow: View {
 
     private var titleLine: some View {
         HStack(alignment: .center, spacing: Space.s3) {
+            PlateImage(ingredient: TextNormalizer.normalizeIngredient(draft.name), size: .xs)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Space.s1) {
                 if isDoubtful {
                     Kicker(String(localized: "Emin değiliz"), color: .mustard)
@@ -226,7 +230,7 @@ private struct ScanReviewRow: View {
                 Text(draft.name)
             }
             .labelsHidden()
-            .tint(Color.cobalt)
+            .tint(Color.olive)
             .accessibilityHint("Dolabına eklenip eklenmeyeceğini seçer")
         }
     }

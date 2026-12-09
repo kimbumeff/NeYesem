@@ -158,15 +158,15 @@ struct ChefChatView: View {
         }
     }
 
-    /// "ŞEF YAZIYOR…" with a system spinner (no bouncing dots).
+    /// "ŞEF YAZIYOR" with three breathing tomato dots, on the Chef's side.
     private var typingLine: some View {
         HStack(spacing: Space.s2) {
-            ProgressView()
-                .tint(Color.cobalt)
-            Kicker(String(localized: "Şef yazıyor"), color: .cobalt)
+            ChefTypingDots()
+            Kicker(String(localized: "Şef yazıyor"), color: .accent)
             Spacer(minLength: 0)
         }
-        .padding(.vertical, Space.s4)
+        .padding(.horizontal, Space.s4)
+        .padding(.vertical, Space.s3)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Şef yazıyor")
         .accessibilityIdentifier("chef_chat_typing")
@@ -221,10 +221,13 @@ struct ChefChatView: View {
                     send(draft)
                 } label: {
                     Image(systemName: "arrow.up")
-                        .frame(width: Theme.minHit - Space.s2, height: Theme.minHit - Space.s2)
-                        .overlay(Circle().strokeBorder(canSend ? Color.ink : Color.ruleStrong, lineWidth: 1))
+                        .fontWeight(.bold)
+                        .foregroundStyle(canSend ? Color.onAccent : Color.inkSoft)
+                        .frame(width: Theme.minHit, height: Theme.minHit)
+                        .background(Circle().fill(canSend ? Color.accent : Color.rule))
+                        .contentShape(Circle())
                 }
-                .buttonStyle(IconButtonStyle())
+                .buttonStyle(PressableRowStyle())
                 .disabled(!canSend)
                 .accessibilityLabel("Gönder")
                 .accessibilityIdentifier("chef_chat_send")
@@ -236,7 +239,7 @@ struct ChefChatView: View {
     /// After the first message the suggestions stay as a horizontal word row above the field.
     private var suggestionWords: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: Space.s5) {
+            HStack(spacing: Space.s2) {
                 ForEach(Array(Self.suggestions.enumerated()), id: \.offset) { index, suggestion in
                     FolioWord(suggestion, isSelected: false) { send(suggestion) }
                         .disabled(isSending || !isOnline)
@@ -381,37 +384,75 @@ struct ChefChatView: View {
 
 // MARK: - Interview entries
 
-/// One message in "interview" layout (chef.md B②): speaker kicker (SEN `inkSoft` / ŞEF `cobalt`),
-/// text under it — the user's in SF `body`, the Chef's in New York `reading` behind a 2pt cobalt
-/// leading rule — and a hairline under. No bubbles.
+/// One message (v3): the user's on the trailing side in a soft tomato bubble (SF `body`); the
+/// Chef's on the leading side on a `raised` card in New York `reading` under a small ŞEF kicker.
 private struct ChefChatEntry: View {
     let message: ChefChatMessage
 
     private var isUser: Bool { message.role == .user }
 
+    /// Bubbles never span the whole width, so the speaker reads from the side alone.
+    private static let sideInset: CGFloat = Space.s12
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Rule(.hair)
-            HStack(alignment: .top, spacing: Space.s3) {
+        HStack(alignment: .top, spacing: 0) {
+            if isUser { Spacer(minLength: Self.sideInset) }
+            VStack(alignment: .leading, spacing: Space.s1) {
                 if !isUser {
-                    Rule(.chef, axis: .vertical)
+                    Kicker(String(localized: "Şef"), color: .accent)
                 }
-                VStack(alignment: .leading, spacing: Space.s2) {
-                    Kicker(isUser ? String(localized: "Sen") : String(localized: "Şef"), color: isUser ? .inkSoft : .cobalt)
-                    Text(verbatim: message.text)
-                        .typeStyle(isUser ? .body : .reading)
-                        .foregroundStyle(Color.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .textSelection(.enabled)
-                        .frame(maxWidth: Theme.readingWidth, alignment: .leading)
-                }
-                Spacer(minLength: 0)
+                Text(verbatim: message.text)
+                    .typeStyle(isUser ? .body : .reading)
+                    .foregroundStyle(Color.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .textSelection(.enabled)
+                    .frame(maxWidth: Theme.readingWidth, alignment: .leading)
             }
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.vertical, Space.s4)
+            .padding(.horizontal, Space.s4)
+            .padding(.vertical, Space.s3)
+            .background {
+                if isUser {
+                    RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
+                        .fill(Color.accent.opacity(0.12))
+                } else {
+                    RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
+                        .fill(Color.raised)
+                        .objectShadow(0.4)
+                }
+            }
+            if !isUser { Spacer(minLength: Self.sideInset) }
         }
+        .padding(.vertical, Space.s2)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(isUser ? String(localized: "Sen: \(message.text)") : String(localized: "Şef: \(message.text)"))
         .accessibilityIdentifier(isUser ? "chef_chat_message_user" : "chef_chat_message_chef")
+    }
+}
+
+/// Three tomato dots that breathe in turn while the Chef writes; still under Reduce Motion.
+private struct ChefTypingDots: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private static let dot: CGFloat = 7
+    private static let period: Double = 1.2
+
+    var body: some View {
+        TimelineView(.animation(paused: reduceMotion)) { context in
+            let time = context.date.timeIntervalSinceReferenceDate
+            HStack(spacing: Space.s1) {
+                ForEach(0..<3, id: \.self) { index in
+                    Circle()
+                        .fill(Color.accent)
+                        .frame(width: Self.dot, height: Self.dot)
+                        .opacity(reduceMotion ? 0.8 : opacity(at: time, index: index))
+                }
+            }
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func opacity(at time: TimeInterval, index: Int) -> Double {
+        let phase = (time / Self.period - Double(index) / 3).truncatingRemainder(dividingBy: 1)
+        return 0.3 + 0.7 * (0.5 + 0.5 * sin(phase * 2 * .pi))
     }
 }

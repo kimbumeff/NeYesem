@@ -51,8 +51,8 @@ final class ImportUITests: XCTestCase {
         let library = app.buttons["profile_library"]
         scrollUntilHittable(library)
         library.tap()
-        XCTAssertTrue(app.segmentedControls.buttons["Tariflerim"].waitForExistence(timeout: 5))
-        app.segmentedControls.buttons["Tariflerim"].tap()
+        XCTAssertTrue(app.buttons["Tariflerim"].waitForExistence(timeout: 5))
+        app.buttons["Tariflerim"].nyTapWhenHittable()
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Ev Usulü Mercimek Çorbası'")).firstMatch
             .waitForExistence(timeout: 5), "Imported recipe should be listed under Tariflerim")
     }

@@ -105,6 +105,7 @@ struct PlannerEmptyNotebook: View {
     let days: Int
 
     private static let linesPerDay = 2
+    private static let disc: CGFloat = 40
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
@@ -112,9 +113,10 @@ struct PlannerEmptyNotebook: View {
             ForEach(1...max(days, 1), id: \.self) { number in
                 HStack(alignment: .top, spacing: Space.s4) {
                     Text(verbatim: "\(number)")
-                        .typeStyle(.numeralL)
-                        .foregroundStyle(Color.rule)
-                        .frame(minWidth: Theme.minHit, alignment: .leading)
+                        .typeStyle(.numeralM)
+                        .foregroundStyle(Color.inkSoft.opacity(0.5))
+                        .frame(width: Self.disc, height: Self.disc)
+                        .background(Circle().strokeBorder(Color.rule, style: StrokeStyle(lineWidth: 1, dash: [3, 3])))
                     VStack(spacing: Space.s5) {
                         ForEach(0..<Self.linesPerDay, id: \.self) { _ in
                             Rule(.hair)
@@ -131,8 +133,8 @@ struct PlannerEmptyNotebook: View {
 
 // MARK: - Day block
 
-/// One day of the notebook (planner.md ②): big narrow day numeral, "PAZARTESİ · 8 ARALIK" kicker
-/// with kcal, the AI note in cobalt, then the meal rows. Numeral goes above at accessibility sizes.
+/// One day (planner.md ②, v3 card): day number in a tomato disc, "PAZARTESİ · 8 ARALIK" kicker
+/// with kcal, the AI note in tomato, then the meal rows. Number goes above at accessibility sizes.
 struct PlannerDayBlock: View {
     let day: MealPlanDay
     let date: Date
@@ -145,39 +147,37 @@ struct PlannerDayBlock: View {
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
+    /// v3: one card per day; the day number sits in a tomato disc beside the date.
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Rule(.section)
-            Group {
-                if dynamicTypeSize.isAccessibilitySize {
-                    VStack(alignment: .leading, spacing: Space.s2) {
-                        numeral
-                        content
-                    }
-                } else {
-                    HStack(alignment: .top, spacing: Space.s4) {
-                        numeral
-                        content
-                    }
-                }
+            AdaptiveStack(verticalAlignment: .center, spacing: Space.s3) {
+                numeral
+                header
             }
-            .padding(.top, Space.s3)
+            .padding(.bottom, Space.s2)
+            content
         }
+        .padding(.horizontal, Space.s4)
+        .padding(.top, Space.s4)
+        .padding(.bottom, Space.s1)
+        .cardSurface()
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("planner_day_\(day.index)")
     }
 
+    private static let numeralDisc: CGFloat = 40
+
     private var numeral: some View {
         Text(verbatim: "\(day.index + 1)")
-            .typeStyle(.numeralL)
-            .foregroundStyle(Color.ink)
-            .frame(minWidth: Theme.minHit, alignment: .leading)
+            .typeStyle(.numeralM)
+            .foregroundStyle(Color.accent)
+            .frame(width: Self.numeralDisc, height: Self.numeralDisc)
+            .background(Circle().fill(Color.accent.opacity(0.12)))
             .accessibilityHidden(true)
     }
 
     private var content: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
-            header
             if let note = day.note {
                 Text(verbatim: note)
                     .typeStyle(.callout)
@@ -193,6 +193,7 @@ struct PlannerDayBlock: View {
                         recipe: recipe,
                         match: recipe.map(match),
                         isUnsafe: recipe.map(isUnsafe) ?? false,
+                        showsRule: slot.id != day.slots.last?.id,
                         onSwap: { onSwap(slot.key) },
                         onToggleLock: { onToggleLock(slot.key) }
                     )
@@ -235,6 +236,7 @@ struct PlannerSlotRow: View {
     let recipe: Recipe?
     let match: RecipeMatch?
     let isUnsafe: Bool
+    var showsRule: Bool = true
     let onSwap: () -> Void
     let onToggleLock: () -> Void
 
@@ -259,7 +261,9 @@ struct PlannerSlotRow: View {
             }
             .padding(.vertical, Space.s2)
             .frame(minHeight: Theme.minRowHeight)
-            Rule(.hair)
+            if showsRule {
+                Rule(.hair)
+            }
         }
         .motion(.state, value: recipe?.id)
         .sensoryFeedback(.selection, trigger: recipe?.id)

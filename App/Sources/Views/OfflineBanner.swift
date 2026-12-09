@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// Full-width strip at the top while the device is offline (SYSTEM.md §5.14): `ink` fill, `onInk`
-/// `meta` text, leading `wifi.slash`, square, at least 44pt tall. Tapping folds it to the short
-/// "Çevrimdışı" so it never hides a title for long. Purely informational.
+/// v3 offline pill at the top while the device is offline: an `ink` capsule with `onInk` `meta`
+/// text and a leading `wifi.slash`, floating with a soft shadow, at least 44pt tall. Tapping folds
+/// it to the short "Çevrimdışı" so it never hides a title for long. Purely informational.
 struct OfflineBanner: View {
     @State private var isCollapsed = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -23,12 +23,15 @@ struct OfflineBanner: View {
                 Spacer(minLength: 0)
             }
             .foregroundStyle(Color.onInk)
-            .padding(.horizontal, Theme.screenMargin)
+            .padding(.horizontal, Space.s4)
             .padding(.vertical, Space.s2)
-            .frame(maxWidth: .infinity, minHeight: Theme.minHit, alignment: .leading)
-            .background(Color.ink)
-            .contentShape(Rectangle())
+            .frame(maxWidth: isCollapsed ? nil : .infinity, minHeight: Theme.minHit, alignment: .leading)
+            .background(Capsule().fill(Color.ink))
+            .objectShadow(0.8)
+            .contentShape(Capsule())
         }
+        .padding(.horizontal, Theme.screenMargin)
+        .padding(.top, Space.s1)
         .buttonStyle(PressableRowStyle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(OfflineCopy.banner)
@@ -68,17 +71,24 @@ private struct OfflineBannerModifier: ViewModifier {
     }
 }
 
-/// Calm offline note for AI screens (EmptyBlock `.offline` variant, SYSTEM.md §5.14): kicker
-/// "ÇEVRİMDIŞI", the message in reading text, optional "Tekrar dene". No card.
+/// Calm offline note for AI screens (v3): a card with a `wifi.slash` disc, kicker "ÇEVRİMDIŞI",
+/// the message in reading text, optional "Tekrar dene".
 struct OfflineNoticeCard: View {
     var message: String = OfflineCopy.ai
     var onRetry: (() -> Void)?
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
-            Rule(.section)
-            Kicker(OfflineCopy.bannerShort)
-                .accessibilityAddTraits(.isHeader)
+            HStack(spacing: Space.s2) {
+                Image(systemName: "wifi.slash")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Color.inkSoft)
+                    .frame(width: Space.s8, height: Space.s8)
+                    .background(Circle().fill(Color.paper))
+                    .accessibilityHidden(true)
+                Kicker(OfflineCopy.bannerShort)
+                    .accessibilityAddTraits(.isHeader)
+            }
             Text(message)
                 .typeStyle(.reading)
                 .foregroundStyle(Color.ink)
@@ -91,6 +101,8 @@ struct OfflineNoticeCard: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(Space.s4)
+        .cardSurface()
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("offline_notice")
     }

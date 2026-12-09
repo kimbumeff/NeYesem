@@ -163,11 +163,14 @@ struct VoiceAddView: View {
     /// Mic diameter (≥ 88pt) and the listening ring around it.
     private static let micDiameter: CGFloat = 96
     private static let ringDiameter: CGFloat = 116
+    /// The disc sinks a little while held.
+    private static let pressedScale: CGFloat = 0.94
     /// One turn of the listening line, in seconds.
     private static let ringPeriod: Double = 1.2
 
-    /// Outline circle (not a fill); `ink` fill while held/listening. One thin line turns around it
-    /// while listening (Reduce Motion: the status text says "Dinliyorum…" instead).
+    /// v3: a tomato disc with a warm glow, pressed in while held; one tomato line turns around it
+    /// while listening (Reduce Motion: the status text says "Dinliyorum…" instead). Without
+    /// microphone access it is a flat `rule` disc.
     private var micButton: some View {
         let listening = transcriber.isListening
         let active = listening || isHolding
@@ -178,21 +181,24 @@ struct VoiceAddView: View {
                     let turn = seconds.truncatingRemainder(dividingBy: Self.ringPeriod) / Self.ringPeriod
                     Circle()
                         .trim(from: 0, to: 0.2)
-                        .stroke(Color.ink, style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
+                        .stroke(Color.accent, style: StrokeStyle(lineWidth: 3, lineCap: .round))
                         .frame(width: Self.ringDiameter, height: Self.ringDiameter)
                         .rotationEffect(.degrees(turn * 360))
                 }
             }
             Circle()
-                .fill(active ? Color.ink : Color.clear)
+                .fill(micEnabled ? Color.accent : Color.rule)
                 .frame(width: Self.micDiameter, height: Self.micDiameter)
-            Circle()
-                .strokeBorder(micEnabled ? Color.ink : Color.ruleStrong, lineWidth: 1.5)
-                .frame(width: Self.micDiameter, height: Self.micDiameter)
-            Image(systemName: listening ? "waveform" : "mic")
+                .shadow(
+                    color: micEnabled ? Color.accent.opacity(active ? 0.45 : 0.3) : .clear,
+                    radius: active ? 18 : 12,
+                    y: 6
+                )
+                .scaleEffect(active ? Self.pressedScale : 1)
+            Image(systemName: listening ? "waveform" : "mic.fill")
                 .font(.title)
-                .fontWeight(.medium)
-                .foregroundStyle(active ? Color.onInk : (micEnabled ? Color.ink : Color.ruleStrong))
+                .fontWeight(.semibold)
+                .foregroundStyle(micEnabled ? Color.onAccent : Color.inkSoft)
         }
         .frame(width: Self.ringDiameter, height: Self.ringDiameter)
         .motion(.state, value: active)

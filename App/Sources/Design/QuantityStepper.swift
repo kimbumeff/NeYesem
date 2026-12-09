@@ -51,8 +51,6 @@ struct QuantityStepper: View {
                 .buttonStyle(IconButtonStyle())
                 .disabled(!canDecrement)
 
-                Rule(.hair, axis: .vertical)
-
                 Text(verbatim: valueText)
                     .typeStyle(.numeralM)
                     .foregroundStyle(Color.ink)
@@ -60,8 +58,6 @@ struct QuantityStepper: View {
                     .frame(minWidth: QuantityStepper.valueMinWidth)
                     .padding(.horizontal, Space.s2)
                     .countTransition(value: value)
-
-                Rule(.hair, axis: .vertical)
 
                 Button {
                     change(by: step)
@@ -72,10 +68,9 @@ struct QuantityStepper: View {
                 .disabled(!canIncrement)
             }
             .frame(height: QuantityStepper.height)
-            .overlay(
-                RoundedRectangle(cornerRadius: Radius.control, style: .continuous)
-                    .strokeBorder(Color.ruleStrong, lineWidth: 1)
-            )
+            // v3: the same raised capsule as the pantry's shelf stepper.
+            .background(Capsule().fill(Color.raised))
+            .overlay(Capsule().strokeBorder(Color.rule, lineWidth: 1))
 
             if let unit {
                 Text(verbatim: unit)

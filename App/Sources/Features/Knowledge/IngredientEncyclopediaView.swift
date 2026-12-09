@@ -57,7 +57,7 @@ struct IngredientEncyclopediaView: View {
     /// Category filter as an underlined word bar (SYSTEM.md §5.9).
     private func categoryFilter(_ categories: [FoodCategory]) -> some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: Space.s5) {
+            HStack(spacing: Space.s2) {
                 FolioWord(String(localized: "Tümü"), isSelected: category == nil) {
                     category = nil
                 }

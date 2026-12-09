@@ -27,33 +27,33 @@ final class CoreLoopUITests: XCTestCase {
         XCTAssertTrue(menemen.waitForExistence(timeout: 5), "Seeded pantry should make Menemen cookable")
         snapshot("02-dolabimdakilerle")
 
-        app.segmentedControls.buttons["1 Malzeme Al"].tap()
+        app.buttons["1 Malzeme Al"].nyTapWhenHittable()
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS '1 malzeme eksik'")).firstMatch
             .waitForExistence(timeout: 5))
         snapshot("03-bir-malzeme-al")
 
-        app.segmentedControls.buttons["Dolabımdakilerle"].tap()
+        app.buttons["Dolabımdakilerle"].nyTapWhenHittable()
         menemen.tap()
         XCTAssertTrue(app.navigationBars["Menemen"].waitForExistence(timeout: 5))
         snapshot("04-tarif-detay")
 
-        app.buttons["start_cooking"].tap()
+        app.buttons["start_cooking"].nyTapWhenHittable()
         let firstStep = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Adım 1 /'")).firstMatch
         XCTAssertTrue(firstStep.waitForExistence(timeout: 5))
         snapshot("05-pisirme-modu")
         // Step pictures (cooking-step-visuals.md): Menemen walks through chop, melt, saute, add, stir.
         for step in 2...5 {
-            app.buttons["cooking_next"].tap()
+            app.buttons["cooking_next"].nyTapWhenHittable()
             let shown = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Adım \(step) /'")).firstMatch
             XCTAssertTrue(shown.waitForExistence(timeout: 5), "Cooking mode should reach step \(step)")
             snapshot("05-pisirme-adim-\(step)")
         }
-        app.buttons["Kapat"].tap()
+        app.buttons["Kapat"].nyTapWhenHittable()
     }
 
     func test03_missingIngredientsGoToShoppingList() {
         app.nyTab("Tarifler").tap()
-        app.segmentedControls.buttons["1 Malzeme Al"].tap()
+        app.buttons["1 Malzeme Al"].nyTapWhenHittable()
         let recipe = app.buttons.matching(NSPredicate(format: "label CONTAINS '1 malzeme eksik'")).firstMatch
         XCTAssertTrue(recipe.waitForExistence(timeout: 5))
         recipe.tap()
@@ -62,7 +62,7 @@ final class CoreLoopUITests: XCTestCase {
         XCTAssertTrue(addMissing.waitForExistence(timeout: 5))
         addMissing.tap()
         XCTAssertTrue(app.alerts.firstMatch.waitForExistence(timeout: 5))
-        app.alerts.buttons["Tamam"].tap()
+        app.alerts.buttons["Tamam"].nyTapWhenHittable()
 
         app.nyTab("Alışveriş").tap()
         XCTAssertTrue(app.buttons["shopping_row"].firstMatch.waitForExistence(timeout: 5))
@@ -80,7 +80,7 @@ final class CoreLoopUITests: XCTestCase {
         XCTAssertTrue(name.waitForExistence(timeout: 5))
         name.nyTypeVerified("2L süt")
         snapshot("08-elle-ekle")
-        app.buttons["item_save"].tap()
+        app.buttons["item_save"].nyTapWhenHittable()
 
         app.nyTab("Dolabım").tap()
         let milk = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Süt' AND label CONTAINS '2 L'")).firstMatch
@@ -115,7 +115,7 @@ final class CoreLoopUITests: XCTestCase {
     }
 
     func test06_profileWorksWithoutAccount() {
-        app.buttons["Profil ve tercihler"].tap()
+        app.buttons["Profil ve tercihler"].nyTapWhenHittable()
         XCTAssertTrue(app.navigationBars["Profil"].waitForExistence(timeout: 5))
         // UI tests run without Firebase, so the app must stay fully usable offline.
         XCTAssertTrue(app.descendants(matching: .any)
@@ -138,8 +138,8 @@ final class CoreLoopUITests: XCTestCase {
         XCTAssertTrue(tomatoPlus.waitForExistence(timeout: 5), "A picked tile should show − / +")
         tomatoPlus.tap()
         tomatoPlus.tap()
-        app.buttons["quick_minus_domates"].tap()
-        app.buttons["quick_salatalik"].tap()
+        app.buttons["quick_minus_domates"].nyTapWhenHittable()
+        app.buttons["quick_salatalik"].nyTapWhenHittable()
 
         // The iPad form sheet is short: scroll the pepper tile into view.
         let pepper = app.buttons["quick_sivri-biber"]
@@ -180,7 +180,7 @@ final class CoreLoopUITests: XCTestCase {
         plus.tap()
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Yumurta' AND label CONTAINS '7 adet'")).firstMatch
             .waitForExistence(timeout: 5), "Seeded 6 adet + 1 = 7 adet")
-        app.buttons["inventory_minus_yumurta"].tap()
+        app.buttons["inventory_minus_yumurta"].nyTapWhenHittable()
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Yumurta' AND label CONTAINS '6 adet'")).firstMatch
             .waitForExistence(timeout: 5))
     }

@@ -184,6 +184,19 @@ struct PaywallLayoutA: View {
 // MARK: - Display helpers
 
 extension AIFeature {
+    /// SF Symbol for the feature's icon disc on the paywall.
+    var premiumSymbol: String {
+        switch self {
+        case .photoScan: return "camera"
+        case .chef: return "frying.pan"
+        case .receiptScan: return "doc.text.viewfinder"
+        case .recipeImport: return "link"
+        case .mealPlan: return "calendar"
+        case .chefChat: return "bubble.left.and.bubble.right"
+        case .dishAnalysis: return "fork.knife"
+        }
+    }
+
     /// Turkish name of the AI feature in premium/usage screens.
     var premiumTitle: String {
         switch self {

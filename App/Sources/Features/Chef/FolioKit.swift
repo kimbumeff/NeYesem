@@ -5,15 +5,14 @@ import SwiftUI
 // tokens and components; once `Views/Components.swift` gains the shared `BottomActionBar`,
 // `EmptyBlock` and `NYTextFieldStyle`, these can be folded into them.
 
-/// A selectable word (SYSTEM.md §5.9 FilterWordBar item): `button` role, `inkSoft` when off,
-/// `ink` with a 2pt `ink` underline when on. 44pt hit area, `.isSelected` trait.
+/// A selectable word (SYSTEM.md §v3): rendered as a `SelectableChip` (accent fill + check when
+/// on). Hugs its title, 44pt hit area, `.isSelected` trait; dimmed when disabled.
 struct FolioWord: View {
     let title: String
     let isSelected: Bool
     let action: () -> Void
 
     @Environment(\.isEnabled) private var isEnabled
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(_ title: String, isSelected: Bool, action: @escaping () -> Void) {
         self.title = title
@@ -22,31 +21,13 @@ struct FolioWord: View {
     }
 
     var body: some View {
-        Button(action: action) {
-            VStack(alignment: .leading, spacing: Space.s1) {
-                Text(verbatim: title)
-                    .typeStyle(.button)
-                    .foregroundStyle(tone)
-                    .fixedSize(horizontal: false, vertical: true)
-                Rectangle()
-                    .fill(isSelected ? Color.ink : Color.clear)
-                    .frame(height: Rule.heavyWidth)
-            }
-            .fixedSize(horizontal: true, vertical: false)
-            .frame(minHeight: Theme.minHit)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(PressableRowStyle())
-        .animation(Motion.state.animation(reduceMotion: reduceMotion), value: isSelected)
-        .accessibilityLabel(Text(verbatim: title))
-        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
-        .sensoryFeedback(.selection, trigger: isSelected)
+        SelectableChip(title: title, isSelected: isSelected, action: action)
+            .fixedSize()
+            .opacity(isEnabled ? 1 : Self.disabledOpacity)
+            .sensoryFeedback(.selection, trigger: isSelected)
     }
 
-    private var tone: Color {
-        guard isEnabled else { return .ruleStrong }
-        return isSelected ? .ink : .inkSoft
-    }
+    private static let disabledOpacity: Double = 0.45
 }
 
 /// Toggle row on paper: `body` title, optional `footnote` detail, cobalt switch, min height 56.
@@ -148,10 +129,12 @@ struct FolioEmptyBlock: View {
     var kickerColor: Color = .inkSoft
     var actionTitle: String? = nil
     var action: (() -> Void)? = nil
+    /// Ingredients of the still life above the title (v3).
+    var still: [String] = EmptyStill.recipes
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
-            PlateImage(assetName: nil, title: "", size: .m)
+            EmptyStill(still)
             if let kicker {
                 Kicker(kicker, color: kickerColor)
             }
@@ -182,6 +165,7 @@ struct FolioErrorLine: View {
     let message: String
     var code: String? = nil
 
+    /// v3: a card with a tomato rule on the leading edge.
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s1) {
             Kicker(String(localized: "Bir sorun oluştu"), color: .accent)
@@ -197,6 +181,18 @@ struct FolioErrorLine: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(Space.s4)
+        .background(
+            RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
+                .fill(Color.accent.opacity(0.08))
+        )
+        .overlay(alignment: .leading) {
+            RoundedRectangle(cornerRadius: Rule.heavyWidth, style: .continuous)
+                .fill(Color.accent)
+                .frame(width: Rule.heavyWidth * 2)
+                .padding(.vertical, Space.s3)
+                .accessibilityHidden(true)
+        }
         .accessibilityElement(children: .combine)
     }
 }

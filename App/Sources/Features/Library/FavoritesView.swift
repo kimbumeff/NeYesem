@@ -32,13 +32,7 @@ struct FavoritesView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s4) {
-                Picker("Bölüm", selection: $tab) {
-                    ForEach(Tab.allCases) { item in
-                        Text(item.title).tag(item)
-                    }
-                }
-                .pickerStyle(.segmented)
-                .accessibilityIdentifier("library_tabs")
+                ChoiceSegments(selection: $tab, identifier: "library_tabs") { $0.title }
 
                 switch tab {
                 case .favorites: favoritesContent

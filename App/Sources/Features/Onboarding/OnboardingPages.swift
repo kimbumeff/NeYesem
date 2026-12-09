@@ -29,16 +29,20 @@ private struct OnboardingHeader: View {
     }
 }
 
-/// "1  Dolabını saniyeler içinde doldur": Archivo numeral + text; numeral on top at AX sizes.
+/// "1  Dolabını saniyeler içinde doldur": tomato number disc + text; disc on top at AX sizes.
 private struct OnboardingNumberedLine: View {
     let number: Int
     let text: String
 
+    private static let disc: CGFloat = 30
+
     var body: some View {
-        AdaptiveStack(verticalAlignment: .firstTextBaseline, spacing: Space.s3) {
+        AdaptiveStack(verticalAlignment: .center, spacing: Space.s3) {
             Text(verbatim: "\(number)")
-                .typeStyle(.numeralM)
-                .foregroundStyle(Color.inkSoft)
+                .typeStyle(.numeralS)
+                .foregroundStyle(Color.accent)
+                .frame(width: Self.disc, height: Self.disc)
+                .background(Circle().fill(Color.accent.opacity(0.12)))
                 .accessibilityHidden(true)
             Text(text)
                 .typeStyle(.body)
@@ -49,7 +53,7 @@ private struct OnboardingNumberedLine: View {
     }
 }
 
-/// Numbered lines separated by hairlines.
+/// Numbered lines on one card, hairlines between.
 private struct OnboardingNumberedList: View {
     let lines: [String]
 
@@ -58,13 +62,17 @@ private struct OnboardingNumberedList: View {
             ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
                 OnboardingNumberedLine(number: index + 1, text: line)
                     .padding(.vertical, Space.s3)
-                Rule(.hair)
+                if index < lines.count - 1 {
+                    Rule(.hair)
+                }
             }
         }
+        .padding(.horizontal, Space.s4)
+        .cardSurface()
     }
 }
 
-/// Selectable word (allergy / diet): selected = `ink` semibold, underlined, trailing ✓.
+/// Selectable allergy / diet: a full-width `SelectableChip` in the two-column grid.
 private struct OnboardingWordToggle: View {
     let title: String
     let isSelected: Bool
@@ -72,27 +80,8 @@ private struct OnboardingWordToggle: View {
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
-            HStack(spacing: Space.s1) {
-                Text(title)
-                    .typeStyle(isSelected ? .rowTitle : .body)
-                    .underline(isSelected, color: Color.ink)
-                    .foregroundStyle(isSelected ? Color.ink : Color.inkSoft)
-                    .fixedSize(horizontal: false, vertical: true)
-                if isSelected {
-                    Image(systemName: "checkmark")
-                        .imageScale(.small)
-                        .fontWeight(.semibold)
-                        .foregroundStyle(Color.ink)
-                        .accessibilityHidden(true)
-                }
-                Spacer(minLength: 0)
-            }
-            .frame(maxWidth: .infinity, minHeight: Theme.minHit, alignment: .leading)
-        }
-        .buttonStyle(PressableRowStyle())
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
-        .accessibilityIdentifier(identifier)
+        SelectableChip(title: title, isSelected: isSelected, fill: true, action: action)
+            .accessibilityIdentifier(identifier)
     }
 }
 
@@ -173,7 +162,7 @@ struct OnboardingPreferencesPage: View {
     /// Two columns of words; one at accessibility text sizes.
     private var columns: [GridItem] {
         Array(
-            repeating: GridItem(.flexible(), spacing: Space.s4, alignment: .leading),
+            repeating: GridItem(.flexible(), spacing: Space.s2, alignment: .leading),
             count: dynamicTypeSize.isAccessibilitySize ? 1 : 2
         )
     }
@@ -204,7 +193,7 @@ struct OnboardingPreferencesPage: View {
     private var allergySection: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
             SectionHeader(String(localized: "Alerjiler"), count: store.preferences.allergies.count)
-            LazyVGrid(columns: columns, alignment: .leading, spacing: 0) {
+            LazyVGrid(columns: columns, alignment: .leading, spacing: Space.s2) {
                 ForEach(Allergen.allCases, id: \.self) { allergen in
                     OnboardingWordToggle(
                         title: allergen.displayName.localizedKey,
@@ -222,8 +211,7 @@ struct OnboardingPreferencesPage: View {
     private var dietSection: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
             SectionHeader(String(localized: "Beslenme tarzı"), variant: .inline)
-            Rule(.hair)
-            LazyVGrid(columns: columns, alignment: .leading, spacing: 0) {
+            LazyVGrid(columns: columns, alignment: .leading, spacing: Space.s2) {
                 ForEach(Self.diets, id: \.self) { diet in
                     OnboardingWordToggle(
                         title: diet.displayName.localizedKey,

@@ -22,7 +22,7 @@ final class OnboardingUITests: XCTestCase {
         let gluten = app.buttons["onboarding_allergy_gluten"]
         XCTAssertTrue(gluten.waitForExistence(timeout: 5))
         gluten.tap()
-        app.buttons["onboarding_diet_vejetaryen"].tap()
+        app.buttons["onboarding_diet_vejetaryen"].nyTapWhenHittable()
         snapshot("41-onboarding-tercihler")
         next.tap()
 

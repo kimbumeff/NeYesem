@@ -1,52 +1,61 @@
 {
   "_comment": "Captions for tools/frame_screenshots.py. Each screen's 'match' is an fnmatch pattern on the raw screenshot file name (without .png); the first matching entry wins. 'order' sets the output prefix (01-, 02-, ...) so the App Store upload order is the file order. Unmatched screenshots are skipped unless --all is given.",
-  "canvas": { "width": 1320, "height": 2868 },
+  "canvas": {
+    "width": 1320,
+    "height": 2868
+  },
   "palette": {
-    "top": "#C8432A",
-    "middle": "#E2543B",
-    "bottom": "#E3A21A",
-    "glow": "#F6C04F",
-    "headline": "#FBF6EE",
-    "subline": "#FFF1DE",
-    "bezel": "#2B1F19",
-    "shadow": "#6B3E1E"
+    "top": "#F6F0E6",
+    "middle": "#F3ECE1",
+    "bottom": "#EBDDC9",
+    "glow": "#F6A58C",
+    "headline": "#221C16",
+    "subline": "#75695C",
+    "bezel": "#221C16",
+    "shadow": "#5A3719"
   },
   "screens": [
     {
       "order": 1,
       "match": "01-ana-sayfa*",
-      "headline": "Dolabındakilerle ne pişireceğini bul",
-      "subline": "Elindeki malzemelere göre anında tarif önerisi"
+      "headline": "Bu akşam ne pişireceğin hazır",
+      "subline": "Dolabındakilere göre tek, net öneri"
     },
     {
       "order": 2,
-      "match": "21-tarama-onay*",
-      "headline": "Fotoğrafla, barkodla, sesle ekle",
-      "subline": "Dolabını saniyeler içinde doldur"
+      "match": "02-dolabimdakilerle*",
+      "headline": "Elindekiyle yapabileceklerin",
+      "subline": "Eksik varsa tek bakışta görürsün"
     },
     {
       "order": 3,
-      "match": "31-ai-sef-sonuc*",
-      "headline": "AI Şef sana özel tarif yazsın",
-      "subline": "Damak tadına ve alerjilerine göre"
+      "match": "09-dolabim*",
+      "headline": "Önce bozulacakları kullan",
+      "subline": "Her malzemenin tazeliği bir halkada"
     },
     {
       "order": 4,
-      "match": "06-alisveris-listesi*",
-      "headline": "Eksikler tek dokunuşla listede",
-      "subline": "Alışveriş listen reyonlara göre hazır"
+      "match": "05-pisirme-modu*",
+      "headline": "305 tarif, adım adım",
+      "subline": "Zamanlayıcılı pişirme modu"
     },
     {
       "order": 5,
-      "match": "05-pisirme-modu*",
-      "headline": "305+ yöresel tarif, adım adım",
-      "subline": "Zamanlayıcılı pişirme modu ile"
+      "match": "31-ai-sef-sonuc*",
+      "headline": "AI Şef sana özel tarif yazsın",
+      "subline": "Alerjilerine ve damak tadına göre"
     },
     {
       "order": 6,
-      "match": "02-dolabimdakilerle*",
-      "headline": "Ne varsa ona göre tarif",
-      "subline": "Bir malzeme eksikse onu da söyleriz"
+      "match": "06-alisveris-listesi*",
+      "headline": "Eksikler tek dokunuşla listede",
+      "subline": "Reyon reyon hazır alışveriş listesi"
+    },
+    {
+      "order": 7,
+      "match": "21-tarama-onay*",
+      "headline": "Fotoğrafla, barkodla, sesle ekle",
+      "subline": "Onaylamadan hiçbir şey eklenmez"
     }
   ]
 }

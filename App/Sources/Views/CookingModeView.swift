@@ -85,7 +85,10 @@ struct CookingModeView: View {
             }
             .presentationDetents([.large])
         }
-        .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
+        .onAppear {
+            UIApplication.shared.isIdleTimerDisabled = true
+            analytics.log(.cookingStarted(id: recipe.id))
+        }
         .onDisappear {
             UIApplication.shared.isIdleTimerDisabled = false
             timers.stopAll()

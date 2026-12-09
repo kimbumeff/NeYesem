@@ -317,6 +317,29 @@ describe('shared kitchen', () => {
     await assertFails(setDoc(doc(db, `households/${HID}/secrets/x`), { a: 1 }));
   });
 
+  it('accepts the "Tarih yok" freshness flag in the shared pantry', async () => {
+    const path = `households/${HID}/inventory/${ITEM_ID}`;
+    await assertSucceeds(setDoc(doc(as('bob'), path), pantryItem({ noExpiry: true, storage: 'dolap' })));
+    await assertFails(setDoc(doc(as('bob'), path), pantryItem({ noExpiry: 1 })));
+  });
+
+  it('cuts a removed member off from the shared kitchen at once', async () => {
+    const path = `households/${HID}/inventory/${ITEM_ID}`;
+    await seed({ [path]: pantryItem() });
+    await assertSucceeds(deleteDoc(doc(as('alice'), `households/${HID}/members/bob`)));
+    await assertFails(getDoc(doc(as('bob'), path)));
+    await assertFails(setDoc(doc(as('bob'), path), pantryItem()));
+    await assertFails(deleteDoc(doc(as('bob'), path)));
+  });
+
+  it("keeps a member out of another household's kitchen", async () => {
+    await assertSucceeds(createHouseholdBatch(as('carol'), 'carol', { hid: OTHER_HID, code: OTHER_CODE }).commit());
+    const otherPath = `households/${OTHER_HID}/inventory/${ITEM_ID}`;
+    await seed({ [otherPath]: pantryItem() });
+    await assertFails(getDoc(doc(as('bob'), otherPath)));
+    await assertFails(setDoc(doc(as('bob'), otherPath), pantryItem()));
+  });
+
   it('blocks non-members from the household and its members', async () => {
     await assertFails(getDoc(doc(as('mallory'), `households/${HID}`)));
     await assertFails(getDocs(collection(as('mallory'), `households/${HID}/members`)));

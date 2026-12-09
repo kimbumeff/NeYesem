@@ -33,21 +33,25 @@ struct ChefModeSection: View {
         VStack(alignment: .leading, spacing: 0) {
             SectionHeader(String(localized: "Şefin modu"))
                 .padding(.bottom, Space.s2)
-            useSoonRow
-            leftoversRow
-            ChefModeRow(
-                title: String(localized: "Bütçe dostu"),
-                subtitle: String(localized: "Ucuz, az alışveriş"),
-                isOn: $options.budgetFriendly
-            )
-            .accessibilityIdentifier("chef_mode_budget")
-            ChefModeRow(
-                title: String(localized: "Çocuklar için"),
-                subtitle: String(localized: "Acısız, yumuşak, eğlenceli"),
-                isOn: $options.forKids
-            )
-            .accessibilityIdentifier("chef_mode_kids")
-            seasonalRow
+            VStack(alignment: .leading, spacing: 0) {
+                useSoonRow
+                leftoversRow
+                ChefModeRow(
+                    title: String(localized: "Bütçe dostu"),
+                    subtitle: String(localized: "Ucuz, az alışveriş"),
+                    isOn: $options.budgetFriendly
+                )
+                .accessibilityIdentifier("chef_mode_budget")
+                ChefModeRow(
+                    title: String(localized: "Çocuklar için"),
+                    subtitle: String(localized: "Acısız, yumuşak, eğlenceli"),
+                    isOn: $options.forKids
+                )
+                .accessibilityIdentifier("chef_mode_kids")
+                seasonalRow
+            }
+            .padding(.horizontal, Space.s4)
+            .cardSurface()
             regionPicker
                 .padding(.top, Space.s4)
             if !tasteSummary.isEmpty {
@@ -100,7 +104,8 @@ struct ChefModeSection: View {
             ChefModeRow(
                 title: String(localized: "Mevsiminde"),
                 subtitle: String(localized: "\(monthName) ürünleri"),
-                isOn: $options.seasonal
+                isOn: $options.seasonal,
+                showsRule: false
             )
             .accessibilityIdentifier("chef_mode_seasonal")
             if options.seasonal, !seasonalNames.isEmpty {
@@ -122,7 +127,7 @@ struct ChefModeSection: View {
         VStack(alignment: .leading, spacing: Space.s1) {
             SectionHeader(String(localized: "Mutfak"), variant: .inline)
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: Space.s5) {
+                HStack(spacing: Space.s2) {
                     FolioWord(String(localized: "Fark etmez"), isSelected: options.region == nil) { options.region = nil }
                     ForEach(CuisineRegion.allCases.filter { $0 != .genel }, id: \.self) { region in
                         FolioWord(region.displayName.localizedKey, isSelected: options.region == region) {
@@ -136,11 +141,13 @@ struct ChefModeSection: View {
     }
 }
 
-/// One mode: check circle, `rowTitle` + `meta` subtitle, hairline under. Whole row toggles.
+/// One mode inside the modes card: check circle, `rowTitle` + `meta` subtitle, hairline under
+/// (not on the last one). Whole row toggles.
 private struct ChefModeRow: View {
     let title: String
     let subtitle: String
     @Binding var isOn: Bool
+    var showsRule: Bool = true
     @Environment(\.isEnabled) private var isEnabled
 
     /// Leading inset of the row text (circle + gap), for content opened under the row.
@@ -167,7 +174,9 @@ private struct ChefModeRow: View {
                 }
                 .padding(.vertical, Theme.rowPadding)
                 .frame(minHeight: Theme.minRowHeight)
-                Rule(.hair)
+                if showsRule {
+                    Rule(.hair)
+                }
             }
         }
         .buttonStyle(PressableRowStyle())
@@ -221,7 +230,7 @@ private struct ChefLeftoversPanel: View {
                 .typeStyle(.callout)
                 .foregroundStyle(Color.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            ChefFlowLayout(spacing: Space.s4) {
+            ChefFlowLayout(spacing: Space.s2) {
                 ForEach(Self.suggestions, id: \.self) { name in
                     FolioWord(TextNormalizer.capitalizedTurkish(name), isSelected: contains(name)) {
                         toggle(name)

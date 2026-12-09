@@ -25,14 +25,15 @@ struct HouseholdDetailView: View {
                 }
                 .padding(.vertical, Space.s4)
                 .accessibilityElement(children: .combine)
-                .profileRow(separator: false)
+                .profileRow(separator: false, plain: true)
             }
 
             inviteSection
             membersSection
             leaveSection
         }
-        .listStyle(.plain)
+        .listStyle(.insetGrouped)
+        .scrollContentBackground(.hidden)
         .environment(\.defaultMinListRowHeight, Theme.minRowHeight)
         .readableContentWidth()
         .paperBackground()
@@ -72,8 +73,6 @@ struct HouseholdDetailView: View {
 
     private var inviteSection: some View {
         Section {
-            ProfileSectionHead(title: String(localized: "Davet kodu"))
-                .profileRow(separator: false)
             VStack(alignment: .leading, spacing: Space.s1) {
                 Text(info.formattedInviteCode)
                     .typeStyle(.numeralL)
@@ -100,8 +99,10 @@ struct HouseholdDetailView: View {
                 }
             }
             .profileRow(separator: false)
+        } header: {
+            ProfileSectionHead(title: String(localized: "Davet kodu"))
+        } footer: {
             ProfileFootnote(text: String(localized: "Kod 7 gün geçerli. Kodu bilen herkes evine katılabilir; yalnızca birlikte yaşadığın kişilerle paylaş."))
-                .profileRow(separator: false)
         }
     }
 
@@ -131,8 +132,6 @@ struct HouseholdDetailView: View {
 
     private var membersSection: some View {
         Section {
-            ProfileSectionHead(title: String(localized: "Evdekiler"))
-                .profileRow(separator: false)
             ForEach(info.members) { member in
                 memberRow(member)
                     .profileRow()
@@ -149,6 +148,8 @@ struct HouseholdDetailView: View {
                         }
                     }
             }
+        } header: {
+            ProfileSectionHead(title: String(localized: "Evdekiler"))
         }
     }
 
@@ -193,9 +194,6 @@ struct HouseholdDetailView: View {
 
     private var leaveSection: some View {
         Section {
-            Rule(.section)
-                .padding(.top, Space.s8)
-                .profileRow(separator: false)
             Button(leaveButtonTitle, role: .destructive) { isConfirmingLeave = true }
                 .buttonStyle(TextButtonStyle(role: .destructive))
                 .disabled(ownerBlocked)

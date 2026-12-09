@@ -199,6 +199,8 @@ public enum ShelfLife {
         storage: StorageLocation? = nil,
         calendar: Calendar = Calendar(identifier: .gregorian)
     ) -> Date? {
+        // "Tarih yok" is a choice, not a gap: nothing to estimate, wherever it is kept.
+        if item.noExpiry { return nil }
         if storage == nil, let known = item.expiresAt { return known }
         return estimatedExpiry(
             for: item.normalizedName,
@@ -262,6 +264,9 @@ extension ShelfLife {
     public static func stamped(_ item: InventoryItem, calendar: Calendar = Calendar(identifier: .gregorian)) -> InventoryItem {
         guard item.expiresAt == nil || item.storage == nil else { return item }
         let storage = item.storage ?? defaultStorage(for: item.normalizedName, category: item.category)
+        if item.noExpiry {
+            return item.withFreshness(expiresAt: nil, storage: storage, at: item.updatedAt)
+        }
         let expiry = item.expiresAt ?? estimatedExpiry(
             for: item.normalizedName,
             addedAt: item.createdAt,
@@ -288,7 +293,8 @@ extension ShelfLife {
         let old = items[index]
         let restocked = merged[index]
         let storage = old.storage ?? newItem.storage ?? stampedNew.storage
-        let freshEstimate = newItem.expiresAt ?? estimatedExpiry(
+        // A new portion marked "Tarih yok" brings no date of its own.
+        let freshEstimate = newItem.noExpiry ? nil : newItem.expiresAt ?? estimatedExpiry(
             for: restocked.normalizedName,
             addedAt: date,
             storage: storage,
@@ -296,8 +302,12 @@ extension ShelfLife {
             calendar: calendar
         )
         let expiry = restockedExpiry(old: old.expiresAt, fresh: freshEstimate, now: date, calendar: calendar)
+        // Stays "Tarih yok" only while no portion has a date (a dated portion clears it).
+        let noExpiry = expiry == nil && (old.noExpiry || newItem.noExpiry)
         var result = merged
-        result[index] = restocked.withFreshness(expiresAt: expiry, storage: storage, at: restocked.updatedAt)
+        result[index] = restocked.withFreshness(
+            expiresAt: expiry, storage: storage, noExpiry: noExpiry, at: restocked.updatedAt
+        )
         return result
     }
 

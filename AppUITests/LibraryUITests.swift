@@ -50,10 +50,10 @@ final class LibraryUITests: XCTestCase {
         XCTAssertTrue(app.nyDragIntoView(edit, above: app.buttons["start_cooking"]), "Not ekle should be clear of the bottom bar")
         let editor = app.textViews["recipe_note_editor"]
         XCTAssertTrue(edit.nyTap(revealing: editor), "Note editor should open")
-        app.buttons["recipe_note_star_4"].tap()
+        app.buttons["recipe_note_star_4"].nyTapWhenHittable()
         editor.tap()
         editor.typeText("Biraz daha az tuz")
-        app.buttons["recipe_note_save"].tap()
+        app.buttons["recipe_note_save"].nyTapWhenHittable()
 
         let saved = app.staticTexts["recipe_note_text"]
         XCTAssertTrue(saved.waitForExistence(timeout: 5))

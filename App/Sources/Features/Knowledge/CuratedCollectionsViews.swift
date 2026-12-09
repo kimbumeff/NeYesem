@@ -78,19 +78,21 @@ struct CuratedCollectionView: View {
         let matches = sortsByPantry ? base.sorted(by: RecipeOrdering.byAvailability) : base
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s6) {
-                header(count: matches.count)
+                header(matches)
                 if matches.isEmpty {
                     FolioEmptyBlock(
                         title: String(localized: "Bu koleksiyonda sana uygun tarif yok"),
                         message: String(localized: "Alerjilerine ya da tercihlerine uyan bir tarif bulamadık.")
                     )
                 } else {
-                    Picker("Sıralama", selection: $sortsByPantry) {
-                        Text("Koleksiyon sırası").tag(false)
-                        Text("Dolabıma göre").tag(true)
-                    }
-                    .pickerStyle(.segmented)
-                    .accessibilityIdentifier("collection.sort")
+                    ChoiceSegments(
+                        [
+                            ChoiceSegments<Bool>.Option(value: false, title: String(localized: "Koleksiyon sırası")),
+                            ChoiceSegments<Bool>.Option(value: true, title: String(localized: "Dolabıma göre"))
+                        ],
+                        selection: $sortsByPantry,
+                        identifier: "collection.sort"
+                    )
                     LazyVStack(alignment: .leading, spacing: 0) {
                         ForEach(matches) { match in
                             NavigationLink {
@@ -114,9 +116,12 @@ struct CuratedCollectionView: View {
         .accessibilityIdentifier("collection.detail.\(collection.id)")
     }
 
-    private func header(count: Int) -> some View {
-        VStack(alignment: .leading, spacing: Space.s2) {
-            Rule(.heavy)
+    /// v3: a collage of the collection's dishes, then the serif title, subtitle and count.
+    private func header(_ matches: [RecipeMatch]) -> some View {
+        let count = matches.count
+        return VStack(alignment: .leading, spacing: Space.s2) {
+            PlateCollage(recipes: matches.map(\.recipe))
+                .padding(.bottom, Space.s2)
             Text(verbatim: collection.title)
                 .typeStyle(.display)
                 .foregroundStyle(Color.ink)

@@ -22,10 +22,7 @@ struct EmailSignInSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.s5) {
-                    Picker("İşlem", selection: $mode) {
-                        ForEach(Mode.allCases) { Text(LocalizedStringKey($0.rawValue)).tag($0) }
-                    }
-                    .pickerStyle(.segmented)
+                    ChoiceSegments(selection: $mode, identifier: "email_mode") { $0.rawValue.localizedKey }
                     fields
                     messages
                     actions

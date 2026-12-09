@@ -54,7 +54,7 @@ struct UnknownBarcodeSheet: View {
                     }
                     .padding(.vertical, Space.s1)
                 }
-                .listRowBackground(Color.raised)
+                .listRowBackground(Color.paper)
                 Section {
                     TextField("Ör. Nar ekşisi, 500 g bulgur", text: $name)
                         .focused($nameFocused)
@@ -68,9 +68,9 @@ struct UnknownBarcodeSheet: View {
                             .foregroundStyle(Color.olive)
                     }
                 } header: {
-                    Text("Ürün")
+                    Kicker(String(localized: "Ürün"))
                 }
-                .listRowBackground(Color.paper)
+                .listRowBackground(Color.raised)
                 Section {
                     TextField("Bilmiyorsan boş bırak", text: $quantityText)
                         .keyboardType(.decimalPad)
@@ -80,18 +80,18 @@ struct UnknownBarcodeSheet: View {
                     }
                     .disabled(parsedQuantity == nil)
                 } header: {
-                    Text("Paket miktarı (isteğe bağlı)")
+                    Kicker(String(localized: "Paket miktarı (isteğe bağlı)"))
                 } footer: {
                     if quantityIsInvalid {
                         Label("Miktarı sayı olarak yaz, ör. 1,5", systemImage: "exclamationmark.circle")
                             .foregroundStyle(Color.accent)
                     }
                 }
-                .listRowBackground(Color.paper)
+                .listRowBackground(Color.raised)
             }
             .readableContentWidth()
             .scrollContentBackground(.hidden)
-            .background(Color.raised.ignoresSafeArea())
+            .background(Color.paper.ignoresSafeArea())
             .tint(Color.cobalt)
             .navigationTitle("Yeni ürün")
             .navigationBarTitleDisplayMode(.inline)
@@ -110,7 +110,7 @@ struct UnknownBarcodeSheet: View {
         }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
-        .presentationBackground(Color.raised)
+        .presentationBackground(Color.paper)
     }
 
     private func save() {

@@ -395,29 +395,6 @@ private enum HomeMastheadText {
 
 // MARK: - Masthead pieces
 
-/// The hero plate: a `Plate.hero` circle whose trailing part bleeds past the screen edge.
-/// Only `visibleFraction` of the diameter takes layout space; the rest overflows to the right.
-private struct HomeHeroPlate: View {
-    let plate: PlateImage
-
-    static let diameterFraction: CGFloat = 0.58
-    static let visibleFraction: CGFloat = 0.78
-    static let maxDiameter: CGFloat = 360
-
-    static func diameter(for containerWidth: CGFloat) -> CGFloat {
-        min(containerWidth * diameterFraction, maxDiameter)
-    }
-
-    var body: some View {
-        plate
-            .containerRelativeFrame(.horizontal) { width, _ in HomeHeroPlate.diameter(for: width) }
-            .containerRelativeFrame(.horizontal, alignment: .leading) { width, _ in
-                HomeHeroPlate.diameter(for: width) * HomeHeroPlate.visibleFraction
-            }
-            .accessibilityHidden(true)
-    }
-}
-
 /// v3 masthead: the sentence "Bu akşam *menemen* var." (dish italic, tomato), one line saying why
 /// (an owned ingredient that spoils soon, or time and servings), then the cut-out dish bleeding
 /// off the trailing edge with up to three owned ingredients set in front of it.
@@ -522,7 +499,7 @@ enum HomeLayout {
     static let shuffleSize: CGFloat = 54
 }
 
-/// Empty plate masthead (empty pantry): ring plate bleeding right, two lines, one coral action.
+/// Empty masthead (empty pantry): ingredient still life, two lines, one tomato action.
 private struct HomeEmptyPlate: View {
     let title: String
     let message: String
@@ -569,21 +546,20 @@ private struct HomeEmptyPlateText: View {
     let message: String
 
     var body: some View {
-        HStack(alignment: .top, spacing: Space.s3) {
-            VStack(alignment: .leading, spacing: Space.s2) {
-                Text(verbatim: title)
-                    .typeStyle(.title1)
-                    .foregroundStyle(Color.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                Text(verbatim: message)
-                    .typeStyle(.reading)
-                    .foregroundStyle(Color.inkSoft)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            HomeHeroPlate(plate: PlateImage(assetName: nil, title: "", size: .hero))
+        // v3: a still life of ingredients above the sentence, instead of an empty plate.
+        VStack(alignment: .leading, spacing: Space.s3) {
+            EmptyStill(EmptyStill.pantry)
+            Text(verbatim: title)
+                .typeStyle(.title1)
+                .foregroundStyle(Color.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            Text(verbatim: message)
+                .typeStyle(.reading)
+                .foregroundStyle(Color.inkSoft)
+                .fixedSize(horizontal: false, vertical: true)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

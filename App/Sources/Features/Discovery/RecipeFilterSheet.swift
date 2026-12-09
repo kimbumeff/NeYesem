@@ -31,7 +31,7 @@ struct RecipeFilterSheet: View {
             }
             .readableContentWidth()
             .scrollContentBackground(.hidden)
-            .background(Color.raised.ignoresSafeArea())
+            .background(Color.paper.ignoresSafeArea())
             .navigationTitle("Filtreler")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -57,7 +57,7 @@ struct RecipeFilterSheet: View {
         }
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
-        .presentationBackground(Color.raised)
+        .presentationBackground(Color.paper)
     }
 
     // MARK: Words
@@ -145,9 +145,9 @@ struct RecipeFilterSheet: View {
     // MARK: Pieces
 
     private func group(_ title: String, words: [FilterWord]) -> some View {
-        VStack(alignment: .leading, spacing: Space.s1) {
+        VStack(alignment: .leading, spacing: Space.s2) {
             SectionHeader(title, variant: .inline)
-            FilterWordBar(words: words, wraps: true)
+            FilterWordBar(words: words, wraps: true, chips: true)
         }
     }
 
@@ -187,6 +187,6 @@ struct RecipeFilterSheet: View {
             .screenMargin()
             .padding(.vertical, Space.s4)
         }
-        .background(Color.raised.ignoresSafeArea())
+        .background(Color.paper.ignoresSafeArea())
     }
 }

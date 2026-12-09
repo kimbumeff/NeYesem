@@ -1355,5 +1355,12 @@
   "%@ %@ var.": "%1$@: %2$@.",
   "%@. %@: %@.": "%1$@. %2$@: %3$@.",
   "Bir malzeme alırsan %@ olur.": "Pick up one thing and %@ is on.",
-  "Hepsi var": "All in stock"
+  "Hepsi var": "All in stock",
+  "Son kullanma": "Use by",
+  "Tahmini son gün: %@": "Estimated last day: %@",
+  "Bu ürün için tahmin yok. Tarihi biliyorsan seç.": "No estimate for this item. Pick the date if you know it.",
+  "Bu ürün için bozulma uyarısı gelmez.": "You won't get spoilage reminders for this item.",
+  "Tahmini": "Estimated",
+  "Tarih seç": "Pick a date",
+  "tarih yok": "no date"
 }

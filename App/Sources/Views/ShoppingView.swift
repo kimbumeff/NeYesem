@@ -6,6 +6,7 @@ import SwiftUI
 /// struck-through "Alındı" group and "Alınanları dolabıma ekle". No coral fill on this screen.
 struct ShoppingView: View {
     @Environment(KitchenStore.self) private var store
+    @Environment(AppAnalytics.self) private var analytics
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var newItemText = ""
     /// Items checked off since the strip appeared ("3 ürün alındı. Dolabına ekleyelim mi?").
@@ -201,10 +202,10 @@ struct ShoppingView: View {
         .padding(.vertical, Space.s3)
     }
 
-    /// "Listen boş": placeholder plate, Archivo title, reading text; the field above stays usable.
+    /// "Listen boş": a still life of groceries, serif title, reading text; the field above stays usable.
     private var emptyBlock: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
-            PlateImage(assetName: nil, title: "", size: .m)
+            EmptyStill(EmptyStill.shopping)
             Text("Listen boş")
                 .typeStyle(.title1)
                 .foregroundStyle(Color.ink)
@@ -329,15 +330,26 @@ struct ShoppingView: View {
     /// pantry are merged into it (no new row), so the message tells that too.
     private func moveToPantry(_ items: [ShoppingItem]) {
         guard !items.isEmpty else { return }
-        let before = store.inventory.count
+        let rowsBefore = Self.rowCounts(store.inventory)
         withAnimation(Motion.settle.animation(reduceMotion: reduceMotion)) {
             store.moveToInventory(items)
         }
-        let merged = max(items.count - (store.inventory.count - before), 0)
+        // Merged = joined a row that was already in the pantry (items merging only with each
+        // other do not count).
+        let rowsAfter = Self.rowCounts(store.inventory)
+        let merged = items.filter { item in
+            let before = rowsBefore[item.normalizedName] ?? 0
+            return before > 0 && rowsAfter[item.normalizedName] == before
+        }.count
+        analytics.log(.shoppingMovedToPantry(count: items.count))
         let message = Self.movedMessage(items: items, merged: merged)
         movedMessage = message
         movedToken = UUID()
         AccessibilityNotification.Announcement(message).post()
+    }
+
+    static func rowCounts(_ inventory: [InventoryItem]) -> [String: Int] {
+        Dictionary(grouping: inventory, by: \.normalizedName).mapValues(\.count)
     }
 
     static func movedMessage(items: [ShoppingItem], merged: Int) -> String {

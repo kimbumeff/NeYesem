@@ -525,12 +525,16 @@ public enum ShoppingListBuilder {
         return list + [entry]
     }
 
+    /// The pantry entry for a bought shopping item. Recipe measures ("2 yemek kaşığı",
+    /// "1 su bardağı") say how much a dish needs, not what was bought: the product goes in without
+    /// an amount (never invented), so it merges with the row already in the pantry.
     public static func inventoryItem(from shopping: ShoppingItem, at date: Date) -> InventoryItem {
-        InventoryItem(
+        let keepsAmount = shopping.unit.map { MeasureUnit.pantryUnits.contains($0) } ?? true
+        return InventoryItem(
             normalizedName: shopping.normalizedName,
             displayName: shopping.displayName,
-            quantity: shopping.quantity,
-            unit: shopping.unit,
+            quantity: keepsAmount ? shopping.quantity : nil,
+            unit: keepsAmount ? shopping.unit : nil,
             category: CategoryGuesser.guess(shopping.normalizedName),
             source: .shoppingList,
             createdAt: date,

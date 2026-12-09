@@ -219,10 +219,12 @@ struct ItemEditorView: View {
     /// nil = "Bilinmiyor".
     @State private var storage: StorageLocation?
     @State private var storageTouched = false
-    @State private var hasExpiry = false
+    /// Tahmini (follows name/category/storage), Tarih seç (a date the user picked), Tarih yok.
+    @State private var expiryChoice: ExpiryChoice = .estimated
+    /// The estimate while `.estimated`, the picked date while `.custom`.
     @State private var expiryDate = Date()
-    /// Once the user changes the date (or switches it off), estimates stop overwriting it.
-    @State private var expiryTouched = false
+    /// Whether `expiryDate` holds a real estimate (unknown products have none).
+    @State private var hasEstimate = false
     @State private var confirmingRemoval = false
     @FocusState private var nameFocused: Bool
 
@@ -259,19 +261,26 @@ struct ItemEditorView: View {
                         .onChange(of: name) { applyNameHints() }
                 }
             } header: {
-                Text("Ürün")
+                Kicker(String(localized: "Ürün"))
             }
             .listRowBackground(Color.raised)
             Section {
-                TextField("Bilmiyorsan boş bırak", text: $quantityText)
-                    .keyboardType(.decimalPad)
-                    .accessibilityIdentifier("item_quantity")
-                Picker("Birim", selection: $unit) {
-                    ForEach(MeasureUnit.pantryUnits, id: \.self) { Text($0.displayName.localizedKey).tag($0) }
+                HStack(spacing: Space.s3) {
+                    TextField("Bilmiyorsan boş bırak", text: $quantityText)
+                        .keyboardType(.decimalPad)
+                        .accessibilityIdentifier("item_quantity")
+                    Picker("Birim", selection: $unit) {
+                        ForEach(MeasureUnit.pantryUnits, id: \.self) { Text($0.displayName.localizedKey).tag($0) }
+                    }
+                    .labelsHidden()
+                    .pickerStyle(.menu)
+                    .fixedSize()
+                    .disabled(parsedQuantity == nil)
+                    .accessibilityLabel(Text("Birim"))
+                    .accessibilityIdentifier("item_unit")
                 }
-                .disabled(parsedQuantity == nil)
             } header: {
-                Text("Miktar (isteğe bağlı)")
+                Kicker(String(localized: "Miktar (isteğe bağlı)"))
             } footer: {
                 if quantityIsInvalid {
                     Label("Miktarı sayı olarak yaz, ör. 1,5", systemImage: "exclamationmark.circle")
@@ -279,13 +288,15 @@ struct ItemEditorView: View {
                 }
             }
             .listRowBackground(Color.raised)
-            Section("Kategori") {
+            Section {
                 Picker("Kategori", selection: Binding(
                     get: { category },
                     set: { category = $0; categoryTouched = true; refreshFreshnessEstimate() }
                 )) {
                     ForEach(FoodCategory.allCases, id: \.self) { Text($0.displayName.localizedKey).tag($0) }
                 }
+            } header: {
+                Kicker(String(localized: "Kategori"))
             }
             .listRowBackground(Color.raised)
             freshnessSection
@@ -321,26 +332,71 @@ struct ItemEditorView: View {
                 }
             }
             .accessibilityIdentifier("item_storage")
-            Toggle("Son kullanma tarihi", isOn: Binding(
-                get: { hasExpiry },
-                set: { hasExpiry = $0; expiryTouched = true }
-            ))
-            .accessibilityIdentifier("item_expiry_toggle")
-            if hasExpiry {
-                DatePicker("Tarih", selection: Binding(
-                    get: { expiryDate },
-                    set: { expiryDate = $0; expiryTouched = true }
-                ), displayedComponents: .date)
-                .accessibilityIdentifier("item_expiry_date")
+            VStack(alignment: .leading, spacing: Space.s3) {
+                Text("Son kullanma")
+                    .typeStyle(.body)
+                    .foregroundStyle(Color.ink)
+                ChoiceSegments(
+                    ExpiryChoice.allCases.map { ChoiceSegments<ExpiryChoice>.Option(value: $0, title: $0.title) },
+                    selection: Binding(
+                        get: { expiryChoice },
+                        set: { choose($0) }
+                    ),
+                    identifier: "item_expiry_choice"
+                )
+                expiryDetail
             }
+            .padding(.vertical, Space.s2)
         } header: {
-            Text("Tazelik")
-        } footer: {
-            if hasExpiry, !expiryTouched, !isEditing {
-                Text("Tarih ürüne ve saklama yerine göre tahmin edildi; istersen değiştir.")
-            }
+            Kicker(String(localized: "Tazelik"))
         }
         .listRowBackground(Color.raised)
+    }
+
+    /// What the picked option means for this product.
+    @ViewBuilder
+    private var expiryDetail: some View {
+        switch expiryChoice {
+        case .estimated:
+            if hasEstimate {
+                Text("Tahmini son gün: \(expiryDate.formatted(.dateTime.day().month(.wide)))")
+                    .typeStyle(.callout)
+                    .foregroundStyle(Color.inkSoft)
+                    .accessibilityIdentifier("item_expiry_estimate")
+            } else {
+                Text("Bu ürün için tahmin yok. Tarihi biliyorsan seç.")
+                    .typeStyle(.callout)
+                    .foregroundStyle(Color.inkSoft)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        case .custom:
+            DatePicker("Tarih", selection: $expiryDate, displayedComponents: .date)
+                .typeStyle(.body)
+                .accessibilityIdentifier("item_expiry_date")
+        case .noDate:
+            Text("Bu ürün için bozulma uyarısı gelmez.")
+                .typeStyle(.callout)
+                .foregroundStyle(Color.inkSoft)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// Switching to "Tahmini" brings the estimate back; "Tarih seç" starts from what was shown.
+    private func choose(_ choice: ExpiryChoice) {
+        expiryChoice = choice
+        switch choice {
+        case .estimated:
+            refreshFreshnessEstimate()
+        case .custom:
+            if !hasEstimate { expiryDate = defaultPickedDate }
+        case .noDate:
+            break
+        }
+    }
+
+    /// A week from today: a neutral start for the date picker when nothing was estimated.
+    private var defaultPickedDate: Date {
+        Calendar.current.date(byAdding: .day, value: 7, to: Date()) ?? Date()
     }
 
     /// Edit mode: coral text action "Dolabımdan çıkar", confirmed first.
@@ -374,19 +430,19 @@ struct ItemEditorView: View {
         QuantityParser.parse(trimmedName)?.name ?? trimmedName
     }
 
-    /// Follows name, category and storage with ShelfLife estimates until the user takes over.
+    /// Follows name, category and storage with ShelfLife estimates while "Tahmini" is picked.
     private func refreshFreshnessEstimate() {
         if !storageTouched, !isEditing {
             storage = ShelfLife.defaultStorage(for: productName, category: category)
         }
-        guard !expiryTouched else { return }
+        guard expiryChoice == .estimated else { return }
         let estimate: Date?
         if case let .edit(item) = mode {
             estimate = store.estimatedExpiry(name: item.normalizedName, storage: storage, category: category, addedAt: item.createdAt)
         } else {
             estimate = productName.isEmpty ? nil : store.estimatedExpiry(name: productName, storage: storage, category: category)
         }
-        hasExpiry = estimate != nil
+        hasEstimate = estimate != nil
         if let estimate { expiryDate = estimate }
     }
 
@@ -403,13 +459,14 @@ struct ItemEditorView: View {
             categoryTouched = true
             storage = item.storage ?? ShelfLife.defaultStorage(for: item.normalizedName, category: item.category)
             storageTouched = item.storage != nil
-            if let expiry = store.expiry(of: item) {
-                hasExpiry = true
+            if item.noExpiry {
+                expiryChoice = .noDate
+            } else if let expiry = store.expiry(of: item) {
+                hasEstimate = true
                 expiryDate = expiry
             }
-            // The stored date is shown as is; changing storage or category re-estimates it
-            // (from when the item was stocked) until the user edits the date directly.
-            expiryTouched = false
+            // The stored date is shown as "Tahmini"; changing storage or category re-estimates it
+            // (from when the item was stocked) until the user picks a date or "Tarih yok".
         } else {
             nameFocused = true
         }
@@ -434,7 +491,13 @@ struct ItemEditorView: View {
             finalQuantity = parsed.quantity
             finalUnit = parsed.unit
         }
-        let chosenExpiry: Date? = hasExpiry ? expiryDate : nil
+        let noExpiry = expiryChoice == .noDate
+        let chosenExpiry: Date?
+        switch expiryChoice {
+        case .estimated: chosenExpiry = hasEstimate ? expiryDate : nil
+        case .custom: chosenExpiry = expiryDate
+        case .noDate: chosenExpiry = nil
+        }
         switch mode {
         case .add:
             // Untouched dates are left to the store, which also handles restocking an existing item.
@@ -443,8 +506,9 @@ struct ItemEditorView: View {
                 quantity: finalQuantity,
                 unit: finalUnit,
                 category: category,
-                expiresAt: expiryTouched ? chosenExpiry : nil,
-                storage: storage
+                expiresAt: expiryChoice == .custom ? chosenExpiry : nil,
+                storage: storage,
+                noExpiry: noExpiry
             )
         case let .edit(item):
             store.updateInventory(
@@ -454,7 +518,8 @@ struct ItemEditorView: View {
                 unit: finalUnit,
                 category: category,
                 expiresAt: chosenExpiry,
-                storage: storage
+                storage: storage,
+                noExpiry: noExpiry
             )
         }
         dismiss()
@@ -524,5 +589,18 @@ private extension View {
             .listRowInsets(EdgeInsets(top: 0, leading: Theme.screenMargin, bottom: 0, trailing: Theme.screenMargin))
             .listRowBackground(Color.paper)
             .listRowSeparatorTint(Color.rule)
+    }
+}
+
+/// The three answers to "Son kullanma" in the item editor.
+private enum ExpiryChoice: CaseIterable, Hashable {
+    case estimated, custom, noDate
+
+    var title: String {
+        switch self {
+        case .estimated: return String(localized: "Tahmini")
+        case .custom: return String(localized: "Tarih seç")
+        case .noDate: return String(localized: "Tarih yok")
+        }
     }
 }

@@ -22,10 +22,11 @@ final class PantryUITests: XCTestCase {
         XCTAssertTrue(yogurt.waitForExistence(timeout: 5), "Rows should show a freshness badge")
         yogurt.tap()
 
-        let expiryToggle = app.switches["item_expiry_toggle"]
-        XCTAssertTrue(expiryToggle.waitForExistence(timeout: 5), "The item editor should offer an expiry date")
+        let expiryChoice = app.buttons["Tarih yok"]
+        XCTAssertTrue(expiryChoice.waitForExistence(timeout: 5), "The item editor should offer the expiry choices")
+        XCTAssertTrue(app.buttons["Tarih seç"].exists)
         XCTAssertTrue(app.descendants(matching: .any)["item_storage"].exists)
-        app.buttons["Vazgeç"].firstMatch.tap()
+        app.buttons["Vazgeç"].firstMatch.nyTapWhenHittable()
     }
 
     func test02_cookingDeductsFromPantryAndLogsHistory() {

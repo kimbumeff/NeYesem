@@ -3,8 +3,8 @@
 
 Input : the raw screenshots CI writes to ci-out/screenshots-store (also published on the
         ci-results branch under ios/screenshots-store), e.g. 01-ana-sayfa.png.
-Output: 1320x2868 PNGs (App Store 6.9" portrait size, RGB, no alpha) with a warm tomato ->
-        saffron gradient, a big Turkish headline + subline and the screenshot inside a
+Output: 1320x2868 PNGs (App Store 6.9" portrait size, RGB, no alpha) with a warm linen
+        gradient (v3 "Sıcak Mutfak"), a big Turkish headline + subline and the screenshot inside a
         rounded, device-like frame with a soft shadow. Captions and colours come from
         tools/screenshot_captions.json (colours mirror App/Sources/Design/Theme.swift).
 
@@ -141,7 +141,7 @@ def gradient(size: tuple[int, int], stops: list[tuple[int, int, int]]) -> Image.
 
 
 def add_glow(canvas: Image.Image, color: tuple[int, int, int]) -> None:
-    """Soft saffron glow behind the device, cheap: a blurred ellipse composited in place."""
+    """Soft warm glow behind the device, cheap: a blurred ellipse composited in place."""
     width, height = canvas.size
     layer = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
     ImageDraw.Draw(layer).ellipse(

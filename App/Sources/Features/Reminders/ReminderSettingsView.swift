@@ -18,7 +18,8 @@ struct ReminderSettingsView: View {
             dinnerSection
             shoppingSection
         }
-        .listStyle(.plain)
+        .listStyle(.insetGrouped)
+        .scrollContentBackground(.hidden)
         .environment(\.defaultMinListRowHeight, Theme.minRowHeight)
         .readableContentWidth()
         .paperBackground()
@@ -47,7 +48,7 @@ struct ReminderSettingsView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.vertical, Space.s4)
-            .profileRow(separator: false)
+            .profileRow(separator: false, plain: true)
         }
     }
 
@@ -70,8 +71,6 @@ struct ReminderSettingsView: View {
 
     private var finishUpSection: some View {
         Section {
-            ProfileSectionHead(title: String(localized: "Gıda israfı"))
-                .profileRow(separator: false)
             reminderToggle(
                 .finishUp,
                 title: String(localized: "Bunları bitirelim"),
@@ -80,8 +79,10 @@ struct ReminderSettingsView: View {
             if scheduler.settings.finishUpEnabled {
                 timePicker(.finishUp)
             }
+        } header: {
+            ProfileSectionHead(title: String(localized: "Gıda israfı"))
+        } footer: {
             ProfileFootnote(text: String(localized: "En az \(ReminderPlanner.waitingThresholdDays) gündür dolabında duran taze ürünler için günde en fazla bir kez haber veririz. Bekleyen ürün yoksa bildirim gelmez."))
-                .profileRow(separator: false)
         }
     }
 
@@ -101,8 +102,6 @@ struct ReminderSettingsView: View {
 
     private var dinnerSection: some View {
         Section {
-            ProfileSectionHead(title: String(localized: "Her gün"))
-                .profileRow(separator: false)
             reminderToggle(
                 .dinner,
                 title: String(localized: "Akşam ne pişirsem?"),
@@ -111,15 +110,15 @@ struct ReminderSettingsView: View {
             if scheduler.settings.dinnerEnabled {
                 timePicker(.dinner)
             }
+        } header: {
+            ProfileSectionHead(title: String(localized: "Her gün"))
+        } footer: {
             ProfileFootnote(text: String(localized: "Seçtiğin saatte, elindekilerle hemen yapabileceğin tarif sayısını söyleriz."))
-                .profileRow(separator: false)
         }
     }
 
     private var shoppingSection: some View {
         Section {
-            ProfileSectionHead(title: String(localized: "Her hafta"))
-                .profileRow(separator: false)
             reminderToggle(
                 .shopping,
                 title: String(localized: "Alışveriş listesi"),
@@ -136,9 +135,11 @@ struct ReminderSettingsView: View {
                 .profileRow()
                 timePicker(.shopping)
             }
+        } header: {
+            ProfileSectionHead(title: String(localized: "Her hafta"))
+        } footer: {
             ProfileFootnote(text: String(localized: "Listende alınacak ürün yoksa hatırlatma gelmez."))
                 .padding(.bottom, Space.s6)
-                .profileRow(separator: false)
         }
     }
 

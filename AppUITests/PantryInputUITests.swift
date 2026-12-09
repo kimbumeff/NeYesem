@@ -35,13 +35,13 @@ final class PantryInputUITests: XCTestCase {
     func test02_scannedBarcodeLandsInTrayAndPantry() {
         launch(["-mockBarcode", "8690504000006"])
         openHub()
-        app.buttons["hub_barcode"].tap()
+        app.buttons["hub_barcode"].nyTapWhenHittable()
 
         let amount = app.staticTexts["tray_amount_sut"]
         XCTAssertTrue(amount.waitForExistence(timeout: 10), "Scanned milk should appear in the tray")
         XCTAssertEqual(amount.label, "1 L")
 
-        app.buttons["tray_plus_sut"].tap()
+        app.buttons["tray_plus_sut"].nyTapWhenHittable()
         XCTAssertEqual(app.staticTexts["tray_amount_sut"].label, "2 L", "+ adds one more package")
         snapshot("41-barkod-tepsi")
 
@@ -54,7 +54,7 @@ final class PantryInputUITests: XCTestCase {
     func test03_unknownBarcodeIsNamedOnce() {
         launch(["-mockBarcode", "1234567890128"])
         openHub()
-        app.buttons["hub_barcode"].tap()
+        app.buttons["hub_barcode"].nyTapWhenHittable()
 
         let nameField = app.textFields["barcode_unknown_name"]
         XCTAssertTrue(nameField.waitForExistence(timeout: 10), "Unknown barcode should ask for a name")
@@ -64,7 +64,7 @@ final class PantryInputUITests: XCTestCase {
         quantity.tap()
         quantity.typeText("1")
         snapshot("42-barkod-bilinmeyen")
-        app.buttons["barcode_unknown_save"].tap()
+        app.buttons["barcode_unknown_save"].nyTapWhenHittable()
 
         XCTAssertTrue(app.descendants(matching: .any)["tray_item_nar-eksisi"].waitForExistence(timeout: 5))
 
@@ -72,7 +72,7 @@ final class PantryInputUITests: XCTestCase {
         let manual = app.textFields["barcode_manual_field"]
         manual.tap()
         manual.typeText("1234567890128")
-        app.buttons["barcode_manual_submit"].tap()
+        app.buttons["barcode_manual_submit"].nyTapWhenHittable()
         XCTAssertFalse(nameField.waitForExistence(timeout: 2), "A remembered barcode must not ask again")
         XCTAssertEqual(app.staticTexts["tray_amount_nar-eksisi"].label, "2 adet")
     }
@@ -82,7 +82,7 @@ final class PantryInputUITests: XCTestCase {
     func test04_spokenListIsParsedIntoTray() {
         launch(["-mockVoice", "iki kilo domates, bir litre süt ve on yumurta"])
         openHub()
-        app.buttons["hub_voice"].tap()
+        app.buttons["hub_voice"].nyTapWhenHittable()
 
         XCTAssertTrue(app.staticTexts["tray_amount_domates"].waitForExistence(timeout: 5))
         XCTAssertEqual(app.staticTexts["tray_amount_domates"].label, "2 kg")
@@ -90,20 +90,20 @@ final class PantryInputUITests: XCTestCase {
         XCTAssertEqual(app.staticTexts["tray_amount_yumurta"].label, "10 adet")
         snapshot("43-sesle-ekle")
 
-        app.buttons["tray_commit"].tap()
+        app.buttons["tray_commit"].nyTapWhenHittable()
         assertPantryContains("Süt")
     }
 
     func test05_typedSentenceAlsoWorks() {
         launch()
         openHub()
-        app.buttons["hub_voice"].tap()
+        app.buttons["hub_voice"].nyTapWhenHittable()
 
         let field = app.textFields["voice_text_field"]
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         field.tap()
         field.typeText("yarım kilo kıyma ve bir demet maydanoz")
-        app.buttons["voice_text_submit"].tap()
+        app.buttons["voice_text_submit"].nyTapWhenHittable()
 
         XCTAssertTrue(app.staticTexts["tray_amount_kiyma"].waitForExistence(timeout: 5))
         XCTAssertEqual(app.staticTexts["tray_amount_kiyma"].label, "0,5 kg")
@@ -115,7 +115,7 @@ final class PantryInputUITests: XCTestCase {
     func test06_receiptOpensReview() {
         launch()
         openHub()
-        app.buttons["hub_receipt"].tap()
+        app.buttons["hub_receipt"].nyTapWhenHittable()
 
         let sample = app.buttons["scan_sample"]
         XCTAssertTrue(sample.waitForExistence(timeout: 5))

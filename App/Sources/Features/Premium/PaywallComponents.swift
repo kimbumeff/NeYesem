@@ -2,10 +2,10 @@ import NeYesemCore
 import StoreKit
 import SwiftUI
 
-// Building blocks of `PaywallView` (docs/design/screens/paywall.md, SYSTEM.md §5.18). Both
-// layouts use the same pieces; only order and headline differ. No cards, icons or gradients:
-// kicker + Archivo headline, ruled rows, plan options as the one container exception, one coral
-// primary in the bottom bar. Prices only ever come from StoreKit.
+// Building blocks of `PaywallView` (docs/design/screens/paywall.md, SYSTEM.md §v3). Both layouts
+// use the same pieces; only order and headline differ. v3: a plate scene, serif headline, feature
+// cards with tomato icon discs, plan options, one tomato primary in the bottom bar. No gradients.
+// Prices only ever come from StoreKit.
 
 /// "NE YESEM? PREMIUM" kicker, Archivo headline and the honest one-line promise.
 struct PaywallHeadline: View {
@@ -34,7 +34,7 @@ struct PaywallHeadline: View {
     }
 }
 
-/// Variant A's three highlights as ruled rows (no icons).
+/// Variant A's highlights in one card, each with a tomato icon disc.
 struct PaywallFeatureList: View {
     /// "Fiş okuma, Tarif içe aktarma, …" — every gated feature besides Şef and photo scan.
     private static var moreFeatures: String {
@@ -45,25 +45,31 @@ struct PaywallFeatureList: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: Space.s3) {
             SectionHeader(String(localized: "Premium ile"))
-                .padding(.bottom, Space.s1)
-            PaywallRuledRow(
-                title: String(localized: "Sınırsız \(AIFeature.chef.premiumTitle)"),
-                text: String(localized: "Elindeki malzemelere, alerjilerine ve vaktine göre sana özel tarif.")
-            )
-            PaywallRuledRow(
-                title: String(localized: "Sınırsız \(AIFeature.photoScan.premiumTitle)"),
-                text: String(localized: "Buzdolabının ya da market poşetinin fotoğrafını çek, ürünler listeye gelsin. Sen onaylamadan hiçbir şey eklenmez.")
-            )
-            PaywallRuledRow(
-                title: String(localized: "Ve dahası"),
-                text: String(localized: "\(Self.moreFeatures) de Premium'da rahatça kullanılır.")
-            )
-            PaywallRuledRow(
-                title: String(localized: "Ay sonunu bekleme"),
-                text: String(localized: "Aylık ücretsiz hak sayısı yerine dilediğin kadar kullan (adil kullanım: her biri için ayda \(UsageLimits.standard.limit(for: .photoScan, tier: .premium))).")
-            )
+            PaywallCard {
+                PaywallRuledRow(
+                    symbol: AIFeature.chef.premiumSymbol,
+                    title: String(localized: "Sınırsız \(AIFeature.chef.premiumTitle)"),
+                    text: String(localized: "Elindeki malzemelere, alerjilerine ve vaktine göre sana özel tarif.")
+                )
+                PaywallRuledRow(
+                    symbol: AIFeature.photoScan.premiumSymbol,
+                    title: String(localized: "Sınırsız \(AIFeature.photoScan.premiumTitle)"),
+                    text: String(localized: "Buzdolabının ya da market poşetinin fotoğrafını çek, ürünler listeye gelsin. Sen onaylamadan hiçbir şey eklenmez.")
+                )
+                PaywallRuledRow(
+                    symbol: "sparkles",
+                    title: String(localized: "Ve dahası"),
+                    text: String(localized: "\(Self.moreFeatures) de Premium'da rahatça kullanılır.")
+                )
+                PaywallRuledRow(
+                    symbol: "calendar",
+                    title: String(localized: "Ay sonunu bekleme"),
+                    text: String(localized: "Aylık ücretsiz hak sayısı yerine dilediğin kadar kullan (adil kullanım: her biri için ayda \(UsageLimits.standard.limit(for: .photoScan, tier: .premium)))."),
+                    showsRule: false
+                )
+            }
         }
     }
 }
@@ -95,36 +101,70 @@ struct PaywallFreeList: View {
     }
 }
 
-/// Title + one sentence, hairline under. Optional trailing quota line.
-struct PaywallRuledRow: View {
-    let title: String
-    let text: String
-    var quota: String? = nil
+/// Rows of a paywall list on one `raised` card.
+struct PaywallCard<Content: View>: View {
+    @ViewBuilder let content: Content
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: Space.s1) {
-                Text(verbatim: title)
-                    .typeStyle(.rowTitle)
-                    .foregroundStyle(Color.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(verbatim: text)
-                    .typeStyle(.meta)
-                    .foregroundStyle(Color.inkSoft)
-                    .fixedSize(horizontal: false, vertical: true)
-                if let quota {
-                    Text(verbatim: quota)
-                        .typeStyle(.meta)
-                        .monospacedDigit()
-                        .foregroundStyle(Color.ink)
-                        .fixedSize(horizontal: false, vertical: true)
+            content
+        }
+        .padding(.horizontal, Space.s4)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardSurface()
+    }
+}
+
+/// Icon disc, title + one sentence, hairline under (except the card's last row). Optional quota.
+struct PaywallRuledRow: View {
+    var symbol: String? = nil
+    let title: String
+    let text: String
+    var quota: String? = nil
+    var showsRule: Bool = true
+
+    private static let iconDisc: CGFloat = 36
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .top, spacing: Space.s3) {
+                if let symbol {
+                    Image(systemName: symbol)
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(Color.accent)
+                        .frame(width: Self.iconDisc, height: Self.iconDisc)
+                        .background(Circle().fill(Color.accent.opacity(0.12)))
+                        .accessibilityHidden(true)
                 }
+                rowText
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.vertical, Theme.rowPadding)
-            Rule(.hair)
+            if showsRule {
+                Rule(.hair)
+            }
         }
         .accessibilityElement(children: .combine)
+    }
+
+    private var rowText: some View {
+        VStack(alignment: .leading, spacing: Space.s1) {
+            Text(verbatim: title)
+                .typeStyle(.rowTitle)
+                .foregroundStyle(Color.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(verbatim: text)
+                .typeStyle(.meta)
+                .foregroundStyle(Color.inkSoft)
+                .fixedSize(horizontal: false, vertical: true)
+            if let quota {
+                Text(verbatim: quota)
+                    .typeStyle(.meta)
+                    .monospacedDigit()
+                    .foregroundStyle(Color.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

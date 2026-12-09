@@ -124,10 +124,9 @@ struct MealPlannerView: View {
         if plans.plan != nil {
             noRecipesState
         }
-        VStack(alignment: .leading, spacing: 0) {
-            Rule(.section)
-            PlannerSetupPanel(options: optionsBinding)
-        }
+        PlannerSetupPanel(options: optionsBinding)
+            .padding(.horizontal, Space.s4)
+            .cardSurface()
         if plans.plan == nil {
             PlannerEmptyNotebook(days: plans.options.days)
                 .accessibilityIdentifier("planner_empty")
@@ -168,7 +167,7 @@ struct MealPlannerView: View {
     }
 
     private func dayColumn(_ days: [MealPlanDay], plan: MealPlan, recipes: [String: Recipe]) -> some View {
-        VStack(alignment: .leading, spacing: Space.s6) {
+        VStack(alignment: .leading, spacing: Space.s4) {
             ForEach(days) { day in
                 PlannerDayBlock(
                     day: day,

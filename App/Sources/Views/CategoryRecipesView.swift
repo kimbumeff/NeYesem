@@ -2,7 +2,7 @@ import NeYesemCore
 import SwiftUI
 
 /// All safe recipes of one category, opened from the Home contents list.
-/// Cookable first, then by how little is missing, then by time. Ruled rows, no cards.
+/// Cookable first, then by how little is missing, then by time. v3 recipe cards under a collage.
 struct CategoryRecipesView: View {
     @Environment(KitchenStore.self) private var store
     let category: RecipeCategory
@@ -17,7 +17,7 @@ struct CategoryRecipesView: View {
         let matches = self.matches
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s4) {
-                header(count: matches.count)
+                header(matches)
                 if matches.isEmpty {
                     RecipeEmptyBlock(
                         title: String(localized: "Bu kategoride tarif yok"),
@@ -43,16 +43,23 @@ struct CategoryRecipesView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    /// Category name in Archivo with its 2pt print-tone rule, then "{n} tarif".
-    private func header(count: Int) -> some View {
-        VStack(alignment: .leading, spacing: Space.s2) {
-            SectionHeader(category.displayName.localizedKey, variant: .category(category.tint))
-            Text("\(count) tarif")
-                .typeStyle(.meta)
-                .foregroundStyle(Color.inkSoft)
+    /// v3: a collage of the category's first dishes, the name in serif, then "{n} tarif".
+    private func header(_ matches: [RecipeMatch]) -> some View {
+        VStack(alignment: .leading, spacing: Space.s3) {
+            PlateCollage(recipes: matches.map(\.recipe))
+                .padding(.vertical, Space.s2)
+            VStack(alignment: .leading, spacing: Space.s1) {
+                Text(verbatim: category.displayName.localizedKey)
+                    .typeStyle(.title1)
+                    .foregroundStyle(Color.ink)
+                    .accessibilityAddTraits(.isHeader)
+                Text("\(matches.count) tarif")
+                    .typeStyle(.meta)
+                    .foregroundStyle(Color.inkSoft)
+            }
+            .accessibilityElement(children: .combine)
         }
         .padding(.top, Space.s4)
-        .accessibilityElement(children: .combine)
     }
 }
 

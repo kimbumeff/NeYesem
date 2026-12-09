@@ -110,6 +110,12 @@ describe('pantry validation', () => {
     await assertSucceeds(setDoc(ref, pantryItem({ expiresAt: now, storage: 'buzdolabi' })));
   });
 
+  it('accepts "Tarih yok" (noExpiry) and rejects a non-boolean one', async () => {
+    const ref = doc(as('alice'), `users/alice/inventory/${ITEM_ID}`);
+    await assertSucceeds(setDoc(ref, pantryItem({ noExpiry: true, storage: 'dolap' })));
+    await assertFails(setDoc(ref, pantryItem({ noExpiry: 'yes' })));
+  });
+
   it('rejects a malformed expiry date or storage place', async () => {
     const ref = doc(as('alice'), `users/alice/inventory/${ITEM_ID}`);
     await assertFails(setDoc(ref, pantryItem({ expiresAt: 'tomorrow' })));

@@ -43,7 +43,7 @@ final class ChefUITests: XCTestCase {
         close.tap()
         XCTAssertTrue(app.navigationBars["Tarifler"].waitForExistence(timeout: 5))
 
-        app.segmentedControls.buttons["Tüm Tarifler"].tap()
+        app.buttons["Tüm Tarifler"].nyTapWhenHittable()
         // The list is lazy; search instead of relying on the row being on screen.
         let search = app.searchFields.firstMatch
         XCTAssertTrue(search.waitForExistence(timeout: 5))
@@ -83,7 +83,7 @@ final class ChefUITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["chef_leftover_input"].firstMatch.waitForExistence(timeout: 5))
         snapshot("32-ai-sef-modlar")
 
-        app.buttons["chef_generate"].tap()
+        app.buttons["chef_generate"].nyTapWhenHittable()
         let title = app.staticTexts["Fırında Sebzeli Omlet"].firstMatch
         XCTAssertTrue(title.waitForExistence(timeout: 15), "Mock chef should still answer with modes on")
     }
