@@ -65,6 +65,7 @@ struct PantryShelfView: View {
                 shelfView(shelf)
             }
         }
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("inventory_shelves")
     }
 
@@ -101,6 +102,7 @@ struct PantryShelfView: View {
                     .fill(Color.raised.opacity(0.6))
             )
         }
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("inventory_shelf_\(shelf.id)")
     }
 

@@ -185,6 +185,10 @@ public enum ShelfLife {
 
     /// Shelf-life rule for a product in any spelling; `category` is guessed when not given.
     public static func rule(for name: String, category: FoodCategory? = nil) -> ShelfLifeRule? {
+        // The name as typed first: "kuru nane" or "toz biber" keep differently from the fresh
+        // product their canonical form ("nane", "pul biber") stands for in recipe matching.
+        let plain = TextNormalizer.strippingPunctuation(TextNormalizer.normalize(name))
+        if let typed = table[plain] { return typed }
         let canonical = TextNormalizer.normalizeIngredient(name)
         if canonical.isEmpty { return nil }
         if let exact = table[canonical] { return exact }
@@ -228,7 +232,7 @@ public enum ShelfLife {
         if item.noExpiry { return nil }
         if storage == nil, let known = item.expiresAt { return known }
         return estimatedExpiry(
-            for: item.normalizedName,
+            for: shelfName(of: item),
             addedAt: item.createdAt,
             storage: storage ?? item.storage,
             category: item.category,
@@ -275,6 +279,12 @@ public enum ShelfLife {
 // MARK: - Opening and freezing
 
 extension ShelfLife {
+    /// The name shelf-life lookups use for a pantry item: what the user sees (`displayName`, so
+    /// "Kuru Nane" stays dried mint), which `rule(for:)` maps to the canonical name when needed.
+    static func shelfName(of item: InventoryItem) -> String {
+        item.displayName.isEmpty ? item.normalizedName : item.displayName
+    }
+
     /// Days a product keeps once opened (in the fridge). Only products whose life really changes
     /// when the pack is opened are listed; others keep their date.
     static let openedDays: [String: Int] = [
@@ -308,7 +318,7 @@ extension ShelfLife {
         now: Date,
         calendar: Calendar = Calendar(identifier: .gregorian)
     ) -> Date? {
-        estimatedExpiry(for: item.normalizedName, addedAt: now, storage: .dondurucu, category: item.category, calendar: calendar)
+        estimatedExpiry(for: shelfName(of: item), addedAt: now, storage: .dondurucu, category: item.category, calendar: calendar)
     }
 }
 
@@ -328,12 +338,12 @@ extension ShelfLife {
     /// stay without an expiry.
     public static func stamped(_ item: InventoryItem, calendar: Calendar = Calendar(identifier: .gregorian)) -> InventoryItem {
         guard item.expiresAt == nil || item.storage == nil else { return item }
-        let storage = item.storage ?? defaultStorage(for: item.normalizedName, category: item.category)
+        let storage = item.storage ?? defaultStorage(for: shelfName(of: item), category: item.category)
         if item.noExpiry {
             return item.withFreshness(expiresAt: nil, storage: storage, at: item.updatedAt)
         }
         let expiry = item.expiresAt ?? estimatedExpiry(
-            for: item.normalizedName,
+            for: shelfName(of: item),
             addedAt: item.createdAt,
             storage: storage,
             category: item.category,
@@ -360,7 +370,7 @@ extension ShelfLife {
         let storage = old.storage ?? newItem.storage ?? stampedNew.storage
         // A new portion marked "Tarih yok" brings no date of its own.
         let freshEstimate = newItem.noExpiry ? nil : newItem.expiresAt ?? estimatedExpiry(
-            for: restocked.normalizedName,
+            for: shelfName(of: restocked),
             addedAt: date,
             storage: storage,
             category: restocked.category,

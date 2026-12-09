@@ -52,7 +52,7 @@ struct ShelfLifeTests {
     }
 
     @Test("Dried spices are shelf-stable, not fresh peppers or fresh mint", arguments: [
-        "pul biber", "toz biber", "karabiber", "kimyon", "kekik", "kuru nane", "sumak", "tarçın"
+        "pul biber", "toz biber", "kuru nane", "karabiber", "kimyon", "kekik", "sumak", "tarçın"
     ])
     func driedSpices(name: String) {
         #expect(ShelfLife.defaultStorage(for: name) == .dolap)
@@ -66,6 +66,17 @@ struct ShelfLifeTests {
     ]))
     func addedStaples(name: String, days: Int) {
         #expect(ShelfLife.days(for: name) == days)
+    }
+
+    @Test("A pantry item named Kuru Nane keeps like a dried herb, not fresh mint")
+    func driedMintItem() {
+        let item = InventoryItem(
+            normalizedName: TextNormalizer.normalizeIngredient("kuru nane"), displayName: "Kuru Nane",
+            quantity: 1, unit: .paket, category: .temelMalzemeler, source: .manual,
+            createdAt: shelfStart, updatedAt: shelfStart
+        )
+        #expect(ShelfLife.stamped(item).storage == .dolap)
+        #expect(ShelfLife.days(for: item.displayName) == 730)
     }
 
     @Test("Fresh pulses and corn keep for months once frozen")

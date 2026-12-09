@@ -110,7 +110,9 @@ final class RemoteFlags {
     var aiDailyCap: Int {
         _ = activationCount
         guard let remoteConfig else { return 0 }
-        return min(max(remoteConfig.configValue(forKey: RemoteFlagKey.aiDailyCap.rawValue).numberValue.intValue, 0), 500)
+        let raw = remoteConfig.configValue(forKey: RemoteFlagKey.aiDailyCap.rawValue).stringValue
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        return min(max(Int(raw) ?? 0, 0), 500)
     }
 
     /// `UsageLimits.standard` with the free-tier numbers from Remote Config. Premium fair-use
