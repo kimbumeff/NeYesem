@@ -20,6 +20,9 @@ struct InventoryView: View {
     @AppStorage("inventory.sortByExpiry") private var sortByExpiry = false
     /// true: the "Raf" layout (shelves by storage place); false: the list (default).
     @AppStorage("inventory.shelfLayout") private var showsShelves = false
+    /// Bulk edit (roadmap #64): "Seç" turns the list into a multi-select.
+    @State private var editMode: EditMode = .inactive
+    @State private var selection = Set<UUID>()
 
     /// Days within which an item counts as "bu hafta bitmeli" in the summary line.
     private static let weekDays = 6
@@ -169,6 +172,17 @@ struct InventoryView: View {
             .accessibilityLabel("Pişirdiklerim")
             .accessibilityIdentifier("inventory_cook_history")
         }
+        if !store.inventory.isEmpty, !showsShelves {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button(editMode.isEditing ? String(localized: "Bitti") : String(localized: "Seç")) {
+                    withAnimation(Motion.state.animation(reduceMotion: reduceMotion)) {
+                        editMode = editMode.isEditing ? .inactive : .active
+                        selection = []
+                    }
+                }
+                .accessibilityIdentifier("inventory_select")
+            }
+        }
         ToolbarItem(placement: .topBarTrailing) {
             sortMenu
         }
@@ -214,7 +228,7 @@ struct InventoryView: View {
 
     private var list: some View {
         let currentGroups = groups
-        return List {
+        return List(selection: $selection) {
             if query.isEmpty {
                 summaryRow
             }
@@ -235,6 +249,12 @@ struct InventoryView: View {
             }
         }
         .listStyle(.plain)
+        .environment(\.editMode, $editMode)
+        .safeAreaInset(edge: .bottom) {
+            if editMode.isEditing, !selection.isEmpty {
+                bulkBar
+            }
+        }
         .readableContentWidth()
         .paperBackground()
         // iPad: keep the field visible under the title instead of a toolbar magnifier.
@@ -246,6 +266,44 @@ struct InventoryView: View {
         .overlay(alignment: .bottom) { toastStrip }
         .motion(.appear, value: toast?.id)
         .task(id: toast?.id) { await expireToast() }
+    }
+
+    /// Bulk actions for the selected rows: freeze or remove them all.
+    private var bulkBar: some View {
+        HStack(spacing: Space.s3) {
+            Button {
+                let items = store.inventory.filter { selection.contains($0.id) && $0.storage != .dondurucu }
+                withAnimation(Motion.settle.animation(reduceMotion: reduceMotion)) {
+                    items.forEach { store.freeze($0) }
+                }
+                finishBulk()
+            } label: {
+                Label("Dondur", systemImage: "snowflake")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(SecondaryButtonStyle())
+            .accessibilityIdentifier("inventory_bulk_freeze")
+            Button(role: .destructive) {
+                withAnimation(Motion.settle.animation(reduceMotion: reduceMotion)) {
+                    store.removeInventory(ids: selection)
+                }
+                minusTick += 1
+                finishBulk()
+            } label: {
+                Text("\(selection.count) ürünü çıkar")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(PrimaryButtonStyle())
+            .accessibilityIdentifier("inventory_bulk_remove")
+        }
+        .padding(.horizontal, Theme.screenMargin)
+        .padding(.vertical, Space.s3)
+        .background(Color.paper.opacity(0.96).ignoresSafeArea())
+    }
+
+    private func finishBulk() {
+        selection = []
+        editMode = .inactive
     }
 
     /// "Raf": the summary card over the shelves; tap a tile to edit it.

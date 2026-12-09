@@ -1355,6 +1355,16 @@
         }
       }
     },
+    "%lld ürünü çıkar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove %lld items"
+          }
+        }
+      }
+    },
     "%lld/%lld kaldı": {
       "localizations": {
         "en": {
@@ -9279,6 +9289,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ingredients I dislike"
+          }
+        }
+      }
+    },
+    "Seç": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select"
           }
         }
       }
