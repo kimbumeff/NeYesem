@@ -89,6 +89,34 @@ struct InventoryView: View {
         return result
     }
 
+    /// "Bu ay 12 ürünü bitirdin · 2 tanesi bozuldu" (roadmap #62); nil before anything happened.
+    private var monthText: String? {
+        let outcome = store.monthOutcome
+        let used: Int = outcome.usedUp
+        let wasted: Int = outcome.wasted
+        guard used + wasted > 0 else { return nil }
+        if wasted == 0 {
+            return String(localized: "Bu ay \(used) ürünü bitirdin, hiçbiri bozulmadı.")
+        }
+        return String(localized: "Bu ay \(used) ürünü bitirdin · \(wasted) tanesi bozuldu")
+    }
+
+    /// The pantry as plain text for sharing (roadmap #65): "Dolabım · 12 ürün", then by category.
+    private var shareText: String {
+        var lines = [String(localized: "Dolabım · \(store.inventory.count) ürün")]
+        let byCategory = Dictionary(grouping: store.inventory, by: \.category)
+        for category in FoodCategory.allCases {
+            guard let items = byCategory[category], !items.isEmpty else { continue }
+            lines.append("")
+            lines.append(category.displayName.localizedKey)
+            for item in items.sorted(by: { TurkishCollation.areInIncreasingOrder($0.displayName, $1.displayName) }) {
+                lines.append("• " + [item.displayName, item.quantityText].compactMap { $0 }.joined(separator: ", "))
+            }
+        }
+        return lines.joined(separator: "
+")
+    }
+
     /// "38 ürün · 3 tanesi bu hafta bitmeli" / "38 ürün · acil bir şey yok".
     private var summaryText: String {
         let total = store.inventory.count
@@ -167,6 +195,11 @@ struct InventoryView: View {
                     Label("Son kullanma tarihine göre", systemImage: "calendar").tag(true)
                 }
             }
+            if !store.inventory.isEmpty {
+                ShareLink(item: shareText) {
+                    Label("Dolabı paylaş", systemImage: "square.and.arrow.up")
+                }
+            }
         } label: {
             Image(systemName: "arrow.up.arrow.down")
                 .fontWeight(.medium)
@@ -243,11 +276,20 @@ struct InventoryView: View {
     /// v3: a warm card; tomato-tinted while something must be used this week.
     private var summaryCard: some View {
         let hasUrgent = store.inventory.contains { (store.daysLeft($0) ?? Int.max) <= Self.weekDays }
-        return Text(summaryText)
-            .typeStyle(.body)
-            .fontWeight(.semibold)
-            .foregroundStyle(hasUrgent ? Color.accentPressed : Color.ink)
-            .fixedSize(horizontal: false, vertical: true)
+        return VStack(alignment: .leading, spacing: Space.s1) {
+            Text(summaryText)
+                .typeStyle(.body)
+                .fontWeight(.semibold)
+                .foregroundStyle(hasUrgent ? Color.accentPressed : Color.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            if let monthText {
+                Text(monthText)
+                    .typeStyle(.footnote)
+                    .foregroundStyle(Color.inkSoft)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("inventory_month_outcome")
+            }
+        }
             .padding(Space.s4)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(

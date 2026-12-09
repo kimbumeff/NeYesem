@@ -16,6 +16,8 @@ final class KitchenStore {
     private(set) var recipes: [Recipe] = []
     /// "Pişirdiklerim", newest first. Kept on this device only (not part of the synced snapshot).
     private(set) var cookLog: [CookLogEntry] = []
+    /// Purchases and monthly used-up / wasted counts. Device only, never synced.
+    private(set) var habits: PantryHabits = .empty
     private(set) var syncStatus: SyncStatus = .off
     /// Human-readable problem to show in UI; never a raw error.
     var userMessage: String?
@@ -43,6 +45,33 @@ final class KitchenStore {
         self.defaults = defaults
         self.now = now
         load()
+        habits = Self.loadHabits(from: defaults)
+    }
+
+    // MARK: Habits (device only)
+
+    private static let habitsKey = "kitchen.habits.v1"
+
+    private static func loadHabits(from defaults: UserDefaults) -> PantryHabits {
+        guard let data = defaults.data(forKey: habitsKey),
+              let value = try? JSONDecoder().decode(PantryHabits.self, from: data) else { return .empty }
+        return value
+    }
+
+    private func updateHabits(_ change: (PantryHabits) -> PantryHabits) {
+        habits = change(habits)
+        if let data = try? JSONEncoder().encode(habits) { defaults.set(data, forKey: Self.habitsKey) }
+    }
+
+    /// Products bought often that are neither on the list nor in the pantry.
+    var frequentPurchases: [PantryHabits.Purchase] {
+        let present = Set(shopping.filter { !$0.isChecked }.map(\.normalizedName)).union(inventory.map(\.normalizedName))
+        return habits.frequentPurchases(excluding: present)
+    }
+
+    /// This month's used-up and wasted counts.
+    var monthOutcome: PantryHabits.MonthOutcome {
+        habits.outcome(at: now(), calendar: freshnessCalendar)
     }
 
     var snapshot: KitchenSnapshot {
@@ -203,6 +232,7 @@ final class KitchenStore {
     /// Removes everything stored on this device (after sign-out or account deletion).
     func clearLocalData() {
         hasMergedWithCloud = false
+        updateHabits { _ in .empty }
         replaceState(with: .empty)
         persistLocally()
         // The history belongs to the same person as the pantry: never hand it to the next user.
@@ -431,7 +461,15 @@ final class KitchenStore {
         return true
     }
 
-    func removeInventory(ids: Set<UUID>) {
+    /// Removing an item whose date has passed counts as wasted (device-only stats).
+    func removeInventory(ids: Set<UUID>, countsWaste: Bool = true) {
+        if countsWaste {
+            let wasted = inventory.filter { ids.contains($0.id) && (daysLeft($0) ?? 0) < 0 }.count
+            if wasted > 0 {
+                let date = now()
+                updateHabits { $0.recordingWasted(wasted, at: date, calendar: freshnessCalendar) }
+            }
+        }
         commit(inventory: inventory.filter { !ids.contains($0.id) })
     }
 
@@ -467,7 +505,9 @@ final class KitchenStore {
     func setInventoryAmount(_ item: InventoryItem, quantity: Double, unit: MeasureUnit) {
         guard let current = inventory.first(where: { $0.id == item.id }) else { return }
         guard quantity > 0, quantity.isFinite else {
-            removeInventory(ids: [current.id])
+            let date = now()
+            updateHabits { $0.recordingUsedUp(1, at: date, calendar: freshnessCalendar) }
+            removeInventory(ids: [current.id], countsWaste: false)
             return
         }
         let updated = current.withAmount(quantity, unit: unit, at: now())
@@ -483,6 +523,10 @@ final class KitchenStore {
     func applyCook(_ plan: CookDeductionPlan, recipe: Recipe, servings: Int, manualRemaining: [UUID: Double] = [:]) {
         let date = now()
         let newInventory = plan.applied(to: inventory, at: date, manualRemaining: manualRemaining)
+        let usedUp = inventory.count - newInventory.count
+        if usedUp > 0 {
+            updateHabits { $0.recordingUsedUp(usedUp, at: date, calendar: freshnessCalendar) }
+        }
         appendCookLog(CookLogEntry(recipe: recipe, servings: servings, cookedAt: date))
         commit(inventory: newInventory)
     }
@@ -545,6 +589,7 @@ final class KitchenStore {
     /// Moves purchased items into the pantry and removes them from the list.
     func moveToInventory(_ items: [ShoppingItem]) {
         let date = now()
+        updateHabits { $0.recordingPurchases(items.map { (normalizedName: $0.normalizedName, displayName: $0.displayName) }) }
         let newInventory = items.reduce(inventory) { current, shoppingItem in
             adding(ShoppingListBuilder.inventoryItem(from: shoppingItem, at: date), to: current, at: date)
         }

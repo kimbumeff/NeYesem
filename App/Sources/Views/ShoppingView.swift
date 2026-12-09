@@ -50,6 +50,11 @@ struct ShoppingView: View {
                 inputRow
                     .shoppingListRow()
                     .listRowSeparator(.hidden)
+                if !store.frequentPurchases.isEmpty {
+                    frequentRow
+                        .shoppingListRow()
+                        .listRowSeparator(.hidden)
+                }
                 if store.shopping.isEmpty {
                     emptyBlock
                         .shoppingListRow()
@@ -200,6 +205,30 @@ struct ShoppingView: View {
         }
         .shelfFieldSurface()
         .padding(.vertical, Space.s3)
+    }
+
+    /// "Sık aldıkların": products bought often that are not on the list or in the pantry; a tap
+    /// adds one to the list (roadmap #59).
+    private var frequentRow: some View {
+        VStack(alignment: .leading, spacing: Space.s2) {
+            Kicker(String(localized: "Sık aldıkların"))
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: Space.s2) {
+                    ForEach(store.frequentPurchases, id: \.displayName) { purchase in
+                        SelectableChip(title: "+ " + purchase.displayName, isSelected: false) {
+                            withAnimation(Motion.settle.animation(reduceMotion: reduceMotion)) {
+                                store.addShopping(text: purchase.displayName)
+                            }
+                        }
+                        .fixedSize()
+                        .accessibilityLabel(Text("\(purchase.displayName) listeye ekle"))
+                    }
+                }
+            }
+            .scrollClipDisabled()
+        }
+        .padding(.bottom, Space.s2)
+        .accessibilityIdentifier("shopping_frequent")
     }
 
     /// "Listen boş": a still life of groceries, serif title, reading text; the field above stays usable.

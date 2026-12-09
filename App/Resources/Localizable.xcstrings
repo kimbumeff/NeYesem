@@ -281,6 +281,16 @@
         }
       }
     },
+    "%@ listeye ekle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add %@ to the list"
+          }
+        }
+      }
+    },
     "%@ Menün olduğu gibi duruyor.": {
       "localizations": {
         "en": {
@@ -3295,6 +3305,26 @@
         }
       }
     },
+    "Bu ay %lld ürünü bitirdin · %lld tanesi bozuldu": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This month you used up %lld items · %lld went off"
+          }
+        }
+      }
+    },
+    "Bu ay %lld ürünü bitirdin, hiçbiri bozulmadı.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This month you used up %lld items and none went off."
+          }
+        }
+      }
+    },
     "Bu ayarlarla uygun tarif bulamadık.": {
       "localizations": {
         "en": {
@@ -4201,6 +4231,16 @@
         }
       }
     },
+    "Dolabı paylaş": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share pantry"
+          }
+        }
+      }
+    },
     "Dolabım": {
       "localizations": {
         "en": {
@@ -4217,6 +4257,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "My Pantry and manual adding"
+          }
+        }
+      }
+    },
+    "Dolabım · %lld ürün": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My pantry · %lld items"
           }
         }
       }
@@ -9691,6 +9741,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Reset"
+          }
+        }
+      }
+    },
+    "Sık aldıkların": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You often buy"
           }
         }
       }

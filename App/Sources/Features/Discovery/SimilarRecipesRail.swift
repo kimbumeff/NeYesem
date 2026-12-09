@@ -45,7 +45,8 @@ struct SimilarRecipesRail: View {
     }
 
     private func card(_ other: Recipe) -> some View {
-        VStack(alignment: .leading, spacing: Space.s2) {
+        let minutes: Int = other.cookingTimeMinutes
+        return VStack(alignment: .leading, spacing: Space.s2) {
             PlateImage(recipe: other, size: .hero)
                 .frame(width: cardWidth - Space.s6, height: cardWidth - Space.s6)
                 .frame(maxWidth: .infinity)
@@ -55,7 +56,7 @@ struct SimilarRecipesRail: View {
                 .foregroundStyle(Color.ink)
                 .multilineTextAlignment(.leading)
                 .lineLimit(2, reservesSpace: true)
-            Text("\(other.cookingTimeMinutes) dk")
+            Text("\(minutes) dk")
                 .typeStyle(.meta)
                 .foregroundStyle(Color.inkSoft)
         }

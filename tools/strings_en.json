@@ -1374,5 +1374,11 @@
   "Benzer tarifler": "Similar recipes",
   "Bugünlük AI kullanımı doldu. Yarın yeniden deneyebilirsin.": "Today's AI use is used up. Try again tomorrow.",
   "Premium denemen 2 gün sonra bitiyor": "Your Premium trial ends in 2 days",
-  "Devam etmek istersen bir şey yapmana gerek yok. İstemezsen Ayarlar > Apple Kimliği > Abonelikler'den iptal edebilirsin.": "To keep Premium you don't need to do anything. If you'd rather not, cancel in Settings > Apple ID > Subscriptions."
+  "Devam etmek istersen bir şey yapmana gerek yok. İstemezsen Ayarlar > Apple Kimliği > Abonelikler'den iptal edebilirsin.": "To keep Premium you don't need to do anything. If you'd rather not, cancel in Settings > Apple ID > Subscriptions.",
+  "Sık aldıkların": "You often buy",
+  "%@ listeye ekle": "Add %@ to the list",
+  "Bu ay %lld ürünü bitirdin, hiçbiri bozulmadı.": "This month you used up %lld items and none went off.",
+  "Bu ay %lld ürünü bitirdin · %lld tanesi bozuldu": "This month you used up %lld items · %lld went off",
+  "Dolabım · %lld ürün": "My pantry · %lld items",
+  "Dolabı paylaş": "Share pantry"
 }
