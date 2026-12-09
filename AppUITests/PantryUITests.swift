@@ -69,4 +69,23 @@ final class PantryUITests: XCTestCase {
             .matching(NSPredicate(format: "label CONTAINS 'Menemen'")).firstMatch
             .waitForExistence(timeout: 5), "The cooked dish should be in Pişirdiklerim")
     }
+
+    func test03_shelfLayoutShowsStoragePlaces() {
+        app.nyTab("Dolabım").tap()
+        let menu = app.buttons["inventory_sort"]
+        XCTAssertTrue(menu.waitForExistence(timeout: 5))
+        menu.nyTapWhenHittable()
+        app.buttons["Raf"].nyTapWhenHittable()
+
+        let shelves = app.descendants(matching: .any)["inventory_shelves"]
+        XCTAssertTrue(shelves.waitForExistence(timeout: 5), "The Raf layout should show the shelves")
+        XCTAssertTrue(app.descendants(matching: .any)["inventory_shelf_buzdolabi"].exists,
+                      "Seeded yoğurt belongs on the fridge shelf")
+        nySnapshot("13b-dolabim-raf")
+
+        // Back to the list so later tests start from the default layout.
+        menu.nyTapWhenHittable()
+        app.buttons["Liste"].nyTapWhenHittable()
+        XCTAssertTrue(app.descendants(matching: .any)["inventory_section_soon"].waitForExistence(timeout: 5))
+    }
 }

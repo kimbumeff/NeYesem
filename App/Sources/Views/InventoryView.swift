@@ -2,7 +2,8 @@ import NeYesemCore
 import SwiftUI
 
 /// "Dolabım" (docs/design/screens/pantry.md): a one-line summary, the "price card" list of items
-/// that are about to go off, then the calm category index with inline − / + per row.
+/// that are about to go off, then the calm category index with inline − / + per row. The sort
+/// menu also switches to the "Raf" layout (`PantryShelfView`, shelves by storage place).
 struct InventoryView: View {
     @Environment(KitchenStore.self) private var store
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -17,6 +18,8 @@ struct InventoryView: View {
     @State private var minusTick = 0
     /// false: sections by category; true: one list ordered by expiry date.
     @AppStorage("inventory.sortByExpiry") private var sortByExpiry = false
+    /// true: the "Raf" layout (shelves by storage place); false: the list (default).
+    @AppStorage("inventory.shelfLayout") private var showsShelves = false
 
     /// Days within which an item counts as "bu hafta bitmeli" in the summary line.
     private static let weekDays = 6
@@ -99,6 +102,8 @@ struct InventoryView: View {
             Group {
                 if store.inventory.isEmpty {
                     PantryEmptyBlock(onAdd: onAddTapped, onHub: { showsInputHub = true })
+                } else if showsShelves {
+                    shelfLayout
                 } else {
                     list
                 }
@@ -151,9 +156,16 @@ struct InventoryView: View {
 
     private var sortMenu: some View {
         Menu {
-            Picker("Sıralama", selection: $sortByExpiry) {
-                Label("Kategoriye göre", systemImage: "square.grid.2x2").tag(false)
-                Label("Son kullanma tarihine göre", systemImage: "calendar").tag(true)
+            Picker("Görünüm", selection: $showsShelves) {
+                Label("Liste", systemImage: "list.bullet").tag(false)
+                Label("Raf", systemImage: "refrigerator").tag(true)
+            }
+            .accessibilityIdentifier("inventory_layout")
+            if !showsShelves {
+                Picker("Sıralama", selection: $sortByExpiry) {
+                    Label("Kategoriye göre", systemImage: "square.grid.2x2").tag(false)
+                    Label("Son kullanma tarihine göre", systemImage: "calendar").tag(true)
+                }
             }
         } label: {
             Image(systemName: "arrow.up.arrow.down")
@@ -203,8 +215,33 @@ struct InventoryView: View {
         .task(id: toast?.id) { await expireToast() }
     }
 
-    /// v3: a warm card; tomato-tinted while something must be used this week.
+    /// "Raf": the summary card over the shelves; tap a tile to edit it.
+    private var shelfLayout: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Space.s4) {
+                summaryCard
+                PantryShelfView(
+                    items: store.inventory,
+                    daysLeft: { store.daysLeft($0) },
+                    onEdit: { editingItem = $0 }
+                )
+            }
+            .screenMargin()
+            .padding(.vertical, Space.s3)
+        }
+        .readableContentWidth()
+        .paperBackground()
+    }
+
     private var summaryRow: some View {
+        summaryCard
+            .padding(.vertical, Space.s3)
+            .pantryListRow()
+            .listRowSeparator(.hidden)
+    }
+
+    /// v3: a warm card; tomato-tinted while something must be used this week.
+    private var summaryCard: some View {
         let hasUrgent = store.inventory.contains { (store.daysLeft($0) ?? Int.max) <= Self.weekDays }
         return Text(summaryText)
             .typeStyle(.body)
@@ -217,9 +254,6 @@ struct InventoryView: View {
                 hasUrgent ? Color.accent.opacity(0.12) : Color.raised,
                 in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
             )
-            .padding(.vertical, Space.s3)
-            .pantryListRow()
-            .listRowSeparator(.hidden)
     }
 
     @ViewBuilder

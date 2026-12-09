@@ -107,4 +107,27 @@ struct NoExpiryTests {
         #expect(!plainJSON.contains("noExpiry"))
         #expect(!(try decoder.decode(InventoryItem.self, from: Data(plainJSON.utf8)).noExpiry))
     }
+
+    @Test("Two devices: the newer copy's Tarih yok wins the merge, and an older one loses")
+    func mergeConflict() {
+        let id = UUID()
+        let later = stockDate.addingTimeInterval(60)
+        let dated = InventoryItem(
+            id: id, normalizedName: "süt", displayName: "Süt", quantity: 1, unit: .litre,
+            category: .sutUrunleri, source: .manual, createdAt: stockDate, updatedAt: stockDate,
+            expiresAt: stockDate.addingTimeInterval(86_400 * 6)
+        )
+        let undatedLater = dated.withFreshness(expiresAt: nil, storage: .buzdolabi, noExpiry: true, at: later)
+
+        let local = KitchenSnapshot(inventory: [undatedLater], shopping: [], preferences: .empty)
+        let remote = KitchenSnapshot(inventory: [dated], shopping: [], preferences: .empty)
+        #expect(SnapshotMerger.merge(local: local, remote: remote).inventory.first?.noExpiry == true)
+
+        let swapped = SnapshotMerger.merge(
+            local: KitchenSnapshot(inventory: [dated], shopping: [], preferences: .empty),
+            remote: local
+        )
+        #expect(swapped.inventory.first?.noExpiry == true)
+        #expect(swapped.inventory.first?.expiresAt == nil)
+    }
 }

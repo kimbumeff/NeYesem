@@ -4641,6 +4641,16 @@
         }
       }
     },
+    "Düzenlemek için dokun": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap to edit"
+          }
+        }
+      }
+    },
     "Düzenlemek için dokun; miktarı yanındaki − / + ile değiştir": {
       "localizations": {
         "en": {
@@ -6009,6 +6019,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Send"
+          }
+        }
+      }
+    },
+    "Görünüm": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View"
           }
         }
       }
@@ -7443,6 +7463,16 @@
         }
       }
     },
+    "Liste": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "List"
+          }
+        }
+      }
+    },
     "Liste tamam, hepsini aldın.": {
       "localizations": {
         "en": {
@@ -8749,6 +8779,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tips"
+          }
+        }
+      }
+    },
+    "Raf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shelves"
           }
         }
       }
@@ -10195,22 +10235,22 @@
         }
       }
     },
-    "Tarih yok": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No date"
-          }
-        }
-      }
-    },
     "tarih yok": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "no date"
+          }
+        }
+      }
+    },
+    "Tarih yok": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No date"
           }
         }
       }
