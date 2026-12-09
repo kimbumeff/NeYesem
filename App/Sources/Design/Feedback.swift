@@ -41,17 +41,17 @@ struct CheckCircle: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    static let diameter: CGFloat = 24
+    static let diameter: CGFloat = 26
     static let ringWidth: CGFloat = 1.5
 
     var body: some View {
         ZStack {
             if isChecked {
                 Circle()
-                    .fill(Color.ink)
+                    .fill(Color.olive)
                 Image(systemName: "checkmark")
                     .font(.caption.weight(.bold))
-                    .foregroundStyle(Color.onInk)
+                    .foregroundStyle(Color.raised)
             } else {
                 Circle()
                     .strokeBorder(Color.ruleStrong, lineWidth: CheckCircle.ringWidth)

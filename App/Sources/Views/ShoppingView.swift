@@ -225,15 +225,23 @@ struct ShoppingView: View {
             moveToPantry(purchased)
             clearStrip()
         } label: {
-            HStack(spacing: Space.s1) {
+            HStack(spacing: Space.s2) {
                 Text("Alınanları dolabıma ekle")
-                Image(systemName: "arrow.right")
-                    .imageScale(.small)
+                Spacer(minLength: Space.s2)
+                Text(verbatim: "\(purchased.count)")
+                    .typeStyle(.numeralS)
+                    .padding(.horizontal, Space.s3)
+                    .frame(minHeight: Space.s10)
+                    .background(Color.olive, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
                     .accessibilityHidden(true)
             }
             .typeStyle(.button)
-            .foregroundStyle(Color.ink)
-            .frame(minHeight: Theme.minHit)
+            .foregroundStyle(Color.onInk)
+            .padding(.leading, Space.s5)
+            .padding(.trailing, Space.s2)
+            .frame(maxWidth: .infinity, minHeight: Space.s12 + Space.s2)
+            .background(Color.ink, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+            .padding(.vertical, Space.s3)
             .contentShape(Rectangle())
         }
         .buttonStyle(PressableRowStyle())
@@ -430,25 +438,14 @@ private struct ShoppingCounter: View {
     let total: Int
 
     private var fraction: CGFloat { total == 0 ? 0 : CGFloat(done) / CGFloat(total) }
+    static let barHeight: CGFloat = 6
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s1) {
-            HStack(alignment: .firstTextBaseline, spacing: 0) {
-                Text(verbatim: "\(done)")
-                    .typeStyle(.numeralL)
-                    .foregroundStyle(Color.ink)
-                    .countTransition(value: done)
-                Text(verbatim: "/")
-                    .typeStyle(.numeralL)
-                    .foregroundStyle(Color.inkSoft)
-                Text(verbatim: "\(total)")
-                    .typeStyle(.numeralL)
-                    .foregroundStyle(Color.ink)
-                    .countTransition(value: total)
-            }
-            Text("alındı")
-                .typeStyle(.meta)
-                .foregroundStyle(Color.inkSoft)
+            Text("\(total) üründen \(done) tanesi alındı")
+                .font(.system(.title3, design: .serif, weight: .semibold))
+                .foregroundStyle(Color.ink)
+                .countTransition(value: done)
             progressLine
                 .padding(.top, Space.s2)
             if done == total, total > 0 {
@@ -468,14 +465,14 @@ private struct ShoppingCounter: View {
     private var progressLine: some View {
         GeometryReader { proxy in
             ZStack(alignment: .leading) {
-                Rectangle()
+                Capsule()
                     .fill(Color.rule)
-                Rectangle()
-                    .fill(Color.ink)
+                Capsule()
+                    .fill(Color.olive)
                     .frame(width: proxy.size.width * fraction)
             }
         }
-        .frame(height: Rule.heavyWidth)
+        .frame(height: ShoppingCounter.barHeight)
         .motion(.count, value: done)
         .accessibilityHidden(true)
     }
@@ -496,9 +493,13 @@ private struct ShoppingRowLabel: View {
         HStack(alignment: .center, spacing: Space.s3) {
             CheckCircle(isChecked: item.isChecked)
                 .frame(width: Theme.minHit, height: Theme.minHit, alignment: .leading)
+            if !isAX {
+                PlateImage(ingredient: item.normalizedName, size: .xs)
+                    .opacity(item.isChecked ? 0.5 : 1)
+            }
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.displayName)
-                    .typeStyle(.body)
+                    .typeStyle(.rowTitle)
                     .foregroundStyle(item.isChecked ? Color.inkSoft : Color.ink)
                     .strikethrough(item.isChecked, color: Color.inkSoft)
                     .multilineTextAlignment(.leading)
