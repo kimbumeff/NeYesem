@@ -28,6 +28,11 @@ struct CookingModeView: View {
     /// Read each step aloud when it appears (remembered across recipes).
     @AppStorage("cooking.readAloud") private var readsAloud = false
     @State private var speaker = StepSpeaker()
+    /// Hands-free: "ileri", "geri", "tekrar" move the steps (roadmap #71). Off by default.
+    @State private var listensForCommands = false
+    @State private var transcriber = SpeechTranscriber()
+    /// True while a step is read aloud: listening pauses so the app never hears itself.
+    @State private var isReading = false
     /// One picture per step (cooking-step-visuals.md), parsed once.
     private let visuals: [StepVisual]
 
@@ -91,12 +96,32 @@ struct CookingModeView: View {
         .onAppear {
             UIApplication.shared.isIdleTimerDisabled = true
             analytics.log(.cookingStarted(id: recipe.id))
+            speaker.onFinish = {
+                isReading = false
+                if listensForCommands { transcriber.start() }
+            }
             if readsAloud { readCurrentStep() }
         }
         .onChange(of: index) { _, _ in
             if readsAloud { readCurrentStep() }
         }
+        .onChange(of: transcriber.transcript) { _, text in
+            guard listensForCommands, !isReading, let command = CookingVoiceCommand.latest(in: text) else { return }
+            apply(command)
+            restartListening()
+        }
+        .onChange(of: transcriber.state) { _, state in
+            // Recognition ends on its own after silence; keep listening while the mode is on.
+            guard listensForCommands, !isReading else { return }
+            switch state {
+            case .idle: transcriber.start()
+            case .denied, .unavailable: listensForCommands = false
+            case .listening, .finishing: break
+            }
+        }
         .onDisappear {
+            listensForCommands = false
+            transcriber.cancel()
             speaker.stop()
             UIApplication.shared.isIdleTimerDisabled = false
             timers.stopAll()
@@ -165,6 +190,24 @@ struct CookingModeView: View {
         }
         ToolbarItem(placement: .topBarTrailing) {
             Button {
+                listensForCommands.toggle()
+                if listensForCommands {
+                    Task {
+                        await transcriber.prepare()
+                        if !isReading { transcriber.start() }
+                    }
+                } else {
+                    transcriber.cancel()
+                }
+            } label: {
+                Image(systemName: listensForCommands ? "mic.fill" : "mic.slash")
+            }
+            .buttonStyle(IconButtonStyle())
+            .accessibilityLabel(listensForCommands ? "Sesli komutları kapat" : "Sesle yönet: ileri, geri, tekrar")
+            .accessibilityIdentifier("cooking_voice_commands")
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+            Button {
                 readsAloud.toggle()
                 if readsAloud { readCurrentStep() } else { speaker.stop() }
             } label: {
@@ -185,10 +228,26 @@ struct CookingModeView: View {
         }
     }
 
+    private func apply(_ command: CookingVoiceCommand) {
+        switch command {
+        case .next: advance()
+        case .previous: move(by: -1)
+        case .repeatStep: readCurrentStep()
+        }
+    }
+
+    /// A fresh recognition session, so the command just used is not read again.
+    private func restartListening() {
+        transcriber.cancel()
+        if !isReading { transcriber.start() }
+    }
+
     /// "Adım 2 / 7. Domatesleri doğra…" for the step on screen.
     private func readCurrentStep() {
         guard let step else { return }
         let label: String = String(localized: "Adım \(index + 1) / \(recipe.steps.count)")
+        isReading = true
+        transcriber.cancel()
         speaker.speak(label + ". " + step.instruction)
     }
 

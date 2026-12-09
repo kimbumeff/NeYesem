@@ -9263,6 +9263,26 @@
         }
       }
     },
+    "Sesle yönet: ileri, geri, tekrar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voice control: next, back, repeat"
+          }
+        }
+      }
+    },
+    "Sesli komutları kapat": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn off voice commands"
+          }
+        }
+      }
+    },
     "Sesli okumayı kapat": {
       "localizations": {
         "en": {

@@ -1384,5 +1384,7 @@
   "Seç": "Select",
   "%lld ürünü çıkar": "Remove %lld items",
   "Sesli okumayı kapat": "Stop reading aloud",
-  "Adımları sesli oku": "Read steps aloud"
+  "Adımları sesli oku": "Read steps aloud",
+  "Sesli komutları kapat": "Turn off voice commands",
+  "Sesle yönet: ileri, geri, tekrar": "Voice control: next, back, repeat"
 }
