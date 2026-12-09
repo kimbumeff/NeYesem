@@ -101,6 +101,9 @@ final class ImportUITests: XCTestCase {
     }
 
     private func scrollUntilHittable(_ element: XCUIElement, maxSwipes: Int = 8) {
+        // The similar-recipes list appears after a short load; swiping before it exists can
+        // scroll past it (flaky in the light pass while dark and store passed).
+        _ = element.waitForExistence(timeout: 3)
         var swipes = 0
         while !(element.exists && element.isHittable) && swipes < maxSwipes {
             app.swipeUp()
