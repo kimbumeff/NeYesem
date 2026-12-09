@@ -18,7 +18,7 @@ struct DiscoveryFilters: Equatable {
 
     static let empty = DiscoveryFilters()
 
-    /// Time limits offered in the sheet ("Farketmez" is `nil`).
+    /// Time limits offered in the sheet ("Fark etmez" is `nil`).
     static let timeOptions: [Int] = [15, 30, 45, 60]
 
     var search: RecipeSearchFilter {

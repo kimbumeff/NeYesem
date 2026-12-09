@@ -55,6 +55,8 @@ struct VoiceAddView: View {
         .navigationTitle("Sesle Ekle")
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(!tray.isEmpty)
+        // Swiping the sheet down would drop the tray without the "Kapat" question.
+        .interactiveDismissDisabled(!tray.isEmpty)
         .toolbar {
             if !tray.isEmpty {
                 ToolbarItem(placement: .cancellationAction) {

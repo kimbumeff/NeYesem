@@ -4,12 +4,13 @@ import SwiftUI
 /// "Hızlı ekle": tap illustrated products to add a portion each, fine-tune with − / +, then put
 /// everything in the pantry with one button. Units are picked per product (`DefaultPortions`).
 /// `header` sits above the search field (the add sheet puts its other add options there).
+/// The basket is owned by the caller so the add sheet can guard it when another path finishes.
 struct QuickAddView<Header: View>: View {
     @Environment(KitchenStore.self) private var store
     let onFinish: () -> Void
     let header: Header
 
-    @State private var cart = QuickAddCart()
+    @Binding private var cart: QuickAddCart
     @State private var shelf: QuickAddShelf = .produce
     @State private var showsPickedOnly = false
     @State private var query = ""
@@ -21,7 +22,8 @@ struct QuickAddView<Header: View>: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
-    init(onFinish: @escaping () -> Void, @ViewBuilder header: () -> Header) {
+    init(cart: Binding<QuickAddCart>, onFinish: @escaping () -> Void, @ViewBuilder header: () -> Header) {
+        self._cart = cart
         self.onFinish = onFinish
         self.header = header()
     }

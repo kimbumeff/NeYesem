@@ -37,7 +37,7 @@ final class ChefChatUITests: XCTestCase {
         let input = app.descendants(matching: .any)["chef_chat_input"].firstMatch
         XCTAssertTrue(input.waitForExistence(timeout: 5))
         input.tap()
-        input.typeText("Pirinc nasil tane tane olur?")
+        input.typeText("Pirinç nasıl tane tane olur?")
         app.buttons["chef_chat_send"].tap()
 
         let riceAnswer = app.descendants(matching: .any)

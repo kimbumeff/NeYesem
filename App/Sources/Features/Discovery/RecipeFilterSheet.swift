@@ -89,7 +89,7 @@ struct RecipeFilterSheet: View {
     private var timeWords: [FilterWord] {
         let any = FilterWord(
             id: "filter_time_any",
-            title: String(localized: "Farketmez"),
+            title: String(localized: "Fark etmez"),
             isSelected: filters.maxMinutes == nil
         ) {
             filters.maxMinutes = nil

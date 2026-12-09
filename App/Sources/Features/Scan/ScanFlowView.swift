@@ -1,3 +1,4 @@
+import AVFoundation
 import NeYesemCore
 import os
 import PhotosUI
@@ -13,6 +14,7 @@ struct ScanFlowView: View {
     @Environment(AIClient.self) private var aiClient
     /// Optional so the view still works where no monitor is injected (previews).
     @Environment(NetworkMonitor.self) private var network: NetworkMonitor?
+    @Environment(\.openURL) private var openURL
     let mode: ScanMode
     let onDone: () -> Void
 
@@ -38,6 +40,8 @@ struct ScanFlowView: View {
     @State private var showCamera = false
     @State private var showPaywall = false
     @State private var photoNotice: String?
+    /// Camera permission was denied or restricted: explain and offer Settings (like barcode/voice).
+    @State private var cameraDenied = false
 
     init(mode: ScanMode = .photo, onDone: @escaping () -> Void) {
         self.mode = mode
@@ -100,9 +104,7 @@ struct ScanFlowView: View {
         VStack(alignment: .leading, spacing: 0) {
             Rule(.hair)
             if cameraAvailable {
-                Button {
-                    showCamera = true
-                } label: {
+                Button(action: openCamera) {
                     ScanSourceRow(title: String(localized: "Fotoğraf çek"), symbol: "camera")
                 }
                 .buttonStyle(PressableRowStyle())
@@ -193,6 +195,9 @@ struct ScanFlowView: View {
         if let photoNotice {
             noticeLine(photoNotice, symbol: "photo")
         }
+        if cameraDenied {
+            cameraDeniedNote
+        }
         // Offline, a failed request shows the calm offline note below instead of a provider error.
         if case let .failed(error) = phase, !error.isLikelyOffline(isOnline: isOnline) {
             VStack(alignment: .leading, spacing: Space.s2) {
@@ -219,6 +224,39 @@ struct ScanFlowView: View {
         }
         if !aiClient.isAvailable {
             noticeLine(AIServiceError.notConfigured.message, symbol: "info.circle")
+        }
+    }
+
+    private var cameraDeniedNote: some View {
+        VStack(alignment: .leading, spacing: Space.s2) {
+            noticeLine(
+                String(localized: "Kamera izni kapalı. Ayarlar > Ne Yesem? bölümünden izin verebilir ya da galeriden fotoğraf seçebilirsin."),
+                symbol: "camera"
+            )
+            if let settings = URL(string: UIApplication.openSettingsURLString) {
+                Button("Ayarları aç") { openURL(settings) }
+                    .buttonStyle(TextButtonStyle())
+                    .accessibilityIdentifier("scan_open_settings")
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("scan_camera_denied")
+    }
+
+    /// Opens the system camera only with permission; a denied permission would show a black camera.
+    private func openCamera() {
+        switch AVCaptureDevice.authorizationStatus(for: .video) {
+        case .authorized:
+            cameraDenied = false
+            showCamera = true
+        case .notDetermined:
+            Task {
+                let granted = await AVCaptureDevice.requestAccess(for: .video)
+                cameraDenied = !granted
+                showCamera = granted
+            }
+        default:
+            cameraDenied = true
         }
     }
 

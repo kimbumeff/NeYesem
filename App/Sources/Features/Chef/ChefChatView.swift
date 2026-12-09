@@ -9,6 +9,7 @@ import SwiftUI
 struct ChefChatView: View {
     @Environment(AIClient.self) private var ai
     @Environment(KitchenStore.self) private var store
+    @Environment(SubscriptionStore.self) private var subscriptions
     /// Optional so the view still works where no monitor is injected (previews).
     @Environment(NetworkMonitor.self) private var network: NetworkMonitor?
     @AppStorage("preferences.dietTags") private var onboardingDietTagsRaw = ""
@@ -64,6 +65,12 @@ struct ChefChatView: View {
                     } else if !isOnline {
                         OfflineNoticeCard()
                             .padding(.top, Space.s3)
+                    } else if !isSending, messages.last?.role == .user {
+                        // The reply was cancelled (the screen was left mid-request): offer to ask again.
+                        Button("Tekrar dene", action: resend)
+                            .buttonStyle(TextButtonStyle())
+                            .accessibilityIdentifier("chef_chat_retry")
+                            .padding(.top, Space.s3)
                     }
                     Color.clear.frame(height: 1).id(Self.bottomAnchor)
                 }
@@ -83,9 +90,13 @@ struct ChefChatView: View {
         .navigationTitle("Şefe sor")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear(perform: prefillRecipeQuestion)
-        .onDisappear { sendTask?.cancel() }
+        .onDisappear(perform: cancelPendingReply)
         .onChange(of: messages.count) { _, _ in announceLatestReply() }
         .sheet(isPresented: $showsPaywall) { PaywallView(source: "chef_chat") }
+        .onChange(of: subscriptions.isPremium) { _, isPremium in
+            // A purchase lifts the limit: drop the stale error so "Tekrar dene" shows for the question.
+            if isPremium, case .quotaExceeded? = failure { failure = nil }
+        }
     }
 
     // MARK: Sections
@@ -345,6 +356,14 @@ struct ChefChatView: View {
             }
             isSending = false
         }
+    }
+
+    /// Leaving the screen cancels the request; the cancelled task returns before it can clear
+    /// `isSending`, so clear it here or the composer stays locked when the user comes back.
+    private func cancelPendingReply() {
+        sendTask?.cancel()
+        sendTask = nil
+        isSending = false
     }
 
     private func scrollToBottom(_ proxy: ScrollViewProxy) {

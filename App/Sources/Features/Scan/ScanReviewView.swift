@@ -46,6 +46,8 @@ struct ScanReviewView: View {
         .readableContentWidth()
         .background(Color.paper.ignoresSafeArea())
         .safeAreaInset(edge: .bottom) { confirmBar.readableContentWidth() }
+        // The scan already used an AI credit: swiping the sheet down must not throw its results away.
+        .interactiveDismissDisabled(!drafts.isEmpty)
         .navigationTitle("Kontrol et")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

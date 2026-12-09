@@ -34,7 +34,7 @@ struct CookingModeView: View {
     /// "İleri" is taller than the standard button (≥ 60pt, cooking-mode.md ⑦).
     private static let nextButtonHeight: CGFloat = Space.s12 + Space.s3
     /// Step picture: at most this side, and at most this share of the visible height on phones
-    /// so the step text still starts on screen (iPhone SE).
+    /// (it sits under the step text there).
     private static let visualSide: CGFloat = 280
     private static let visualHeightShare: CGFloat = 0.42
 
@@ -144,7 +144,8 @@ struct CookingModeView: View {
     private var toolbarContent: some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {
             Button("Kapat") {
-                if timers.hasRunning {
+                // Paused timers are removed on close too, so they also need the question.
+                if timers.timers.contains(where: { !$0.isFinished }) {
                     isConfirmingClose = true
                 } else {
                     dismiss()
@@ -209,6 +210,9 @@ struct CookingModeView: View {
                     stepDetails(step)
                 }
             } else {
+                // Phones: the instruction comes before the picture so the whole step text is
+                // readable without scrolling (QA 2026-12-09 #5: it was cut off below the picture).
+                stepDetails(step)
                 if let visual {
                     stepVisual(visual)
                         .containerRelativeFrame(.vertical) { length, _ in
@@ -216,7 +220,6 @@ struct CookingModeView: View {
                         }
                         .frame(maxWidth: .infinity)
                 }
-                stepDetails(step)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

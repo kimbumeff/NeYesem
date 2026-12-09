@@ -5341,16 +5341,6 @@
         }
       }
     },
-    "Farketmez": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Any"
-          }
-        }
-      }
-    },
     "Farklı bir kelime dene; örneğin “pilav”, “hamur” ya da “yoğurt”.": {
       "localizations": {
         "en": {
@@ -6739,6 +6729,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Camera access may be off. Allow it in Settings > Ne Yesem?, or type the barcode below."
+          }
+        }
+      }
+    },
+    "Kamera izni kapalı. Ayarlar > Ne Yesem? bölümünden izin verebilir ya da galeriden fotoğraf seçebilirsin.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camera access is off. You can allow it in Settings > Ne Yesem?, or pick a photo from your library."
           }
         }
       }

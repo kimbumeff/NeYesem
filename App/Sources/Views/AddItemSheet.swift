@@ -5,15 +5,41 @@ import SwiftUI
 /// from the shopping list, a three-way path row (photo, barcode/receipt/voice hub, typing), then
 /// quick add with its single coral bar.
 struct AddItemSheet: View {
+    @Environment(KitchenStore.self) private var store
     @Environment(\.dismiss) private var dismiss
+    /// The quick-add basket, kept here so finishing another path (photo, barcode, typing) cannot
+    /// close the sheet and drop it silently.
+    @State private var quickCart = QuickAddCart()
+    @State private var confirmingBasket = false
 
     var body: some View {
         NavigationStack {
-            QuickAddView(onFinish: { dismiss() }) {
-                AddSheetPaths(onDone: { dismiss() })
+            QuickAddView(cart: $quickCart, onFinish: { dismiss() }) {
+                AddSheetPaths(onDone: finishPath)
             }
         }
         .presentationDragIndicator(.visible)
+        // An alert (not a confirmation dialog) so both choices show on iPad too and it cannot be
+        // dismissed without one: the other path has already saved, so the sheet closes either way.
+        .alert("Seçtiklerin henüz dolabında değil", isPresented: $confirmingBasket) {
+            Button("\(quickCart.count) ürünü ekle ve kapat", action: commitBasketAndClose)
+            Button("Eklemeden kapat", role: .destructive) { dismiss() }
+        }
+    }
+
+    /// Another path saved its items: close, but ask first while the quick-add basket holds items.
+    private func finishPath() {
+        if quickCart.isEmpty {
+            dismiss()
+        } else {
+            confirmingBasket = true
+        }
+    }
+
+    private func commitBasketAndClose() {
+        store.addInventoryBatch(quickCart.additions)
+        quickCart = QuickAddCart()
+        dismiss()
     }
 }
 
@@ -137,6 +163,8 @@ private struct AddSheetPathLabel: View {
     let title: String
     let note: String
 
+    private static let titleMinimumScale: CGFloat = 0.7
+
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
@@ -152,6 +180,10 @@ private struct AddSheetPathLabel: View {
                 .typeStyle(.rowTitle)
                 .foregroundStyle(Color.ink)
                 .multilineTextAlignment(isAX ? .leading : .center)
+                // In the narrow three-column row "Barkod · Fiş · Ses" wrapped as "· Ses": keep the
+                // title on one line and let it shrink a little instead (AX sizes use full-width rows).
+                .lineLimit(isAX ? nil : 1)
+                .minimumScaleFactor(isAX ? 1 : Self.titleMinimumScale)
                 .fixedSize(horizontal: false, vertical: true)
             Text(note)
                 .typeStyle(.footnote)

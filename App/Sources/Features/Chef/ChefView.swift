@@ -9,6 +9,7 @@ struct ChefView: View {
     @Environment(KitchenStore.self) private var store
     @Environment(AppAnalytics.self) private var analytics
     @Environment(RemoteFlags.self) private var flags
+    @Environment(SubscriptionStore.self) private var subscriptions
     /// Optional so the view still works where no monitor is injected (previews).
     @Environment(NetworkMonitor.self) private var network: NetworkMonitor?
     @Environment(\.dismiss) private var dismiss
@@ -88,6 +89,10 @@ struct ChefView: View {
         }
         .onDisappear { generationTask?.cancel() }
         .sheet(isPresented: $showsPaywall) { PaywallView(source: "chef") }
+        .onChange(of: subscriptions.isPremium) { _, isPremium in
+            // A purchase lifts the limit: drop the stale "hakkın doldu" error.
+            if isPremium, case .failed(.quotaExceeded) = phase { phase = .idle }
+        }
     }
 
     // MARK: Sections

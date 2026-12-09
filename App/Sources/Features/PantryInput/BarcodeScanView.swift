@@ -27,6 +27,8 @@ struct BarcodeScanView: View {
         self.onDone = onDone
     }
 
+    private var isLookingUp: Bool { !session.pendingCodes.isEmpty }
+
     private var cameraUsable: Bool { !PantryInputLaunchHooks.isUITesting && BarcodeCameraView.isUsable }
 
     var body: some View {
@@ -51,12 +53,16 @@ struct BarcodeScanView: View {
         .readableContentWidth()
         .background(Color.paper.ignoresSafeArea())
         .safeAreaInset(edge: .bottom) {
+            // Closed while a lookup runs, or the product being looked up would miss the commit.
             PantryTrayCommitBar(count: session.tray.count, action: commit)
+                .disabled(isLookingUp)
                 .readableContentWidth()
         }
         .navigationTitle("Barkodla Ekle")
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(!session.tray.isEmpty)
+        // Swiping the sheet down would drop the scanned tray without the "Kapat" question.
+        .interactiveDismissDisabled(!session.tray.isEmpty || isLookingUp)
         .toolbar {
             if !session.tray.isEmpty {
                 ToolbarItem(placement: .cancellationAction) {
@@ -66,7 +72,9 @@ struct BarcodeScanView: View {
             }
         }
         .confirmationDialog("Okuttukların henüz dolabında değil", isPresented: $confirmingLeave, titleVisibility: .visible) {
-            Button("\(session.tray.count) ürünü ekle ve kapat", action: commit)
+            if !isLookingUp {
+                Button("\(session.tray.count) ürünü ekle ve kapat", action: commit)
+            }
             Button("Eklemeden kapat", role: .destructive, action: finish)
             Button("Vazgeç", role: .cancel) {}
         }
@@ -223,7 +231,7 @@ struct BarcodeScanView: View {
     }
 
     private func commit() {
-        guard !session.tray.isEmpty else { return }
+        guard !session.tray.isEmpty, !isLookingUp else { return }
         let added = store.addInventoryBatch(session.tray.additions)
         analytics.log(.pantryItemAdded(count: added, source: "barcode"))
         session.clearTray()
