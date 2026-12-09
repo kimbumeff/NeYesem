@@ -8,6 +8,9 @@ import os
 @MainActor
 final class GeminiAIService: AIService {
     static let requestTimeout: TimeInterval = 45
+    /// Photo requests: one try per model; a timeout moves on to the next model instead of
+    /// waiting the same model out twice.
+    static let visionTimeout: TimeInterval = 35
     static let retryDelayNanoseconds: UInt64 = 1_500_000_000
     static let maxAttempts = 2
     static let maxIngredientsInPrompt = 60
@@ -32,14 +35,12 @@ final class GeminiAIService: AIService {
 
         var parts: [any Part] = photos.map { InlineDataPart(data: $0, mimeType: "image/jpeg") }
         parts.append(TextPart(GeminiPrompts.visionRequest(imageCount: photos.count)))
-        let model = ai.generativeModel(
-            modelName: config.visionModel,
-            generationConfig: GenerationConfig(responseMIMEType: "application/json", responseSchema: GeminiSchemas.vision),
-            systemInstruction: ModelContent(role: "system", parts: GeminiPrompts.visionInstruction),
-            requestOptions: RequestOptions(timeout: Self.requestTimeout)
+        let text = try await generateVision(
+            content: [ModelContent(role: "user", parts: parts)],
+            feature: .photoScan,
+            config: GenerationConfig(responseMIMEType: "application/json", responseSchema: GeminiSchemas.vision),
+            instruction: GeminiPrompts.visionInstruction
         )
-
-        let text = try await generate(model: model, content: [ModelContent(role: "user", parts: parts)], feature: .photoScan)
         do {
             let items = try AIResponseParser.parseScan(text)
             logger.info("Scan parsed \(items.count, privacy: .public) items from \(photos.count, privacy: .public) images")
@@ -118,6 +119,29 @@ final class GeminiAIService: AIService {
 
     // MARK: Request plumbing
 
+    /// A photo request over `visionModelCandidates`: one try per model, timeouts move on to the
+    /// next model. Throws only `AIServiceError`.
+    func generateVision(
+        content: [ModelContent],
+        feature: AIFeature,
+        config generationConfig: GenerationConfig,
+        instruction: String
+    ) async throws -> String {
+        try await generateWithModelFallback(
+            modelNames: config.visionModelCandidates,
+            content: content,
+            feature: feature,
+            isPhotoRequest: true
+        ) { [ai] name in
+            ai.generativeModel(
+                modelName: name,
+                generationConfig: generationConfig,
+                systemInstruction: ModelContent(role: "system", parts: instruction),
+                requestOptions: RequestOptions(timeout: Self.visionTimeout)
+            )
+        }
+    }
+
     /// Calls the model with a hard timeout and one retry for transient failures.
     /// Throws only `AIServiceError`.
     func generate(model: GenerativeModel, content: [ModelContent], feature: AIFeature) async throws -> String {
@@ -136,14 +160,18 @@ final class GeminiAIService: AIService {
         modelNames: [String],
         content: [ModelContent],
         feature: AIFeature,
+        isPhotoRequest: Bool = false,
         makeModel: (String) -> GenerativeModel
     ) async throws -> String {
         for (index, name) in modelNames.enumerated() {
             do {
-                return try await generateDetailed(model: makeModel(name), content: content, feature: feature)
+                return try await generateDetailed(
+                    model: makeModel(name), content: content, feature: feature, isPhotoRequest: isPhotoRequest
+                )
             } catch let failure as GeminiModelFailure {
                 let hasNext = index + 1 < modelNames.count
-                guard hasNext, failure.failure.shouldTryFallbackModel, !Task.isCancelled else {
+                let tryNext = failure.failure.shouldTryFallbackModel || (isPhotoRequest && failure.failure.kind == .timeout)
+                guard hasNext, tryNext, !Task.isCancelled else {
                     throw failure.serviceError
                 }
                 logger.warning("\(feature.rawValue, privacy: .public): model \(name, privacy: .public) failed (\(failure.failure.kind.rawValue, privacy: .public)), trying \(modelNames[index + 1], privacy: .public)")
@@ -154,11 +182,17 @@ final class GeminiAIService: AIService {
 
     /// Like `generate`, but a provider failure is thrown as `GeminiModelFailure` so callers can
     /// decide on a fallback model. An empty answer still throws `AIServiceError`.
-    func generateDetailed(model: GenerativeModel, content: [ModelContent], feature: AIFeature) async throws -> String {
+    func generateDetailed(
+        model: GenerativeModel,
+        content: [ModelContent],
+        feature: AIFeature,
+        isPhotoRequest: Bool = false
+    ) async throws -> String {
         var attempt = 1
+        let timeout = isPhotoRequest ? Self.visionTimeout : Self.requestTimeout
         while true {
             do {
-                let text = try await Self.withTimeout(Self.requestTimeout) {
+                let text = try await Self.withTimeout(timeout) {
                     try await model.generateContent(content).text
                 }
                 guard let text, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
@@ -172,7 +206,8 @@ final class GeminiAIService: AIService {
                 let failure = GeminiFailure(error)
                 logger.error("\(feature.rawValue, privacy: .public) attempt \(attempt, privacy: .public) failed: \(failure.logDescription, privacy: .public)")
                 AIDiagnostics.lastFailure = failure.shortCode
-                if failure.isTransient, attempt < Self.maxAttempts, !Task.isCancelled {
+                let retriesHere = failure.isTransient && !(isPhotoRequest && failure.kind == .timeout)
+                if retriesHere, attempt < Self.maxAttempts, !Task.isCancelled {
                     attempt += 1
                     try? await Task.sleep(nanoseconds: Self.retryDelayNanoseconds)
                     continue
@@ -182,21 +217,79 @@ final class GeminiAIService: AIService {
         }
     }
 
-    /// Races `operation` against a timer; the loser is cancelled.
+    /// Races `operation` against a timer and returns as soon as either finishes. The loser is
+    /// cancelled but not awaited: a task group would wait for an SDK request that ignores
+    /// cancellation, which is how a 45 s timeout turned into minutes on TestFlight.
     nonisolated private static func withTimeout<T: Sendable>(
         _ seconds: TimeInterval,
         operation: @escaping @Sendable () async throws -> T
     ) async throws -> T {
-        try await withThrowingTaskGroup(of: T.self) { group in
-            group.addTask { try await operation() }
-            group.addTask {
-                try await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
-                throw GeminiTimeoutError()
+        let gate = TimeoutGate<T>()
+        return try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { continuation in
+                gate.install(continuation)
+                gate.track(Task {
+                    do {
+                        gate.finish(.success(try await operation()))
+                    } catch {
+                        gate.finish(.failure(error))
+                    }
+                })
+                gate.track(Task {
+                    try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
+                    gate.finish(.failure(GeminiTimeoutError()))
+                })
             }
-            defer { group.cancelAll() }
-            guard let result = try await group.next() else { throw GeminiTimeoutError() }
-            return result
+        } onCancel: {
+            gate.finish(.failure(CancellationError()))
         }
+    }
+}
+
+/// Resumes a continuation exactly once with the first result, then cancels the other tasks.
+final class TimeoutGate<T: Sendable>: @unchecked Sendable {
+    private let lock = NSLock()
+    private var continuation: CheckedContinuation<T, Error>?
+    private var pending: Result<T, Error>?
+    private var isDone = false
+    private var tasks: [Task<Void, Never>] = []
+
+    func install(_ continuation: CheckedContinuation<T, Error>) {
+        lock.lock()
+        if let pending {
+            // Cancelled before the continuation existed.
+            self.pending = nil
+            lock.unlock()
+            continuation.resume(with: pending)
+            return
+        }
+        self.continuation = continuation
+        lock.unlock()
+    }
+
+    func track(_ task: Task<Void, Never>) {
+        lock.lock()
+        let done = isDone
+        if !done { tasks.append(task) }
+        lock.unlock()
+        if done { task.cancel() }
+    }
+
+    func finish(_ result: Result<T, Error>) {
+        lock.lock()
+        guard !isDone else {
+            lock.unlock()
+            return
+        }
+        isDone = true
+        let waiting = continuation
+        continuation = nil
+        if waiting == nil { pending = result }
+        let running = tasks
+        tasks = []
+        lock.unlock()
+        running.forEach { $0.cancel() }
+        waiting?.resume(with: result)
     }
 }
 

@@ -109,7 +109,7 @@ struct StepScene {
             let y: CGFloat = unit * (0.66 + 0.15 * t)
             let tilt: CGFloat = unit * 0.02 * CGFloat(noise(shred, 4) - 0.5)
             context.stroke(line(CGPoint(x: x, y: y), CGPoint(x: x + tilt, y: y + unit * 0.03)),
-                           with: .color(Color.ink.opacity(0.7 * (1 - t))), lineWidth: 2)
+                           with: .color(Color.ink.opacity(0.7 * Double(1 - t))), lineWidth: 2)
         }
         let slide = 0.5 - 0.5 * cos(phase * 2 * .pi)
         drawSubject(&context, at: CGPoint(x: unit * 0.5, y: unit * (0.24 + 0.24 * CGFloat(slide))), radius: unit * 0.13)

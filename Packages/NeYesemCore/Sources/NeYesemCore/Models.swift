@@ -169,7 +169,7 @@ public enum Allergen: String, Codable, CaseIterable, Sendable {
         case .hardal: return "Hardal"
         case .sulfit: return "Sülfit"
         case .acibakla: return "Acı bakla (lupin)"
-        case .yumusakca: return "Yumuşakçalar"
+        case .yumusakca: return "Yumuşakçalar (midye, kalamar, ahtapot)"
         }
     }
 

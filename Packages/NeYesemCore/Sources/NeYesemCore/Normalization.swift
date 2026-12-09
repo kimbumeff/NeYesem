@@ -44,7 +44,17 @@ public enum TextNormalizer {
         "isot biber": "pul biber",
         "kırmızı pul biber": "pul biber",
         "acı pul biber": "pul biber",
-        "kırmızı toz biber": "pul biber"
+        "kırmızı toz biber": "pul biber",
+        // "kara biber" must not fall back to its head word "biber" (sivri biber): recipes say
+        // "karabiber" in 126 of 305 recipes. A bare "yağ" in the pantry is cooking oil.
+        "kara biber": "karabiber",
+        "siyah biber": "karabiber",
+        "toz karabiber": "karabiber",
+        "çekilmiş karabiber": "karabiber",
+        "tane karabiber": "karabiber",
+        "yağ": "sıvı yağ",
+        "bitkisel yağ": "sıvı yağ",
+        "ayçiçekyağı": "sıvı yağ"
     ]
 
     /// Leading brand words removed from pantry names ("Pınar süt" → "süt").

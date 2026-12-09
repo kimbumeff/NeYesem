@@ -1208,7 +1208,7 @@
   "Hardal": "Mustard",
   "Sülfit": "Sulphites",
   "Acı bakla (lupin)": "Lupin",
-  "Yumuşakçalar": "Molluscs",
+  "Yumuşakçalar (midye, kalamar, ahtapot)": "Molluscs (mussels, squid, octopus)",
   "10 dk": "10 min",
   "20 dk": "20 min",
   "30+ dk": "30+ min",
@@ -1341,5 +1341,9 @@
   "Dolabına, bütçene ve damak zevkine göre bir menü çıkaralım.": "Let's plan a menu around your pantry, budget and taste.",
   "Bu haftanın menüsü": "This week's menu",
   "“%@” tarifi hakkında: ": "About the “%@” recipe: ",
-  "Archivo yazı tipi: SIL Open Font License 1.1": "Archivo typeface: SIL Open Font License 1.1"
+  "Archivo yazı tipi: SIL Open Font License 1.1": "Archivo typeface: SIL Open Font License 1.1",
+  "%@ dolabındakiyle birleştirildi.": "%@ merged with what's in your pantry.",
+  "%@ dolabına eklendi.": "%@ added to your pantry.",
+  "%lld ürün dolabına eklendi, %lld tanesi dolabındakiyle birleşti.": "%1$lld items added to your pantry, %2$lld merged with what you had.",
+  "%lld ürün dolabına eklendi.": "%lld items added to your pantry."
 }

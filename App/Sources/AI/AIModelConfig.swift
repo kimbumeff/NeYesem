@@ -11,8 +11,9 @@ extension RemoteFlags {
     static let chefModelKey = RemoteFlagKey.aiChefModel.rawValue
     static let fallbackChefModelKey = RemoteFlagKey.aiFallbackChefModel.rawValue
     /// Stable, no-billing Gemini Developer API models (firebase.google.com/docs/ai-logic/models,
-    /// checked 2026-12). Vision needs the stronger model to read package labels.
-    static let defaultVisionModel = "gemini-3.8-flash"
+    /// checked 2026-12). Vision uses the full Flash model (reads package labels well and answers
+    /// within the timeout); TestFlight showed the larger model timing out on pantry photos.
+    static let defaultVisionModel = "gemini-3.5-flash"
     static let defaultChefModel = "gemini-3.5-flash-lite"
     /// Tried when the chef model fails (retired, overloaded, quota).
     static let defaultFallbackChefModel = "gemini-3.5-flash"
@@ -23,6 +24,19 @@ extension RemoteFlags {
     var fallbackChefModel: String {
         modelName(for: .aiFallbackChefModel, fallback: Self.defaultFallbackChefModel)
     }
+
+    /// Vision models to try in order: the configured model, then the chef models as backups
+    /// (deduplicated). Every Flash model reads images.
+    var visionModelCandidates: [String] {
+        var names: [String] = []
+        for name in [visionModel, fallbackChefModel, chefModel] where !names.contains(name) {
+            names.append(name)
+        }
+        return Array(names.prefix(Self.maxVisionAttempts))
+    }
+
+    /// At most this many vision models per request, so a stuck photo fails in about a minute.
+    static let maxVisionAttempts = 2
 
     /// Chef models to try in order: the configured model, then the fallback (deduplicated).
     var chefModelCandidates: [String] {

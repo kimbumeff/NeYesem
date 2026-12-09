@@ -197,6 +197,15 @@ struct ScanFlowView: View {
         if case let .failed(error) = phase, !error.isLikelyOffline(isOnline: isOnline) {
             VStack(alignment: .leading, spacing: Space.s2) {
                 noticeLine(error.message, symbol: "exclamationmark.circle")
+                // Same short code the chef shows, so testers can tell us what failed.
+                if error == .unavailable, let code = AIDiagnostics.lastFailure {
+                    Text(verbatim: code)
+                        .typeStyle(.footnote)
+                        .foregroundStyle(Color.inkSoft)
+                        .lineLimit(2)
+                        .textSelection(.enabled)
+                        .accessibilityIdentifier("scan_error_code")
+                }
                 if error == .signInRequired {
                     Text("Giriş yaptıktan sonra buraya dönüp taramaya devam edebilirsin.")
                         .typeStyle(.footnote)
@@ -325,6 +334,7 @@ struct ScanFlowView: View {
 
     private func startScan(with images: [UIImage]) {
         guard !images.isEmpty, !isScanning else { return }
+        AIDiagnostics.lastFailure = nil
         phase = .scanning
         scanTask = Task { await runScan(images) }
     }

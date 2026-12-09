@@ -219,3 +219,21 @@ struct TurkishCollationExtraTests {
         #expect(TurkishCollation.sortKey("kâse") == TurkishCollation.sortKey("kase"))
     }
 }
+
+@Suite("TextNormalizer – pantry spellings of staples")
+struct StapleAliasTests {
+    @Test("Black pepper spellings map to karabiber, not to biber", arguments: ["kara biber", "Siyah biber", "toz karabiber", "Çekilmiş karabiber"])
+    func blackPepper(_ name: String) {
+        #expect(TextNormalizer.normalizeIngredient(name) == "karabiber")
+    }
+
+    @Test("A bare oil name is cooking oil", arguments: ["yağ", "Bitkisel yağ", "ayçiçek yağı"])
+    func oil(_ name: String) {
+        #expect(TextNormalizer.normalizeIngredient(name) == "sıvı yağ")
+    }
+
+    @Test("Black pepper in the pantry satisfies karabiber in a recipe")
+    func pepperMatches() {
+        #expect(IngredientMatcher.matches(pantry: TextNormalizer.normalizeIngredient("kara biber"), recipe: "karabiber"))
+    }
+}

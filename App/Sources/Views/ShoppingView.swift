@@ -12,6 +12,10 @@ struct ShoppingView: View {
     @State private var recentPurchaseIDs: [UUID] = []
     /// Restarts the strip's timer on every new check.
     @State private var stripToken: UUID?
+    /// "3 ürün dolabına eklendi": confirms a move to the pantry (TestFlight: items vanished
+    /// from the list without any sign of where they went).
+    @State private var movedMessage: String?
+    @State private var movedToken: UUID?
     @FocusState private var isInputFocused: Bool
     /// Pending items grouped by supermarket aisle (default) or in the order they were added.
     @AppStorage("shopping.groupByAisle") private var groupByAisle = true
@@ -83,8 +87,12 @@ struct ShoppingView: View {
                 }
             }
             .overlay(alignment: .bottom) { purchaseStrip }
+            .overlay(alignment: .bottom) { movedConfirmation }
             .motion(.appear, value: stripToken)
+            .motion(.appear, value: movedToken)
             .task(id: stripToken) { await expireStrip() }
+            .task(id: movedToken) { await expireMovedConfirmation() }
+            .sensoryFeedback(.success, trigger: movedToken) { _, new in new != nil }
         }
     }
 
@@ -214,9 +222,7 @@ struct ShoppingView: View {
     /// ⑥ ink secondary action under the "Alındı" group.
     private var moveButton: some View {
         Button {
-            withAnimation(Motion.settle.animation(reduceMotion: reduceMotion)) {
-                store.moveToInventory(purchased)
-            }
+            moveToPantry(purchased)
             clearStrip()
         } label: {
             HStack(spacing: Space.s1) {
@@ -270,9 +276,7 @@ struct ShoppingView: View {
                     title: String(localized: "Dolabıma ekle"),
                     spokenLabel: stripActionLabel(items)
                 ) {
-                    withAnimation(Motion.settle.animation(reduceMotion: reduceMotion)) {
-                        store.moveToInventory(items)
-                    }
+                    moveToPantry(items)
                     clearStrip()
                 },
                 secondary: ShelfToast.Action(title: String(localized: "Şimdi değil")) {
@@ -299,6 +303,53 @@ struct ShoppingView: View {
             return String(localized: "\(item.displayName) dolabıma ekle")
         }
         return String(localized: "\(items.count) ürünü dolabıma ekle")
+    }
+
+    @ViewBuilder
+    private var movedConfirmation: some View {
+        if let movedMessage, stripToken == nil {
+            ShelfToast(message: movedMessage)
+                .padding(.horizontal, Theme.screenMargin)
+                .padding(.bottom, Space.s3)
+                .readableContentWidth()
+                .shelfToastTransition(reduceMotion: reduceMotion)
+                .accessibilityIdentifier("moved_to_pantry")
+        }
+    }
+
+    /// Moves `items` to the pantry and says what happened. Items whose name is already in the
+    /// pantry are merged into it (no new row), so the message tells that too.
+    private func moveToPantry(_ items: [ShoppingItem]) {
+        guard !items.isEmpty else { return }
+        let before = store.inventory.count
+        withAnimation(Motion.settle.animation(reduceMotion: reduceMotion)) {
+            store.moveToInventory(items)
+        }
+        let merged = max(items.count - (store.inventory.count - before), 0)
+        let message = Self.movedMessage(items: items, merged: merged)
+        movedMessage = message
+        movedToken = UUID()
+        AccessibilityNotification.Announcement(message).post()
+    }
+
+    static func movedMessage(items: [ShoppingItem], merged: Int) -> String {
+        if items.count == 1, let item = items.first {
+            return merged > 0
+                ? String(localized: "\(item.displayName) dolabındakiyle birleştirildi.")
+                : String(localized: "\(item.displayName) dolabına eklendi.")
+        }
+        if merged > 0 {
+            return String(localized: "\(items.count) ürün dolabına eklendi, \(merged) tanesi dolabındakiyle birleşti.")
+        }
+        return String(localized: "\(items.count) ürün dolabına eklendi.")
+    }
+
+    private func expireMovedConfirmation() async {
+        guard movedToken != nil else { return }
+        try? await Task.sleep(for: .seconds(ShelfToastTiming.seconds(ShelfToastTiming.shopping)))
+        guard !Task.isCancelled else { return }
+        movedMessage = nil
+        movedToken = nil
     }
 
     private func expireStrip() async {

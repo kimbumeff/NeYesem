@@ -14,17 +14,16 @@ protocol DishAnalysisAI: AnyObject {
 
 extension GeminiAIService: DishAnalysisAI {
     func analyzeDish(jpeg: Data) async throws -> DishAnalysis {
-        let model = ai.generativeModel(
-            modelName: config.visionModel,
-            generationConfig: GenerationConfig(responseMIMEType: "application/json", responseSchema: DishAnalysisSchemas.dish),
-            systemInstruction: ModelContent(role: "system", parts: DishAnalysisPrompts.instruction),
-            requestOptions: RequestOptions(timeout: Self.requestTimeout)
-        )
         let parts: [any Part] = [
             InlineDataPart(data: jpeg, mimeType: "image/jpeg"),
             TextPart(DishAnalysisPrompts.request)
         ]
-        let answer = try await generate(model: model, content: [ModelContent(role: "user", parts: parts)], feature: .dishAnalysis)
+        let answer = try await generateVision(
+            content: [ModelContent(role: "user", parts: parts)],
+            feature: .dishAnalysis,
+            config: GenerationConfig(responseMIMEType: "application/json", responseSchema: DishAnalysisSchemas.dish),
+            instruction: DishAnalysisPrompts.instruction
+        )
         do {
             return try DishAnalysisParser.parse(answer)
         } catch {

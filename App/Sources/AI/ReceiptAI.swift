@@ -37,14 +37,12 @@ extension GeminiAIService: ReceiptAI {
 
         var parts: [any Part] = photos.map { InlineDataPart(data: $0, mimeType: "image/jpeg") }
         parts.append(TextPart(ReceiptPrompts.request(imageCount: photos.count)))
-        let model = ai.generativeModel(
-            modelName: config.visionModel,
-            generationConfig: GenerationConfig(responseMIMEType: "application/json", responseSchema: ReceiptPrompts.schema),
-            systemInstruction: ModelContent(role: "system", parts: ReceiptPrompts.instruction),
-            requestOptions: RequestOptions(timeout: Self.requestTimeout)
+        let text = try await generateVision(
+            content: [ModelContent(role: "user", parts: parts)],
+            feature: .receiptScan,
+            config: GenerationConfig(responseMIMEType: "application/json", responseSchema: ReceiptPrompts.schema),
+            instruction: ReceiptPrompts.instruction
         )
-
-        let text = try await generate(model: model, content: [ModelContent(role: "user", parts: parts)], feature: .receiptScan)
         do {
             let items = try AIResponseParser.parseScan(text)
             logger.info("Receipt parsed \(items.count, privacy: .public) items from \(photos.count, privacy: .public) images")

@@ -115,9 +115,12 @@ final class WidgetSnapshotWriter {
         )
     }
 
-    /// Ready-to-cook recipes first, then the ones missing a single ingredient.
+    /// Ready-to-cook recipes first, then the ones missing a single ingredient. Ready recipes rotate
+    /// (`SuggestionRotation`): new each day and whenever the pantry changes, instead of always the
+    /// alphabetically first six.
     private func suggestions(from store: KitchenStore) -> [WidgetRecipe] {
-        let ready = store.cookableNow
+        let seed = SuggestionRotation.seed(day: Date(), pantryCount: store.inventory.count)
+        let ready = SuggestionRotation.pick(store.cookableNow, count: Self.maxSuggestions, seed: seed)
         let nearly = store.safeMatches.filter { $0.tier == .oneMissing }
         return (ready + nearly)
             .prefix(Self.maxSuggestions)

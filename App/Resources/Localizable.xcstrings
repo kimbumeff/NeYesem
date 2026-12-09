@@ -161,6 +161,26 @@
         }
       }
     },
+    "%@ dolabına eklendi.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ added to your pantry."
+          }
+        }
+      }
+    },
+    "%@ dolabındakiyle birleştirildi.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ merged with what's in your pantry."
+          }
+        }
+      }
+    },
     "%@ dolabından çıkarılsın mı?": {
       "localizations": {
         "en": {
@@ -1165,6 +1185,26 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "%lld ürün dolabına eklendi, %lld tanesi dolabındakiyle birleşti.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld items added to your pantry, %2$lld merged with what you had."
+          }
+        }
+      }
+    },
+    "%lld ürün dolabına eklendi.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld items added to your pantry."
           }
         }
       }
@@ -10875,12 +10915,12 @@
         }
       }
     },
-    "Yumuşakçalar": {
+    "Yumuşakçalar (midye, kalamar, ahtapot)": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Molluscs"
+            "value": "Molluscs (mussels, squid, octopus)"
           }
         }
       }
