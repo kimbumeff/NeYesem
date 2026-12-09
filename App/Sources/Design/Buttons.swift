@@ -1,12 +1,13 @@
 import SwiftUI
 
-// Button styles (docs/design/SYSTEM.md §5.1). Press feedback is opacity / fill change only
-// (`Motion.press`), never scale. One Primary (coral fill) per screen.
+// Button styles (docs/design/SYSTEM.md §5.1, §v3). Filled buttons shrink to `pressedScale` while
+// pressed (fill change only under Reduce Motion). One Primary (tomato fill) per screen.
 
 /// Minimum heights from SYSTEM.md §5.1.
 private enum ButtonMetrics {
-    static let filledHeight: CGFloat = 52
+    static let filledHeight: CGFloat = 54
     static let borderWidth: CGFloat = 1
+    static let pressedScale: CGFloat = 0.96
 }
 
 /// Primary action: `accent` fill, `onAccent` label, `Radius.control`, full width, min height 52.
@@ -37,13 +38,15 @@ struct PrimaryButtonStyle: ButtonStyle {
             .padding(.vertical, Space.s3)
             .frame(maxWidth: .infinity, minHeight: ButtonMetrics.filledHeight)
             .background(fill, in: shape)
+            .shadow(color: enabled ? Color.accent.opacity(0.35) : .clear, radius: 12, x: 0, y: 8)
             .contentShape(shape)
+            .scaleEffect(configuration.isPressed && !reduceMotion ? ButtonMetrics.pressedScale : 1)
             .allowsHitTesting(!isLoading)
             .animation(Motion.press.animation(reduceMotion: reduceMotion), value: configuration.isPressed)
     }
 }
 
-/// Secondary action: 1pt `ink` border, `ink` label, pressed fill `raised`.
+/// Secondary action: `raised` card fill with a hairline, `ink` label; shrinks while pressed.
 struct SecondaryButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -58,9 +61,10 @@ struct SecondaryButtonStyle: ButtonStyle {
             .padding(.horizontal, Space.s5)
             .padding(.vertical, Space.s3)
             .frame(maxWidth: .infinity, minHeight: ButtonMetrics.filledHeight)
-            .background(configuration.isPressed ? Color.raised : Color.clear, in: shape)
-            .overlay(shape.strokeBorder(tone, lineWidth: ButtonMetrics.borderWidth))
+            .background(Color.raised, in: shape)
+            .overlay(shape.strokeBorder(isEnabled ? Color.rule : Color.ruleStrong, lineWidth: ButtonMetrics.borderWidth))
             .contentShape(shape)
+            .scaleEffect(configuration.isPressed && !reduceMotion ? ButtonMetrics.pressedScale : 1)
             .animation(Motion.press.animation(reduceMotion: reduceMotion), value: configuration.isPressed)
     }
 }

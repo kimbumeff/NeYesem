@@ -71,6 +71,16 @@
         }
       }
     },
+    "%@ %@ var.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: %2$@."
+          }
+        }
+      }
+    },
     "%@ %@ yerine %@ %@": {
       "localizations": {
         "en": {
@@ -2667,6 +2677,16 @@
         }
       }
     },
+    "Başka öner": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suggest another"
+          }
+        }
+      }
+    },
     "Başlat": {
       "localizations": {
         "en": {
@@ -3669,22 +3689,22 @@
         }
       }
     },
-    "Bugün": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Today"
-          }
-        }
-      }
-    },
     "bugün": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "today"
+          }
+        }
+      }
+    },
+    "Bugün": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today"
           }
         }
       }
@@ -4317,16 +4337,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Search your pantry"
-          }
-        }
-      }
-    },
-    "Dolabında bekleyenler": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Waiting in your pantry"
           }
         }
       }
@@ -5873,22 +5883,22 @@
         }
       }
     },
-    "Geçti": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Expired"
-          }
-        }
-      }
-    },
     "geçti": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "expired"
+          }
+        }
+      }
+    },
+    "Geçti": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expired"
           }
         }
       }
@@ -9965,12 +9975,12 @@
         }
       }
     },
-    "Tarife bak": {
+    "Tarifi aç": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "See the recipe"
+            "value": "Open recipe"
           }
         }
       }
@@ -10101,6 +10111,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Recipes couldn't load right now. Try restarting the app."
+          }
+        }
+      }
+    },
+    "Tarifleri gör": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See recipes"
           }
         }
       }
@@ -10665,22 +10685,22 @@
         }
       }
     },
-    "Yarın": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tomorrow"
-          }
-        }
-      }
-    },
     "yarın": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "tomorrow"
+          }
+        }
+      }
+    },
+    "Yarın": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tomorrow"
           }
         }
       }
@@ -11201,6 +11221,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "These first: %@"
+          }
+        }
+      }
+    },
+    "Önce bunları kullan": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use these first"
           }
         }
       }

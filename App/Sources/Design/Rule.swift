@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Hairlines and rules (docs/design/SYSTEM.md §3.4). Separation comes from rules, not containers.
+/// Hairlines and rules (docs/design/SYSTEM.md §3.4, §v3). v3 separates with cards and space; the
+/// ink rules of v2 render as quiet `rule` hairlines so no screen shows a black bar.
 /// Decorative: hidden from VoiceOver.
 struct Rule: View {
     enum Style {
@@ -36,10 +37,8 @@ struct Rule: View {
             switch style {
             case .hair:
                 line(Color.rule, thickness: Theme.hairline(displayScale))
-            case .section:
-                line(Color.ink, thickness: Theme.hairline(displayScale))
-            case .heavy:
-                line(Color.ink, thickness: Rule.heavyWidth)
+            case .section, .heavy:
+                line(Color.rule, thickness: Theme.hairline(displayScale))
             case .double:
                 doubleRule
             case .category(let tint):
@@ -56,13 +55,13 @@ struct Rule: View {
         let hair = Theme.hairline(displayScale)
         if axis == .horizontal {
             VStack(spacing: Rule.doubleGap) {
-                line(Color.ink, thickness: hair)
-                line(Color.ink, thickness: hair)
+                line(Color.ruleStrong, thickness: hair)
+                line(Color.ruleStrong, thickness: hair)
             }
         } else {
             HStack(spacing: Rule.doubleGap) {
-                line(Color.ink, thickness: hair)
-                line(Color.ink, thickness: hair)
+                line(Color.ruleStrong, thickness: hair)
+                line(Color.ruleStrong, thickness: hair)
             }
         }
     }

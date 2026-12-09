@@ -8,17 +8,17 @@ import WidgetKit
 // tomato → accent, amber/saffron → mustard.
 
 extension Color {
-    static let wPaper = Color(widgetLight: 0xF4F1EA, dark: 0x131210)
-    static let wCard = Color(widgetLight: 0xF4F1EA, dark: 0x131210)
-    static let wWell = Color(widgetLight: 0xECE7DD, dark: 0x1D1B18)
-    static let wInk = Color(widgetLight: 0x191612, dark: 0xEEE9E0)
-    static let wInkSoft = Color(widgetLight: 0x6A6359, dark: 0xA29B90)
-    static let wRule = Color(widgetLight: 0xD8D2C6, dark: 0x33302B)
-    static let wTomato = Color(widgetLight: 0xB8331E, dark: 0xF0674C)
-    static let wOlive = Color(widgetLight: 0x4C6A27, dark: 0xA6C27A)
-    static let wAmber = Color(widgetLight: 0x8A5E00, dark: 0xE6B847)
-    static let wSaffron = Color(widgetLight: 0x8A5E00, dark: 0xE6B847)
-    static let wCobalt = Color(widgetLight: 0x24439A, dark: 0x93A9F2)
+    static let wPaper = Color(widgetLight: 0xF3ECE1, dark: 0x16120F)
+    static let wCard = Color(widgetLight: 0xFFFDF9, dark: 0x241E19)
+    static let wWell = Color(widgetLight: 0xEFE6D8, dark: 0x2C241E)
+    static let wInk = Color(widgetLight: 0x221C16, dark: 0xF3ECE2)
+    static let wInkSoft = Color(widgetLight: 0x75695C, dark: 0xA89B8B)
+    static let wRule = Color(widgetLight: 0xE6DCCD, dark: 0x3A322B)
+    static let wTomato = Color(widgetLight: 0xCF4A2B, dark: 0xF08A6C)
+    static let wOlive = Color(widgetLight: 0x4E7A2F, dark: 0x8DB56A)
+    static let wAmber = Color(widgetLight: 0x9A6412, dark: 0xE0A54A)
+    static let wSaffron = Color(widgetLight: 0x9A6412, dark: 0xE0A54A)
+    static let wCobalt = Color(widgetLight: 0xB23D22, dark: 0xF6A58C)
 
     init(widgetLight light: UInt32, dark: UInt32) {
         self.init(uiColor: UIColor { traits in

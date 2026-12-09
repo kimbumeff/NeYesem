@@ -1,4 +1,46 @@
-# SYSTEM — Ne Yesem? v2 design system ("Kuşbakışı Sofra")
+# SYSTEM — Ne Yesem? design system
+
+## §v3 "Sıcak Mutfak" overrides (approved 2026-12-09, wins over everything below)
+
+The v2 sections below stay as reference for component *behaviour* (rows, steppers, sheets,
+accessibility). Where they disagree with this section on colour, type, shape, elevation or
+imagery, this section wins. Token **names** are kept so screen code does not churn; their values
+and meaning changed.
+
+**Colour** (`Palette` in `Theme.swift`, light / dark):
+
+| token | light | dark | use |
+|---|---|---|---|
+| `paper` | `#F3ECE1` keten | `#16120F` ocak | screen background |
+| `raised` | `#FFFDF9` kart | `#241E19` | cards, fields, sheets (v3: cards are allowed and expected) |
+| `ink` | `#221C16` | `#F3ECE2` | primary text |
+| `inkSoft` | `#75695C` | `#A89B8B` | secondary text (≥ 4.5:1 on paper and raised) |
+| `rule` / `ruleStrong` | `#E6DCCD` / `#B9AC9B` | `#3A322B` / `#6E6358` | hairlines / field borders, rings |
+| `accent` | `#CF4A2B` domates | `#F08A6C` | the one primary fill per screen, recipe name in headline |
+| `cobalt` | `#B23D22` | `#F6A58C` | *renamed meaning*: links, selection, tint. No blue anywhere. |
+| `olive` | `#4E7A2F` | `#8DB56A` | "var", success, done check |
+| `mustard` | `#9A6412` | `#E0A54A` | "yakında" (1–3 days) |
+
+**Type**: display/title roles = system **New York** (`design: .serif`, semibold); numerals = SF Pro
+semibold `monospacedDigit` at modest sizes (numeralXL 56, numeralL 34, numeralM 20, numeralS 15);
+everything else unchanged (SF Pro). Archivo stays bundled but unused by roles.
+
+**Shape and elevation**: `Radius.control` 14 (buttons, fields, steppers), `Radius.card` 22 (cards,
+rows grouped in a card), `Radius.hero` 30. Cards use `cardSurface()`: `raised` fill + two warm
+shadows (`0 1 2 @5%`, `0 12 26 @-18 spread`). Nested corners are concentric.
+
+**Imagery**: every `recipe-*` / `ing-*` asset is a transparent cut-out PNG (square canvas, 3%
+margin). `PlateImage` shows it `scaledToFit` with `objectShadow()` and **no circle clip**. Assets
+without artwork keep the placeholder plate.
+
+**Signatures**: `FreshnessRing` (arc = remaining shelf life, colour by urgency, word always shown);
+headline sentence "Bu akşam *<tarif>* var." with the recipe name italic `accent`.
+
+**Motion**: unchanged tokens; press = scale 0.96. Reduce Motion: fades only.
+
+---
+
+# v2 reference ("Kuşbakışı Sofra")
 
 Owner: design-system-architect · Status: **Phase 2 spec, waiting for owner approval** · Date: 2026-12-08
 Inputs: `DIRECTION.md` (wins on conflict), `references.md`, `illustration-brief.md`, current

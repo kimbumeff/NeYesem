@@ -2,8 +2,9 @@ import os
 import SwiftUI
 import UIKit
 
-// Type roles (docs/design/SYSTEM.md §2). Archivo Condensed for headlines and every numeral,
-// New York for reading text, SF Pro for UI. Use `.typeStyle(.role)` in screen code.
+// Type roles (docs/design/SYSTEM.md §v3). New York (system serif) for headlines and reading text,
+// SF Pro for UI and numerals (tabular). Use `.typeStyle(.role)` in screen code. Archivo stays
+// bundled for old call sites (`Font.display`) but no role uses it.
 
 /// Bundled Archivo Condensed faces (App/Resources/Fonts, registered through `UIAppFonts`).
 enum ArchivoFont {
@@ -60,16 +61,17 @@ enum TypeRole: CaseIterable {
 }
 
 extension TypeRole {
-    /// Archivo face, default size, cap at accessibility sizes, numeral flag. `nil` for system roles.
+    /// Fixed-size roles: default size, cap at accessibility sizes, numeral flag (numerals are SF Pro
+    /// tabular, the rest New York semibold). `nil` for roles that use a system text style directly.
     fileprivate var archivo: (name: String, size: CGFloat, cap: CGFloat, isNumeral: Bool)? {
         switch self {
-        case .display: return (ArchivoFont.extraBold, 40, 60, false)
-        case .title1: return (ArchivoFont.extraBold, 30, 48, false)
-        case .title2: return (ArchivoFont.extraBold, 24, 40, false)
-        case .numeralXL: return (ArchivoFont.extraBold, 96, 140, true)
-        case .numeralL: return (ArchivoFont.extraBold, 48, 72, true)
-        case .numeralM: return (ArchivoFont.semiBold, 22, 34, true)
-        case .numeralS: return (ArchivoFont.semiBold, 15, 26, true)
+        case .display: return (ArchivoFont.extraBold, 36, 56, false)
+        case .title1: return (ArchivoFont.extraBold, 30, 46, false)
+        case .title2: return (ArchivoFont.extraBold, 23, 38, false)
+        case .numeralXL: return (ArchivoFont.extraBold, 56, 84, true)
+        case .numeralL: return (ArchivoFont.extraBold, 34, 52, true)
+        case .numeralM: return (ArchivoFont.semiBold, 20, 30, true)
+        case .numeralS: return (ArchivoFont.semiBold, 15, 24, true)
         case .lede, .reading, .readingLarge, .rowTitle, .body, .callout, .button, .meta, .footnote, .kicker, .caption:
             return nil
         }
@@ -107,13 +109,12 @@ extension TypeRole {
 
     var tracking: CGFloat {
         switch self {
-        case .display: return -0.4
+        case .display: return -0.5
         case .title1: return -0.3
         case .title2: return -0.2
         case .numeralXL: return -1
-        case .numeralL: return -0.5
-        case .numeralS: return 0.2
-        case .kicker: return 0.8
+        case .numeralL: return -0.4
+        case .kicker: return 1.2
         default: return 0
         }
     }
@@ -131,23 +132,20 @@ extension TypeRole {
     fileprivate var systemFont: Font {
         switch self {
         case .lede, .reading, .readingLarge: return .system(textStyle, design: .serif, weight: .regular)
-        case .rowTitle, .button, .kicker: return .system(textStyle, design: .default, weight: .semibold)
+        case .rowTitle, .button: return .system(textStyle, design: .default, weight: .semibold)
+        case .kicker: return .system(textStyle, design: .default, weight: .bold)
         default: return .system(textStyle, design: .default, weight: .regular)
         }
     }
 
-    /// The role's font for an already scaled point size (Archivo roles clamp it to their cap).
+    /// The role's font for an already scaled point size (fixed roles clamp it to their cap).
     func font(scaledSize: CGFloat) -> Font {
         guard let archivo else { return systemFont }
         let size = min(scaledSize, archivo.cap)
-        let base: Font
-        if ArchivoFont.isAvailable {
-            base = Font.custom(archivo.name, fixedSize: size)
-        } else {
-            let weight: Font.Weight = archivo.name == ArchivoFont.semiBold ? .semibold : .heavy
-            base = Font.system(size: size, weight: weight).width(.condensed)
+        if archivo.isNumeral {
+            return Font.system(size: size, weight: .semibold, design: .default).monospacedDigit()
         }
-        return archivo.isNumeral ? base.monospacedDigit() : base
+        return Font.system(size: size, weight: .semibold, design: .serif)
     }
 }
 
@@ -203,7 +201,7 @@ extension Font {
     static func display(_ size: CGFloat, weight: Font.Weight = .bold) -> Font {
         let style = textStyle(for: size)
         guard size >= 22 else { return .system(style, design: .default, weight: .semibold) }
-        return ArchivoFont.font(ArchivoFont.extraBold, size: size, relativeTo: style)
+        return .system(style, design: .serif, weight: .semibold)
     }
 
     /// v1 rounded labels. SF Rounded is not used in v2; this is plain SF Pro now.

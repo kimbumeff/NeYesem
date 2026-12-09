@@ -5,23 +5,23 @@ import SwiftUI
 /// v1 names are kept until the watch screens are migrated.
 enum WatchPalette {
     /// Coral accent (`accent`).
-    static let tomato = Color(watchHex: 0xF0674C)
+    static let tomato = Color(watchHex: 0xF08A6C)
     /// Pressed coral (`accentPressed`).
-    static let tomatoDeep = Color(watchHex: 0xFF8A72)
+    static let tomatoDeep = Color(watchHex: 0xF6A58C)
     /// "Bought" / success (`olive`).
-    static let olive = Color(watchHex: 0xA6C27A)
+    static let olive = Color(watchHex: 0x8DB56A)
     /// Time and freshness (`mustard`).
-    static let saffron = Color(watchHex: 0xE6B847)
+    static let saffron = Color(watchHex: 0xE0A54A)
     /// Chef / special moments (`cobalt`).
-    static let plum = Color(watchHex: 0x93A9F2)
+    static let plum = Color(watchHex: 0xF6A58C)
     /// Primary text (`ink`).
-    static let ink = Color(watchHex: 0xEEE9E0)
+    static let ink = Color(watchHex: 0xF3ECE2)
     /// Secondary text (`inkSoft`).
-    static let inkSoft = Color(watchHex: 0xA29B90)
+    static let inkSoft = Color(watchHex: 0xA89B8B)
     /// Row surfaces (`raised`).
-    static let card = Color(watchHex: 0x1D1B18)
+    static let card = Color(watchHex: 0x241E19)
     /// Charcoal (`paper` / `onAccent`): text placed on the accent.
-    static let paper = Color(watchHex: 0x131210)
+    static let paper = Color(watchHex: 0x16120F)
 }
 
 extension Color {

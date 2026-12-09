@@ -2,8 +2,8 @@ import NeYesemCore
 import SwiftUI
 import UIKit
 
-// v2 "Kuşbakışı Sofra" tokens (docs/design/SYSTEM.md §1, §3). Paper, ink and hairlines; one coral
-// fill per screen; cobalt for selection, links, Chef and timers. No cards, gradients or shadows.
+// v3 "Sıcak Mutfak" tokens (docs/design/SYSTEM.md §v3). Linen paper, warm white cards with soft
+// shadows, one tomato fill per screen, cut-out food objects. Token names are kept from v2.
 //
 // The v1 aliases (`card`, `well`, `tomato`, `saffron`, `plum`, `amber` …) were removed in the
 // SYSTEM.md §8.2 step 6 cleanup; use the v2 names above.
@@ -11,21 +11,22 @@ import UIKit
 /// Raw light/dark pairs of the semantic colours. `Color` and `UIColor` (navigation/tab bar
 /// appearance) are both built from these, so every hex lives in exactly one place.
 enum Palette {
-    static let paper = UIColor.dynamic(light: 0xF4F1EA, dark: 0x131210)
-    static let raised = UIColor.dynamic(light: 0xECE7DD, dark: 0x1D1B18)
-    static let ink = UIColor.dynamic(light: 0x191612, dark: 0xEEE9E0)
+    static let paper = UIColor.dynamic(light: 0xF3ECE1, dark: 0x16120F)
+    static let raised = UIColor.dynamic(light: 0xFFFDF9, dark: 0x241E19)
+    static let ink = UIColor.dynamic(light: 0x221C16, dark: 0xF3ECE2)
     /// Increase Contrast: secondary text resolves to `ink` (SYSTEM.md §4).
-    static let inkSoft = UIColor.dynamic(light: 0x6A6359, dark: 0xA29B90, highContrastLight: 0x191612, highContrastDark: 0xEEE9E0)
+    static let inkSoft = UIColor.dynamic(light: 0x75695C, dark: 0xA89B8B, highContrastLight: 0x221C16, highContrastDark: 0xF3ECE2)
     /// Increase Contrast: decorative hairlines resolve to `ruleStrong` (SYSTEM.md §4).
-    static let rule = UIColor.dynamic(light: 0xD8D2C6, dark: 0x33302B, highContrastLight: 0x8A8378, highContrastDark: 0x77716A)
-    static let ruleStrong = UIColor.dynamic(light: 0x8A8378, dark: 0x77716A)
-    static let accent = UIColor.dynamic(light: 0xB8331E, dark: 0xF0674C)
-    static let accentPressed = UIColor.dynamic(light: 0x962817, dark: 0xFF8A72)
-    static let onAccent = UIColor.dynamic(light: 0xF4F1EA, dark: 0x131210)
-    static let onInk = UIColor.dynamic(light: 0xF4F1EA, dark: 0x131210)
-    static let cobalt = UIColor.dynamic(light: 0x24439A, dark: 0x93A9F2)
-    static let olive = UIColor.dynamic(light: 0x4C6A27, dark: 0xA6C27A)
-    static let mustard = UIColor.dynamic(light: 0x8A5E00, dark: 0xE6B847)
+    static let rule = UIColor.dynamic(light: 0xE6DCCD, dark: 0x3A322B, highContrastLight: 0x8A7E70, highContrastDark: 0x7A6F63)
+    static let ruleStrong = UIColor.dynamic(light: 0xB9AC9B, dark: 0x6E6358)
+    static let accent = UIColor.dynamic(light: 0xCF4A2B, dark: 0xF08A6C)
+    static let accentPressed = UIColor.dynamic(light: 0xB23D22, dark: 0xF6A58C)
+    static let onAccent = UIColor.dynamic(light: 0xFFFDF9, dark: 0x16120F)
+    static let onInk = UIColor.dynamic(light: 0xFFFDF9, dark: 0x16120F)
+    /// v3: no blue. The token keeps its name (links, selection, tint) and is a deep tomato now.
+    static let cobalt = UIColor.dynamic(light: 0xB23D22, dark: 0xF6A58C)
+    static let olive = UIColor.dynamic(light: 0x4E7A2F, dark: 0x8DB56A)
+    static let mustard = UIColor.dynamic(light: 0x9A6412, dark: 0xE0A54A)
 }
 
 extension Color {
@@ -137,12 +138,16 @@ enum Space {
     static let s16: CGFloat = 64
 }
 
-/// Corner radii (SYSTEM.md §3.3). Square print by default; circles via `Circle()`.
+/// Corner radii (SYSTEM.md §v3).
 enum Radius {
-    /// Default for everything: images in rows, sections, strips.
+    /// Square edges (full-bleed images, strips).
     static let none: CGFloat = 0
-    /// Buttons, text fields, stepper, plan option, user chat message, toast (continuous corners).
-    static let control: CGFloat = 6
+    /// Buttons, text fields, stepper, plan option, chat message, toast (continuous corners).
+    static let control: CGFloat = 14
+    /// Cards and grouped rows.
+    static let card: CGFloat = 22
+    /// Hero cards and sheets' top corners.
+    static let hero: CGFloat = 30
 }
 
 // MARK: - Theme
@@ -156,7 +161,7 @@ enum Theme {
     /// v1 button radius → `Radius.control`.
     static let buttonRadius: CGFloat = Radius.control
 
-    /// Navigation and tab bars (SYSTEM.md §5.2, §5.3): Archivo large titles, SF Pro inline titles,
+    /// Navigation and tab bars (SYSTEM.md §5.2, §5.3): New York large titles, SF Pro inline titles,
     /// `ink` text. iOS 17/18: `paper` bars with a `rule` hairline once scrolled. iOS 26: the system
     /// Liquid Glass background is left alone; only fonts and colours change.
     @MainActor
@@ -196,15 +201,13 @@ enum Theme {
         UITabBar.appearance().unselectedItemTintColor = Palette.inkSoft
     }
 
-    /// `title1` (Archivo Condensed ExtraBold 30, capped at 48) scaled like `.largeTitle`.
+    /// New York Semibold 32 (v3 large titles), scaled like `.largeTitle`, capped at 48.
     @MainActor
     private static func largeTitleFont() -> UIFont {
         let metrics = UIFontMetrics(forTextStyle: .largeTitle)
-        guard let archivo = UIFont(name: ArchivoFont.extraBold, size: 30) else {
-            let fallback = UIFont.systemFont(ofSize: 30, weight: .heavy)
-            return metrics.scaledFont(for: fallback, maximumPointSize: 48)
-        }
-        return metrics.scaledFont(for: archivo, maximumPointSize: 48)
+        let base = UIFont.systemFont(ofSize: 32, weight: .semibold)
+        let serif = base.fontDescriptor.withDesign(.serif).map { UIFont(descriptor: $0, size: 32) } ?? base
+        return metrics.scaledFont(for: serif, maximumPointSize: 48)
     }
 
     /// SF Pro Semibold 17, scaled like `.headline`.
@@ -224,3 +227,25 @@ extension View {
     }
 }
 
+extension View {
+    /// v3 card: `raised` fill, `Radius.card` continuous corners and two warm shadows.
+    func cardSurface(cornerRadius: CGFloat = Radius.card) -> some View {
+        background(
+            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                .fill(Color.raised)
+                .shadow(color: Color.shadowWarm.opacity(0.06), radius: 1, x: 0, y: 1)
+                .shadow(color: Color.shadowWarm.opacity(0.14), radius: 14, x: 0, y: 10)
+        )
+    }
+
+    /// v3 cut-out object shadow: soft, warm, falling down. For transparent food artwork.
+    func objectShadow(_ strength: CGFloat = 1) -> some View {
+        shadow(color: Color.shadowWarm.opacity(0.18 * strength), radius: 2, x: 0, y: 2)
+            .shadow(color: Color.shadowWarm.opacity(0.24 * strength), radius: 10, x: 0, y: 10)
+    }
+}
+
+extension Color {
+    /// Warm brown used only for shadows (black looks grey on linen); darker in dark mode.
+    static let shadowWarm = Color(light: 0x5A3719, dark: 0x000000)
+}

@@ -14,6 +14,8 @@ struct HomeView: View {
     @State private var isProfilePresented = false
     @State private var isChefPresented = false
     @State private var screenWidth: CGFloat = 0
+    /// "Başka öner": how many times the user asked for another cookable dish.
+    @State private var heroShuffle = 0
 
     /// Cookable rows under the masthead (spec ⑤: at most 4).
     private static let cookListLimit = 4
@@ -144,7 +146,8 @@ struct HomeView: View {
         let ready = store.cookableNow.count
         let oneAwayMatches = store.safeMatches.filter { $0.tier == .oneMissing }
         // Time-of-day pick that is never a drink or a dessert.
-        let featured = HeroRecipePicker.pick(cookable: store.cookableNow, oneAway: oneAwayMatches, hour: hour)
+        let picked = HeroRecipePicker.pick(cookable: store.cookableNow, oneAway: oneAwayMatches, hour: hour)
+        let featured = shuffled(picked)
         let spokenLabel = String(localized: "\(ready) tarif şimdi hazır, \(oneAwayMatches.count) tarif bir malzeme uzakta")
         if let featured {
             VStack(alignment: .leading, spacing: Space.s4) {
@@ -155,6 +158,7 @@ struct HomeView: View {
                     .accessibilityValue(Text("Öneri: \(featured.recipe.title)"))
                     .accessibilityIdentifier("home_cta")
                     .contextMenu { heroMenu(featured) }
+                heroActions(featured)
                 if featured.tier != .canCookNow {
                     Button {
                         isChefPresented = true
@@ -184,6 +188,51 @@ struct HomeView: View {
             .accessibilityElement(children: .combine)
             .accessibilityLabel(spokenLabel)
             .accessibilityIdentifier("home_cta")
+        }
+    }
+
+    /// The picker's dish, or after "Başka öner" the next cookable dish (never a drink or dessert).
+    private func shuffled(_ picked: RecipeMatch?) -> RecipeMatch? {
+        guard heroShuffle > 0, let picked, picked.tier == .canCookNow else { return picked }
+        let pool = store.cookableNow.filter { !HeroRecipePicker.excludedCategories.contains($0.recipe.category) }
+        guard pool.count > 1, let start = pool.firstIndex(where: { $0.id == picked.id }) else { return picked }
+        return pool[(start + heroShuffle) % pool.count]
+    }
+
+    /// The masthead's one primary action plus "Başka öner".
+    private func heroActions(_ featured: RecipeMatch) -> some View {
+        let minutes: Int = featured.recipe.cookingTimeMinutes
+        return HStack(spacing: Space.s3) {
+            if featured.tier == .canCookNow {
+                NavigationLink(value: featured.recipe) {
+                    HStack(spacing: Space.s2) {
+                        Text("Tarifi aç")
+                        Spacer(minLength: Space.s2)
+                        Text(String(localized: "\(minutes) dk"))
+                            .typeStyle(.numeralS)
+                    }
+                }
+                .buttonStyle(PrimaryButtonStyle())
+                .accessibilityIdentifier("home_open_recipe")
+            } else {
+                Button("Tarifleri gör", action: onShowRecipes)
+                    .buttonStyle(PrimaryButtonStyle())
+            }
+            if store.cookableNow.count > 1 {
+                Button {
+                    heroShuffle += 1
+                } label: {
+                    Image(systemName: "shuffle")
+                        .font(.system(size: 20, weight: .semibold))
+                        .frame(width: HomeLayout.shuffleSize, height: HomeLayout.shuffleSize)
+                        .foregroundStyle(Color.ink)
+                        .cardSurface(cornerRadius: Radius.control)
+                }
+                .buttonStyle(PressableRowStyle())
+                .accessibilityLabel("Başka öner")
+                .accessibilityIdentifier("home_shuffle")
+                .sensoryFeedback(.selection, trigger: heroShuffle)
+            }
         }
     }
 
@@ -370,69 +419,105 @@ private struct HomeHeroPlate: View {
     }
 }
 
-/// Lead-in + dish title + MatchMark beside the bleeding plate, then facts and "Tarife bak →".
+/// v3 masthead: the sentence "Bu akşam *menemen* var." (dish italic, tomato), one line saying why
+/// (an owned ingredient that spoils soon, or time and servings), then the cut-out dish bleeding
+/// off the trailing edge with up to three owned ingredients set in front of it.
 private struct HomeMastheadDish: View {
     let match: RecipeMatch
     let leadIn: String
 
+    @Environment(KitchenStore.self) private var store
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isPlateVisible = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
-            if dynamicTypeSize.isAccessibilitySize {
-                plate
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-                titleColumn
-            } else {
-                HStack(alignment: .top, spacing: Space.s3) {
-                    titleColumn
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    plate
-                }
-            }
-            Text(HomeMastheadText.facts(for: match.recipe))
-                .typeStyle(.meta)
+            headline
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            Text(verbatim: reason)
+                .typeStyle(.callout)
                 .foregroundStyle(Color.inkSoft)
                 .fixedSize(horizontal: false, vertical: true)
-            Label {
-                Text("Tarife bak")
-            } icon: {
-                Image(systemName: "arrow.right")
-            }
-            .labelStyle(HomeTrailingIconLabelStyle())
-            .typeStyle(.button)
-            .foregroundStyle(Color.ink)
-            .frame(minHeight: Theme.minHit)
+            stage
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
     }
 
-    private var plate: some View {
-        HomeHeroPlate(plate: PlateImage(recipe: match.recipe, size: .hero))
-            .opacity(isPlateVisible ? 1 : 0)
-            .onAppear {
-                withAnimation(Motion.appear.animation(reduceMotion: reduceMotion)) {
-                    isPlateVisible = true
-                }
-            }
+    private var dishName: String {
+        AppLocale.isTurkish ? match.recipe.title.lowercased(with: AppLocale.locale) : match.recipe.title
     }
 
-    private var titleColumn: some View {
-        VStack(alignment: .leading, spacing: Space.s2) {
-            Text(verbatim: leadIn)
-                .typeStyle(.lede)
-                .foregroundStyle(Color.inkSoft)
-            Text(verbatim: match.recipe.title)
-                .typeStyle(.display)
-                .foregroundStyle(Color.ink)
-                .fixedSize(horizontal: false, vertical: true)
-            MatchMark(match: match, style: .large)
-                .padding(.top, Space.s1)
+    private var headline: some View {
+        let dish: Text = Text(verbatim: dishName).italic().foregroundColor(Color.accent)
+        return Text("\(leadIn) \(dish) var.")
+            .typeStyle(.display)
+            .foregroundStyle(Color.ink)
+    }
+
+    /// Owned ingredients of this dish that spoil within three days, soonest first.
+    private var spoilingSoon: [(item: InventoryItem, days: Int)] {
+        let owned = Set(match.owned.map { Illustration.slug($0.name) })
+        return store.inventory
+            .filter { owned.contains(Illustration.slug($0.normalizedName)) }
+            .compactMap { item in store.daysLeft(item).map { (item: item, days: $0) } }
+            .filter { $0.days <= HomeLayout.soonDays }
+            .sorted { $0.days < $1.days }
+    }
+
+    private var reason: String {
+        let facts: String = HomeMastheadText.facts(for: match.recipe)
+        guard let soonest = spoilingSoon.first,
+              let word = FreshnessRing.word(daysLeft: soonest.days) else { return facts }
+        let name: String = soonest.item.displayName
+        return String(localized: "\(facts). \(name): \(word).")
+    }
+
+    /// Up to three owned ingredients that have artwork, for the still life.
+    private var props: [String] {
+        let names = match.owned.map(\.name).filter { Illustration.ingredient($0) != nil }
+        return Array(names.prefix(HomeLayout.propCount))
+    }
+
+    private var stage: some View {
+        ZStack(alignment: .bottomLeading) {
+            PlateImage(recipe: match.recipe, size: .hero)
+                .containerRelativeFrame(.horizontal) { width, _ in width * HomeLayout.plateShare }
+                .frame(maxWidth: .infinity, alignment: .trailing)
+                .offset(x: HomeLayout.plateBleed)
+                .opacity(isPlateVisible ? 1 : 0)
+                .scaleEffect(isPlateVisible || reduceMotion ? 1 : HomeLayout.plateEntryScale)
+            if !dynamicTypeSize.isAccessibilitySize {
+                HStack(alignment: .bottom, spacing: -Space.s2) {
+                    ForEach(Array(props.enumerated()), id: \.offset) { index, name in
+                        PlateImage(ingredient: name, size: .m)
+                            .rotationEffect(.degrees(HomeLayout.propTilt[index % HomeLayout.propTilt.count]))
+                    }
+                }
+                .padding(.bottom, Space.s2)
+            }
+        }
+        .accessibilityHidden(true)
+        .onAppear {
+            withAnimation(Motion.appear.animation(reduceMotion: reduceMotion)) {
+                isPlateVisible = true
+            }
         }
     }
+}
+
+/// Measures of the v3 masthead.
+enum HomeLayout {
+    /// Share of the content width the dish takes; it then bleeds past the trailing edge.
+    static let plateShare: CGFloat = 0.82
+    static let plateBleed: CGFloat = 36
+    static let plateEntryScale: CGFloat = 0.94
+    static let propCount = 3
+    static let propTilt: [Double] = [-8, 6, -3]
+    static let soonDays = 3
+    static let shuffleSize: CGFloat = 54
 }
 
 /// Empty plate masthead (empty pantry): ring plate bleeding right, two lines, one coral action.
@@ -514,7 +599,7 @@ private struct HomeTrailingIconLabelStyle: LabelStyle {
 
 // MARK: - ④ Counter shelf
 
-/// "Dolabında bekleyenler": perishables on paper as ingredient plates, soonest to spoil first.
+/// "Önce bunları kullan": perishables in freshness rings, soonest to spoil first.
 private struct HomeCounterShelf: View {
     @Environment(KitchenStore.self) private var store
     let onShowAll: () -> Void
@@ -525,11 +610,15 @@ private struct HomeCounterShelf: View {
         }
         if !items.isEmpty {
             VStack(alignment: .leading, spacing: Space.s3) {
-                SectionHeader(
-                    String(localized: "Dolabında bekleyenler"),
-                    actionTitle: String(localized: "Tümü"),
-                    action: onShowAll
-                )
+                HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
+                    Text("Önce bunları kullan")
+                        .typeStyle(.title2)
+                        .foregroundStyle(Color.ink)
+                        .accessibilityAddTraits(.isHeader)
+                    Spacer(minLength: Space.s2)
+                    Button(String(localized: "Tümü"), action: onShowAll)
+                        .buttonStyle(TextButtonStyle())
+                }
                 .screenMargin()
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(alignment: .top, spacing: Space.s5) {
@@ -548,37 +637,27 @@ private struct HomeShelfItem: View {
     let item: InventoryItem
     let daysLeft: Int?
 
-    static let width: CGFloat = 64
+    static let width: CGFloat = 72
 
     var body: some View {
         VStack(spacing: Space.s1) {
-            PlateImage(ingredient: item.normalizedName, size: .s)
+            FreshnessRing(ingredient: item.normalizedName, daysLeft: daysLeft)
             Text(verbatim: item.displayName)
-                .typeStyle(.meta)
+                .typeStyle(.footnote)
+                .fontWeight(.semibold)
                 .foregroundStyle(Color.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.85)
-            if let freshness {
-                Text(verbatim: freshness.text)
-                    .typeStyle(.numeralS)
-                    .foregroundStyle(freshness.color)
+            if let word = FreshnessRing.word(daysLeft: daysLeft) {
+                Text(verbatim: word)
+                    .typeStyle(.footnote)
+                    .fontWeight(.semibold)
+                    .foregroundStyle(daysLeft.map { $0 <= HomeLayout.soonDays } == true ? FreshnessRing.tint(daysLeft: daysLeft) : Color.inkSoft)
                     .lineLimit(1)
             }
         }
         .frame(width: HomeShelfItem.width)
         .accessibilityElement(children: .combine)
-    }
-
-    /// "yarın" / "2 gün" in mustard, "bugün" / "geçti" in coral, later days quiet.
-    private var freshness: (text: String, color: Color)? {
-        guard let daysLeft else { return nil }
-        switch daysLeft {
-        case ..<0: return (String(localized: "geçti"), Color.accent)
-        case 0: return (String(localized: "bugün"), Color.accent)
-        case 1: return (String(localized: "yarın"), Color.mustard)
-        case 2: return (String(localized: "\(daysLeft) gün"), Color.mustard)
-        default: return (String(localized: "\(daysLeft) gün"), Color.inkSoft)
-        }
     }
 }
 
