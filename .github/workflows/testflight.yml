@@ -136,8 +136,8 @@ jobs:
             puts "ASC profiles HTTP #{code}: #{(json["data"] || []).size} #{err(json)}"' 2>&1 | tee -a testflight.log || true
       - name: Select Xcode
         run: |
-          echo "ASC xcodes installed: $(ls -d /Applications/Xcode_26*.app | sort -V | xargs -n1 basename | tr '\n' ' ')" | tee -a testflight.log
-          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+          echo "ASC xcodes installed: $(ls -d /Applications/Xcode_2[6-9]*.app 2>/dev/null | grep -vi beta | sort -V | xargs -n1 basename | tr '\n' ' ')" | tee -a testflight.log
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_2[6-9]*.app 2>/dev/null | grep -vi beta | sort -V | tail -1)"
           xcodebuild -version
       - name: Install XcodeGen
         run: brew install xcodegen
@@ -180,7 +180,7 @@ jobs:
             2>&1 | tee -a archive.log | grep -E "error:|warning: .*signing|\*\* ARCHIVE" || true
           }
           # A runner image update can bring an Xcode whose API-key signing fails; the loop is kept to one (newest) Xcode; widen head -1 to try older ones.
-          for X in $(ls -d /Applications/Xcode_26*.app | sort -V -r | head -1); do
+          for X in $(ls -d /Applications/Xcode_2[6-9]*.app 2>/dev/null | grep -vi beta | sort -V -r | head -1); do
             sudo xcode-select -s "$X"
             echo "ASC archive with $(basename "$X")" | tee -a testflight.log
             rm -rf build/NeYesem.xcarchive
