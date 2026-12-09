@@ -333,7 +333,7 @@ struct RecipeBrowserView: View {
             }
         }
         .modifier(BrowserRowInsets())
-        .listRowSeparatorTint(Color.rule)
+        .listRowSeparator(.hidden)
     }
 
     private func pairedLink(_ match: RecipeMatch) -> some View {
@@ -361,7 +361,7 @@ struct RecipeBrowserView: View {
             RuledRecipeRow(match: match, detail: mode.rowDetail)
         }
         .modifier(BrowserRowInsets())
-        .listRowSeparatorTint(Color.rule)
+        .listRowSeparator(.hidden)
         .swipeActions(edge: .trailing) {
             Button {
                 store.toggleFavorite(match.recipe)

@@ -202,7 +202,6 @@ struct DishAnalysisView: View {
                         }
                         .buttonStyle(PressableRowStyle())
                         .accessibilityIdentifier("dish_similar_\(recipe.id)")
-                        Rule(.hair)
                     }
                 }
             }

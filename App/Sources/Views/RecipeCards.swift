@@ -2,8 +2,8 @@ import NeYesemCore
 import SwiftUI
 import UIKit
 
-// Recipe rows and rail items (docs/design/SYSTEM.md §5.4–5.6). No cards: separation comes from
-// hairlines and spacing, food sits on a plate circle, numbers are Archivo.
+// Recipe rows and rail items (docs/design/SYSTEM.md §5.4–5.6, §v3). v3: each recipe is a warm
+// card, the cut-out dish sits on a linen bed, title in New York, owned ingredients as a stack.
 
 // MARK: - Ruled recipe row
 
@@ -17,8 +17,8 @@ enum RecipeRowDetail {
     case missingCount
 }
 
-/// RecipeRow (SYSTEM.md §5.4): plate, `rowTitle` title, `meta` fact line, trailing
-/// `MatchMark(.compact)`. Vertical at accessibility sizes. One VoiceOver element whose label
+/// RecipeRow (SYSTEM.md §5.4, §v3): a card with the dish on a linen bed, New York title, `meta`
+/// fact line and `IngredientStack`. Vertical at accessibility sizes. One VoiceOver element whose label
 /// contains the title and, when shown, the "1 malzeme eksik" phrase (UI tests match on both).
 struct RuledRecipeRow: View {
     let match: RecipeMatch
@@ -33,24 +33,32 @@ struct RuledRecipeRow: View {
         Group {
             if dynamicTypeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: Space.s3) {
-                    plateView
+                    plateBed
                     texts
-                    MatchMark(match: match, style: .compact)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             } else {
-                HStack(alignment: .center, spacing: Space.s4) {
-                    plateView
+                HStack(alignment: .center, spacing: Space.s3) {
+                    plateBed
                     texts
-                    Spacer(minLength: Space.s2)
-                    MatchMark(match: match, style: .compact)
+                    Spacer(minLength: 0)
                 }
             }
         }
-        .padding(.vertical, Theme.rowPadding)
-        .frame(minHeight: Theme.minRowHeight)
+        .padding(Space.s2)
+        .padding(.trailing, Space.s2)
+        .frame(maxWidth: .infinity, minHeight: Theme.minRowHeight, alignment: .leading)
+        .cardSurface()
+        .padding(.vertical, Space.s1)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+
+    /// The dish on a small linen bed, so the cut-out reads as an object on the card.
+    private var plateBed: some View {
+        plateView
+            .padding(Space.s1)
+            .background(Color.paper, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
     }
 
     @ViewBuilder
@@ -65,11 +73,13 @@ struct RuledRecipeRow: View {
     private var texts: some View {
         VStack(alignment: .leading, spacing: Space.s1) {
             Text(verbatim: match.recipe.title)
-                .typeStyle(.rowTitle)
+                .font(.system(.title3, design: .serif, weight: .semibold))
                 .foregroundStyle(Color.ink)
                 .multilineTextAlignment(.leading)
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
             metaLine
+            IngredientStack(match: match)
+                .padding(.top, Space.s1)
         }
     }
 

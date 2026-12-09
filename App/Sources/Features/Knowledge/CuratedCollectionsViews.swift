@@ -99,7 +99,6 @@ struct CuratedCollectionView: View {
                                 RuledRecipeRow(match: match, detail: .missingCount)
                             }
                             .buttonStyle(PressableRowStyle())
-                            Rule(.hair)
                         }
                     }
                 }

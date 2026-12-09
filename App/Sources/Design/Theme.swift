@@ -199,6 +199,13 @@ enum Theme {
             UITabBar.appearance().scrollEdgeAppearance = tabBar
         }
         UITabBar.appearance().unselectedItemTintColor = Palette.inkSoft
+
+        // v3 segmented control: linen track, warm-white selected pill, ink labels (no system grey/blue).
+        let segmented = UISegmentedControl.appearance()
+        segmented.selectedSegmentTintColor = Palette.raised
+        segmented.backgroundColor = Palette.rule
+        segmented.setTitleTextAttributes([.foregroundColor: Palette.inkSoft], for: .normal)
+        segmented.setTitleTextAttributes([.foregroundColor: Palette.ink], for: .selected)
     }
 
     /// New York Semibold 32 (v3 large titles), scaled like `.largeTitle`, capped at 48.

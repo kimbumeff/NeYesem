@@ -2867,6 +2867,16 @@
         }
       }
     },
+    "Bir malzeme alırsan %@ olur.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick up one thing and %@ is on."
+          }
+        }
+      }
+    },
     "Bir malzemeyle": {
       "localizations": {
         "en": {
@@ -6319,6 +6329,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "No favorites yet"
+          }
+        }
+      }
+    },
+    "Hepsi var": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All in stock"
           }
         }
       }

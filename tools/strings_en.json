@@ -1353,5 +1353,7 @@
   "Başka öner": "Suggest another",
   "Önce bunları kullan": "Use these first",
   "%@ %@ var.": "%1$@: %2$@.",
-  "%@. %@: %@.": "%1$@. %2$@: %3$@."
+  "%@. %@: %@.": "%1$@. %2$@: %3$@.",
+  "Bir malzeme alırsan %@ olur.": "Pick up one thing and %@ is on.",
+  "Hepsi var": "All in stock"
 }

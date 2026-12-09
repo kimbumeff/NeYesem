@@ -296,7 +296,6 @@ struct HomeView: View {
                         RuledRecipeRow(match: match)
                     }
                     .buttonStyle(PressableRowStyle())
-                    Rule(.hair)
                 }
             }
             .screenMargin()
@@ -452,7 +451,10 @@ private struct HomeMastheadDish: View {
 
     private var headline: some View {
         let dish: Text = Text(verbatim: dishName).italic().foregroundColor(Color.accent)
-        return Text("\(leadIn) \(dish) var.")
+        let sentence: Text = match.tier == .canCookNow
+            ? Text("\(leadIn) \(dish) var.")
+            : Text("Bir malzeme alırsan \(dish) olur.")
+        return sentence
             .typeStyle(.display)
             .foregroundStyle(Color.ink)
     }
@@ -511,8 +513,8 @@ private struct HomeMastheadDish: View {
 /// Measures of the v3 masthead.
 enum HomeLayout {
     /// Share of the content width the dish takes; it then bleeds past the trailing edge.
-    static let plateShare: CGFloat = 0.82
-    static let plateBleed: CGFloat = 36
+    static let plateShare: CGFloat = 0.66
+    static let plateBleed: CGFloat = 24
     static let plateEntryScale: CGFloat = 0.94
     static let propCount = 3
     static let propTilt: [Double] = [-8, 6, -3]
