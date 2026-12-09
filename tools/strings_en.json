@@ -1382,5 +1382,7 @@
   "Dolabım · %lld ürün": "My pantry · %lld items",
   "Dolabı paylaş": "Share pantry",
   "Seç": "Select",
-  "%lld ürünü çıkar": "Remove %lld items"
+  "%lld ürünü çıkar": "Remove %lld items",
+  "Sesli okumayı kapat": "Stop reading aloud",
+  "Adımları sesli oku": "Read steps aloud"
 }

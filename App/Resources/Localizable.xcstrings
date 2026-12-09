@@ -1677,6 +1677,16 @@
         }
       }
     },
+    "Adımları sesli oku": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read steps aloud"
+          }
+        }
+      }
+    },
     "Adın (evdekiler görür)": {
       "localizations": {
         "en": {
@@ -9249,6 +9259,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Add by Voice"
+          }
+        }
+      }
+    },
+    "Sesli okumayı kapat": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop reading aloud"
           }
         }
       }

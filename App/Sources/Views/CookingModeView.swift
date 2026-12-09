@@ -25,6 +25,9 @@ struct CookingModeView: View {
     @State private var isConfirmingClose = false
     /// Width of the step area, for "tap the right half = İleri".
     @State private var stepAreaWidth: CGFloat = 0
+    /// Read each step aloud when it appears (remembered across recipes).
+    @AppStorage("cooking.readAloud") private var readsAloud = false
+    @State private var speaker = StepSpeaker()
     /// One picture per step (cooking-step-visuals.md), parsed once.
     private let visuals: [StepVisual]
 
@@ -88,8 +91,13 @@ struct CookingModeView: View {
         .onAppear {
             UIApplication.shared.isIdleTimerDisabled = true
             analytics.log(.cookingStarted(id: recipe.id))
+            if readsAloud { readCurrentStep() }
+        }
+        .onChange(of: index) { _, _ in
+            if readsAloud { readCurrentStep() }
         }
         .onDisappear {
+            speaker.stop()
             UIApplication.shared.isIdleTimerDisabled = false
             timers.stopAll()
             CookingLiveActivityController.shared.end()
@@ -157,6 +165,17 @@ struct CookingModeView: View {
         }
         ToolbarItem(placement: .topBarTrailing) {
             Button {
+                readsAloud.toggle()
+                if readsAloud { readCurrentStep() } else { speaker.stop() }
+            } label: {
+                Image(systemName: readsAloud ? "speaker.wave.2.fill" : "speaker.slash")
+            }
+            .buttonStyle(IconButtonStyle())
+            .accessibilityLabel(readsAloud ? "Sesli okumayı kapat" : "Adımları sesli oku")
+            .accessibilityIdentifier("cooking_read_aloud")
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+            Button {
                 showsIngredients = true
             } label: {
                 Image(systemName: "list.bullet")
@@ -164,6 +183,13 @@ struct CookingModeView: View {
             .buttonStyle(IconButtonStyle())
             .accessibilityLabel("Malzemeler")
         }
+    }
+
+    /// "Adım 2 / 7. Domatesleri doğra…" for the step on screen.
+    private func readCurrentStep() {
+        guard let step else { return }
+        let label: String = String(localized: "Adım \(index + 1) / \(recipe.steps.count)")
+        speaker.speak(label + ". " + step.instruction)
     }
 
     // MARK: Steps
