@@ -10,6 +10,11 @@ struct IngredientStack: View {
     static let maxShown = 4
     @ScaledMetric(relativeTo: .footnote) private var size: CGFloat = 24
 
+    /// Explicit: the private `@ScaledMetric` would make the memberwise init private.
+    init(match: RecipeMatch) {
+        self.match = match
+    }
+
     var body: some View {
         HStack(spacing: Space.s2) {
             HStack(spacing: -size * 0.25) {
