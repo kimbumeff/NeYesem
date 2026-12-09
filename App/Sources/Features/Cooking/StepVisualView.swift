@@ -36,7 +36,7 @@ struct StepVisualView: View {
 
     var body: some View {
         let asset = Self.subjectAsset(for: visual, in: recipe)
-        TimelineView(.animation(minimumInterval: nil, paused: isStill || scenePhase != .active)) { timeline in
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: isStill || scenePhase != .active)) { timeline in
             let phase = isStill
                 ? visual.action.restingPhase
                 : (timeline.date.timeIntervalSinceReferenceDate / visual.action.loopDuration)

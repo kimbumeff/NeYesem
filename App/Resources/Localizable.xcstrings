@@ -9245,6 +9245,16 @@
         }
       }
     },
+    "Son değişikliğin buluta kaydedilemedi. Bağlantını kontrol edip tekrar dene; sorun sürerse Profil'deki hesap bölümüne bak.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your last change couldn't be saved to the cloud. Check your connection and try again; if it keeps happening, see the account section in Profile."
+          }
+        }
+      }
+    },
     "Son güncelleme: %@": {
       "localizations": {
         "en": {

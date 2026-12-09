@@ -1345,5 +1345,6 @@
   "%@ dolabındakiyle birleştirildi.": "%@ merged with what's in your pantry.",
   "%@ dolabına eklendi.": "%@ added to your pantry.",
   "%lld ürün dolabına eklendi, %lld tanesi dolabındakiyle birleşti.": "%1$lld items added to your pantry, %2$lld merged with what you had.",
-  "%lld ürün dolabına eklendi.": "%lld items added to your pantry."
+  "%lld ürün dolabına eklendi.": "%lld items added to your pantry.",
+  "Son değişikliğin buluta kaydedilemedi. Bağlantını kontrol edip tekrar dene; sorun sürerse Profil'deki hesap bölümüne bak.": "Your last change couldn't be saved to the cloud. Check your connection and try again; if it keeps happening, see the account section in Profile."
 }

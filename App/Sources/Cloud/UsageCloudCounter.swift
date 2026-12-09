@@ -184,18 +184,14 @@ final class UsageCloudCounter {
         return until < marker.premiumUntil.addingTimeInterval(-markerRefreshSlack)
     }
 
-    /// A rejected write is the rules saying no (limit, wrong month from a skewed clock, …): treat it
-    /// as limit reached. Everything else (offline, denied read, contention) is "can't tell".
+    /// Every failure is "can't tell" and falls back to the device quota. The body already answers
+    /// "limit reached" from the count it read, so a rejected write is not the limit: it is a rules,
+    /// App Check or clock mismatch, and treating it as the limit locked paying users out for a month.
     nonisolated private static func classify(_ error: Error) -> Error {
         let nsError = error as NSError
-        if nsError.domain == FirestoreErrorDomain, nsError.code == FirestoreErrorCode.Code.permissionDenied.rawValue {
-            return WriteDenied()
-        }
         logger.error("Usage transaction failed: \(nsError.domain, privacy: .public) \(nsError.code, privacy: .public)")
         return Unavailable()
     }
-
-    private struct WriteDenied: Error, Sendable {}
 
     // MARK: Timeout
 
@@ -204,19 +200,15 @@ final class UsageCloudCounter {
     nonisolated private static func withTimeout(
         _ operation: @escaping @Sendable () async throws -> Outcome
     ) async throws -> Outcome {
-        do {
-            return try await withThrowingTaskGroup(of: Outcome.self) { group in
-                group.addTask { try await operation() }
-                group.addTask {
-                    try await Task.sleep(for: UsageCloudCounter.timeout)
-                    throw Unavailable()
-                }
-                defer { group.cancelAll() }
-                guard let result = try await group.next() else { throw Unavailable() }
-                return result
+        try await withThrowingTaskGroup(of: Outcome.self) { group in
+            group.addTask { try await operation() }
+            group.addTask {
+                try await Task.sleep(for: UsageCloudCounter.timeout)
+                throw Unavailable()
             }
-        } catch is WriteDenied {
-            return .limitReached(used: nil)
+            defer { group.cancelAll() }
+            guard let result = try await group.next() else { throw Unavailable() }
+            return result
         }
     }
 }

@@ -160,11 +160,13 @@ final class KitchenStore {
     /// Stops syncing. On sign-out the device copy is cleared: it belongs to the account, which
     /// keeps it in the cloud, and the next person signing in on this device must not inherit it.
     /// If the device never finished syncing, its data is kept: it may not exist in the cloud yet.
+    /// A failed sync counts as unfinished: a rejected write may never have reached the cloud, and
+    /// the sign-out dialog promises to keep the data in that case.
     func disconnectCloud(clearingLocalData: Bool) {
-        let wasMerged = hasMergedWithCloud
+        let wasSynced = hasMergedWithCloud && syncStatus == .on
         stopCloud()
         syncStatus = .off
-        if clearingLocalData, wasMerged {
+        if clearingLocalData, wasSynced {
             clearLocalData()
         }
     }
@@ -225,8 +227,13 @@ final class KitchenStore {
         markSynced()
     }
 
+    /// A rejected write is rolled back by Firestore and the listener then removes the item, so the
+    /// user has to hear about it. Only the first failure alerts; repeats stay in the sync status.
     private func cloudFailed(_ error: Error) {
         logger.error("Cloud sync error: \(String(describing: error), privacy: .public)")
+        if syncStatus != .failed {
+            userMessage = String(localized: "Son değişikliğin buluta kaydedilemedi. Bağlantını kontrol edip tekrar dene; sorun sürerse Profil'deki hesap bölümüne bak.")
+        }
         syncStatus = .failed
     }
 

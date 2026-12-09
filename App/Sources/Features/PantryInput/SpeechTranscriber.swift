@@ -131,6 +131,12 @@ final class SpeechTranscriber {
             request.requiresOnDeviceRecognition = true
         }
         self.request = request
+        // A busy or switching microphone (call, Bluetooth hand-off) reports an empty format, and
+        // installTap then raises an Objective-C exception Swift cannot catch.
+        let inputFormat = audioEngine.inputNode.outputFormat(forBus: 0)
+        guard inputFormat.sampleRate > 0, inputFormat.channelCount > 0 else {
+            throw MicrophoneUnavailable()
+        }
 
         let current = session
         let onUpdate: @Sendable (String?, Bool, Bool) -> Void = { [weak self] text, isFinal, failed in
@@ -192,3 +198,6 @@ final class SpeechTranscriber {
         }
     }
 }
+
+/// The input node has no usable format right now; `begin` callers treat it like any start failure.
+private struct MicrophoneUnavailable: Error {}

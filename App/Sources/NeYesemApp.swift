@@ -160,6 +160,7 @@ struct RootView: View {
     @Environment(HouseholdService.self) private var household
     @Environment(\.scenePhase) private var scenePhase
     @Environment(NetworkMonitor.self) private var network
+    @Environment(SubscriptionStore.self) private var subscriptions
     @State private var selection: AppTab = .home
     @State private var recipeMode: DiscoveryMode = .canCookNow
     @State private var isAddSheetPresented = false
@@ -247,6 +248,8 @@ struct RootView: View {
                 refreshReminders()
                 Task { await reminders.appBecameActive() }
                 retryCloudIfNeeded()
+                // A subscription can lapse while the app stays in memory.
+                Task { await subscriptions.refreshEntitlements() }
                 ReviewPromptCoordinator.shared.recordSession()
                 Task { await EngagementNotifications.shared.appBecameActive() }
             case .background:

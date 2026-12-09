@@ -130,16 +130,17 @@ final class FirestoreKitchenSync: KitchenCloudSync {
             writes.append { $0.setData(data, forDocument: ref) }
         }
 
-        let reportError = onError
         for chunk in writes.chunked(into: Self.batchLimit) {
             let batch = db.batch()
             chunk.forEach { $0(batch) }
             // The completion only runs once the server accepts or rejects the write;
             // offline, the change is already visible locally and is retried automatically.
-            batch.commit { error in
+            // `onError` is read when the answer arrives, not now: the first upload in
+            // `connectCloud` is pushed before `startListening` installs the handler.
+            batch.commit { [weak self] error in
                 guard let error else { return }
                 Self.logger.error("Batch commit failed: \(error.localizedDescription, privacy: .public)")
-                Task { @MainActor in reportError?(error) }
+                Task { @MainActor in self?.onError?(error) }
             }
         }
     }

@@ -17,6 +17,8 @@ extension KitchenPersistence {
 }
 
 /// Stores the snapshot as JSON in Application Support. Atomic writes; data stays on device.
+/// Protected until the first unlock only: a watch tap can wake the app in the background while the
+/// phone is locked, and a file it cannot read would load as empty and then be overwritten.
 struct FileKitchenPersistence: KitchenPersistence {
     let fileURL: URL
 
@@ -39,7 +41,15 @@ struct FileKitchenPersistence: KitchenPersistence {
     func load() throws -> KitchenSnapshot {
         guard FileManager.default.fileExists(atPath: fileURL.path) else { return .empty }
         let data = try Data(contentsOf: fileURL)
-        return try JSONDecoder.kitchen.decode(KitchenSnapshot.self, from: data)
+        do {
+            return try JSONDecoder.kitchen.decode(KitchenSnapshot.self, from: data)
+        } catch {
+            // The next save overwrites this file; keep the unreadable copy so the data is not lost.
+            let backup = fileURL.deletingLastPathComponent()
+                .appendingPathComponent("kitchen.unreadable-\(Int(Date().timeIntervalSince1970)).json")
+            try? data.write(to: backup, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+            throw error
+        }
     }
 
     func save(_ snapshot: KitchenSnapshot) throws {
@@ -48,7 +58,7 @@ struct FileKitchenPersistence: KitchenPersistence {
             withIntermediateDirectories: true
         )
         let data = try JSONEncoder.kitchen.encode(snapshot)
-        try data.write(to: fileURL, options: [.atomic, .completeFileProtection])
+        try data.write(to: fileURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
     }
 
     func loadCookLog() throws -> [CookLogEntry] {
@@ -63,7 +73,7 @@ struct FileKitchenPersistence: KitchenPersistence {
             withIntermediateDirectories: true
         )
         let data = try JSONEncoder.kitchen.encode(entries)
-        try data.write(to: cookLogURL, options: [.atomic, .completeFileProtection])
+        try data.write(to: cookLogURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
     }
 }
 
