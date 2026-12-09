@@ -4,6 +4,22 @@ Hazırlandı: 2026-12-10, build 121 (testflight-21) sonrası. Sıra öncelik sı
 içinde de yukarıdan aşağı yapılır. `[Sahip]` = senin yapman gereken (hesap, onay, cihaz testi).
 Kalanını ben yaparım; tasarım değişiklikleri v3 "Sıcak Mutfak" yönüne bağlı kalır.
 
+## Durum (2026-12-10, gece)
+
+İşaretler: **✅ kodda** (yazıldı, CI doğrulaması bekliyor) · **☑️ vardı** (uygulamada zaten
+vardı, kontrol edildi) · **🔶 kısmen** · **⏳ kalan** · **👤 sahip** (senin hesabınla yapılacak).
+
+| Blok | Durum |
+|---|---|
+| A 1–19 | ✅ (1–19). 20 ⏳: CI ekran görüntüleriyle critique + QA turu |
+| B 21–32 | ✅ 21–26, 28–31 · 🔶 27 (13 kâseden 9'u düzeldi; beyran, ıspanak, mısır, pırasa eski hâliyle) · ⏳ 32 (ikinci tarama turu) |
+| C 33–50 | 👤 33, 34, 36, 37, 38, 48, 50 · ☑️ 39, 40, 41, 46, 47 (belgeler güncel, 46'ya maliyet freni notu eklendi) · ✅ 42, 44, 45 · ⏳ 35 (gerçek ürün kimlikleri 34'e bağlı), 43 (önizleme videosu), 49 (dış test geri bildirimine bağlı) |
+| D 51–65 | ✅ 51, 52, 53, 55 · ☑️ 54, 57 · 🔶 60 (bitince "Listeye ekle" var) · ⏳ 56, 58, 59, 61, 62, 63, 64, 65 |
+| E 66–78 | ✅ 75 · ☑️ 68, 69, 74, 76 · ⏳ 66, 67, 70, 71, 72, 73, 77, 78 |
+| F 79–86 | ☑️ 79, 80, 81, 83, 84 · ✅ 85, 86 · ⏳ 82 (akan yanıt) |
+| G 87–94 | ✅ 87, 88 · ☑️ 89, 90, 91, 92 · 🔶 93 (tüm metinlerin İngilizcesi var; İngilizce ekran turu kalan) · ⏳ 94 |
+| H 95–100 | ✅ 95, 96, 97 (AX5 testi) · ☑️ 99 · ⏳ 98 · 👤 100 |
+
 ## A. v3 tasarım geçişini bitir (1–20)
 
 1. Ekle sayfası (sheet): kaynak kartları cut-out görselli, serif başlık, tek kolon.
