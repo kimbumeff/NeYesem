@@ -170,7 +170,7 @@ jobs:
             echo "- result: ${{ job.status }}"
           } > out/SUMMARY.md
           for f in testflight.log archive.log export.log; do
-            [ -f "$f" ] && grep -E "error|Error|ERROR|SUCCEEDED|FAILED|Upload|Missing" "$f" | grep -v "AuthKey" | tail -n 80 > "out/$f" || true
+            [ -f "$f" ] && grep -E "error|Error|ERROR|SUCCEEDED|FAILED|Upload|Missing|ASC|Google sign-in" "$f" | grep -v "AuthKey" | tail -n 80 > "out/$f" || true
           done
           cd out
           git init -q -b testflight-results
