@@ -5993,6 +5993,16 @@
         }
       }
     },
+    "Genelde bu saatlerde pişiriyorsun. Hatırlatmayı %@ yap": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You usually cook around then. Move the reminder to %@"
+          }
+        }
+      }
+    },
     "Gerekirse birkaç eksik malzeme önerebilir.": {
       "localizations": {
         "en": {

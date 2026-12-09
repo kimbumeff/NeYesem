@@ -5,7 +5,16 @@ import SwiftUI
 /// permission is requested at that moment, never at launch.
 struct ReminderSettingsView: View {
     @Environment(ReminderScheduler.self) private var scheduler
+    @Environment(KitchenStore.self) private var store
     @Environment(\.openURL) private var openURL
+
+    /// An hour before the usual dinner, from "Pişirdiklerim" (roadmap #61); nil without a habit
+    /// or when the reminder already rings then.
+    private var suggestedDinnerTime: ReminderTime? {
+        guard let minute = CookTimeHabit.suggestedReminderMinute(store.cookLog, calendar: .current) else { return nil }
+        let time = ReminderTime(hour: minute / 60, minute: minute % 60)
+        return time == scheduler.settings.time(for: .dinner) ? nil : time
+    }
 
     var body: some View {
         List {
@@ -109,6 +118,18 @@ struct ReminderSettingsView: View {
             )
             if scheduler.settings.dinnerEnabled {
                 timePicker(.dinner)
+                if let suggestion = suggestedDinnerTime {
+                    let timeText: String = suggestion.displayText
+                    Button {
+                        scheduler.setTime(suggestion, for: .dinner)
+                    } label: {
+                        Text("Genelde bu saatlerde pişiriyorsun. Hatırlatmayı \(timeText) yap")
+                            .multilineTextAlignment(.leading)
+                    }
+                    .buttonStyle(TextButtonStyle())
+                    .accessibilityIdentifier("reminders.dinner.suggestion")
+                    .profileRow()
+                }
             }
         } header: {
             ProfileSectionHead(title: String(localized: "Her gün"))

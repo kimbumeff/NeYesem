@@ -212,3 +212,36 @@ struct PlanState {
         CookDeductionPlan(deductions: deductions, removals: removalOrder, manualChecks: manualChecks)
     }
 }
+
+// MARK: - Cooking time habit
+
+/// When the user usually cooks (roadmap #61), from "Pişirdiklerim": the median time of day of the
+/// recent dinners, so the "Akşam ne pişirsem?" reminder can come an hour before.
+public enum CookTimeHabit {
+    /// Fewer entries than this say nothing about a habit.
+    public static let minimumEntries = 4
+    /// Only the most recent entries count (habits change).
+    public static let window = 30
+    /// Dinner hours considered; breakfasts and midnight snacks are left out.
+    static let dinnerHours = 16...23
+
+    /// Minutes after midnight of the typical dinner, or nil without a clear habit.
+    public static func typicalDinnerMinute(_ entries: [CookLogEntry], calendar: Calendar) -> Int? {
+        let minutes = entries
+            .sorted { $0.cookedAt > $1.cookedAt }
+            .prefix(window)
+            .compactMap { entry -> Int? in
+                let parts = calendar.dateComponents([.hour, .minute], from: entry.cookedAt)
+                guard let hour = parts.hour, dinnerHours.contains(hour) else { return nil }
+                return hour * 60 + (parts.minute ?? 0)
+            }
+            .sorted()
+        guard minutes.count >= minimumEntries else { return nil }
+        return minutes[minutes.count / 2]
+    }
+
+    /// Reminder time an hour before the typical dinner, rounded down to a quarter hour.
+    public static func suggestedReminderMinute(_ entries: [CookLogEntry], calendar: Calendar) -> Int? {
+        typicalDinnerMinute(entries, calendar: calendar).map { max(0, ($0 - 60) / 15 * 15) }
+    }
+}
