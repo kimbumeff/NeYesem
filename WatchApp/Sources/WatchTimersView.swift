@@ -54,7 +54,7 @@ struct WatchTimersView: View {
                 } label: {
                     VStack(spacing: 0) {
                         Text("\(minutes)")
-                            .font(.system(.title3, design: .rounded).weight(.bold))
+                            .font(.system(.title3).weight(.bold))
                             .monospacedDigit()
                         Text("dk")
                             .font(.caption2.weight(.semibold))
@@ -94,7 +94,7 @@ struct WatchTimerRow: View {
             ring
             VStack(alignment: .leading, spacing: 1) {
                 Text(WatchFormat.countdown(remaining))
-                    .font(.system(isDone ? .headline : .title3, design: .rounded).weight(.semibold))
+                    .font(.system(isDone ? .headline : .title3).weight(.semibold))
                     .monospacedDigit()
                     .foregroundStyle(isDone ? WatchPalette.tomato : WatchPalette.ink)
                 Text(subtitle)
