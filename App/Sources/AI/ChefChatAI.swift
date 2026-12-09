@@ -35,6 +35,23 @@ struct ChefChatContext: Equatable, Sendable {
 protocol ChefChatAI: AnyObject {
     /// `history` ends with the user's newest message. Returns plain Turkish text.
     func chefChatReply(history: [ChefChatMessage], context: ChefChatContext) async throws -> String
+    /// Same, reporting the answer so far through `onPartial` while it is written (roadmap #82).
+    func chefChatReplyStream(
+        history: [ChefChatMessage],
+        context: ChefChatContext,
+        onPartial: @escaping @MainActor (String) -> Void
+    ) async throws -> String
+}
+
+extension ChefChatAI {
+    /// Providers without streaming answer in one piece.
+    func chefChatReplyStream(
+        history: [ChefChatMessage],
+        context: ChefChatContext,
+        onPartial: @escaping @MainActor (String) -> Void
+    ) async throws -> String {
+        try await chefChatReply(history: history, context: context)
+    }
 }
 
 /// Prompt building and answer clean-up, shared by the Gemini and mock implementations.
@@ -116,6 +133,46 @@ extension GeminiAIService: ChefChatAI {
         logger.info("Chef chat answered (\(reply.count, privacy: .public) chars)")
         return reply
     }
+
+    /// Streams from the first chat model; if the stream fails before any text arrives, falls back
+    /// to the one-piece answer (which also tries the fallback models).
+    func chefChatReplyStream(
+        history: [ChefChatMessage],
+        context: ChefChatContext,
+        onPartial: @escaping @MainActor (String) -> Void
+    ) async throws -> String {
+        let turns = ChefChatPrompts.trimmedHistory(history)
+        guard let last = turns.last, last.role == .user, let modelName = config.chefModelCandidates.first else {
+            return try await chefChatReply(history: history, context: context)
+        }
+        let content = turns.map { message in
+            ModelContent(role: message.role == .user ? "user" : "model", parts: [TextPart(message.text)] as [any Part])
+        }
+        let model = ai.generativeModel(
+            modelName: modelName,
+            generationConfig: GenerationConfig(responseMIMEType: "text/plain"),
+            systemInstruction: ModelContent(role: "system", parts: ChefChatPrompts.instruction(for: context)),
+            requestOptions: RequestOptions(timeout: Self.requestTimeout)
+        )
+        var text = ""
+        do {
+            for try await chunk in try model.generateContentStream(content) {
+                try Task.checkCancellation()
+                guard let piece = chunk.text, !piece.isEmpty else { continue }
+                text += piece
+                onPartial(ChefChatPrompts.cleanedReply(text))
+            }
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch {
+            logger.error("Chef chat stream failed: \(String(describing: error), privacy: .public)")
+            if text.isEmpty { return try await chefChatReply(history: history, context: context) }
+        }
+        let reply = ChefChatPrompts.cleanedReply(text)
+        guard !reply.isEmpty else { return try await chefChatReply(history: history, context: context) }
+        logger.info("Chef chat streamed (\(reply.count, privacy: .public) chars)")
+        return reply
+    }
 }
 
 // MARK: - Mock (UI tests, previews)
@@ -146,12 +203,16 @@ extension MockAIService: ChefChatAI {
 
 extension AIClient {
     /// Gated like every AI feature; one reply counts as one `chefChat` use.
-    func chefChatReply(history: [ChefChatMessage], context: ChefChatContext) async throws(AIServiceError) -> String {
+    func chefChatReply(
+        history: [ChefChatMessage],
+        context: ChefChatContext,
+        onPartial: @escaping @MainActor (String) -> Void = { _ in }
+    ) async throws(AIServiceError) -> String {
         try await checkAccess(.chefChat)
         guard let chat = service as? any ChefChatAI else { throw .notConfigured }
         let reply: String
         do {
-            reply = try await chat.chefChatReply(history: history, context: context)
+            reply = try await chat.chefChatReplyStream(history: history, context: context, onPartial: onPartial)
         } catch let error as AIServiceError {
             throw error
         } catch {

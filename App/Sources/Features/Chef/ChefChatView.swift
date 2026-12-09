@@ -17,6 +17,8 @@ struct ChefChatView: View {
     @State private var messages: [ChefChatMessage] = []
     @State private var draft = ""
     @State private var isSending = false
+    /// The Chef's answer so far while it streams in; nil otherwise.
+    @State private var streamingReply: String?
     @State private var failure: AIServiceError?
     @State private var sendTask: Task<Void, Never>?
     @State private var showsPaywall = false
@@ -56,8 +58,14 @@ struct ChefChatView: View {
                             .transition(.opacity.combined(with: .offset(y: reduceMotion ? 0 : Motion.appearRise)))
                     }
                     if isSending {
-                        typingLine
-                            .transition(.opacity)
+                        if let streamingReply, !streamingReply.isEmpty {
+                            // The answer appears as it is written (roadmap #82).
+                            ChefChatEntry(message: ChefChatMessage(role: .chef, text: streamingReply))
+                                .accessibilityIdentifier("chef_chat_streaming")
+                        } else {
+                            typingLine
+                                .transition(.opacity)
+                        }
                     }
                     if let failure {
                         errorBlock(failure)
@@ -348,11 +356,16 @@ struct ChefChatView: View {
         sendTask?.cancel()
         sendTask = Task {
             do {
-                let reply = try await ai.chefChatReply(history: history, context: context)
+                let reply = try await ai.chefChatReply(history: history, context: context) { partial in
+                    guard !Task.isCancelled else { return }
+                    streamingReply = partial
+                }
                 guard !Task.isCancelled else { return }
+                streamingReply = nil
                 messages.append(ChefChatMessage(role: .chef, text: reply))
             } catch {
                 guard !Task.isCancelled else { return }
+                streamingReply = nil
                 let aiError = (error as? AIServiceError) ?? .unavailable
                 failure = aiError
                 if case .quotaExceeded = aiError { showsPaywall = true }
@@ -367,6 +380,7 @@ struct ChefChatView: View {
         sendTask?.cancel()
         sendTask = nil
         isSending = false
+        streamingReply = nil
     }
 
     private func scrollToBottom(_ proxy: ScrollViewProxy) {
