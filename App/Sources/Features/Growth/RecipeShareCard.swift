@@ -3,7 +3,7 @@ import SwiftUI
 import UIKit
 
 /// 1080×1350 (4:5, Instagram-friendly) share image for a recipe, in the v2 editorial style
-/// (docs/design/SYSTEM.md): paper, ink rules, Archivo headline, the bundled food photograph.
+/// (docs/design/SYSTEM.md §v3): linen paper, serif headline, the cut-out dish.
 /// No cards, shadows or gradients. Always rendered in the light palette with fixed point sizes,
 /// so the exported picture looks the same on every device and Dynamic Type setting.
 struct RecipeShareCard: View {
@@ -13,16 +13,17 @@ struct RecipeShareCard: View {
 
     /// Light values of docs/design/SYSTEM.md §1.1.
     private enum Palette {
-        static let paper = Color(uiColor: UIColor(hex: 0xF4F1EA))
-        static let raised = Color(uiColor: UIColor(hex: 0xECE7DD))
-        static let ink = Color(uiColor: UIColor(hex: 0x191612))
-        static let inkSoft = Color(uiColor: UIColor(hex: 0x6A6359))
-        static let accent = Color(uiColor: UIColor(hex: 0xB8331E))
+        // v3 "Sıcak Mutfak" light palette, fixed (the shared image never follows dark mode).
+        static let paper = Color(uiColor: UIColor(hex: 0xF3ECE1))
+        static let raised = Color(uiColor: UIColor(hex: 0xFFFDF9))
+        static let ink = Color(uiColor: UIColor(hex: 0x221C16))
+        static let inkSoft = Color(uiColor: UIColor(hex: 0x75695C))
+        static let accent = Color(uiColor: UIColor(hex: 0xCF4A2B))
     }
 
     private enum Metric {
         static let margin: CGFloat = 72
-        static let heavyRule: CGFloat = 6
+        static let heavyRule: CGFloat = 2
         static let hairline: CGFloat = 2
         static let photoHeight: CGFloat = 620
     }
@@ -60,12 +61,11 @@ struct RecipeShareCard: View {
         .environment(\.colorScheme, .light)
     }
 
-    /// Archivo Condensed at a fixed size, or condensed SF Pro when the faces did not register.
+    /// v3 type at a fixed size: New York (serif) for the big words, SF semibold for the rest.
     private static func archivo(_ name: String, _ size: CGFloat) -> Font {
-        guard ArchivoFont.isAvailable else {
-            return Font.system(size: size, weight: name == ArchivoFont.semiBold ? .semibold : .heavy).width(.condensed)
-        }
-        return Font.custom(name, fixedSize: size)
+        name == ArchivoFont.extraBold
+            ? .system(size: size, weight: .bold, design: .serif)
+            : .system(size: size, weight: .semibold)
     }
 
     // MARK: Pieces
