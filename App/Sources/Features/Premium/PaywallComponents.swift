@@ -184,7 +184,7 @@ struct PlanOption: View {
         .background(isSelected ? Color.raised : Color.paper, in: shape)
         .overlay(
             shape.strokeBorder(
-                isSelected ? Color.ink : Color.ruleStrong,
+                isSelected ? Color.accent : Color.ruleStrong,
                 lineWidth: isSelected ? Self.selectedBorder : Self.border
             )
         )
@@ -195,10 +195,10 @@ struct PlanOption: View {
     private var radio: some View {
         ZStack {
             Circle()
-                .strokeBorder(isSelected ? Color.ink : Color.ruleStrong, lineWidth: 1.5)
+                .strokeBorder(isSelected ? Color.accent : Color.ruleStrong, lineWidth: 1.5)
             if isSelected {
                 Circle()
-                    .fill(Color.ink)
+                    .fill(Color.accent)
                     .frame(width: Self.radioDot, height: Self.radioDot)
             }
         }

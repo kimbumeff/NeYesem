@@ -345,21 +345,20 @@ private struct AllergenWord: View {
 
     var body: some View {
         Button(action: action) {
-            VStack(alignment: .leading, spacing: Space.s1) {
-                HStack(spacing: Space.s1) {
-                    Text(verbatim: allergen.displayName.localizedKey)
-                        .typeStyle(.button)
-                        .foregroundStyle(isSelected ? Color.ink : Color.inkSoft)
-                    if isSelected {
-                        Image(systemName: "checkmark")
-                            .font(.caption.weight(.bold))
-                            .foregroundStyle(Color.ink)
-                    }
+            HStack(spacing: Space.s1) {
+                if isSelected {
+                    Image(systemName: "checkmark")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(Color.raised)
                 }
-                Rectangle()
-                    .fill(isSelected ? Color.ink : Color.clear)
-                    .frame(height: Rule.heavyWidth)
+                Text(verbatim: allergen.displayName.localizedKey)
+                    .typeStyle(.callout)
+                    .foregroundStyle(isSelected ? Color.raised : Color.ink)
             }
+            .padding(.horizontal, Space.s3)
+            .padding(.vertical, Space.s2)
+            .background(Capsule().fill(isSelected ? Color.accent : Color.raised))
+            .overlay(Capsule().strokeBorder(isSelected ? Color.clear : Color.rule, lineWidth: 1))
             .fixedSize()
             .frame(minHeight: Theme.minHit)
             .contentShape(Rectangle())

@@ -121,8 +121,9 @@ struct PaywallLayoutA: View {
     private let limits: UsageLimits
     private let purchase: (Product) -> Void
 
-    /// Part of the headline plate pushed past the trailing edge.
-    private static let plateBleed: CGFloat = Space.s6
+    /// Plates of the hero scene (different dishes from layout B).
+    private static let sceneAssets = ["recipe-karniyarik", "recipe-manti", "recipe-sigara-boregi"]
+    private static let sceneTitles = ["Karnıyarık", "Mantı", "Sigara böreği"]
 
     init(selectedProductID: Binding<String?>, limits: UsageLimits, purchase: @escaping (Product) -> Void) {
         _selectedProductID = selectedProductID
@@ -152,7 +153,10 @@ struct PaywallLayoutA: View {
     }
 
     private var headline: some View {
-        HStack(alignment: .top, spacing: Space.s3) {
+        VStack(alignment: .leading, spacing: Space.s4) {
+            if !subscriptions.isPremium {
+                PaywallTableScene(assets: Self.sceneAssets, titles: Self.sceneTitles, plateFraction: 0.42)
+            }
             PaywallHeadline(
                 title: subscriptions.isPremium
                     ? String(localized: "Premium seninle")
@@ -160,8 +164,6 @@ struct PaywallLayoutA: View {
                 message: String(localized: "Ne Yesem? ücretsiz kalıyor. Premium, AI özelliklerini ay boyunca dert etmeden kullanmak isteyenler için."),
                 identifier: "paywall_variant_a"
             )
-            PlateImage(assetName: "recipe-menemen", title: "Menemen", size: .m)
-                .padding(.trailing, -Self.plateBleed)
         }
     }
 

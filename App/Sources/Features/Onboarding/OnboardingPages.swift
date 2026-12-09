@@ -331,7 +331,7 @@ private struct OnboardingStarterTile: View {
                     .overlay {
                         if isSelected {
                             Circle()
-                                .strokeBorder(Color.ink, lineWidth: OnboardingStarterTile.ringWidth)
+                                .strokeBorder(Color.olive, lineWidth: OnboardingStarterTile.ringWidth)
                         }
                     }
                     .overlay(alignment: .topTrailing) {

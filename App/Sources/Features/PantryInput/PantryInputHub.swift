@@ -68,6 +68,15 @@ private struct PantryInputHubContent: View {
         }
 
         var usesAI: Bool { self == .photo || self == .receipt }
+
+        var symbol: String {
+            switch self {
+            case .photo: return "camera"
+            case .barcode: return "barcode.viewfinder"
+            case .receipt: return "doc.text.viewfinder"
+            case .voice: return "mic"
+            }
+        }
     }
 
     private var modes: [Mode] {
@@ -87,11 +96,9 @@ private struct PantryInputHubContent: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s6) {
                 header
-                VStack(alignment: .leading, spacing: 0) {
-                    Rule(.hair)
+                VStack(alignment: .leading, spacing: Space.s2) {
                     ForEach(modes) { mode in
                         modeLink(mode)
-                        Rule(.hair)
                     }
                 }
                 Text("Hiçbir şey onayın olmadan dolabına girmez; eklemeden önce hep listeyi görürsün.")
@@ -137,6 +144,7 @@ private struct PantryInputHubContent: View {
             destination(for: mode)
         } label: {
             HubModeRow(
+                symbol: mode.symbol,
                 title: mode.title,
                 note: isOfflineBlocked ? String(localized: "İnternet gelince") : mode.subtitle,
                 usesAI: mode.usesAI,
@@ -161,13 +169,23 @@ private struct PantryInputHubContent: View {
 
 /// RuledRow.large: word (`rowTitle`) over a note (`meta`), optional cobalt "AI", trailing arrow.
 private struct HubModeRow: View {
+    let symbol: String
     let title: String
     let note: String
     let usesAI: Bool
     let isEnabled: Bool
 
+    private static let iconDisc: CGFloat = 44
+
     var body: some View {
         HStack(alignment: .center, spacing: Space.s3) {
+            Image(systemName: symbol)
+                .imageScale(.large)
+                .fontWeight(.semibold)
+                .foregroundStyle(isEnabled ? Color.accent : Color.inkSoft)
+                .frame(width: Self.iconDisc, height: Self.iconDisc)
+                .background(Circle().fill((isEnabled ? Color.accent : Color.inkSoft).opacity(0.12)))
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Space.s1) {
                 Text(title)
                     .typeStyle(.rowTitle)
@@ -182,7 +200,11 @@ private struct HubModeRow: View {
             if usesAI {
                 Text("AI")
                     .typeStyle(.footnote)
+                    .fontWeight(.semibold)
                     .foregroundStyle(isEnabled ? Color.cobalt : Color.ruleStrong)
+                    .padding(.horizontal, Space.s2)
+                    .padding(.vertical, 2)
+                    .background(Capsule().fill(Color.paper))
                     .accessibilityHidden(true)
             }
             Image(systemName: "arrow.right")
@@ -191,7 +213,9 @@ private struct HubModeRow: View {
                 .accessibilityHidden(true)
         }
         .padding(.vertical, Space.s4)
+        .padding(.horizontal, Space.s4)
         .frame(minHeight: Theme.minRowHeight)
+        .cardSurface()
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(verbatim: "\(title). \(note)"))

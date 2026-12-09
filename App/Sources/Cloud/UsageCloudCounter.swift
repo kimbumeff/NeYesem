@@ -197,18 +197,46 @@ final class UsageCloudCounter {
 
     /// Races the reservation against `timeout`. A late transaction may still land on the server;
     /// that use is then counted without being granted, which errs on the safe side.
+    /// Not a task group: a group waits for every child, so a Firestore transaction that ignores
+    /// cancellation kept the UI waiting far past `timeout`. Whichever side finishes first resumes.
     nonisolated private static func withTimeout(
         _ operation: @escaping @Sendable () async throws -> Outcome
     ) async throws -> Outcome {
-        try await withThrowingTaskGroup(of: Outcome.self) { group in
-            group.addTask { try await operation() }
-            group.addTask {
-                try await Task.sleep(for: UsageCloudCounter.timeout)
-                throw Unavailable()
+        let gate = ResumeOnce<Outcome>()
+        return try await withCheckedThrowingContinuation { continuation in
+            gate.install(continuation)
+            let work = Task {
+                do {
+                    gate.resume(with: .success(try await operation()))
+                } catch {
+                    gate.resume(with: .failure(error))
+                }
             }
-            defer { group.cancelAll() }
-            guard let result = try await group.next() else { throw Unavailable() }
-            return result
+            Task {
+                try? await Task.sleep(for: UsageCloudCounter.timeout)
+                gate.resume(with: .failure(Unavailable()))
+                work.cancel()
+            }
         }
+    }
+}
+
+/// Resumes a checked continuation exactly once, from whichever task gets there first.
+private final class ResumeOnce<Value: Sendable>: @unchecked Sendable {
+    private let lock = NSLock()
+    private var continuation: CheckedContinuation<Value, Error>?
+
+    func install(_ continuation: CheckedContinuation<Value, Error>) {
+        lock.lock()
+        self.continuation = continuation
+        lock.unlock()
+    }
+
+    func resume(with result: Result<Value, Error>) {
+        lock.lock()
+        let pending = continuation
+        continuation = nil
+        lock.unlock()
+        pending?.resume(with: result)
     }
 }

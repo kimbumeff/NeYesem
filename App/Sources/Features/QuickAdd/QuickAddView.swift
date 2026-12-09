@@ -276,7 +276,7 @@ struct QuickAddView<Header: View>: View {
 }
 
 /// QuickAddTile: a cut-out ingredient plate, the name and "+1 adet". Tapping the plate adds a
-/// portion; once picked, a 2pt `ink` ring circles the plate and an inline `[ − 2 adet + ]`
+/// portion; once picked, an olive ring and check badge mark the plate and an inline `[ − 2 adet + ]`
 /// replaces the hint (selection reads without colour).
 struct QuickAddTile: View {
     let product: QuickProduct
@@ -289,6 +289,8 @@ struct QuickAddTile: View {
 
     /// Visible width of the tile's − / + glyph areas; the hit area is widened to 44pt.
     private static let stepGlyphWidth: CGFloat = 32
+    private static let pickedRingWidth: CGFloat = 3
+    private static let badge: CGFloat = 22
 
     var body: some View {
         VStack(spacing: Space.s2) {
@@ -298,7 +300,18 @@ struct QuickAddTile: View {
                         .padding(Space.s1)
                         .overlay {
                             Circle()
-                                .strokeBorder(isPicked ? Color.ink : Color.clear, lineWidth: Rule.heavyWidth)
+                                .strokeBorder(isPicked ? Color.olive : Color.clear, lineWidth: Self.pickedRingWidth)
+                        }
+                        .overlay(alignment: .topTrailing) {
+                            if isPicked {
+                                Image(systemName: "checkmark")
+                                    .font(.caption.weight(.bold))
+                                    .foregroundStyle(Color.raised)
+                                    .frame(width: Self.badge, height: Self.badge)
+                                    .background(Circle().fill(Color.olive))
+                                    .transition(.scale.combined(with: .opacity))
+                                    .accessibilityHidden(true)
+                            }
                         }
                     Text(product.displayName)
                         .typeStyle(isPicked ? .rowTitle : .callout)
@@ -338,10 +351,8 @@ struct QuickAddTile: View {
                 stepButton("plus", label: String(localized: "\(product.displayName) artır"), id: "quick_plus_\(product.slug)", action: onPlus)
             }
             .frame(height: Theme.minHit)
-            .overlay(
-                RoundedRectangle(cornerRadius: Radius.control, style: .continuous)
-                    .strokeBorder(Color.ruleStrong, lineWidth: 1)
-            )
+            .background(Capsule().fill(Color.raised))
+            .overlay(Capsule().strokeBorder(Color.rule, lineWidth: 1))
             .transition(.opacity)
         } else {
             Text("+ \(portion.stepText)")

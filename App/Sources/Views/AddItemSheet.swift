@@ -56,9 +56,8 @@ private struct AddSheetPaths: View {
             if !store.purchasedItems.isEmpty {
                 purchasedLink
             }
-            Rule(.hair)
             pathRow
-            Rule(.hair)
+                .padding(.vertical, Space.s2)
         }
     }
 
@@ -95,19 +94,15 @@ private struct AddSheetPaths: View {
     @ViewBuilder
     private var pathRow: some View {
         if dynamicTypeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: Space.s2) {
                 scanLink
-                Rule(.hair)
                 hubLink
-                Rule(.hair)
                 manualLink
             }
         } else {
-            HStack(alignment: .top, spacing: 0) {
+            HStack(alignment: .top, spacing: Space.s2) {
                 scanLink
-                Rule(.hair, axis: .vertical)
                 hubLink
-                Rule(.hair, axis: .vertical)
                 manualLink
             }
             .fixedSize(horizontal: false, vertical: true)
@@ -164,6 +159,7 @@ private struct AddSheetPathLabel: View {
     let note: String
 
     private static let titleMinimumScale: CGFloat = 0.7
+    private static let iconDisc: CGFloat = 48
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -172,9 +168,11 @@ private struct AddSheetPathLabel: View {
         VStack(alignment: isAX ? .leading : .center, spacing: Space.s1) {
             Image(systemName: symbol)
                 .imageScale(.large)
-                .fontWeight(.medium)
-                .foregroundStyle(Color.ink)
-                .frame(minHeight: Space.s8)
+                .fontWeight(.semibold)
+                .foregroundStyle(Color.accent)
+                .frame(width: Self.iconDisc, height: Self.iconDisc)
+                .background(Circle().fill(Color.accent.opacity(0.12)))
+                .padding(.bottom, Space.s1)
                 .accessibilityHidden(true)
             Text(title)
                 .typeStyle(.rowTitle)
@@ -192,8 +190,9 @@ private struct AddSheetPathLabel: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.vertical, Space.s4)
-        .padding(.horizontal, Space.s1)
-        .frame(maxWidth: .infinity, alignment: isAX ? .leading : .top)
+        .padding(.horizontal, Space.s2)
+        .frame(maxWidth: .infinity, maxHeight: isAX ? nil : .infinity, alignment: isAX ? .leading : .top)
+        .cardSurface()
         .accessibilityElement(children: .combine)
     }
 }

@@ -195,7 +195,10 @@ struct RootView: View {
                 .tabItem { Label("Tarifler", systemImage: "book") }
                 .tag(AppTab.recipes)
 
-            Color.clear
+            // Never meant to show, but the iOS 26 tab bar briefly selects it before the binding
+            // bounces back: paint it paper so that moment is not a black flash under the sheet.
+            Color.paper
+                .ignoresSafeArea()
                 .tabItem { Label("Ekle", systemImage: "plus.circle") }
                 .tag(AppTab.add)
 
@@ -234,6 +237,9 @@ struct RootView: View {
             message: { Text(store.userMessage ?? "") }
         )
         .task { refreshReminders() }
+        // Cooking mode is never open at launch: a timer Live Activity still on the Lock Screen
+        // is a leftover from a crash or force quit.
+        .task { CookingLiveActivityController.shared.endAll() }
         .onChange(of: household.kitchenOwner) { _, owner in
             // nil = not resolved yet (or signed out): never guess which kitchen to merge into.
             guard let owner, let uid = account.signedInUID else { return }

@@ -684,7 +684,7 @@ private struct ChefShelfItem: View {
                 .padding(Space.s1)
                 .overlay {
                     Circle()
-                        .strokeBorder(isSelected ? Color.ink : Color.clear, lineWidth: Rule.heavyWidth)
+                        .strokeBorder(isSelected ? Color.olive : Color.clear, lineWidth: Rule.heavyWidth)
                 }
                 .overlay(alignment: .topTrailing) {
                     if isSelected {
