@@ -1,6 +1,6 @@
 # Cooking mode: step visuals (v1.1 proposal)
 
-Status: **proposal, waiting for owner approval** (CLAUDE.md design gate). Ships after the first
+Status: **approved by the owner (2026-12-09)**, building. Ships after the first
 TestFlight build, as an update. Extends `cooking-mode.md`; DIRECTION > SYSTEM > this spec.
 
 ## Why
