@@ -66,7 +66,7 @@ struct ShelfDotLeader: Shape {
     }
 }
 
-/// Inline `[ − | + ]` (InlineStepper): two 44×44 icon buttons in a 1pt `ruleStrong` frame with a
+/// Inline `[ − | + ]` (InlineStepper, v3): two 44×44 icon buttons on a warm-white capsule with a
 /// hairline between. The buttons are separate VoiceOver elements ("Yoğurt azalt" / "Yoğurt artır").
 struct ShelfStepper: View {
     let name: String
@@ -88,10 +88,8 @@ struct ShelfStepper: View {
             stepButton(symbol: "plus", label: String(localized: "\(name) artır"), id: plusID, action: onPlus)
         }
         .frame(height: Theme.minHit)
-        .overlay(
-            RoundedRectangle(cornerRadius: Radius.control, style: .continuous)
-                .strokeBorder(Color.ruleStrong, lineWidth: 1)
-        )
+        .background(Color.raised, in: Capsule())
+        .overlay(Capsule().strokeBorder(Color.rule, lineWidth: 1))
         .fixedSize(horizontal: true, vertical: false)
     }
 

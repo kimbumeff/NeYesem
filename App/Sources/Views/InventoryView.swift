@@ -203,11 +203,20 @@ struct InventoryView: View {
         .task(id: toast?.id) { await expireToast() }
     }
 
+    /// v3: a warm card; tomato-tinted while something must be used this week.
     private var summaryRow: some View {
-        Text(summaryText)
+        let hasUrgent = store.inventory.contains { (store.daysLeft($0) ?? Int.max) <= Self.weekDays }
+        return Text(summaryText)
             .typeStyle(.body)
-            .foregroundStyle(Color.ink)
+            .fontWeight(.semibold)
+            .foregroundStyle(hasUrgent ? Color.accentPressed : Color.ink)
             .fixedSize(horizontal: false, vertical: true)
+            .padding(Space.s4)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                hasUrgent ? Color.accent.opacity(0.12) : Color.raised,
+                in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
+            )
             .padding(.vertical, Space.s3)
             .pantryListRow()
             .listRowSeparator(.hidden)
@@ -508,39 +517,37 @@ private struct PantryRow: View {
         }
     }
 
-    private var priceCardLabel: some View {
-        AdaptiveStack(verticalAlignment: .center, spacing: Space.s3) {
-            FreshnessColumn(daysLeft: daysLeft)
-            nameText
-            if !isAX {
-                Spacer(minLength: Space.s2)
+    /// v3: every row is the ingredient in its freshness ring, name, then amount and the freshness
+    /// word ("yarın" in tomato, "2 gün" in mustard); the two v2 row styles now look the same.
+    private var priceCardLabel: some View { ringLabel }
+
+    private var ruledLabel: some View { ringLabel }
+
+    private var ringLabel: some View {
+        HStack(alignment: .center, spacing: Space.s3) {
+            FreshnessRing(ingredient: item.normalizedName, daysLeft: daysLeft, diameter: Self.ringDiameter)
+            VStack(alignment: .leading, spacing: Space.s1) {
+                nameText
+                HStack(spacing: Space.s2) {
+                    amount
+                    if let daysLeft, daysLeft < Self.freshnessNoteDays,
+                       let word = FreshnessRing.word(daysLeft: daysLeft) {
+                        Text(verbatim: word)
+                            .typeStyle(.footnote)
+                            .fontWeight(.semibold)
+                            .foregroundStyle(FreshnessRing.tint(daysLeft: daysLeft))
+                    }
+                }
             }
-            amount
+            Spacer(minLength: 0)
         }
     }
 
-    private var ruledLabel: some View {
-        HStack(alignment: .center, spacing: Space.s3) {
-            PlateImage(ingredient: item.normalizedName, size: .xs)
-            VStack(alignment: .leading, spacing: Space.s1) {
-                nameText
-                if let daysLeft, daysLeft < Self.freshnessNoteDays {
-                    FreshnessBadge(daysLeft: daysLeft)
-                }
-                if isAX {
-                    amount
-                }
-            }
-            if !isAX {
-                Spacer(minLength: Space.s2)
-                amount
-            }
-        }
-    }
+    private static let ringDiameter: CGFloat = 52
 
     private var nameText: some View {
         Text(item.displayName)
-            .typeStyle(.body)
+            .typeStyle(.rowTitle)
             .foregroundStyle(Color.ink)
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
