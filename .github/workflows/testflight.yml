@@ -122,7 +122,7 @@ jobs:
             counts = (json["data"] || []).group_by { |c| c.dig("attributes", "certificateType") }.transform_values(&:size)
             puts "ASC certificates HTTP #{code}: #{counts.map { |k, v| "#{k}=#{v}" }.sort.join(", ")} #{err(json)}"
             # Every archive on a fresh runner makes Xcode create a new development certificate
-            # (-allowProvisioningUpdates), until the account hits Apple's limit and archiving fails.
+            # (-allowProvisioningUpdates), until the account hits the Apple limit and archiving fails.
             # Revoke the API-created development certificates except the two newest. Only those:
             # certificates made by hand in Xcode or the portal have other names and are left alone.
             dev = (json["data"] || []).select do |c|
