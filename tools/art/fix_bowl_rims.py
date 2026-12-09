@@ -1,8 +1,9 @@
 """Re-cut soup bowls whose white rim was eaten by background removal (white bowl on white marble).
 
-The bowl is an ellipse in the overhead photo: fit one to the convex hull of the main mask
-component, slightly inset, and add it to the mask so the missing rim comes back from the
-original pixels. Then the same framing as the original pipeline: crop, 6% margin, 640 px.
+The bowl is a circle in the overhead photo: take the smallest circle around what is left of it
+(thin marble flaps opened away first), slightly inset, clip the mask to it and fill it, so the
+missing rim comes back from the original pixels. Bowls on a saucer or a board pull the table in:
+check every result and keep the old cut-out when it does. Then the same framing as the original pipeline: crop, 6% margin, 640 px.
 Usage: python -I tools/art/fix_bowl_rims.py <dir of original JPGs> <out dir> [circle inset, default 0.99]
 """
 import pathlib
