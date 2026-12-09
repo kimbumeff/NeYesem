@@ -92,7 +92,7 @@ jobs:
           ASC_TOKEN="$TOKEN" ruby -rjson -rnet/http -e '
             def api(method, path, body = nil)
               uri = URI("https://api.appstoreconnect.apple.com" + path)
-              req = (method == :get ? Net::HTTP::Get : Net::HTTP::Post).new(uri)
+              req = { get: Net::HTTP::Get, post: Net::HTTP::Post, delete: Net::HTTP::Delete }.fetch(method).new(uri)
               req["Authorization"] = "Bearer " + ENV["ASC_TOKEN"]
               req["Content-Type"] = "application/json"
               req.body = JSON.dump(body) if body
@@ -121,6 +121,17 @@ jobs:
             code, json = api(:get, "/v1/certificates?limit=200")
             counts = (json["data"] || []).group_by { |c| c.dig("attributes", "certificateType") }.transform_values(&:size)
             puts "ASC certificates HTTP #{code}: #{counts.map { |k, v| "#{k}=#{v}" }.sort.join(", ")} #{err(json)}"
+            # Every archive on a fresh runner makes Xcode create a new development certificate
+            # (-allowProvisioningUpdates), until the account hits Apple's limit and archiving fails.
+            # Revoke the API-created development certificates except the two newest. Only those:
+            # certificates made by hand in Xcode or the portal have other names and are left alone.
+            dev = (json["data"] || []).select do |c|
+              c.dig("attributes", "certificateType") == "DEVELOPMENT" &&
+                c.dig("attributes", "name").to_s.include?("Created via API")
+            end
+            stale = dev.sort_by { |c| c.dig("attributes", "expirationDate").to_s }.reverse.drop(2)
+            revoked = stale.count { |c| api(:delete, "/v1/certificates/#{c["id"]}").first == 204 }
+            puts "ASC development certificates from CI: #{dev.size}, revoked #{revoked} of #{stale.size} old ones"
             code, json = api(:get, "/v1/profiles?limit=200")
             puts "ASC profiles HTTP #{code}: #{(json["data"] || []).size} #{err(json)}"' 2>&1 | tee -a testflight.log || true
       - name: Select Xcode
