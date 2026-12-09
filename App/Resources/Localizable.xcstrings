@@ -3789,6 +3789,16 @@
         }
       }
     },
+    "Bugünlük AI kullanımı doldu. Yarın yeniden deneyebilirsin.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today's AI use is used up. Try again tomorrow."
+          }
+        }
+      }
+    },
     "Bulut senkronu başlatılamadı. Verilerin bu cihazda güvende; bağlantın olunca tekrar dene.": {
       "localizations": {
         "en": {

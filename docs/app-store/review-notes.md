@@ -53,6 +53,7 @@ Support: https://kimbumeff.github.io/NeYesem/en/support.html
 
 Notlar:
 - Kotalar `Packages/NeYesemCore/Sources/NeYesemCore/UsageQuota.swift` → `UsageLimits.standard`. Ücretsiz/ay: fotoğraf 5, fiş 5, AI Şef 5, tabak 5, Şefe sor 20, AI menü 2, AI içe aktarma 10. Premium/ay (adil kullanım): 200, 200, 200, 200, 1000, 60, 300. Remote Config `free_scan_per_month` / `free_chef_per_month` ücretsiz tarama ve AI Şef sınırını değiştirebilir; değiştirirsen metindeki sayıları güncelle.
+- Remote Config `ai_daily_cap` (varsayılan 0 = kapalı) cihaz başına günlük AI isteği için acil maliyet frenidir. İnceleme sırasında 0 bırak; açılırsa sınırı aşan kullanıcı "Bugünlük AI kullanımı doldu" mesajını görür.
 - "Örnek fotoğrafla dene" / "Örnek tabakla dene" düğmeleri yalnızca UI testlerinde görünür; inceleme ekibine anlatılmadı.
 - Apple Watch hedefi (`NeYesemWatch`) `project.yml`'de iOS uygulamasına **gömülü değil**; bu derlemede saat uygulaması yok. Bu yüzden Notes metninde, mağaza açıklamasında ve ekran görüntülerinde saatten söz edilmiyor. Saat uygulaması gömüldüğünde Notes'a bir madde eklenmeli.
 - Ücretsiz deneme: `NeYesem.storekit` içinde yıllık plan için `introductoryOffer` şu an `null`. App Store Connect'te 7 günlük deneme tanımlanırsa SUBSCRIPTION paragrafına şu cümleyi ekle (≈110 karakter, sınır içinde kalır): `The yearly plan offers a 7-day free trial for eligible new subscribers; StoreKit shows it on the purchase sheet.`

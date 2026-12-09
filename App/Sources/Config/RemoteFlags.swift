@@ -18,6 +18,8 @@ enum RemoteFlagKey: String, CaseIterable, Sendable {
     case featureReceiptMode = "feature_receipt_mode"
     case whatsNewVersion = "whats_new_version"
     case curatedCollectionsJSON = "curated_collections_json"
+    /// Emergency cost brake: AI requests per device per day; 0 = no cap.
+    case aiDailyCap = "ai_daily_cap"
 }
 
 /// Paywall layout under test. Unknown remote values fall back to `.a`.
@@ -104,6 +106,13 @@ final class RemoteFlags {
     var freeChefPerMonth: Int { quota(.freeChefPerMonth, fallback: Self.defaultFreeChefPerMonth) }
     var freeScanPerMonth: Int { quota(.freeScanPerMonth, fallback: Self.defaultFreeScanPerMonth) }
 
+    /// AI requests allowed per device per day; 0 (the default) = no cap. Clamped to 0...500.
+    var aiDailyCap: Int {
+        _ = activationCount
+        guard let remoteConfig else { return 0 }
+        return min(max(remoteConfig.configValue(forKey: RemoteFlagKey.aiDailyCap.rawValue).numberValue.intValue, 0), 500)
+    }
+
     /// `UsageLimits.standard` with the free-tier numbers from Remote Config. Premium fair-use
     /// caps stay in code.
     var usageLimits: UsageLimits {
@@ -134,6 +143,7 @@ final class RemoteFlags {
         case .featureMealPlanner, .featureChefChat, .featureBarcode, .featureReceiptMode:
             return NSNumber(value: true)
         case .whatsNewVersion, .curatedCollectionsJSON: return "" as NSString
+        case .aiDailyCap: return NSNumber(value: 0)
         }
     }
 

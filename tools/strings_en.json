@@ -1371,5 +1371,6 @@
   "%@ dondurucuya kondu, tarihi uzadı": "%@ went into the freezer; its date moved later",
   "%@ açıldı, tarihi güncellendi": "%@ is open; its date was updated",
   "%@ açılınca tarihi değişmiyor": "Opening %@ doesn't change its date",
-  "Benzer tarifler": "Similar recipes"
+  "Benzer tarifler": "Similar recipes",
+  "Bugünlük AI kullanımı doldu. Yarın yeniden deneyebilirsin.": "Today's AI use is used up. Try again tomorrow."
 }

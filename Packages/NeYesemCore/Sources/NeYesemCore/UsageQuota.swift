@@ -117,3 +117,36 @@ public struct UsageQuota: Codable, Equatable, Sendable {
         self.counts = rawCounts
     }
 }
+
+// MARK: - Daily cost brake
+
+/// Device-wide count of AI requests per calendar day, for the remote emergency cap
+/// (`ai_daily_cap`). A cap of 0 or less means no cap.
+public struct DailyAIBudget: Codable, Equatable, Sendable {
+    /// "yyyy-MM-dd" of the counted day.
+    public let day: String
+    public let used: Int
+
+    public init(day: String = "", used: Int = 0) {
+        self.day = day
+        self.used = used
+    }
+
+    public static func dayKey(_ date: Date, calendar: Calendar) -> String {
+        let parts = calendar.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
+    }
+
+    /// Requests counted today (a new day starts from zero).
+    public func usedToday(at date: Date, calendar: Calendar) -> Int {
+        day == Self.dayKey(date, calendar: calendar) ? used : 0
+    }
+
+    public func allows(cap: Int, at date: Date, calendar: Calendar) -> Bool {
+        cap <= 0 || usedToday(at: date, calendar: calendar) < cap
+    }
+
+    public func recording(at date: Date, calendar: Calendar) -> DailyAIBudget {
+        DailyAIBudget(day: Self.dayKey(date, calendar: calendar), used: usedToday(at: date, calendar: calendar) + 1)
+    }
+}

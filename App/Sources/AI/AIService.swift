@@ -16,6 +16,8 @@ enum AIServiceError: Error, Equatable {
     case unsafeRecipe([Allergen])
     /// Network, timeout, provider or parsing failure.
     case unavailable
+    /// The remote daily cost brake (`ai_daily_cap`) is reached on this device.
+    case dailyLimitReached
 
     /// Turkish, user-facing text.
     var message: String {
@@ -26,6 +28,8 @@ enum AIServiceError: Error, Equatable {
             return String(localized: "AI özelliklerini kullanmak için Profil'den Apple ile giriş yap.")
         case .quotaExceeded:
             return String(localized: "Bu ayki ücretsiz kullanım hakkın doldu.")
+        case .dailyLimitReached:
+            return String(localized: "Bugünlük AI kullanımı doldu. Yarın yeniden deneyebilirsin.")
         case .nothingFound:
             return String(localized: "Fotoğrafları tam okuyamadık. Daha aydınlık veya daha yakın bir fotoğraf deneyebilirsin.")
         case let .unsafeRecipe(allergens):
@@ -67,11 +71,34 @@ final class AIClient {
     let service: any AIService
     let gate: any AIUsageGate
     private let isSignedIn: () -> Bool
+    /// Remote emergency cap on AI requests per device per day (0 = none).
+    @ObservationIgnored private let dailyCap: () -> Int
+    @ObservationIgnored private let defaults: UserDefaults
+    private static let budgetKey = "com.neyesem.ai.dailyBudget.v1"
 
-    init(service: any AIService, gate: any AIUsageGate, isSignedIn: @escaping () -> Bool) {
+    init(
+        service: any AIService,
+        gate: any AIUsageGate,
+        isSignedIn: @escaping () -> Bool,
+        dailyCap: @escaping () -> Int = { 0 },
+        defaults: UserDefaults = .standard
+    ) {
         self.service = service
         self.gate = gate
         self.isSignedIn = isSignedIn
+        self.dailyCap = dailyCap
+        self.defaults = defaults
+    }
+
+    private var budget: DailyAIBudget {
+        get {
+            guard let data = defaults.data(forKey: Self.budgetKey),
+                  let value = try? JSONDecoder().decode(DailyAIBudget.self, from: data) else { return DailyAIBudget() }
+            return value
+        }
+        set {
+            if let data = try? JSONEncoder().encode(newValue) { defaults.set(data, forKey: Self.budgetKey) }
+        }
     }
 
     var isAvailable: Bool { service.isAvailable }
@@ -113,8 +140,11 @@ final class AIClient {
     func checkAccess(_ feature: AIFeature) async throws(AIServiceError) {
         guard service.isAvailable else { throw .notConfigured }
         guard isSignedIn() else { throw .signInRequired }
+        let date = Date()
+        guard budget.allows(cap: dailyCap(), at: date, calendar: .current) else { throw .dailyLimitReached }
         guard gate.canUse(feature) else { throw .quotaExceeded(feature) }
         guard await gate.reserve(feature) else { throw .quotaExceeded(feature) }
+        budget = budget.recording(at: date, calendar: .current)
     }
 }
 
@@ -128,6 +158,7 @@ extension AIServiceError {
         case .nothingFound: return "nothing_found"
         case .unsafeRecipe: return "unsafe_recipe"
         case .unavailable: return "unavailable"
+        case .dailyLimitReached: return "daily_limit"
         }
     }
 }

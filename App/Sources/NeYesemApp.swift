@@ -99,7 +99,13 @@ final class AppServices {
             service = UnavailableAIService()
         }
         let accountService = self.account
-        ai = AIClient(service: service, gate: usage, isSignedIn: { isUITesting || accountService.signedInUID != nil })
+        let remoteFlags = flags
+        ai = AIClient(
+            service: service,
+            gate: usage,
+            isSignedIn: { isUITesting || accountService.signedInUID != nil },
+            dailyCap: { isUITesting ? 0 : remoteFlags.aiDailyCap }
+        )
     }
 
     /// Applies the analytics/crash-report toggle from `AppSettings` without waiting for a relaunch.
