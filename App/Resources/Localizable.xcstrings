@@ -3345,6 +3345,16 @@
         }
       }
     },
+    "Bu ay dolabından %lld ürün bitti, %lld ürün bozuldu.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This month %lld pantry items were used up and %lld went off."
+          }
+        }
+      }
+    },
     "Bu ayarlarla uygun tarif bulamadık.": {
       "localizations": {
         "en": {

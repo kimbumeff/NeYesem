@@ -47,8 +47,8 @@ struct CookHistoryView: View {
                 Section {
                     ForEach(group.entries) { entry in
                         row(entry)
-                            .listRowInsets(EdgeInsets(top: 0, leading: Theme.screenMargin, bottom: 0, trailing: Theme.screenMargin))
-                            .listRowBackground(Color.paper)
+                            .listRowInsets(EdgeInsets(top: 0, leading: Space.s4, bottom: 0, trailing: Space.s4))
+                            .listRowBackground(Color.raised)
                             .listRowSeparatorTint(Color.rule)
                     }
                     .onDelete { offsets in
@@ -56,23 +56,20 @@ struct CookHistoryView: View {
                     }
                 } header: {
                     SectionHeader(Self.dayTitle(group.day), count: group.entries.count)
-                        .padding(.top, Space.s4)
-                        .padding(.bottom, Space.s1)
-                        .padding(.horizontal, Theme.screenMargin)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Color.paper)
-                        .listRowInsets(EdgeInsets())
+                        .padding(.top, Space.s2)
                         .textCase(nil)
                 }
             }
         }
-        .listStyle(.plain)
+        // v3: each day is a raised card on the paper.
+        .listStyle(.insetGrouped)
+        .scrollContentBackground(.hidden)
         .readableContentWidth()
         .paperBackground()
         .accessibilityIdentifier("cook_history_list")
     }
 
-    /// "12 yemek pişirdin" in Archivo, "Son 7 günde 3 kez" under it. No icon disc.
+    /// "12 yemek pişirdin" in serif, "Son 7 günde 3 kez" and this month's pantry outcome under it.
     private var summarySection: some View {
         Section {
             VStack(alignment: .leading, spacing: Space.s1) {
@@ -83,10 +80,18 @@ struct CookHistoryView: View {
                 Text("Son 7 günde \(lastWeekCount) kez")
                     .typeStyle(.meta)
                     .foregroundStyle(Color.inkSoft)
+                let outcome = store.monthOutcome
+                if outcome.usedUp + outcome.wasted > 0 {
+                    let used: Int = outcome.usedUp
+                    let wasted: Int = outcome.wasted
+                    Text("Bu ay dolabından \(used) ürün bitti, \(wasted) ürün bozuldu.")
+                        .typeStyle(.meta)
+                        .foregroundStyle(Color.inkSoft)
+                }
             }
             .padding(.vertical, Space.s4)
             .accessibilityElement(children: .combine)
-            .listRowInsets(EdgeInsets(top: 0, leading: Theme.screenMargin, bottom: 0, trailing: Theme.screenMargin))
+            .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
             .listRowBackground(Color.paper)
             .listRowSeparator(.hidden)
         }

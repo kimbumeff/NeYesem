@@ -1386,5 +1386,6 @@
   "Sesli okumayı kapat": "Stop reading aloud",
   "Adımları sesli oku": "Read steps aloud",
   "Sesli komutları kapat": "Turn off voice commands",
-  "Sesle yönet: ileri, geri, tekrar": "Voice control: next, back, repeat"
+  "Sesle yönet: ileri, geri, tekrar": "Voice control: next, back, repeat",
+  "Bu ay dolabından %lld ürün bitti, %lld ürün bozuldu.": "This month %lld pantry items were used up and %lld went off."
 }
