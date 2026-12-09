@@ -437,9 +437,12 @@ private struct DetailSofraImage: View {
                 .resizable()
                 .scaledToFill()
         } else if let name = Illustration.recipe(recipe) {
+            // v3: the cut-out dish floats on paper and turns as the page scrolls.
             Image(name)
                 .resizable()
-                .scaledToFill()
+                .scaledToFit()
+                .padding(Space.s8)
+                .objectShadow(1.2)
         } else {
             PlateImage(recipe: recipe, size: .l)
         }

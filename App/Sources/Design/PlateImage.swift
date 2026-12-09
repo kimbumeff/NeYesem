@@ -30,12 +30,10 @@ enum Plate {
     }
 }
 
-/// A dish or ingredient on a circular plate. Resolves artwork through `Illustration`; without
-/// artwork it draws the placeholder plate (1pt `ruleStrong` ring + the title's initial in
-/// Archivo `title2`, `inkSoft`). Always hidden from VoiceOver: the row/title carries the name.
-///
-/// Transitional (SYSTEM.md §3.6): the current flat `recipe-<id>` / `ing-<slug>` illustrations are
-/// shown inside the circle, `scaledToFill`. The photo set will replace the assets, not this API.
+/// A dish or ingredient as a cut-out object (SYSTEM.md §v3): the transparent `recipe-<id>` /
+/// `ing-<slug>` artwork, `scaledToFit`, with a soft warm shadow and no clipping. Without artwork
+/// it draws the placeholder plate (1pt `ruleStrong` ring + the title's initial, `inkSoft`).
+/// Always hidden from VoiceOver: the row/title carries the name.
 struct PlateImage: View {
     private enum Source {
         case recipe(Recipe)
@@ -82,13 +80,20 @@ struct PlateImage: View {
         .accessibilityHidden(true)
     }
 
+    @ViewBuilder
     private var plate: some View {
-        ZStack {
-            if let name = assetName {
+        if let name = assetName {
+            GeometryReader { proxy in
+                let side = min(proxy.size.width, proxy.size.height)
                 Image(name)
                     .resizable()
-                    .scaledToFill()
-            } else {
+                    .scaledToFit()
+                    .frame(width: proxy.size.width, height: proxy.size.height)
+                    .shadow(color: Color.shadowWarm.opacity(Self.contactOpacity), radius: side * 0.015, x: 0, y: side * 0.015)
+                    .shadow(color: Color.shadowWarm.opacity(Self.dropOpacity), radius: side * 0.05, x: 0, y: side * 0.05)
+            }
+        } else {
+            ZStack {
                 Circle()
                     .strokeBorder(Color.ruleStrong, lineWidth: 1)
                 Text(verbatim: initial)
@@ -98,9 +103,13 @@ struct PlateImage: View {
                     .minimumScaleFactor(0.5)
                     .padding(Space.s1)
             }
+            .clipShape(Circle())
         }
-        .clipShape(Circle())
     }
+
+    /// Two-layer object shadow, scaled with the object (tight contact + soft drop).
+    private static let contactOpacity: Double = 0.18
+    private static let dropOpacity: Double = 0.22
 
     private var assetName: String? {
         switch source {

@@ -789,9 +789,11 @@ private struct HomeFeaturedCollection: View {
                     .overlay {
                         Image(asset)
                             .resizable()
-                            .scaledToFill()
+                            .scaledToFit()
+                            .padding(Space.s4)
+                            .objectShadow()
                     }
-                    .clipped()
+                    .cardSurface()
                     .accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: Space.s1) {

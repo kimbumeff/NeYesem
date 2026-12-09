@@ -89,7 +89,8 @@ struct RecipeShareCard: View {
                 Color.clear.overlay {
                     Image(name)
                         .resizable()
-                        .scaledToFill()
+                        .scaledToFit()
+                        .padding(48)
                 }
             } else {
                 ZStack {

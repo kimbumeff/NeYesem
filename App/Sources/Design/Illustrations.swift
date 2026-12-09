@@ -120,8 +120,8 @@ enum Illustration {
     }
 }
 
-/// Illustration clipped to a rounded tile. The artwork carries its own cream paper background,
-/// so it reads as a small print on both light and dark surfaces.
+/// Cut-out artwork fitted into a tile-sized frame with a soft object shadow (v3: no clip, no
+/// border; the transparent artwork sits directly on the surface).
 struct IllustrationTile: View {
     let name: String
     var cornerRadius: CGFloat = 12
@@ -133,13 +133,9 @@ struct IllustrationTile: View {
             .overlay {
                 Image(name)
                     .resizable()
-                    .scaledToFill()
+                    .scaledToFit()
+                    .objectShadow(0.6)
             }
-            .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .strokeBorder(Color.black.opacity(0.06), lineWidth: 0.5)
-            )
             .accessibilityHidden(true)
     }
 }
