@@ -7,13 +7,14 @@ public enum RecipeJSONLDParser {
     static let maxDepth = 8
 
     /// The first recipe on the page that has a name and ingredients, or `nil`.
+    /// Falls back to schema.org microdata (`RecipeMicrodataParser`) when no JSON-LD recipe exists.
     public static func parse(html: String) -> ImportedRecipeData? {
         for block in scriptBlocks(in: html) {
             if let recipe = parse(jsonLD: block), !recipe.title.isEmpty, !recipe.ingredientLines.isEmpty {
                 return recipe
             }
         }
-        return nil
+        return RecipeMicrodataParser.parse(html: html)
     }
 
     /// Reads one JSON-LD document. Tolerates HTML comments / CDATA wrappers and raw line breaks
