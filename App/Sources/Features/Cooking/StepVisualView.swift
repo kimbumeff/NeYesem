@@ -77,7 +77,7 @@ extension CookAction {
         case .chop: return 0.88
         case .add: return 0.62
         case .plate: return 0.8
-        case .melt: return 0.7
+        case .melt: return 0.4
         case .peel: return 0.7
         case .flip: return 0.9
         case .grate: return 0.5

@@ -78,8 +78,7 @@ final class CoreLoopUITests: XCTestCase {
 
         let name = app.textFields["item_name"]
         XCTAssertTrue(name.waitForExistence(timeout: 5))
-        name.tap()
-        name.typeText("2L süt")
+        name.nyTypeVerified("2L süt")
         snapshot("08-elle-ekle")
         app.buttons["item_save"].tap()
 

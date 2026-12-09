@@ -124,6 +124,15 @@ extension XCUIElement {
         typeText(text)
     }
 
+    /// `nyReplaceText`, then checks the field really holds `text` and types it again if not.
+    /// The simulator keyboard sometimes drops keys right after focusing ("2L süt" became "2").
+    func nyTypeVerified(_ text: String, attempts: Int = 3) {
+        for _ in 0..<max(attempts, 1) {
+            nyReplaceText(text)
+            if (value as? String) == text { return }
+        }
+    }
+
     private func nyWait(for predicate: NSPredicate, timeout: TimeInterval) -> Bool {
         let expectation = XCTNSPredicateExpectation(predicate: predicate, object: self)
         return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
