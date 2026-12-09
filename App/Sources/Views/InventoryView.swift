@@ -300,9 +300,27 @@ struct InventoryView: View {
                 Text("Listeye ekle")
             }
             .tint(Color.cobalt)
+            if item.storage != .dondurucu {
+                Button {
+                    freeze(item)
+                } label: {
+                    Label("Dondur", systemImage: "snowflake")
+                }
+                .tint(Color.inkSoft)
+            }
+            Button {
+                markOpened(item)
+            } label: {
+                Label("Açtım", systemImage: "seal")
+            }
+            .tint(Color.mustard)
         }
         .contextMenu {
             Button("Listeye ekle") { addToShopping(item) }
+            if item.storage != .dondurucu {
+                Button("Dondur") { freeze(item) }
+            }
+            Button("Açtım") { markOpened(item) }
             Button("Düzenle") { editingItem = item }
             Button("Çıkar", role: .destructive) { remove(item) }
         }
@@ -368,7 +386,7 @@ struct InventoryView: View {
                 restore(note.item)
                 toast = nil
             }
-        case .listed:
+        case .listed, .frozen, .opened, .openedNoChange:
             return nil
         }
     }
@@ -428,6 +446,20 @@ struct InventoryView: View {
         }
     }
 
+    private func freeze(_ item: InventoryItem) {
+        withAnimation(Motion.settle.animation(reduceMotion: reduceMotion)) {
+            store.freeze(item)
+        }
+        show(PantryToastNote(kind: .frozen, item: item))
+    }
+
+    private func markOpened(_ item: InventoryItem) {
+        let changed = withAnimation(Motion.settle.animation(reduceMotion: reduceMotion)) {
+            store.markOpened(item)
+        }
+        show(PantryToastNote(kind: changed ? .opened : .openedNoChange, item: item))
+    }
+
     private func remove(_ item: InventoryItem) {
         withAnimation(Motion.settle.animation(reduceMotion: reduceMotion)) {
             store.removeInventory(ids: [item.id])
@@ -470,6 +502,9 @@ private struct PantryToastNote: Identifiable, Equatable {
         case ranOut
         case removed
         case listed
+        case frozen
+        case opened
+        case openedNoChange
     }
 
     let id = UUID()
@@ -482,6 +517,9 @@ private struct PantryToastNote: Identifiable, Equatable {
         case .ranOut: return String(localized: "\(name) bitti")
         case .removed: return String(localized: "\(name) çıkarıldı")
         case .listed: return String(localized: "\(name) listene eklendi")
+        case .frozen: return String(localized: "\(name) dondurucuya kondu, tarihi uzadı")
+        case .opened: return String(localized: "\(name) açıldı, tarihi güncellendi")
+        case .openedNoChange: return String(localized: "\(name) açılınca tarihi değişmiyor")
         }
     }
 }

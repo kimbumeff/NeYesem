@@ -272,6 +272,46 @@ public enum ShelfLife {
     }
 }
 
+// MARK: - Opening and freezing
+
+extension ShelfLife {
+    /// Days a product keeps once opened (in the fridge). Only products whose life really changes
+    /// when the pack is opened are listed; others keep their date.
+    static let openedDays: [String: Int] = [
+        "süt": 3, "ayran": 2, "krema": 4, "yoğurt": 5, "süzme yoğurt": 5, "kefir": 3, "labne": 7,
+        "beyaz peynir": 7, "kaşar peyniri": 10, "lor": 3, "domates salçası": 21, "biber salçası": 21,
+        "ton balığı": 2, "salam": 4, "sosis": 4, "sucuk": 14, "pastırma": 10, "reçel": 60, "zeytin": 30,
+        "mayonez": 60, "ketçap": 90, "hardal": 180, "yufka": 2, "lavaş": 4
+    ]
+
+    /// Expiry after the pack is opened `now`: the earlier of the current date and
+    /// now + `openedDays`. `nil` when opening does not change this product's date.
+    public static func expiryAfterOpening(
+        _ item: InventoryItem,
+        now: Date,
+        calendar: Calendar = Calendar(identifier: .gregorian)
+    ) -> Date? {
+        let name = TextNormalizer.normalizeIngredient(item.normalizedName)
+        let key = openedDays[name] != nil
+            ? name
+            : openedDays.keys.sorted { $0.count > $1.count }.first { IngredientMatcher.isVariety(name, of: $0) }
+        guard let key, let days = openedDays[key],
+              let opened = calendar.date(byAdding: .day, value: days, to: calendar.startOfDay(for: now)) else { return nil }
+        guard let current = estimatedExpiry(for: item, calendar: calendar) else { return opened }
+        return min(current, opened)
+    }
+
+    /// Expiry when the item goes into the freezer `now`: the freezer's shelf life counted from
+    /// today (freezing pauses spoilage). `nil` for unknown products.
+    public static func expiryAfterFreezing(
+        _ item: InventoryItem,
+        now: Date,
+        calendar: Calendar = Calendar(identifier: .gregorian)
+    ) -> Date? {
+        estimatedExpiry(for: item.normalizedName, addedAt: now, storage: .dondurucu, category: item.category, calendar: calendar)
+    }
+}
+
 // MARK: - Pantry freshness
 
 extension ShelfLife {

@@ -409,6 +409,28 @@ final class KitchenStore {
         commit(inventory: inventory.map { $0.id == item.id ? updated : $0 })
     }
 
+    /// "Dondur": into the freezer, with the freezer's shelf life counted from today.
+    func freeze(_ item: InventoryItem) {
+        let current = inventory.first { $0.id == item.id } ?? item
+        let date = now()
+        let expiry = ShelfLife.expiryAfterFreezing(current, now: date, calendar: freshnessCalendar)
+        let frozen = current.withFreshness(expiresAt: expiry ?? current.expiresAt, storage: .dondurucu, at: date)
+        commit(inventory: inventory.map { $0.id == item.id ? frozen : $0 })
+    }
+
+    /// "Açtım": opened packs (süt, salça, ton balığı …) keep only a few days from today.
+    /// Returns false when opening does not change this product's date.
+    @discardableResult
+    func markOpened(_ item: InventoryItem) -> Bool {
+        let current = inventory.first { $0.id == item.id } ?? item
+        let date = now()
+        guard !current.noExpiry,
+              let expiry = ShelfLife.expiryAfterOpening(current, now: date, calendar: freshnessCalendar) else { return false }
+        let opened = current.withFreshness(expiresAt: expiry, storage: current.storage, at: date)
+        commit(inventory: inventory.map { $0.id == item.id ? opened : $0 })
+        return true
+    }
+
     func removeInventory(ids: Set<UUID>) {
         commit(inventory: inventory.filter { !ids.contains($0.id) })
     }

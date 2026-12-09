@@ -1365,5 +1365,10 @@
   "tarih yok": "no date",
   "Düzenlemek için dokun": "Tap to edit",
   "Liste": "List",
-  "Raf": "Shelves"
+  "Raf": "Shelves",
+  "Dondur": "Freeze",
+  "Açtım": "Opened",
+  "%@ dondurucuya kondu, tarihi uzadı": "%@ went into the freezer; its date moved later",
+  "%@ açıldı, tarihi güncellendi": "%@ is open; its date was updated",
+  "%@ açılınca tarihi değişmiyor": "Opening %@ doesn't change its date"
 }

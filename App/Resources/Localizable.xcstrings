@@ -141,6 +141,26 @@
         }
       }
     },
+    "%@ açıldı, tarihi güncellendi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is open; its date was updated"
+          }
+        }
+      }
+    },
+    "%@ açılınca tarihi değişmiyor": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opening %@ doesn't change its date"
+          }
+        }
+      }
+    },
     "%@ bitti": {
       "localizations": {
         "en": {
@@ -197,6 +217,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Remove %@ from your pantry?"
+          }
+        }
+      }
+    },
+    "%@ dondurucuya kondu, tarihi uzadı": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ went into the freezer; its date moved later"
           }
         }
       }
@@ -2353,6 +2383,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Decrease"
+          }
+        }
+      }
+    },
+    "Açtım": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opened"
           }
         }
       }
@@ -4547,6 +4587,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Update my pantry"
+          }
+        }
+      }
+    },
+    "Dondur": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Freeze"
           }
         }
       }
