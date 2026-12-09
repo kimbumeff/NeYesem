@@ -67,6 +67,25 @@ jobs:
             printf '%s' "$PLIST" | base64 --decode > App/Resources/GoogleService-Info.plist
           fi
           plutil -lint App/Resources/GoogleService-Info.plist || { echo "GOOGLE_SERVICE_INFO_PLIST_BASE64 is not a valid plist" | tee testflight.log; exit 1; }
+      - name: Check App Store Connect API access
+        # Signs a short-lived JWT with the key and calls the API once. Logs only the HTTP status and
+        # Apple's error code/title (never the key, key id or issuer), so a revoked key or a pending
+        # agreement shows up here instead of as an opaque signing failure during archive.
+        run: |
+          KEY="$RUNNER_TEMP/keys/AuthKey_${ASC_KEY_ID}.p8"
+          TOKEN=$(ruby -ropenssl -rjson -rbase64 -e '
+            b64 = ->(s) { Base64.urlsafe_encode64(s, padding: false) }
+            key = OpenSSL::PKey::EC.new(File.read(ARGV[0]))
+            now = Time.now.to_i
+            data = b64.(JSON.dump(alg: "ES256", kid: ARGV[1], typ: "JWT")) + "." +
+                   b64.(JSON.dump(iss: ARGV[2], iat: now - 60, exp: now + 600, aud: "appstoreconnect-v1"))
+            der = OpenSSL::ASN1.decode(key.sign(OpenSSL::Digest::SHA256.new, data))
+            raw = der.value.map { |i| i.value.to_s(2).rjust(32, "\x00") }.join
+            print data + "." + b64.(raw)' "$KEY" "$ASC_KEY_ID" "$ASC_ISSUER_ID") || { echo "ASC check: could not sign a token with the .p8 key" | tee -a testflight.log; exit 0; }
+          echo "::add-mask::$TOKEN"
+          STATUS=$(curl -s -o "$RUNNER_TEMP/asc.json" -w '%{http_code}' -H "Authorization: Bearer $TOKEN" "https://api.appstoreconnect.apple.com/v1/apps?limit=1")
+          ERR=$(ruby -rjson -e 'e = (JSON.parse(File.read(ARGV[0]))["errors"] || []).first; puts e ? "#{e["code"]}: #{e["title"]} / #{e["detail"]}" : "ok"' "$RUNNER_TEMP/asc.json" 2>/dev/null || echo "unparsed response")
+          echo "ASC API check: HTTP $STATUS, $ERR" | sed -e "s/${ASC_KEY_ID}/<key>/g" -e "s/${ASC_ISSUER_ID}/<issuer>/g" | tee -a testflight.log
       - name: Select Xcode
         run: |
           sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
