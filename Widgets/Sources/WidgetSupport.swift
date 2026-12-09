@@ -36,26 +36,14 @@ extension Color {
 /// Archivo Condensed for headlines and numerals (bundled with the extension through
 /// `UIAppFonts`, like the app's Typography.swift); condensed SF Pro if the faces did not register.
 enum WidgetType {
-    static let extraBold = "ArchivoCondensed-ExtraBold"
-    static let semiBold = "ArchivoCondensed-SemiBold"
-    static let isAvailable: Bool =
-        UIFont(name: extraBold, size: 12) != nil && UIFont(name: semiBold, size: 12) != nil
-
-    /// Recipe titles and big words.
+    /// v3: recipe titles and big words in New York (serif), like the app's titles.
     static func headline(_ size: CGFloat, relativeTo style: Font.TextStyle) -> Font {
-        archivo(extraBold, size, style)
+        .system(size: size, weight: .bold, design: .serif)
     }
 
-    /// Counts, minutes, day badges.
+    /// Counts, minutes, day badges: SF semibold with tabular digits.
     static func numeral(_ size: CGFloat, relativeTo style: Font.TextStyle) -> Font {
-        archivo(semiBold, size, style)
-    }
-
-    private static func archivo(_ name: String, _ size: CGFloat, _ style: Font.TextStyle) -> Font {
-        guard isAvailable else {
-            return Font.system(style, weight: name == semiBold ? .semibold : .heavy).width(.condensed)
-        }
-        return Font.custom(name, size: size, relativeTo: style)
+        .system(size: size, weight: .semibold).monospacedDigit()
     }
 }
 
@@ -87,18 +75,20 @@ struct WidgetRecipeArt: View {
         Color.clear
             .overlay {
                 if let image = Self.image(for: recipe) {
+                    // v3: the cut-out dish whole, floating with a soft warm shadow (no crop).
                     Image(uiImage: image)
                         .resizable()
-                        .scaledToFill()
+                        .scaledToFit()
+                        .shadow(color: Color.black.opacity(0.18), radius: 6, y: 4)
                 } else {
                     ZStack {
                         Color.wWell
                         Text(WidgetCategoryStyle.emoji(recipe.categoryKey))
                             .font(.system(size: 34))
                     }
+                    .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
                 }
             }
-            .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
             .accessibilityHidden(true)
     }
 
