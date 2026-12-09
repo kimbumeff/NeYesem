@@ -168,8 +168,8 @@ jobs:
             "${GOOGLE_SETTINGS[@]}" \
             2>&1 | tee -a archive.log | grep -E "error:|warning: .*signing|\*\* ARCHIVE" || true
           }
-          # A runner image update can bring an Xcode whose API-key signing fails; fall back to older 26.x.
-          for X in $(ls -d /Applications/Xcode_26*.app | sort -V -r); do
+          # A runner image update can bring an Xcode whose API-key signing fails; the loop is kept to one (newest) Xcode; widen head -1 to try older ones.
+          for X in $(ls -d /Applications/Xcode_26*.app | sort -V -r | head -1); do
             sudo xcode-select -s "$X"
             echo "ASC archive with $(basename "$X")" | tee -a testflight.log
             rm -rf build/NeYesem.xcarchive
