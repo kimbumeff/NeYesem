@@ -136,6 +136,47 @@ public enum KitchenUnits {
         return nil
     }
 
+    /// Typical weight of one piece (grams). Only for estimates the user reviews before they are
+    /// applied (the cook deduction plan); `convert` itself never turns pieces into grams.
+    static let pieceGrams: [String: Double] = [
+        "yumurta": 55, "domates": 150, "soğan": 110, "patates": 170, "havuç": 80, "patlıcan": 250,
+        "kabak": 200, "salatalık": 150, "limon": 100, "elma": 180, "portakal": 200, "muz": 120,
+        "biber": 40, "sivri biber": 15, "kapya biber": 120
+    ]
+
+    /// Most specific keys first so lookups are deterministic.
+    static let pieceKeysBySpecificity: [String] = pieceGrams.keys.sorted {
+        $0.count == $1.count ? $0 < $1 : $0.count > $1.count
+    }
+
+    /// Typical grams in one piece of `ingredient`, or nil when unknown.
+    public static func estimatedGrams(perPieceOf ingredient: String) -> Double? {
+        let name = TextNormalizer.normalizeIngredient(ingredient)
+        guard !name.isEmpty else { return nil }
+        if let exact = pieceGrams[name] { return exact }
+        let key = pieceKeysBySpecificity.first { IngredientMatcher.isVariety(name, of: $0) }
+        return key.flatMap { pieceGrams[$0] }
+    }
+
+    /// `convert`, plus pieces ↔ weight through `estimatedGrams(perPieceOf:)` ("2 adet domates"
+    /// from "1 kg domates" = 0,3 kg). Use only where the result is shown for confirmation.
+    public static func estimatedConvert(
+        _ value: Double,
+        from source: MeasureUnit,
+        to target: MeasureUnit,
+        ingredient: String
+    ) -> Double? {
+        if let exact = convert(value, from: source, to: target, ingredient: ingredient) { return exact }
+        guard let piece = estimatedGrams(perPieceOf: ingredient) else { return nil }
+        if source == .adet, let targetG = grams(per: target) {
+            return value * piece / targetG
+        }
+        if let sourceG = grams(per: source), target == .adet {
+            return value * sourceG / piece
+        }
+        return nil
+    }
+
     /// Millilitres in `count` household measures.
     public static func millilitres(_ count: Double, of measure: KitchenMeasure) -> Double {
         count * measure.millilitres

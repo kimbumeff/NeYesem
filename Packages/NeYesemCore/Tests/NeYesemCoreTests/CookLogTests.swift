@@ -51,6 +51,24 @@ struct CookLogTests {
         #expect(decoded == entry)
     }
 
+    @Test("Pieces are estimated against a weighed pantry row (shown for confirmation)")
+    func piecesFromWeight() throws {
+        let tomatoes = stockItem("domates", 1, .kilogram)
+        let recipe = cookRecipe([RecipeIngredient(name: "domates", quantity: 2, unit: .adet)])
+        let deduction = try #require(CookDeductionPlanner.plan(for: recipe, inventory: [tomatoes]).deductions.first)
+        #expect(isNear(deduction.amount, 0.3)) // 2 × 150 g
+        #expect(isNear(deduction.remaining, 0.7))
+    }
+
+    @Test("Unknown piece weights still ask for a manual check")
+    func unknownPieceWeight() {
+        let rice = stockItem("pirinç", 1, .kilogram)
+        let recipe = cookRecipe([RecipeIngredient(name: "pirinç", quantity: 2, unit: .adet)])
+        let plan = CookDeductionPlanner.plan(for: recipe, inventory: [rice])
+        #expect(plan.deductions.isEmpty)
+        #expect(plan.manualChecks.first?.reason == .incompatibleUnits)
+    }
+
     @Test("Household measures are converted into the pantry unit")
     func convertsUnits() throws {
         let rice = stockItem("pirinç", 1, .kilogram)

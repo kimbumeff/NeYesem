@@ -173,7 +173,8 @@ struct PlanState {
             check(item, ingredient, .unknownQuantity)
             return
         }
-        let converted = KitchenUnits.convert(
+        // Pieces ↔ weight are estimated here; the plan is shown for confirmation before it applies.
+        let converted = KitchenUnits.estimatedConvert(
             needed,
             from: ingredient.unit ?? .adet,
             to: item.unit ?? .adet,
