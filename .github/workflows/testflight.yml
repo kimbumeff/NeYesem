@@ -117,9 +117,15 @@ jobs:
               next if caps.include?("APP_GROUPS")
               code, json = api(:post, "/v1/bundleIdCapabilities", { data: { type: "bundleIdCapabilities", attributes: { capabilityType: "APP_GROUPS" }, relationships: { bundleId: { data: { type: "bundleIds", id: bid["id"] } } } } })
               puts "ASC bundle #{ident}: enable APP_GROUPS HTTP #{code} #{err(json)}"
-            end' 2>&1 | tee -a testflight.log || true
+            end
+            code, json = api(:get, "/v1/certificates?limit=200")
+            counts = (json["data"] || []).group_by { |c| c.dig("attributes", "certificateType") }.transform_values(&:size)
+            puts "ASC certificates HTTP #{code}: #{counts.map { |k, v| "#{k}=#{v}" }.sort.join(", ")} #{err(json)}"
+            code, json = api(:get, "/v1/profiles?limit=200")
+            puts "ASC profiles HTTP #{code}: #{(json["data"] || []).size} #{err(json)}"' 2>&1 | tee -a testflight.log || true
       - name: Select Xcode
         run: |
+          echo "ASC xcodes installed: $(ls -d /Applications/Xcode_26*.app | sort -V | xargs -n1 basename | tr '\n' ' ')" | tee -a testflight.log
           sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
           xcodebuild -version
       - name: Install XcodeGen
@@ -145,7 +151,8 @@ jobs:
           else
             echo "Google sign-in: no CLIENT_ID in GoogleService-Info.plist, button hidden" | tee -a testflight.log
           fi
-          xcodebuild archive \
+          archive() {
+            xcodebuild archive \
             -project NeYesem.xcodeproj \
             -scheme NeYesem \
             -configuration Release \
@@ -159,7 +166,16 @@ jobs:
             -skipMacroValidation \
             CODE_SIGN_STYLE=Automatic \
             "${GOOGLE_SETTINGS[@]}" \
-            2>&1 | tee archive.log | grep -E "error:|warning: .*signing|\*\* ARCHIVE" || true
+            2>&1 | tee -a archive.log | grep -E "error:|warning: .*signing|\*\* ARCHIVE" || true
+          }
+          # A runner image update can bring an Xcode whose API-key signing fails; fall back to older 26.x.
+          for X in $(ls -d /Applications/Xcode_26*.app | sort -V -r); do
+            sudo xcode-select -s "$X"
+            echo "ASC archive with $(basename "$X")" | tee -a testflight.log
+            rm -rf build/NeYesem.xcarchive
+            archive
+            [ -d build/NeYesem.xcarchive ] && { echo "ASC archive ok with $(basename "$X")" | tee -a testflight.log; break; }
+          done
           test -d build/NeYesem.xcarchive
       - name: Upload to TestFlight
         run: |
