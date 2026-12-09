@@ -212,3 +212,46 @@ public enum DishRecipeMatcher {
         return short.count >= 4 && long.hasPrefix(short)
     }
 }
+
+// MARK: - Recipes like this one
+
+/// "Benzer tarifler" under a recipe: other recipes sharing its main ingredients (Jaccard overlap
+/// of non-staple ingredient names), same category first on ties.
+public enum RecipeSimilarity {
+    /// Pantry staples every recipe has; they say nothing about likeness.
+    static let staples: Set<String> = [
+        "su", "tuz", "karabiber", "pul biber", "sıvı yağ", "zeytinyağı", "tereyağı", "şeker", "un",
+        "soğan", "sarımsak", "domates salçası", "biber salçası", "kimyon", "nane", "kekik"
+    ]
+    /// Below this overlap two recipes are not "similar".
+    static let minimumOverlap = 0.25
+
+    public static func similar(to recipe: Recipe, in recipes: [Recipe], limit: Int = 6) -> [Recipe] {
+        let base = keyIngredients(recipe)
+        guard !base.isEmpty else { return [] }
+        let scored = recipes.compactMap { other -> (recipe: Recipe, score: Double)? in
+            guard other.id != recipe.id else { return nil }
+            let names = keyIngredients(other)
+            let union = base.union(names).count
+            guard union > 0 else { return nil }
+            let overlap = Double(base.intersection(names).count) / Double(union)
+            guard overlap >= minimumOverlap else { return nil }
+            return (other, overlap + (other.category == recipe.category ? 0.05 : 0))
+        }
+        return scored
+            .sorted { lhs, rhs in
+                lhs.score != rhs.score
+                    ? lhs.score > rhs.score
+                    : TurkishCollation.areInIncreasingOrder(lhs.recipe.title, rhs.recipe.title)
+            }
+            .prefix(max(0, limit))
+            .map(\.recipe)
+    }
+
+    static func keyIngredients(_ recipe: Recipe) -> Set<String> {
+        Set(recipe.ingredients
+            .filter { !$0.isOptional }
+            .map { TextNormalizer.normalizeIngredient($0.name) }
+            .filter { !$0.isEmpty && !staples.contains($0) })
+    }
+}

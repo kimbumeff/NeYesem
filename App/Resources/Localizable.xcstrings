@@ -2747,6 +2747,16 @@
         }
       }
     },
+    "Benzer tarifler": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Similar recipes"
+          }
+        }
+      }
+    },
     "Benzer tarifleri göster": {
       "localizations": {
         "en": {

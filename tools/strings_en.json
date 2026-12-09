@@ -1370,5 +1370,6 @@
   "Açtım": "Opened",
   "%@ dondurucuya kondu, tarihi uzadı": "%@ went into the freezer; its date moved later",
   "%@ açıldı, tarihi güncellendi": "%@ is open; its date was updated",
-  "%@ açılınca tarihi değişmiyor": "Opening %@ doesn't change its date"
+  "%@ açılınca tarihi değişmiyor": "Opening %@ doesn't change its date",
+  "Benzer tarifler": "Similar recipes"
 }

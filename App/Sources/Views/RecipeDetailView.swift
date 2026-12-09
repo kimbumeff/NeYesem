@@ -130,6 +130,7 @@ struct RecipeDetailView: View {
         RecipeNoteSection(recipe: recipe)
         let tags = RecipeTagCloud(recipe: recipe)
         if !tags.isEmpty { tags }
+        SimilarRecipesRail(recipe: recipe)
     }
 
     /// Sections with screen margins and section gaps.
