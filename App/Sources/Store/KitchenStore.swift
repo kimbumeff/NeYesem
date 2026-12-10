@@ -440,12 +440,24 @@ final class KitchenStore {
     }
 
     /// "Dondur": into the freezer, with the freezer's shelf life counted from today.
+    /// A "Tarih yok" item moves to the freezer and keeps having no date.
     func freeze(_ item: InventoryItem) {
-        let current = inventory.first { $0.id == item.id } ?? item
+        freeze([item])
+    }
+
+    /// Bulk "Dondur": one commit (one save, one cloud push, one re-rank) for all of them.
+    func freeze(_ items: [InventoryItem]) {
+        let ids = Set(items.map(\.id))
+        guard !ids.isEmpty else { return }
         let date = now()
-        let expiry = ShelfLife.expiryAfterFreezing(current, now: date, calendar: freshnessCalendar)
-        let frozen = current.withFreshness(expiresAt: expiry ?? current.expiresAt, storage: .dondurucu, at: date)
-        commit(inventory: inventory.map { $0.id == item.id ? frozen : $0 })
+        commit(inventory: inventory.map { current in
+            guard ids.contains(current.id), current.storage != .dondurucu else { return current }
+            if current.noExpiry {
+                return current.withFreshness(expiresAt: nil, storage: .dondurucu, noExpiry: true, at: date)
+            }
+            let expiry = ShelfLife.expiryAfterFreezing(current, now: date, calendar: freshnessCalendar)
+            return current.withFreshness(expiresAt: expiry ?? current.expiresAt, storage: .dondurucu, at: date)
+        })
     }
 
     /// "Açtım": opened packs (süt, salça, ton balığı …) keep only a few days from today.
@@ -459,6 +471,25 @@ final class KitchenStore {
         let opened = current.withFreshness(expiresAt: expiry, storage: current.storage, at: date)
         commit(inventory: inventory.map { $0.id == item.id ? opened : $0 })
         return true
+    }
+
+    /// "Bitti mi? → Dolabımdan çıkar": the item was eaten up, not thrown away.
+    func markUsedUp(_ item: InventoryItem) {
+        let date = now()
+        updateHabits { $0.recordingUsedUp(1, at: date, calendar: freshnessCalendar) }
+        removeInventory(ids: [item.id], countsWaste: false)
+    }
+
+    /// Undo of a removal: the same item (same id, so its tombstone goes away) with everything it
+    /// had, "Tarih yok" included. A removal that was counted as wasted is taken back too.
+    func restoreRemoved(_ item: InventoryItem) {
+        guard !inventory.contains(where: { $0.id == item.id }) else { return }
+        let date = now()
+        if (daysLeft(item) ?? 0) < 0 {
+            updateHabits { $0.removingWasted(1, at: date, calendar: freshnessCalendar) }
+        }
+        let restored = item.withFreshness(expiresAt: item.expiresAt, storage: item.storage, noExpiry: item.noExpiry, at: date)
+        commit(inventory: inventory + [restored])
     }
 
     /// Removing an item whose date has passed counts as wasted (device-only stats).

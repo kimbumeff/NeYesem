@@ -1,4 +1,5 @@
 import Foundation
+import os
 import UserNotifications
 
 /// Roadmap #88: a gentle local reminder two days before a free trial turns into a paid
@@ -6,6 +7,7 @@ import UserNotifications
 /// permission itself) and only while the active entitlement is an introductory trial.
 enum TrialEndReminder {
     static let identifier = "com.neyesem.premium.trialEnd"
+    private static let log = Logger(subsystem: "com.neyesem.app", category: "TrialEndReminder")
     /// How long before the trial ends the reminder arrives.
     static let lead: TimeInterval = 2 * 24 * 60 * 60
 
@@ -29,6 +31,10 @@ enum TrialEndReminder {
             content: content,
             trigger: UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)
         )
-        try? await center.add(request)
+        do {
+            try await center.add(request)
+        } catch {
+            log.error("Trial-end reminder not scheduled: \(error.localizedDescription, privacy: .public)")
+        }
     }
 }

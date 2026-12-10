@@ -112,7 +112,14 @@ final class RemoteFlags {
         guard let remoteConfig else { return 0 }
         let raw = remoteConfig.configValue(forKey: RemoteFlagKey.aiDailyCap.rawValue).stringValue
             .trimmingCharacters(in: .whitespacesAndNewlines)
-        return min(max(Int(raw) ?? 0, 0), 500)
+        guard !raw.isEmpty else { return 0 }
+        guard let value = Int(raw) else {
+            // A typo in the console ("1,000", "100.0") must not silently switch the cost brake off.
+            Self.logger.error("ai_daily_cap is not a whole number (\(raw, privacy: .public)); no cap applied")
+            return 0
+        }
+        if value > 500 { Self.logger.notice("ai_daily_cap \(value, privacy: .public) clamped to 500") }
+        return min(max(value, 0), 500)
     }
 
     /// `UsageLimits.standard` with the free-tier numbers from Remote Config. Premium fair-use

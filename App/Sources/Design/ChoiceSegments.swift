@@ -74,7 +74,7 @@ struct ChoiceSegments<Value: Hashable>: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(PressableRowStyle())
-        .sensoryFeedback(.selection, trigger: isSelected)
+        .sensoryFeedback(.selection, trigger: isSelected) { _, nowSelected in nowSelected }
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     }
 }

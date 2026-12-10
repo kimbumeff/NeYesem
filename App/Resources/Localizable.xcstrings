@@ -7493,6 +7493,16 @@
         }
       }
     },
+    "Konuşma tanıma şu an kullanılamıyor. Biraz sonra tekrar dene.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speech recognition isn't available right now. Try again in a bit."
+          }
+        }
+      }
+    },
     "Konuşmak için basılı tut. VoiceOver ile bir kez dokunarak başlatıp tekrar dokunarak bitirebilirsin.": {
       "localizations": {
         "en": {
@@ -8029,6 +8039,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mussels, squid, octopus, oysters"
+          }
+        }
+      }
+    },
+    "Mikrofon ve konuşma tanıma izni gerekiyor. Ayarlar > Ne Yesem? bölümünden açabilirsin.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Microphone and speech recognition access are needed. You can turn them on in Settings > Ne Yesem?."
           }
         }
       }
@@ -9289,6 +9309,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Voice control: next, back, repeat"
+          }
+        }
+      }
+    },
+    "Sesli komutlar açılamadı": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voice commands couldn't start"
           }
         }
       }

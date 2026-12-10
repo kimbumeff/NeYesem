@@ -20,6 +20,20 @@ struct PremiumStatusView: View {
                     .foregroundStyle(subscriptions.isPremium ? Color.olive : Color.inkSoft)
             }
             .accessibilityIdentifier("premium_plan")
+            // Presentations hang off this row: it exists in both states, so a purchase made in
+            // the paywall (which swaps the upgrade card for "Aboneliği yönet") keeps the sheet up
+            // to show "Premium açık". Not on the section header: a grouped list drops the header
+            // once it scrolls away (iPad form sheet) and a sheet on it cannot present.
+            .sheet(isPresented: $isPaywallPresented) {
+                PaywallView(source: "profile")
+            }
+            .manageSubscriptionsSheet(isPresented: $isManagingSubscription)
+            .onChange(of: isManagingSubscription) { _, isPresented in
+                // Cancellations/plan changes made in the sheet: refresh right away.
+                if !isPresented {
+                    Task { await subscriptions.refreshEntitlements() }
+                }
+            }
 
             ForEach(AIFeature.allCases, id: \.self) { feature in
                 UsageMeterRow(
@@ -29,25 +43,13 @@ struct PremiumStatusView: View {
                 )
             }
 
-            // Presentations hang off the row that opens them: a grouped list drops a section header
-            // once it scrolls away (the iPad form sheet), and a sheet on it could not present.
             if subscriptions.isPremium {
                 Button("Aboneliği yönet") { isManagingSubscription = true }
                     .buttonStyle(TextButtonStyle())
                     .accessibilityIdentifier("premium_manage")
-                    .manageSubscriptionsSheet(isPresented: $isManagingSubscription)
-                    .onChange(of: isManagingSubscription) { _, isPresented in
-                        // Cancellations/plan changes made in the sheet: refresh right away.
-                        if !isPresented {
-                            Task { await subscriptions.refreshEntitlements() }
-                        }
-                    }
             } else {
                 PremiumUpgradeCard(isComingSoon: isComingSoon) { isPaywallPresented = true }
                     .accessibilityIdentifier("premium_upgrade")
-                    .sheet(isPresented: $isPaywallPresented) {
-                        PaywallView(source: "profile")
-                    }
             }
         } header: {
             ProfileSectionHead(title: String(localized: "Premium"))

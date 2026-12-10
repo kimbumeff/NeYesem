@@ -167,6 +167,8 @@ extension GeminiAIService: ChefChatAI {
         } catch {
             logger.error("Chef chat stream failed: \(String(describing: error), privacy: .public)")
             if text.isEmpty { return try await chefChatReply(history: history, context: context) }
+            // Half an answer must not pass as a whole one: show the error and let the user retry.
+            throw AIServiceError.unavailable
         }
         let reply = ChefChatPrompts.cleanedReply(text)
         guard !reply.isEmpty else { return try await chefChatReply(history: history, context: context) }

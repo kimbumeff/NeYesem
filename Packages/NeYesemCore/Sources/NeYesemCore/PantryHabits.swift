@@ -54,6 +54,11 @@ public struct PantryHabits: Codable, Equatable, Sendable {
         updatingMonth(at: date, calendar: calendar) { MonthOutcome(usedUp: $0.usedUp, wasted: $0.wasted + max(0, count)) }
     }
 
+    /// Undo of a removal that was counted as wasted; never goes below zero.
+    public func removingWasted(_ count: Int, at date: Date, calendar: Calendar) -> PantryHabits {
+        updatingMonth(at: date, calendar: calendar) { MonthOutcome(usedUp: $0.usedUp, wasted: max(0, $0.wasted - max(0, count))) }
+    }
+
     public func outcome(at date: Date, calendar: Calendar) -> MonthOutcome {
         months[Self.monthKey(date, calendar: calendar)] ?? MonthOutcome()
     }

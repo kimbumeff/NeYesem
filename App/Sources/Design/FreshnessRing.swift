@@ -21,10 +21,13 @@ struct FreshnessRing: View {
         ZStack {
             Circle()
                 .stroke(Color.rule, lineWidth: Self.lineWidth)
-            Circle()
-                .trim(from: 0, to: fraction)
-                .stroke(tint, style: StrokeStyle(lineWidth: Self.lineWidth, lineCap: .round))
-                .rotationEffect(.degrees(-90))
+            // No date ("Tarih yok" or unknown): only the neutral track, so it never reads as "fresh".
+            if daysLeft != nil {
+                Circle()
+                    .trim(from: 0, to: fraction)
+                    .stroke(tint, style: StrokeStyle(lineWidth: Self.lineWidth, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+            }
             Circle()
                 .fill(Color.raised)
                 .padding(Self.discInset)

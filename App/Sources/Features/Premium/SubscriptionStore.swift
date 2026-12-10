@@ -158,7 +158,7 @@ final class SubscriptionStore {
         guard isEnabled else { return }
         var activeID: String?
         var periodEnd: Date?
-        var isTrial = false
+        var active: Transaction?
         for await verification in Transaction.currentEntitlements {
             guard case let .verified(transaction) = verification else {
                 logUnverified(verification)
@@ -168,14 +168,31 @@ final class SubscriptionStore {
             if activeID == nil || (transaction.expirationDate ?? .distantPast) > (periodEnd ?? .distantPast) {
                 activeID = transaction.productID
                 periodEnd = transaction.expirationDate
-                isTrial = transaction.offerType == .introductory
+                active = transaction
             }
         }
+        var isTrial = false
+        if let active { isTrial = await Self.isRenewingFreeTrial(active) }
         activeProductID = activeID
         currentPeriodEnd = periodEnd
         isPremium = activeID != nil
         await TrialEndReminder.update(trialEnd: isTrial ? periodEnd : nil)
         await refreshTrialEligibility()
+    }
+
+    /// True only for a free trial (not a paid introductory price) that will turn into a paid
+    /// subscription: the trial-end reminder would be wrong for anyone else.
+    private static func isRenewingFreeTrial(_ transaction: Transaction) async -> Bool {
+        let isFree: Bool
+        if #available(iOS 17.2, *) {
+            isFree = transaction.offer?.paymentMode == .freeTrial
+        } else {
+            isFree = transaction.offerType == .introductory
+        }
+        guard isFree else { return false }
+        guard let status = await transaction.subscriptionStatus,
+              case let .verified(renewal) = status.renewalInfo else { return false }
+        return renewal.willAutoRenew
     }
 
     /// The free trial to advertise for `product`: only when the product has one in App Store

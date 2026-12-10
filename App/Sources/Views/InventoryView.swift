@@ -144,6 +144,8 @@ struct InventoryView: View {
             .toolbar { toolbarContent }
             .sensoryFeedback(.increase, trigger: plusTick)
             .sensoryFeedback(.decrease, trigger: minusTick)
+            // The shelf layout has no selection; do not come back to the list still selecting.
+            .onChange(of: showsShelves) { _, _ in finishBulk() }
             .sheet(isPresented: $showsInputHub) { PantryInputHub() }
             .sheet(isPresented: $showsChef) { ChefView(startsWithUseSoon: true) }
             .sheet(item: $editingItem) { item in
@@ -229,7 +231,8 @@ struct InventoryView: View {
     private var list: some View {
         let currentGroups = groups
         return List(selection: $selection) {
-            if query.isEmpty {
+            // While selecting, only item rows (the ones with a selection id) are shown.
+            if query.isEmpty, !editMode.isEditing {
                 summaryRow
             }
             ForEach(currentGroups) { group in
@@ -237,7 +240,7 @@ struct InventoryView: View {
                     ForEach(group.items) { item in
                         row(item, style: group.style)
                     }
-                    if group.id == "soon", query.isEmpty {
+                    if group.id == "soon", query.isEmpty, !editMode.isEditing {
                         cookSuggestionRow
                     }
                 } header: {
@@ -251,8 +254,8 @@ struct InventoryView: View {
         .listStyle(.plain)
         .environment(\.editMode, $editMode)
         .safeAreaInset(edge: .bottom) {
-            if editMode.isEditing, !selection.isEmpty {
-                bulkBar
+            if editMode.isEditing, !visibleSelection(in: currentGroups).isEmpty {
+                bulkBar(chosen: visibleSelection(in: currentGroups))
             }
         }
         .readableContentWidth()
@@ -269,12 +272,19 @@ struct InventoryView: View {
     }
 
     /// Bulk actions for the selected rows: freeze or remove them all.
-    private var bulkBar: some View {
+    /// Selected rows the user can still see: search hides rows and sync can remove items, so
+    /// the bar never acts on something that is not on screen.
+    private func visibleSelection(in groups: [ItemGroup]) -> Set<UUID> {
+        let visible = Set(groups.flatMap { $0.items.map(\.id) })
+        return selection.intersection(visible)
+    }
+
+    private func bulkBar(chosen: Set<UUID>) -> some View {
         HStack(spacing: Space.s3) {
             Button {
-                let items = store.inventory.filter { selection.contains($0.id) && $0.storage != .dondurucu }
+                let items = store.inventory.filter { chosen.contains($0.id) && $0.storage != .dondurucu }
                 withAnimation(Motion.settle.animation(reduceMotion: reduceMotion)) {
-                    items.forEach { store.freeze($0) }
+                    store.freeze(items)
                 }
                 finishBulk()
             } label: {
@@ -285,12 +295,12 @@ struct InventoryView: View {
             .accessibilityIdentifier("inventory_bulk_freeze")
             Button(role: .destructive) {
                 withAnimation(Motion.settle.animation(reduceMotion: reduceMotion)) {
-                    store.removeInventory(ids: selection)
+                    store.removeInventory(ids: chosen)
                 }
                 minusTick += 1
                 finishBulk()
             } label: {
-                Text("\(selection.count) ürünü çıkar")
+                Text("\(chosen.count) ürünü çıkar")
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(PrimaryButtonStyle())
@@ -380,6 +390,7 @@ struct InventoryView: View {
             item: item,
             daysLeft: store.daysLeft(item),
             style: style,
+            isSelecting: editMode.isEditing,
             onEdit: { editingItem = item },
             onMinus: { decrease(item) },
             onPlus: { increase(item) }
@@ -408,19 +419,23 @@ struct InventoryView: View {
                 }
                 .tint(Color.inkSoft)
             }
-            Button {
-                markOpened(item)
-            } label: {
-                Label("Açtım", systemImage: "seal")
+            if item.storage != .dondurucu, !item.noExpiry {
+                Button {
+                    markOpened(item)
+                } label: {
+                    Label("Açtım", systemImage: "seal")
+                }
+                .tint(Color.mustard)
             }
-            .tint(Color.mustard)
         }
         .contextMenu {
             Button("Listeye ekle") { addToShopping(item) }
             if item.storage != .dondurucu {
                 Button("Dondur") { freeze(item) }
             }
-            Button("Açtım") { markOpened(item) }
+            if item.storage != .dondurucu, !item.noExpiry {
+                Button("Açtım") { markOpened(item) }
+            }
             Button("Düzenle") { editingItem = item }
             Button("Çıkar", role: .destructive) { remove(item) }
         }
@@ -571,14 +586,7 @@ struct InventoryView: View {
     /// Puts a removed item back with its amount, category, date and storage place.
     private func restore(_ item: InventoryItem) {
         withAnimation(Motion.settle.animation(reduceMotion: reduceMotion)) {
-            store.addInventory(
-                name: item.displayName,
-                quantity: item.quantity,
-                unit: item.unit,
-                category: item.category,
-                expiresAt: item.expiresAt,
-                storage: item.storage
-            )
+            store.restoreRemoved(item)
         }
     }
 
@@ -639,6 +647,8 @@ private struct PantryRow: View {
     let item: InventoryItem
     let daysLeft: Int?
     let style: PantryRowStyle
+    /// Multi-select: the List handles taps (select/deselect), so the row's own buttons step aside.
+    let isSelecting: Bool
     let onEdit: () -> Void
     let onMinus: () -> Void
     let onPlus: () -> Void
@@ -667,6 +677,7 @@ private struct PantryRow: View {
         }
         .padding(.vertical, Space.s2)
         .frame(minHeight: Theme.minRowHeight)
+        .allowsHitTesting(!isSelecting)
     }
 
     private var editButton: some View {

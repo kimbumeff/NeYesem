@@ -412,7 +412,7 @@ struct ItemEditorView: View {
                 titleVisibility: .visible
             ) {
                 Button("Dolabımdan çıkar", role: .destructive) {
-                    store.removeInventory(ids: [item.id])
+                    store.markUsedUp(item)
                     dismiss()
                     onDone()
                 }

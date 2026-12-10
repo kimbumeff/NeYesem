@@ -37,6 +37,17 @@ struct PantryHabitsTests {
         #expect(PantryHabits.monthKey(january, calendar: calendar) == "2027-01")
     }
 
+    @Test("Undoing a wasted removal takes the count back, never below zero")
+    func undoWasted() throws {
+        let calendar = try utc()
+        let habits = PantryHabits.empty
+            .recordingWasted(2, at: january, calendar: calendar)
+            .removingWasted(1, at: january, calendar: calendar)
+        #expect(habits.outcome(at: january, calendar: calendar).wasted == 1)
+        let floored = habits.removingWasted(5, at: january, calendar: calendar)
+        #expect(floored.outcome(at: january, calendar: calendar).wasted == 0)
+    }
+
     @Test("Habits survive a save and load")
     func coding() throws {
         let calendar = try utc()

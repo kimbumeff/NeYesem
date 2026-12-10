@@ -29,14 +29,14 @@ struct NeYesemApp: App {
                 .environment(services.watchSync)
                 .environment(services.network)
                 .tint(Color.cobalt)
-                .task { services.account.start() }
+                .task {
+                    let analytics = services.analytics
+                    services.account.onNewAccount = { method in analytics.log(.signup(method: method)) }
+                    services.account.start()
+                }
                 .task { await services.subscriptions.start() }
                 .onChange(of: services.account.signedInUID) { oldUID, newUID in
                     CloudSession.userChanged(from: oldUID, to: newUID, services: services)
-                    // A sign-in made in this run (not a restored session at launch).
-                    if oldUID == nil, newUID != nil, let method = services.account.lastSignInMethod {
-                        services.analytics.log(.signup(method: method))
-                    }
                 }
                 .onChange(of: services.settings.analyticsEnabled) { _, enabled in
                     services.applyAnalyticsConsent(enabled)

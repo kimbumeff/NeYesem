@@ -27,7 +27,7 @@ final class CoreLoopUITests: XCTestCase {
         XCTAssertTrue(menemen.waitForExistence(timeout: 5), "Seeded pantry should make Menemen cookable")
         snapshot("02-dolabimdakilerle")
 
-        app.buttons["1 Malzeme Al"].nyTapWhenHittable()
+        app.descendants(matching: .any)["discovery_mode"].buttons["1 Malzeme Al"].nyTapWhenHittable()
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS '1 malzeme eksik'")).firstMatch
             .waitForExistence(timeout: 5))
         snapshot("03-bir-malzeme-al")
@@ -53,7 +53,7 @@ final class CoreLoopUITests: XCTestCase {
 
     func test03_missingIngredientsGoToShoppingList() {
         app.nyTab("Tarifler").tap()
-        app.buttons["1 Malzeme Al"].nyTapWhenHittable()
+        app.descendants(matching: .any)["discovery_mode"].buttons["1 Malzeme Al"].nyTapWhenHittable()
         let recipe = app.buttons.matching(NSPredicate(format: "label CONTAINS '1 malzeme eksik'")).firstMatch
         XCTAssertTrue(recipe.waitForExistence(timeout: 5))
         recipe.tap()

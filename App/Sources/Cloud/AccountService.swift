@@ -42,8 +42,9 @@ final class AccountService {
     /// Human-readable problem to show in UI; never a raw error.
     var errorMessage: String?
     /// How the last successful sign-in happened ("apple", "email", "email_new", "google"), for the
-    /// `sign_up` analytics event; nil until one succeeds in this run.
-    private(set) var lastSignInMethod: String?
+    /// Called once when a sign-in created a new account ("apple", "google", "email"), for the
+    /// `sign_up` analytics event. Returning users signing in again do not trigger it.
+    @ObservationIgnored var onNewAccount: (@MainActor (String) -> Void)?
 
     private var authHandle: AuthStateDidChangeListenerHandle?
     private var pendingNonce: String?
@@ -96,8 +97,8 @@ final class AccountService {
         isWorking = true
         defer { isWorking = false }
         do {
-            try await Auth.auth().signIn(with: apple.credential)
-            lastSignInMethod = "apple"
+            let result = try await Auth.auth().signIn(with: apple.credential)
+            if result.additionalUserInfo?.isNewUser == true { onNewAccount?("apple") }
         } catch {
             report(error, "Giriş yapılamadı. Lütfen tekrar dene.")
         }
@@ -119,10 +120,9 @@ final class AccountService {
             if isNewAccount {
                 let result = try await Auth.auth().createUser(withEmail: email, password: password)
                 try? await result.user.sendEmailVerification()
-                lastSignInMethod = "email_new"
+                onNewAccount?("email")
             } else {
                 try await Auth.auth().signIn(withEmail: email, password: password)
-                lastSignInMethod = "email"
             }
         } catch {
             report(error, Self.emailMessage(for: error, isNewAccount: isNewAccount))
@@ -193,8 +193,8 @@ final class AccountService {
         defer { isWorking = false }
         guard let credential = await googleCredential() else { return }
         do {
-            try await Auth.auth().signIn(with: credential)
-            lastSignInMethod = "google"
+            let result = try await Auth.auth().signIn(with: credential)
+            if result.additionalUserInfo?.isNewUser == true { onNewAccount?("google") }
         } catch {
             report(error, Self.googleMessage(for: error))
         }

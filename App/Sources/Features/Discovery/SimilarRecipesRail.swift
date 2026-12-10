@@ -14,11 +14,25 @@ struct SimilarRecipesRail: View {
         self.recipe = recipe
     }
 
-    private var similar: [Recipe] {
-        RecipeSimilarity.similar(to: recipe, in: store.safeMatches.map(\.recipe))
-    }
+    /// Worked out once per recipe off the main actor: scoring normalises every ingredient of the
+    /// whole catalogue, too much to redo on each body pass.
+    @State private var similar: [Recipe] = []
 
     var body: some View {
+        content
+            .task(id: recipe.id) {
+                let base = recipe
+                let candidates = store.safeMatches.map(\.recipe)
+                let found = await Task.detached(priority: .utility) {
+                    RecipeSimilarity.similar(to: base, in: candidates)
+                }.value
+                guard !Task.isCancelled else { return }
+                similar = found
+            }
+    }
+
+    @ViewBuilder
+    private var content: some View {
         let recipes = similar
         if !recipes.isEmpty {
             VStack(alignment: .leading, spacing: Space.s3) {

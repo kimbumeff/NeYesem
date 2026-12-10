@@ -33,6 +33,18 @@ struct CookingModeView: View {
     @State private var transcriber = SpeechTranscriber()
     /// True while a step is read aloud: listening pauses so the app never hears itself.
     @State private var isReading = false
+    /// The pending permission request started by the mic button; cancelled when the mode goes off.
+    @State private var voiceSetup: Task<Void, Never>?
+    /// Shown when voice commands had to switch off (no permission / recognizer unavailable).
+    @State private var isShowingVoiceProblem = false
+    @State private var voiceProblemText = ""
+    /// When listening restarted lately: a recognizer that fails at once must not spin in a loop.
+    @State private var listenRestarts: [Date] = []
+    private static let restartPause: Duration = .milliseconds(500)
+    private static let restartWindow: TimeInterval = 10
+    private static let maxRestartsInWindow = 6
+    /// `cookingStarted` once per cooking session, not on every re-appear.
+    @State private var didLogStart = false
     /// One picture per step (cooking-step-visuals.md), parsed once.
     private let visuals: [StepVisual]
 
@@ -95,7 +107,10 @@ struct CookingModeView: View {
         }
         .onAppear {
             UIApplication.shared.isIdleTimerDisabled = true
-            analytics.log(.cookingStarted(id: recipe.id))
+            if !didLogStart {
+                didLogStart = true
+                analytics.log(.cookingStarted(id: recipe.id))
+            }
             speaker.onFinish = {
                 isReading = false
                 if listensForCommands { transcriber.start() }
@@ -112,15 +127,24 @@ struct CookingModeView: View {
         }
         .onChange(of: transcriber.state) { _, state in
             // Recognition ends on its own after silence; keep listening while the mode is on.
-            guard listensForCommands, !isReading else { return }
+            guard listensForCommands else { return }
             switch state {
-            case .idle: transcriber.start()
-            case .denied, .unavailable: listensForCommands = false
+            case .idle: if !isReading { restartAfterPause() }
+            case .denied, .unavailable:
+                showVoiceProblem(permission: state == .denied)
             case .listening, .finishing: break
             }
         }
+        .alert("Sesli komutlar açılamadı", isPresented: $isShowingVoiceProblem) {
+            Button("Tamam", role: .cancel) {}
+        } message: {
+            Text(verbatim: voiceProblemText)
+        }
         .onDisappear {
+            speaker.onFinish = nil
             listensForCommands = false
+            voiceSetup?.cancel()
+            voiceSetup = nil
             transcriber.cancel()
             speaker.stop()
             UIApplication.shared.isIdleTimerDisabled = false
@@ -191,10 +215,18 @@ struct CookingModeView: View {
         ToolbarItem(placement: .topBarTrailing) {
             Button {
                 listensForCommands.toggle()
+                voiceSetup?.cancel()
+                voiceSetup = nil
                 if listensForCommands {
-                    Task {
+                    voiceSetup = Task {
                         await transcriber.prepare()
-                        if !isReading { transcriber.start() }
+                        // The user may have switched it off or left while the permission prompt was up.
+                        guard !Task.isCancelled, listensForCommands else { return }
+                        if transcriber.state == .denied || transcriber.state == .unavailable {
+                            showVoiceProblem(permission: transcriber.state == .denied)
+                        } else if !isReading {
+                            transcriber.start()
+                        }
                     }
                 } else {
                     transcriber.cancel()
@@ -236,10 +268,36 @@ struct CookingModeView: View {
         }
     }
 
+    private func showVoiceProblem(permission: Bool) {
+        listensForCommands = false
+        voiceProblemText = permission
+            ? String(localized: "Mikrofon ve konuşma tanıma izni gerekiyor. Ayarlar > Ne Yesem? bölümünden açabilirsin.")
+            : String(localized: "Konuşma tanıma şu an kullanılamıyor. Biraz sonra tekrar dene.")
+        isShowingVoiceProblem = true
+    }
+
+    /// Recognition ends on its own after silence; start again after a short pause, and give up
+    /// (with a message) when it keeps ending right away.
+    private func restartAfterPause() {
+        let now = Date()
+        listenRestarts = listenRestarts.filter { now.timeIntervalSince($0) < Self.restartWindow } + [now]
+        guard listenRestarts.count <= Self.maxRestartsInWindow else {
+            listenRestarts = []
+            transcriber.cancel()
+            showVoiceProblem(permission: false)
+            return
+        }
+        Task { @MainActor in
+            try? await Task.sleep(for: Self.restartPause)
+            guard listensForCommands, !isReading, transcriber.state == .idle else { return }
+            transcriber.start()
+        }
+    }
+
     /// A fresh recognition session, so the command just used is not read again.
     private func restartListening() {
         transcriber.cancel()
-        if !isReading { transcriber.start() }
+        if listensForCommands, !isReading { transcriber.start() }
     }
 
     /// "Adım 2 / 7. Domatesleri doğra…" for the step on screen.
