@@ -29,7 +29,7 @@ public enum MarketNameMapper {
         "maydanz": "maydanoz", "mydnz": "maydanoz", "salatlk": "salatalık", "hvc": "havuç",
         "patls": "patlıcan", "ptlcn": "patlıcan", "domts": "domates", "ymrt": "yumurta",
         "kasr": "kaşar", "ksr": "kaşar", "byz": "beyaz", "beyz": "beyaz",
-        "carliston": "çarliston", "carli": "çarliston", "ispnk": "ıspanak",
+        "sivri": "sivri", "carliston": "çarliston", "carli": "çarliston", "ispnk": "ıspanak",
         "mantr": "mantar", "kultur": "kültür", "lahna": "lahana", "brokol": "brokoli",
         "portkl": "portakal", "mandalina": "mandalina", "cikolata": "çikolata", "biskuvi": "bisküvi",
         "kofteli": "köfteli", "kucuk": "küçük", "buyuk": "büyük", "bugday": "buğday",
@@ -85,7 +85,7 @@ public enum MarketNameMapper {
         let tokens = TextNormalizer.strippingPunctuation(TextNormalizer.normalize(receiptLine))
             .split(separator: " ")
             .map(String.init)
-            .map { words[$0] ?? $0 }
+            .map(canonicalToken)
             .filter { !isSizeToken($0) }
         // Phrases first: "kuru" in "fasulye kuru" and "taze" in "fasulye taze" matter there.
         let joined = tokens.joined(separator: " ")
@@ -99,6 +99,17 @@ public enum MarketNameMapper {
         // No "any known word" fallback: "patates cipsi" must not become "patates".
         let mapped = TextNormalizer.normalizeIngredient(base)
         return TextNormalizer.knownIngredients.contains(mapped) ? mapped : nil
+    }
+
+    /// `TextNormalizer.normalize` turns every capital "I" into "ı", so ASCII receipts arrive as
+    /// "yaglı" / "peynır" / "fıleto". Look the word up as printed first, then with ı → i.
+    static func canonicalToken(_ token: String) -> String {
+        if let word = words[token] { return word }
+        let folded = token.replacingOccurrences(of: "ı", with: "i")
+        guard folded != token else { return token }
+        if let word = words[folded] { return word }
+        if descriptors.contains(folded) || TextNormalizer.knownIngredients.contains(folded) { return folded }
+        return token
     }
 
     /// "1l", "830g", "500gr", "10lu", "6'lı" (apostrophe already dropped), "2x200ml", "1,5".

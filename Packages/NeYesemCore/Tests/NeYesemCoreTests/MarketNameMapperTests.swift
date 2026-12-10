@@ -27,6 +27,8 @@ struct MarketNameMapperTests {
         ("TAVUK BAGET KG", "tavuk"),
         ("MANTAR KULTUR 400G", "mantar"),
         ("MAYDANZ ADET", "maydanoz"),
+        ("BIBER SIVRI KG", "sivri biber"),
+        ("ISPANAK KG", "ıspanak"),
     ])
     func mapsReceiptLine(line: String, expected: String) {
         #expect(MarketNameMapper.ingredient(from: line) == expected)
