@@ -52,10 +52,11 @@ final class OnboardingUITests: XCTestCase {
         let pantryTab = app.nyTab("Dolabım")
         XCTAssertTrue(pantryTab.waitForExistence(timeout: 10), "Finishing should reveal the app")
         XCTAssertFalse(app.buttons["onboarding_next"].exists)
-        pantryTab.tap()
+        // The onboarding cover is still sliding away: tap the tab once it takes touches.
+        pantryTab.nyTapWhenHittable()
 
         let search = app.searchFields.firstMatch
-        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        XCTAssertTrue(search.waitForExistence(timeout: UITestTimeout.standard), "Dolabım should show its search field")
         search.tap()
         search.typeText("Zeytinyağı")
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Zeytinyağı' AND label CONTAINS '1 L'")).firstMatch
