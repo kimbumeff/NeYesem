@@ -413,7 +413,7 @@ struct ChefView: View {
     }
 
     private var remainingText: String {
-        guard let remaining: Int = ai.remainingUses(.chef) else { return String(localized: "Sınırsız tarif hakkın var.") }
+        guard let remaining: Int = ai.remainingUses(.chef) else { return String(localized: "Premium'la rahatça tarif isteyebilirsin.") }
         if remaining <= 0 { return String(localized: "Bu ayki ücretsiz tarif hakkın doldu.") }
         return String(localized: "Bu ay \(remaining) ücretsiz tarif hakkın kaldı.")
     }

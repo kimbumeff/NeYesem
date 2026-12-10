@@ -1015,7 +1015,6 @@
   "Ve dahası": "And more",
   "%@ de Premium'da rahatça kullanılır.": "%@ are worry-free with Premium too.",
   "Ay sonunu bekleme": "Don't wait for next month",
-  "Aylık ücretsiz hak sayısı yerine dilediğin kadar kullan (adil kullanım: her biri için ayda %lld).": "Use them as much as you like instead of a monthly free allowance (fair use: %lld a month each).",
   "Dolabım ve manuel ekleme": "My Pantry and manual adding",
   "Tarif keşfi ve favoriler": "Recipe discovery and favorites",
   "Ev grubu": "Household",
@@ -1394,5 +1393,11 @@
   "Bir bağlantı ya da tarif metni yapıştır; düzenleyip tariflerine ekleyelim.": "Paste a link or recipe text; we'll tidy it up and add it to your recipes.",
   "Ücretsiz AI hakların her ayın başında yenilenir. Premium'da sınırlar çok daha geniş.": "Free AI uses renew at the start of every month. Premium gives you much higher limits.",
   "Uygulamayı iyileştirmek için anonim kullanım istatistikleri ve çökme raporları toplarız. Kişisel bilgi, dolap içeriği veya alerji bilgisi gönderilmez. Kapatırsan kullanım istatistikleri hemen, çökme raporları en geç bir sonraki açılışta durur.": "We collect anonymous usage stats and crash reports to make the app better. No personal info, pantry contents or allergy details are sent. If you turn this off, analytics stop right away and crash reports stop by the next launch.",
-  "Devam etmek istersen bir şey yapmana gerek yok. İstemezsen Ayarlar > Apple Hesabı > Abonelikler'den iptal edebilirsin.": "To keep Premium you don't need to do anything. If you'd rather not, cancel in Settings > Apple Account > Subscriptions."
+  "Devam etmek istersen bir şey yapmana gerek yok. İstemezsen Ayarlar > Apple Hesabı > Abonelikler'den iptal edebilirsin.": "To keep Premium you don't need to do anything. If you'd rather not, cancel in Settings > Apple Account > Subscriptions.",
+  "Her gün %@": "%@ every day",
+  "Premium'la rahatça sorabilirsin": "With Premium, ask as much as you need",
+  "Premium'la rahatça tarif isteyebilirsin.": "With Premium, ask for recipes as often as you like.",
+  "Premium'la rahatça analiz edebilirsin.": "With Premium, analyse your plates as often as you like.",
+  "ayda %lld": "%lld a month",
+  "Aylık ücretsiz haklar yerine her gün rahatça kullan (adil kullanım: çoğu özellik için ayda %lld).": "Use them comfortably every day instead of a monthly free allowance (fair use: %lld a month for most features)."
 }

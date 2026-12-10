@@ -2367,6 +2367,16 @@
         }
       }
     },
+    "ayda %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld a month"
+          }
+        }
+      }
+    },
     "Aylık": {
       "localizations": {
         "en": {
@@ -2387,12 +2397,12 @@
         }
       }
     },
-    "Aylık ücretsiz hak sayısı yerine dilediğin kadar kullan (adil kullanım: her biri için ayda %lld).": {
+    "Aylık ücretsiz haklar yerine her gün rahatça kullan (adil kullanım: çoğu özellik için ayda %lld).": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Use them as much as you like instead of a monthly free allowance (fair use: %lld a month each)."
+            "value": "Use them comfortably every day instead of a monthly free allowance (fair use: %lld a month for most features)."
           }
         }
       }
@@ -6593,6 +6603,16 @@
         }
       }
     },
+    "Her gün %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ every day"
+          }
+        }
+      }
+    },
     "Her hafta": {
       "localizations": {
         "en": {
@@ -8933,6 +8953,36 @@
         }
       }
     },
+    "Premium'la rahatça analiz edebilirsin.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With Premium, analyse your plates as often as you like."
+          }
+        }
+      }
+    },
+    "Premium'la rahatça sorabilirsin": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With Premium, ask as much as you need"
+          }
+        }
+      }
+    },
+    "Premium'la rahatça tarif isteyebilirsin.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With Premium, ask for recipes as often as you like."
+          }
+        }
+      }
+    },
     "Premium, bu ülkenin App Store'unda henüz satışta değil.": {
       "localizations": {
         "en": {
@@ -9911,56 +9961,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Common mistakes"
-          }
-        }
-      }
-    },
-    "Sınırsız": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unlimited"
-          }
-        }
-      }
-    },
-    "Sınırsız %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unlimited %@"
-          }
-        }
-      }
-    },
-    "Sınırsız analiz hakkın var.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "You have unlimited analyses."
-          }
-        }
-      }
-    },
-    "Sınırsız soru hakkın var": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "You have unlimited questions"
-          }
-        }
-      }
-    },
-    "Sınırsız tarif hakkın var.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "You have unlimited recipes."
           }
         }
       }

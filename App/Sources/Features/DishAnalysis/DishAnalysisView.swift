@@ -343,7 +343,7 @@ struct DishAnalysisView: View {
     }
 
     private var remainingText: String {
-        guard let remaining: Int = ai.remainingUses(.dishAnalysis) else { return String(localized: "Sınırsız analiz hakkın var.") }
+        guard let remaining: Int = ai.remainingUses(.dishAnalysis) else { return String(localized: "Premium'la rahatça analiz edebilirsin.") }
         if remaining <= 0 { return String(localized: "Bu ayki ücretsiz analiz hakkın doldu.") }
         return String(localized: "Bu ay \(remaining) ücretsiz analiz hakkın kaldı.")
     }

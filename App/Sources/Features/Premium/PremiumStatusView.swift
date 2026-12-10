@@ -80,8 +80,8 @@ struct PremiumStatusView: View {
     }
 }
 
-/// "AI Şef ········ 2/3 kaldı": name in `body`, value in Archivo numerals; "Sınırsız" for
-/// premium (`remaining == nil`). Coral only when the quota is used up.
+/// "AI Şef ········ 2/3 kaldı": name in `body`, value in Archivo numerals; the premium fair-use
+/// cap ("ayda 200") for premium (`remaining == nil`). Coral only when the quota is used up.
 private struct UsageMeterRow: View {
     let feature: AIFeature
     let remaining: Int?
@@ -101,7 +101,10 @@ private struct UsageMeterRow: View {
     }
 
     private var valueText: String {
-        guard let remaining else { return String(localized: "Sınırsız") }
+        guard let remaining else {
+            let premiumLimit: Int = UsageLimits.standard.limit(for: feature, tier: .premium)
+            return String(localized: "ayda \(premiumLimit)")
+        }
         return String(localized: "\(remaining)/\(freeLimit) kaldı")
     }
 

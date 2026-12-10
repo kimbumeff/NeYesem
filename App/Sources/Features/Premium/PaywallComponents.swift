@@ -50,12 +50,12 @@ struct PaywallFeatureList: View {
             PaywallCard {
                 PaywallRuledRow(
                     symbol: AIFeature.chef.premiumSymbol,
-                    title: String(localized: "Sınırsız \(AIFeature.chef.premiumTitle)"),
+                    title: String(localized: "Her gün \(AIFeature.chef.premiumTitle)"),
                     text: String(localized: "Elindeki malzemelere, alerjilerine ve vaktine göre sana özel tarif.")
                 )
                 PaywallRuledRow(
                     symbol: AIFeature.photoScan.premiumSymbol,
-                    title: String(localized: "Sınırsız \(AIFeature.photoScan.premiumTitle)"),
+                    title: String(localized: "Her gün \(AIFeature.photoScan.premiumTitle)"),
                     text: String(localized: "Buzdolabının ya da market poşetinin fotoğrafını çek, ürünler listeye gelsin. Sen onaylamadan hiçbir şey eklenmez.")
                 )
                 PaywallRuledRow(
@@ -66,7 +66,7 @@ struct PaywallFeatureList: View {
                 PaywallRuledRow(
                     symbol: "calendar",
                     title: String(localized: "Ay sonunu bekleme"),
-                    text: String(localized: "Aylık ücretsiz hak sayısı yerine dilediğin kadar kullan (adil kullanım: her biri için ayda \(UsageLimits.standard.limit(for: .photoScan, tier: .premium)))."),
+                    text: String(localized: "Aylık ücretsiz haklar yerine her gün rahatça kullan (adil kullanım: çoğu özellik için ayda \(UsageLimits.standard.limit(for: .photoScan, tier: .premium)))."),
                     showsRule: false
                 )
             }

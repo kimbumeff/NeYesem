@@ -298,7 +298,7 @@ struct ChefChatView: View {
     }
 
     private var remainingText: String {
-        guard let remaining: Int = ai.remainingUses(.chefChat) else { return String(localized: "Sınırsız soru hakkın var") }
+        guard let remaining: Int = ai.remainingUses(.chefChat) else { return String(localized: "Premium'la rahatça sorabilirsin") }
         if remaining <= 0 { return String(localized: "Bu ayki soru hakkın doldu") }
         return String(localized: "Bu ay \(remaining) soru hakkın kaldı")
     }
