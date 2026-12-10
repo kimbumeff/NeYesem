@@ -26,8 +26,11 @@ final class PaywallUITests: XCTestCase {
         openPaywall(in: app)
 
         XCTAssertTrue(app.nyElement(labelContaining: Self.titleB).nyWait())
-        XCTAssertTrue(app.nyElement(labelContaining: "Satın alma bu sürümde kapalı").nyWait())
         nySnapshot("paywall-b")
+        // The plan area sits below the illustration; on the iPad form sheet it starts off screen.
+        let purchaseOff = app.nyElement(labelContaining: "Satın alma bu sürümde kapalı")
+        app.nyScrollTo(purchaseOff)
+        XCTAssertTrue(purchaseOff.nyWait(), "StoreKit is off under UI tests and the paywall says so")
 
         let dishAnalysis = app.nyElement(labelContaining: "Tabağının fotoğrafını çek")
         app.nyScrollTo(dishAnalysis)
