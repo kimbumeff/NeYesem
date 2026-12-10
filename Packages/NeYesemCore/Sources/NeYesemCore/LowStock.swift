@@ -37,6 +37,11 @@ public enum LowStock {
             .map(\.item)
     }
 
+    /// True when `item` is a tracked staple under its threshold (the pantry row says "azalıyor").
+    public static func isRunningLow(_ item: InventoryItem) -> Bool {
+        (remainingShare(of: item) ?? 1) < 1
+    }
+
     /// Amount left as a share of the threshold (0.5 = half of it), nil when not a tracked staple
     /// or the amount is unknown / not comparable.
     static func remainingShare(of item: InventoryItem) -> Double? {

@@ -736,10 +736,11 @@ extension KitchenStore {
         let base = Date(timeIntervalSinceNow: -5 * 24 * 3600)
         let seed: [(String, Double?, MeasureUnit?)] = [
             ("yumurta", 6, .adet), ("domates", 4, .adet), ("sivri biber", 3, .adet),
-            ("tereyağı", 250, .gram), ("tuz", nil, nil), ("makarna", 500, .gram),
+            ("tereyağı", 80, .gram), ("tuz", nil, nil), ("makarna", 500, .gram),
             ("yoğurt", nil, nil), ("sarımsak", nil, nil), ("pul biber", nil, nil)
         ]
-        // Yoğurt goes off tomorrow so "Yakında bozulacaklar" always has content in UI tests.
+        // Yoğurt goes off tomorrow so "Yakında bozulacaklar" always has content in UI tests;
+        // 80 g tereyağı is under its staple minimum, so "Bitiyor" / "azalıyor" show too.
         let tomorrow = Date(timeIntervalSinceNow: 24 * 3600)
         let items = seed.enumerated().map { index, entry in
             ShelfLife.stamped(InventoryItem(

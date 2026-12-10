@@ -14,6 +14,9 @@ final class ShoppingUITests: XCTestCase {
     func test50_itemsAreGroupedByAisle() {
         app.nyTab("Alışveriş").tap()
         XCTAssertTrue(app.navigationBars["Alışveriş"].waitForExistence(timeout: 10))
+        // The seeded 80 g tereyağı is under its minimum: suggested under "Bitiyor".
+        XCTAssertTrue(app.descendants(matching: .any)["shopping_running_low"].waitForExistence(timeout: 5),
+                      "Running-low staples should be suggested")
         // The order choice is persisted; start from the default explicitly.
         chooseOrder("Reyona göre")
 

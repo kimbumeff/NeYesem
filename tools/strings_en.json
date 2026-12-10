@@ -1393,5 +1393,6 @@
   "Mikrofon ve konuşma tanıma izni gerekiyor. Ayarlar > Ne Yesem? bölümünden açabilirsin.": "Microphone and speech recognition access are needed. You can turn them on in Settings > Ne Yesem?.",
   "Konuşma tanıma şu an kullanılamıyor. Biraz sonra tekrar dene.": "Speech recognition isn't available right now. Try again in a bit.",
   "Bitiyor": "Running low",
-  "%@ azalıyor, listeye ekle": "%@ is running low, add to list"
+  "%@ azalıyor, listeye ekle": "%@ is running low, add to list",
+  "azalıyor": "running low"
 }

@@ -222,19 +222,23 @@ struct ShoppingView: View {
                 HStack(spacing: Space.s2) {
                     ForEach(store.runningLow) { item in
                         let name: String = item.displayName
-                        SelectableChip(title: "+ " + name, isSelected: false) {
+                        // "+ Süt · 200 ml": how much is left is the reason it is suggested.
+                        let left: String = item.quantityText.map { " · " + $0 } ?? ""
+                        SelectableChip(title: "+ " + name + left, isSelected: false) {
                             withAnimation(Motion.settle.animation(reduceMotion: reduceMotion)) {
                                 store.addShopping(text: name)
                             }
                         }
                         .fixedSize()
                         .accessibilityLabel(Text("\(name) azalıyor, listeye ekle"))
+                        .accessibilityValue(Text(verbatim: item.quantityText ?? ""))
                     }
                 }
             }
             .scrollClipDisabled()
         }
         .padding(.bottom, Space.s2)
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("shopping_running_low")
     }
 

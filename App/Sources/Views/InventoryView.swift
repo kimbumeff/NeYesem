@@ -719,6 +719,12 @@ private struct PantryRow: View {
                             .typeStyle(.footnote)
                             .fontWeight(.semibold)
                             .foregroundStyle(FreshnessRing.tint(daysLeft: daysLeft))
+                    } else if LowStock.isRunningLow(item) {
+                        // Pairs with the "Bitiyor" row on the shopping list.
+                        Text("azalıyor")
+                            .typeStyle(.footnote)
+                            .fontWeight(.semibold)
+                            .foregroundStyle(Color.mustard)
                     } else if item.noExpiry {
                         Text("tarih yok")
                             .typeStyle(.footnote)
@@ -774,6 +780,7 @@ private struct PantryRow: View {
         } else if item.noExpiry {
             parts.append(String(localized: "Tarih yok"))
         }
+        if LowStock.isRunningLow(item) { parts.append(String(localized: "azalıyor")) }
         return parts.joined(separator: ", ")
     }
 }

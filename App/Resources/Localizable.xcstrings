@@ -2427,6 +2427,16 @@
         }
       }
     },
+    "azalıyor": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "running low"
+          }
+        }
+      }
+    },
     "Açtım": {
       "localizations": {
         "en": {

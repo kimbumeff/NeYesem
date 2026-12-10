@@ -32,6 +32,14 @@ struct LowStockTests {
         #expect(low == ["süt", "tuz", "yumurta"])
     }
 
+    @Test("A single item reads as running low only under its staple threshold")
+    func singleItem() {
+        #expect(LowStock.isRunningLow(stock("süt", 0.3, .litre)))
+        #expect(!LowStock.isRunningLow(stock("süt", 1, .litre)))
+        #expect(!LowStock.isRunningLow(stock("domates", 1, .adet)))
+        #expect(!LowStock.isRunningLow(stock("süt", nil, nil)))
+    }
+
     @Test("Unknown or incomparable amounts and listed items are left alone")
     func skipsUnknown() {
         let inventory = [

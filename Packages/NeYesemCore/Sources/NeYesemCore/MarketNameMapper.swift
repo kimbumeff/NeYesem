@@ -25,6 +25,17 @@ public enum MarketNameMapper {
         "sehriye": "şehriye", "findik": "fındık", "uzum": "üzüm", "gogus": "göğüs", "gogsu": "göğsü",
         "yagli": "yağlı", "yagsiz": "yağsız", "suzme": "süzme", "yarim": "yarım", "biberi": "biber", "dereotu": "dereotu", "kofte": "köfte",
         "nohut": "nohut", "sucuk": "sucuk", "kepekli": "kepekli",
+        // More receipt spellings seen at the big chains
+        "maydanz": "maydanoz", "mydnz": "maydanoz", "salatlk": "salatalık", "hvc": "havuç",
+        "patls": "patlıcan", "ptlcn": "patlıcan", "domts": "domates", "ymrt": "yumurta",
+        "kasr": "kaşar", "ksr": "kaşar", "byz": "beyaz", "beyz": "beyaz",
+        "carliston": "çarliston", "carli": "çarliston", "ispnk": "ıspanak",
+        "mantr": "mantar", "kultur": "kültür", "lahna": "lahana", "brokol": "brokoli",
+        "portkl": "portakal", "mandalina": "mandalina", "cikolata": "çikolata", "biskuvi": "bisküvi",
+        "kofteli": "köfteli", "kucuk": "küçük", "buyuk": "büyük", "bugday": "buğday",
+        "esmer": "esmer", "kirma": "kırma", "pilavlik": "pilavlık", "koftelik": "köftelik",
+        "ayran": "ayran", "kefir": "kefir", "labne": "labne", "krema": "krema",
+        "kaymak": "kaymak", "tahin": "tahin", "pekmez": "pekmez", "recl": "reçel", "zeytn": "zeytin",
     ]
 
     /// Words that describe the package or the cut, never the ingredient itself.
@@ -36,6 +47,9 @@ public enum MarketNameMapper {
         "avantaj", "aile", "dilim", "dilimli", "rende", "rendelenmiş", "sızma", "sizma",
         "naturel", "klasik", "doğal", "dogal", "organik", "yerli", "ithal", "file", "dana", "kuzu",
         "sığır", "sigir", "çeri", "ceri", "cherry", "tane", "kuru", "x", "fileto", "bonfile", "pembe", "baldo", "osmancık", "osmancik", "jasmine",
+        "starking", "granny", "smith", "amasya", "golden", "kemer", "bostan", "çarliston", "kültür",
+        "pilavlık", "köftelik", "kırma", "esmer", "çiğ", "cig", "haşlanmış", "dondurulmuş",
+        "dondurulmus", "bütün", "butun", "but", "kanat", "baget", "pirzola", "sote",
     ]
 
     /// Receipt word order puts the product first and the kind second ("SALCA DOMATES").
