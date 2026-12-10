@@ -73,7 +73,15 @@ public enum AIResponseParser {
         let parsedName = cleanText(dto.name).flatMap { QuantityParser.parse(removingBrand(brand, from: $0)) }
         let parsedNormalized = cleanText(dto.normalizedName)
             .flatMap { QuantityParser.parse(removingBrand(brand, from: $0)) }
-        let normalized = TextNormalizer.normalizeIngredient(parsedNormalized?.name ?? parsedName?.name ?? "")
+        var normalized = TextNormalizer.normalizeIngredient(parsedNormalized?.name ?? parsedName?.name ?? "")
+        // Receipt shorthand the model left as printed ("SUT TAM YAGLI", "SALCA DOMATES"): the
+        // market-name dictionary maps it to the pantry word (roadmap #56).
+        if !TextNormalizer.knownIngredients.contains(normalized) {
+            let printed = [dto.normalizedName, dto.name].compactMap { cleanText($0) }
+            if let mapped = printed.lazy.compactMap({ MarketNameMapper.ingredient(from: $0) }).first {
+                normalized = mapped
+            }
+        }
         guard isUsableName(normalized) else { return nil }
 
         var amount = sanitizedAmount(quantity: dto.quantity?.value, unitText: dto.unit)

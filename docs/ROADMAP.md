@@ -14,7 +14,7 @@ vardı, kontrol edildi) · **🔶 kısmen** · **⏳ kalan** · **👤 sahip** (
 | A 1–19 | ✅ (1–19). 20 ⏳: CI ekran görüntüleriyle critique + QA turu |
 | B 21–32 | ✅ 21–26, 28–31 · 🔶 27 (13 kâseden 9'u düzeldi; beyran, ıspanak, mısır, pırasa eski hâliyle) · ⏳ 32 (ikinci tarama turu) |
 | C 33–50 | 👤 33, 34, 36, 37, 38, 48, 50 · ☑️ 39, 40, 41, 46, 47 (belgeler güncel, 46'ya maliyet freni notu eklendi) · ✅ 42, 44, 45 · ⏳ 35 (gerçek ürün kimlikleri 34'e bağlı), 43 (önizleme videosu), 49 (dış test geri bildirimine bağlı) |
-| D 51–65 | ✅ 51, 52, 53, 55, 59, 61, 62, 63, 64, 65 · ☑️ 54, 57, 58 · 🔶 56 (fiş adlarını AI okuyup normalize ediyor; ayrı kısaltma sözlüğü yok), 60 (bitince "Listeye ekle" var) |
+| D 51–65 | ✅ 51, 52, 53, 55, 59, 61, 62, 63, 64, 65 · ☑️ 54, 57, 58 · ✅ 56 (MarketNameMapper: fiş kısaltmaları + ASCII yazımlar + ters sözcük sırası, AI normalize edemezse devreye girer) · 🔶 60 (bitince "Listeye ekle" var) |
 | E 66–78 | ✅ 67, 70, 71, 75, 77, 78 · ☑️ 68, 69, 72, 73, 74, 76 · ⏳ 66 (yeni tarif görselleri için ComfyUI'da görsel modeli yüklü değil) |
 | F 79–86 | ☑️ 79, 80, 81, 83, 84 · ✅ 82, 85, 86 |
 | G 87–94 | ✅ 87, 88 · ☑️ 89, 90, 91, 92, 94 · 🔶 93 (tüm metinlerin İngilizcesi var; İngilizce ekran turu kalan) |
