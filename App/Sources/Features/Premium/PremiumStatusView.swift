@@ -29,27 +29,28 @@ struct PremiumStatusView: View {
                 )
             }
 
+            // Presentations hang off the row that opens them: a grouped list drops a section header
+            // once it scrolls away (the iPad form sheet), and a sheet on it could not present.
             if subscriptions.isPremium {
                 Button("Aboneliği yönet") { isManagingSubscription = true }
                     .buttonStyle(TextButtonStyle())
                     .accessibilityIdentifier("premium_manage")
+                    .manageSubscriptionsSheet(isPresented: $isManagingSubscription)
+                    .onChange(of: isManagingSubscription) { _, isPresented in
+                        // Cancellations/plan changes made in the sheet: refresh right away.
+                        if !isPresented {
+                            Task { await subscriptions.refreshEntitlements() }
+                        }
+                    }
             } else {
                 PremiumUpgradeCard(isComingSoon: isComingSoon) { isPaywallPresented = true }
                     .accessibilityIdentifier("premium_upgrade")
+                    .sheet(isPresented: $isPaywallPresented) {
+                        PaywallView(source: "profile")
+                    }
             }
         } header: {
-            // Presentations hang off the header: modifiers on a Section would be copied to every row.
             ProfileSectionHead(title: String(localized: "Premium"))
-                .sheet(isPresented: $isPaywallPresented) {
-                    PaywallView(source: "profile")
-                }
-                .manageSubscriptionsSheet(isPresented: $isManagingSubscription)
-                .onChange(of: isManagingSubscription) { _, isPresented in
-                    // Cancellations/plan changes made in the sheet: refresh right away.
-                    if !isPresented {
-                        Task { await subscriptions.refreshEntitlements() }
-                    }
-                }
         } footer: {
             Text(footerText)
         }

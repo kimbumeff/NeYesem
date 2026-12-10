@@ -178,9 +178,8 @@ private struct AddSheetPathLabel: View {
                 .typeStyle(.rowTitle)
                 .foregroundStyle(Color.ink)
                 .multilineTextAlignment(isAX ? .leading : .center)
-                // In the narrow three-column row "Barkod · Fiş · Ses" wrapped as "· Ses": keep the
-                // title on one line and let it shrink a little instead (AX sizes use full-width rows).
-                .lineLimit(isAX ? nil : 1)
+                // Cards are narrow: two lines ("Barkod · Fiş ·" / "Ses") read better than a cut title.
+                .lineLimit(isAX ? nil : 2)
                 .minimumScaleFactor(isAX ? 1 : Self.titleMinimumScale)
                 .fixedSize(horizontal: false, vertical: true)
             Text(note)

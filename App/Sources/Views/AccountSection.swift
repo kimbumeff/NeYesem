@@ -15,13 +15,11 @@ struct AccountSection: View {
 
     var body: some View {
         Section {
+            // Presentations hang off the content row, which is the one on screen when they open:
+            // a grouped list drops the section header once it scrolls away.
             content
                 .disabled(account.isWorking)
                 .padding(.bottom, Space.s2)
-                .profileRow(separator: false)
-        } header: {
-            // Presentations hang off the head row: modifiers on a Section would be copied to every row.
-            ProfileSectionHead(title: String(localized: "Hesap"))
                 .alert(
                     "Bir sorun oluştu",
                     isPresented: Binding(
@@ -43,6 +41,9 @@ struct AccountSection: View {
                 .sheet(isPresented: $isShowingEmailSignIn) {
                     EmailSignInSheet()
                 }
+                .profileRow(separator: false)
+        } header: {
+            ProfileSectionHead(title: String(localized: "Hesap"))
         }
     }
 
