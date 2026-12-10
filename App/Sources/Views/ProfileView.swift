@@ -179,7 +179,7 @@ struct ProfileView: View {
         } header: {
             ProfileSectionHead(title: String(localized: "Gizlilik"))
         } footer: {
-            ProfileFootnote(text: String(localized: "Uygulamayı iyileştirmek için anonim kullanım istatistikleri ve çökme raporları toplarız. Kişisel bilgi, dolap içeriği veya alerji bilgisi gönderilmez. Kapatırsan analiz hemen, çökme raporları en geç bir sonraki açılışta durur."))
+            ProfileFootnote(text: String(localized: "Uygulamayı iyileştirmek için anonim kullanım istatistikleri ve çökme raporları toplarız. Kişisel bilgi, dolap içeriği veya alerji bilgisi gönderilmez. Kapatırsan kullanım istatistikleri hemen, çökme raporları en geç bir sonraki açılışta durur."))
         }
     }
 

@@ -48,7 +48,7 @@ footer{text-align:center;color:var(--soft);font-size:13px}
 <ul>
 <li>Uygulamayı <strong>hesap açmadan</strong> kullanabilirsin. Bu durumda dolabın, alışveriş listen, kayıtlı tariflerin ve tercihlerin <strong>yalnızca cihazında</strong> saklanır.</li>
 <li><strong>Apple</strong>, <strong>Google</strong> veya <strong>e-posta</strong> ile giriş yaparsan bu veriler, cihazlar arasında eşitlenmesi için Google Firebase üzerinde saklanır.</li>
-<li>Yapay zeka özellikleri (<strong>Fotoğrafla Tara</strong>, <strong>fiş tarama</strong>, <strong>tabak analizi</strong>, <strong>AI Şef</strong>, <strong>Şefe sor</strong>, haftalık menüde ve tarif içe aktarmada AI desteği) istek içeriğini (fotoğraflar, metinler veya malzeme ve tercih bilgileri) işlenmesi için Firebase AI Logic üzerinden Google'ın Gemini yapay zeka modeline gönderir. Bu özellikler için giriş yapmış olman gerekir.</li>
+<li>Yapay zeka özellikleri (<strong>Fotoğrafla Tara</strong>, <strong>fiş tarama</strong>, <strong>tabak analizi</strong>, <strong>AI Şef</strong>, <strong>Şef'e sor</strong>, haftalık menüde ve tarif içe aktarmada AI desteği) istek içeriğini (fotoğraflar, metinler veya malzeme ve tercih bilgileri) işlenmesi için Firebase AI Logic üzerinden Google'ın Gemini yapay zeka modeline gönderir. Bu özellikler için giriş yapmış olman gerekir.</li>
 <li><strong>Barkodla ekleme</strong> yalnızca barkod numarasını Open Food Facts ürün veritabanına sorar; <strong>sesle ekleme</strong> Apple'ın konuşma tanımasını (destekleyen cihazlarda telefonunda) kullanır; <strong>bağlantıdan tarif içe aktarma</strong> sayfayı doğrudan cihazından o siteden indirir. Ses kayıtlarını saklamayız.</li>
 <li>Reklam göstermiyoruz, seni uygulamalar ve siteler arasında <strong>izlemiyoruz</strong> (tracking), reklam SDK'sı kullanmıyoruz, verilerini satmıyoruz. Uygulamayı iyileştirmek için kimliğinle ilişkilendirilmeyen çökme raporları ve kullanım istatistikleri topluyoruz; bunu <strong>Profil → "Anonim kullanım verileri ve çökme raporları"</strong> ayarından kapatabilirsin.</li>
 <li>Hesabını ve buluttaki verilerini uygulamanın içinden <strong>Profil → Hesabı sil</strong> ile kalıcı olarak silebilirsin.</li>
@@ -138,7 +138,7 @@ footer{text-align:center;color:var(--soft);font-size:13px}
 <li><strong>AI Şef:</strong> Dolabındaki malzeme adları (en fazla 60), alerjilerin, sevmediğin malzemeler, beslenme tercihlerin, süre ve porsiyon seçimin ve yazdığın isteğe bağlı not Gemini modeline gönderilir. <strong>Adın, e-postan veya kullanıcı kimliğin isteğin metnine eklenmez.</strong></li>
 <li><strong>Fiş tarama:</strong> Market fişinin fotoğrafları, Fotoğrafla Tara ile aynı şekilde cihazında küçültülüp Firebase AI Logic üzerinden Gemini modeline gönderilir; okunan ürünler sen onaylamadan dolabına eklenmez. <strong>Fotoğrafları biz kendi sunucularımızda saklamayız</strong> ve fotoğraflar Firestore'a yüklenmez.</li>
 <li><strong>Tabak analizi:</strong> Çektiğin veya seçtiğin bir yemek fotoğrafı aynı şekilde cihazında küçültülüp Gemini modeline gönderilir; yemeğin adı, porsiyonu ve tahmini besin değerleri döner. Fotoğrafı biz sunucularımızda saklamayız; sonuç ve küçük bir önizleme resmi yalnızca cihazındaki geçmişte tutulur. Tahminler tıbbi veya diyet tavsiyesi değildir.</li>
-<li><strong>Şefe sor (sohbet):</strong> Yazdığın mesaj ve sohbetin son birkaç mesajı; dolabındaki malzeme adları, alerjilerin, sevmediğin malzemeler ve beslenme tercihlerinle birlikte Gemini modeline gönderilir. Adın, e-postan veya kullanıcı kimliğin eklenmez.</li>
+<li><strong>Şef'e sor (sohbet):</strong> Yazdığın mesaj ve sohbetin son birkaç mesajı; dolabındaki malzeme adları, alerjilerin, sevmediğin malzemeler ve beslenme tercihlerinle birlikte Gemini modeline gönderilir. Adın, e-postan veya kullanıcı kimliğin eklenmez.</li>
 <li><strong>Haftalık Menü (AI ile düzenleme):</strong> Bu seçeneği kullandığında yalnızca aday tarif kimlikleri, kısa tarif bilgileri ve menü için yaptığın seçimler gönderilir; kişisel bilgi eklenmez. Menü cihazında saklanır.</li>
 <li><strong>Tarif içe aktarma (AI desteği):</strong> Yapıştırdığın tarif metni ya da bağlantısını verdiğin sayfada okunabilir tarif verisi bulunamazsa, sayfanın metni ve adresi tarif biçimine çevrilmesi için Gemini modeline gönderilir (bkz. 3.10).</li>
 <li>Lütfen taramak için çektiğin fotoğraflarda yüz, adres, kart bilgisi gibi gıda dışı kişisel bilgiler bulunmamasına dikkat et (ör. fişleri tararken).</li>
@@ -204,7 +204,7 @@ footer{text-align:center;color:var(--soft);font-size:13px}
 <td>Açık rıza (md. 6/2); bilgiyi girmek isteğe bağlıdır ve istediğin zaman silebilirsin</td>
 </tr>
 <tr>
-<td>Fotoğraftan ve fişten ürün tanıma, tabak analizi, AI tarif üretimi, Şefe sor, AI ile menü düzenleme ve tarif içe aktarma</td>
+<td>Fotoğraftan ve fişten ürün tanıma, tabak analizi, AI tarif üretimi, Şef'e sor, AI ile menü düzenleme ve tarif içe aktarma</td>
 <td>Fotoğraflar, malzeme ve tercih bilgileri, not, sohbet mesajları, içe aktarılan metin ve sayfa adresi</td>
 <td>Sözleşmenin ifası (md. 5/2-c); alerjiler için açık rıza</td>
 </tr>
@@ -259,7 +259,7 @@ footer{text-align:center;color:var(--soft);font-size:13px}
 </tr>
 <tr>
 <td><strong>Google (Firebase AI Logic, Gemini Developer API)</strong></td>
-<td>Fotoğraftan ve fişten ürün tanıma, tabak analizi, AI Şef, Şefe sor, AI ile menü düzenleme, tarif içe aktarmada AI desteği</td>
+<td>Fotoğraftan ve fişten ürün tanıma, tabak analizi, AI Şef, Şef'e sor, AI ile menü düzenleme, tarif içe aktarmada AI desteği</td>
 <td>Tarama, fiş ve tabak fotoğrafları; malzeme, alerji, tercih bilgileri, not, sohbet mesajları; içe aktarmada sayfa metni ve adresi</td>
 </tr>
 <tr>

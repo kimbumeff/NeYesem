@@ -20,7 +20,7 @@
   {
     "name": "sivri biber",
     "category": "sebze_meyve",
-    "choose": "İnce kabuklu, sert ve canlı yeşil olanları seç. Acı sevmiyorsan uçlarından birini tadarak sor.",
+    "choose": "İnce kabuklu, sert ve canlı yeşil olanları seç. Acı sevmiyorsan satıcıya sor ya da ucundan biraz tat.",
     "store": "Yıkamadan buzdolabında sakla; doğradıktan sonra 1-2 gün içinde kullan."
   },
   {
@@ -417,7 +417,7 @@
     "name": "kıyma",
     "category": "et_tavuk",
     "choose": "Rengi canlı kırmızı, yağ oranı göz kararı %15-20 olan kıyma köfte ve yemek için idealdir. Mümkünse önünde çektir.",
-    "store": "Kıyma çok çabuk bozulur: buzdolabında en fazla 1 gün tut. Yassı poşetlerde dondurursan hızla çözülür."
+    "store": "Kıyma çok çabuk bozulur: buzdolabında en fazla 1-2 gün tut. Yassı poşetlerde dondurursan hızla çözülür."
   },
   {
     "name": "sucuk",
@@ -458,7 +458,7 @@
   {
     "name": "kaşar peyniri",
     "category": "sut_urunleri",
-    "choose": "Taze kaşar daha iyi erir; eski kaşar daha keskin tatlıdır.",
+    "choose": "Taze kaşar daha iyi erir; eski kaşarın tadı daha keskindir.",
     "store": "Kesik yüzünü streçle sarıp buzdolabında sakla; rendelenmiş kaşarı dondurup fırın yemeklerinde kullanabilirsin."
   },
   {

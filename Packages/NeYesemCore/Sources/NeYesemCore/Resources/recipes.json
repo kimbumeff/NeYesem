@@ -219,7 +219,7 @@
         "instruction": "Ocaktan alıp el blenderıyla pürüzsüz olana kadar çek. Çok koyu olduysa biraz sıcak su ekleyip kıvamını ayarla."
       },
       {
-        "instruction": "Tuzunu ekleyip tekrar ocağa al ve kısık ateşte bir taşım kaynat; dibi tutmasın diye karıştır.",
+        "instruction": "Tuzunu ve karabiberi ekleyip tekrar ocağa al ve kısık ateşte bir taşım kaynat; dibi tutmasın diye karıştır.",
         "timerSeconds": 180
       },
       {
@@ -891,7 +891,7 @@
         "timerSeconds": 420
       },
       {
-        "instruction": "Sarımsağı ve salçayı ekle, 1-2 dakika kavur. Rendelenmiş domatesi ve yarım su bardağı makarna suyunu ekleyip kısık ateşte sos koyulaşana kadar pişir; tuz, karabiber ve pul biberle tatlandır.",
+        "instruction": "Sarımsağı ve salçayı ekle, 1-2 dakika kavur. Rendelenmiş domatesi ve kaynayan sudan yarım su bardağı ekleyip kısık ateşte sos koyulaşana kadar pişir; tuz, karabiber ve pul biberle tatlandır.",
         "timerSeconds": 360
       },
       {
@@ -1124,7 +1124,7 @@
       },
       {
         "instruction": "Küçük bir tavada tereyağını kısık ateşte erit, köpürmeye başlayınca pul biberi ve naneyi ekleyip 20-30 saniye cızırdat.",
-        "timerSeconds": 60
+        "timerSeconds": 30
       },
       {
         "instruction": "Kızgın tereyağını yoğurdun üzerine gezdir ve hemen servis et."
@@ -1190,7 +1190,7 @@
       },
       {
         "name": "tuz",
-        "quantity": 1,
+        "quantity": 2,
         "unit": "tatli_kasigi"
       }
     ],
@@ -2453,6 +2453,13 @@
         "quantity": 1,
         "unit": "paket",
         "optional": true
+      },
+      {
+        "name": "tarçın",
+        "quantity": 1,
+        "unit": "cay_kasigi",
+        "note": "servis için",
+        "optional": true
       }
     ],
     "steps": [
@@ -2484,7 +2491,7 @@
         "instruction": "Sütlacı kaselere paylaştır; üzeri kabuk bağlamasın istiyorsan her kasenin yüzeyine streç film değdir."
       },
       {
-        "instruction": "Oda sıcaklığına gelince buzdolabında en az 2 saat soğut. Üzerine tarçın ya da fındık serperek servis et."
+        "instruction": "Oda sıcaklığına gelince buzdolabında en az 2 saat soğut. Üzerine tarçın serperek servis et."
       }
     ],
     "nutrition": {
@@ -3478,7 +3485,7 @@
       },
       {
         "name": "sivri biber",
-        "quantity": 4,
+        "quantity": 5,
         "unit": "adet",
         "alternatives": [
           "biber"
@@ -3552,7 +3559,7 @@
         "instruction": "Kıymalı harcı patlıcanların içine paylaştır; üzerlerine birer domates halkası ve yarım sivri biber koy."
       },
       {
-        "instruction": "Kalan salçayı 1 su bardağı sıcak suyla açıp tuzla ve patlıcanların arasına dök."
+        "instruction": "Kalan salçayı 1 su bardağı sıcak suyla açıp tuzla, patlıcanların arasına dök."
       },
       {
         "instruction": "Fırında biberler hafif kızarıp sos azalana kadar pişir.",
@@ -6232,6 +6239,12 @@
         "name": "tuz",
         "quantity": 1,
         "unit": "cay_kasigi"
+      },
+      {
+        "name": "sumak",
+        "quantity": 1,
+        "unit": "tatli_kasigi",
+        "optional": true
       }
     ],
     "steps": [
@@ -6346,6 +6359,13 @@
         "quantity": 1,
         "unit": "su_bardagi",
         "note": "servis için",
+        "optional": true
+      },
+      {
+        "name": "sarımsak",
+        "quantity": 1,
+        "unit": "dis",
+        "note": "yoğurt için",
         "optional": true
       }
     ],
@@ -6496,7 +6516,7 @@
         "instruction": "Fırından çıkan sıcak revaniyi dilimlere kes ve soğuk şerbeti kepçeyle yavaş yavaş üzerine dök."
       },
       {
-        "instruction": "Şerbeti iyice çekmesi için beklet. İstersen üzerine dövülmüş fındık ya da hindistan cevizi serp.",
+        "instruction": "Şerbeti iyice çekmesi için beklet. İstersen üzerine dövülmüş fındık ya da ceviz serp.",
         "timerSeconds": 1800
       },
       {
@@ -6717,7 +6737,7 @@
   {
     "id": "irmik-tatlisi",
     "title": "Kakao Soslu İrmik Tatlısı",
-    "summary": "Sütlü irmik muhallebisinin üzerine parlak kakaolu sos dökülen, kalıpta dondurulup dilimlenen pratik tatlı.",
+    "summary": "Sütlü irmik muhallebisinin üzerine parlak kakaolu sos dökülen, kalıpta soğutulup dilimlenen pratik tatlı.",
     "category": "tatli",
     "cookingTimeMinutes": 35,
     "difficulty": "easy",
@@ -6982,7 +7002,7 @@
         "instruction": "Kaselere paylaştır; kabuk bağlamaması için yüzeylerine streç film değdir."
       },
       {
-        "instruction": "Ilınınca buzdolabında en az 2 saat soğut. Dövülmüş fındık ya da tarçınla servis et."
+        "instruction": "Ilınınca buzdolabında en az 2 saat soğut. Dövülmüş fındıkla servis et; istersen tarçın da serp."
       }
     ],
     "nutrition": {
@@ -7359,7 +7379,7 @@
         "instruction": "Tavada yağı orta ateşte ısıt."
       },
       {
-        "instruction": "Ekmek dilimlerini her iki yüzünü 5-6 saniye yumurtalı karışıma batırarak ıslat; çok bekletirsen dağılır."
+        "instruction": "Ekmek dilimlerinin her iki yüzünü 5-6 saniye yumurtalı karışıma batırarak ıslat; çok bekletirsen dağılır."
       },
       {
         "instruction": "Dilimleri tavaya diz ve alt yüzü altın rengi olana kadar kızart.",
@@ -7390,7 +7410,7 @@
   {
     "id": "krep",
     "title": "Krep",
-    "summary": "İncecik, yumuşacık ev kreması. Bal, reçel ya da peynirle; tatlı da tuzlu da olur.",
+    "summary": "İncecik, yumuşacık ev krepi. Bal, reçel ya da peynirle; tatlı da tuzlu da olur.",
     "category": "kahvalti",
     "cookingTimeMinutes": 30,
     "difficulty": "easy",
@@ -9752,6 +9772,18 @@
         "quantity": 0.5,
         "unit": "demet",
         "optional": true
+      },
+      {
+        "name": "tarçın",
+        "quantity": 1,
+        "unit": "tutam",
+        "optional": true
+      },
+      {
+        "name": "yenibahar",
+        "quantity": 1,
+        "unit": "tutam",
+        "optional": true
       }
     ],
     "steps": [
@@ -10511,6 +10543,13 @@
         "quantity": 3,
         "unit": "adet",
         "note": "dal",
+        "optional": true
+      },
+      {
+        "name": "limon",
+        "quantity": 0.5,
+        "unit": "adet",
+        "note": "servis için",
         "optional": true
       }
     ],
@@ -11436,7 +11475,7 @@
         "timerSeconds": 300
       },
       {
-        "instruction": "Ateşi yüksel; yağı daha da ısıt (yaklaşık 180°C)."
+        "instruction": "Ateşi yükselt; yağı daha da ısıt (yaklaşık 180°C)."
       },
       {
         "instruction": "Patatesleri ikinci kez yağa at ve altın rengi, çıtır olana kadar kızart.",
@@ -11557,7 +11596,7 @@
     "title": "Supangle",
     "summary": "Bitter çikolatayla zenginleşen koyu kakaolu puding ve tabanda bisküvi. Pastane tadında kup tatlısı.",
     "category": "tatli",
-    "cookingTimeMinutes": 30,
+    "cookingTimeMinutes": 150,
     "difficulty": "easy",
     "servings": 6,
     "dietaryTags": [
@@ -11636,7 +11675,7 @@
         "instruction": "Ocaktan al; doğranmış bitter çikolatayı, tereyağını ve vanilyayı ekleyip çikolata eriyene kadar karıştır."
       },
       {
-        "instruction": "Kupların ya da kasenin dibine birer bisküvi koy."
+        "instruction": "Kupların ya da kaselerin dibine birer bisküvi koy."
       },
       {
         "instruction": "Sıcak pudingi bisküvilerin üzerine paylaştır."
@@ -11970,7 +12009,7 @@
         "timerSeconds": 1200
       },
       {
-        "instruction": "Her dilimin üzerine kalan sostan gezdir, istersen dövülmüş fındık ya da hindistan cevizi serperek servis et."
+        "instruction": "Her dilimin üzerine kalan sostan gezdir, istersen dövülmüş fındık ya da ceviz serperek servis et."
       }
     ],
     "nutrition": {
@@ -13093,9 +13132,9 @@
       },
       {
         "name": "su",
-        "quantity": 4,
+        "quantity": 6,
         "unit": "su_bardagi",
-        "note": "soğuk"
+        "note": "2'si bulgur için, 4'ü soğuk"
       }
     ],
     "steps": [
@@ -13230,7 +13269,7 @@
         "timerSeconds": 600
       },
       {
-        "instruction": "Mercimeği suyuyla birlikte ve 5 su bardağı sıcak suyu ekle, kaynayınca eriştelerini ilave et; erişte yumuşayana kadar ara ara karıştırarak pişir.",
+        "instruction": "Mercimeği suyuyla birlikte ve 5 su bardağı sıcak suyu ekle, kaynayınca erişteyi ilave et; erişte yumuşayana kadar ara ara karıştırarak pişir.",
         "timerSeconds": 720
       },
       {
@@ -13608,8 +13647,8 @@
   },
   {
     "id": "balkabagi-corbasi",
-    "title": "Balkabağı Çorbası",
-    "summary": "Fırında karamelize olan balkabağının zencefil ve sütle kadife gibi çekildiği turuncu kış çorbası.",
+    "title": "Bal Kabağı Çorbası",
+    "summary": "Fırında karamelize olan bal kabağının zencefil ve sütle kadife gibi çekildiği turuncu kış çorbası.",
     "category": "corba",
     "cookingTimeMinutes": 50,
     "difficulty": "easy",
@@ -13681,10 +13720,10 @@
     ],
     "steps": [
       {
-        "instruction": "Fırını 200°C'ye ısıt. Balkabağını iri küp doğra, 1 yemek kaşığı zeytinyağı ve bir tutam tuzla harmanla, fırın tepsisine yay."
+        "instruction": "Fırını 200°C'ye ısıt. Bal kabağını iri küp doğra, 1 yemek kaşığı zeytinyağı ve bir tutam tuzla harmanla, fırın tepsisine yay."
       },
       {
-        "instruction": "Balkabağını kenarları hafif karamelize olup yumuşayana kadar fırında pişir.",
+        "instruction": "Bal kabağını kenarları hafif karamelize olup yumuşayana kadar fırında pişir.",
         "timerSeconds": 1500
       },
       {
@@ -13692,7 +13731,7 @@
         "timerSeconds": 360
       },
       {
-        "instruction": "Fırından çıkan balkabağını ve 3 su bardağı sıcak suyu ekle, kaynayınca kısık ateşte tatlar birleşsin.",
+        "instruction": "Fırından çıkan bal kabağını ve 3 su bardağı sıcak suyu ekle, kaynayınca kısık ateşte tatlar birleşsin.",
         "timerSeconds": 480
       },
       {
@@ -13722,7 +13761,7 @@
   },
   {
     "id": "kabak-corbasi",
-    "title": "Kremalı Kabak Çorbası",
+    "title": "Yoğurtlu Kabak Çorbası",
     "summary": "Ege bahçelerinin bol kabağıyla yapılan, dereotlu ve yoğurtlu hafif çorba. Yaz akşamlarında ılık da içilir.",
     "category": "corba",
     "cookingTimeMinutes": 35,
@@ -15665,7 +15704,7 @@
       },
       {
         "name": "su",
-        "quantity": 5,
+        "quantity": 6,
         "unit": "su_bardagi",
         "note": "sıcak"
       }
@@ -15916,7 +15955,7 @@
     ],
     "steps": [
       {
-        "instruction": "Fırını 220°C'ye ısıt. Soğanı, kapya ve sivri biberleri, maydanozu ve sarımsağı çok ince kıy; soğanın suyunu sık."
+        "instruction": "Fırını 220°C'ye ısıt. Soğanı, kapya biberleri, 1 sivri biberi, maydanozu ve sarımsağı çok ince kıy; soğanın suyunu sık."
       },
       {
         "instruction": "Kıymaya kıyılmış sebzeleri, pul biberi, kimyonu, tuzu ve karabiberi ekleyip harç bütünleşene kadar yoğur.",
@@ -15926,7 +15965,7 @@
         "instruction": "Harcı yuvarlak fırın tepsisine 1,5 cm kalınlığında eşit şekilde yay, ıslak elle yüzeyini düzelt."
       },
       {
-        "instruction": "Bıçakla tepsiyi pasta dilimi gibi 8 parçaya ya da baklava gibi karelere kes. Üzerine halka domatesleri ve bütün sivri biberleri diz."
+        "instruction": "Bıçakla tepsiyi pasta dilimi gibi 8 parçaya ya da baklava gibi karelere kes. Üzerine halka domatesleri ve kalan sivri biberleri bütün olarak diz."
       },
       {
         "instruction": "Biber salçasını yarım su bardağı sıcak su ve yağla açıp kebabın üzerine gezdir."
@@ -16755,7 +16794,7 @@
     ],
     "steps": [
       {
-        "instruction": "Fırını 180°C'ye ısıt. Soğanları iri doğra, domatesleri küp kes, biberleri halka doğra, sarımsakları bütün bırak."
+        "instruction": "Soğanları iri doğra, domatesleri küp kes, biberleri halka doğra, sarımsakları bütün bırak."
       },
       {
         "instruction": "Toprak güveç kabına kuşbaşıyı, sebzeleri, salçayı, tuzu, karabiberi ve kekiği koyup elinle karıştır; tereyağını parça parça üzerine dağıt."
@@ -16794,7 +16833,7 @@
   {
     "id": "elbasan-tava",
     "title": "Elbasan Tava",
-    "summary": "Kuzu etinin üzerine yoğurt, yumurta ve undan sufle gibi kabaran bir sos dökülüp fırınlanır. Balkan'dan İstanbul'a gelen saray yemeği.",
+    "summary": "Kuzu etinin üzerine yoğurt, yumurta ve undan sufle gibi kabaran bir sos dökülüp fırınlanır. Balkanlar'dan İstanbul'a gelen saray yemeği.",
     "category": "ana_yemek",
     "cookingTimeMinutes": 130,
     "difficulty": "medium",
@@ -17312,6 +17351,13 @@
         "unit": "yemek_kasigi",
         "note": "servis için",
         "optional": true
+      },
+      {
+        "name": "tarçın",
+        "quantity": 1,
+        "unit": "adet",
+        "note": "çubuk",
+        "optional": true
       }
     ],
     "steps": [
@@ -17780,7 +17826,7 @@
       },
       {
         "instruction": "Tavada tereyağını köpürene kadar erit, pul biberi ekleyip 20 saniye cızırdat.",
-        "timerSeconds": 30
+        "timerSeconds": 20
       },
       {
         "instruction": "Kızgın tereyağını tabağın üzerine dök ve beklemeden servis et."
@@ -18485,7 +18531,7 @@
         "timerSeconds": 300
       },
       {
-        "instruction": "Aynı tavada biberleri köz.",
+        "instruction": "Aynı tavada biberleri közle.",
         "timerSeconds": 180
       },
       {
@@ -18581,7 +18627,7 @@
         "instruction": "Ciğerleri una bula, fazlasını silkele. Soğanı yarım ay, biberleri halka, domatesi küp doğra."
       },
       {
-        "instruction": "Tavada sıvı yağı yüksek ateşte ısıt, ciğerleri tek kat koy ve her yüzü mühürlenene kadar çevir; içleri hafif pembe kalmalı. Kenara al.",
+        "instruction": "Tavada sıvı yağı yüksek ateşte ısıt, ciğerleri tek kat koy ve her yüzü mühürlenene kadar çevir; içleri henüz hafif pembe olabilir, sonra pişmeye devam edecek. Kenara al.",
         "timerSeconds": 240
       },
       {
@@ -18589,7 +18635,7 @@
         "timerSeconds": 240
       },
       {
-        "instruction": "Domatesi ekle, suyunu salana kadar pişir; ciğerleri geri koyup 2 dakika birlikte çevir.",
+        "instruction": "Domatesi ekle, suyunu salana kadar pişir; ciğerleri geri koyup içleri tamamen pişene kadar 3-4 dakika birlikte çevir.",
         "timerSeconds": 180
       },
       {
@@ -19368,6 +19414,13 @@
         "name": "yoğurt",
         "quantity": 4,
         "unit": "yemek_kasigi",
+        "note": "tarator için",
+        "optional": true
+      },
+      {
+        "name": "sarımsak",
+        "quantity": 1,
+        "unit": "dis",
         "note": "tarator için",
         "optional": true
       }
@@ -20839,7 +20892,7 @@
     ],
     "steps": [
       {
-        "instruction": "Kabak çiçeklerinin içindeki erkek organcığı (püskülü) nazikçe kopar, sapını kısalt. Yırtmadan bir kaba suya batırıp çıkar ve ters çevirip süzülmeye bırak."
+        "instruction": "Kabak çiçeklerinin içindeki erkek organcığı (püskülü) nazikçe kopar, sapını kısalt. Yırtmadan bir kap suya batırıp çıkar ve ters çevirip süzülmeye bırak."
       },
       {
         "instruction": "Pirinci yıkayıp süz. Soğanı çok küçük doğra, dereotu ve naneyi ince kıy."
@@ -21256,7 +21309,7 @@
     "steps": [
       {
         "instruction": "Pazıları yıka, kalın saplarını kes; sapları ince doğrayıp harç için ayır. Yaprakları kaynar suya 30 saniye batırıp çıkar, büyükleri ortadan ikiye böl.",
-        "timerSeconds": 60
+        "timerSeconds": 30
       },
       {
         "instruction": "Pirinci yıkayıp süz. Soğanları küçük doğra."
@@ -22893,7 +22946,7 @@
       },
       {
         "name": "su",
-        "quantity": 7,
+        "quantity": 7.5,
         "unit": "su_bardagi"
       }
     ],
@@ -22910,7 +22963,7 @@
         "instruction": "Islak elle nohut büyüklüğünde yuvarlak köfteler yap ve tepsiye diz."
       },
       {
-        "instruction": "Tencerede yağı orta ateşte ısıt, yemeklik doğradığın soğanı kavur; kalan salçaları ekleyip 1 dakika daha kavur.",
+        "instruction": "Tencerede 3 yemek kaşığı yağı orta ateşte ısıt, yemeklik doğradığın soğanı kavur; kalan salçaları ekleyip 1 dakika daha kavur.",
         "timerSeconds": 300
       },
       {
@@ -23017,7 +23070,7 @@
         "timerSeconds": 480
       },
       {
-        "instruction": "Aynı tencerede kalan zeytinyağında yemeklik doğradığın soğanı ve ikiye böldüğün sarımsakları 3 dakika kavur.",
+        "instruction": "Aynı tavada kalan zeytinyağında yemeklik doğradığın soğanı ve ikiye böldüğün sarımsakları 3 dakika kavur.",
         "timerSeconds": 180
       },
       {
@@ -24762,7 +24815,7 @@
         "instruction": "Bu sırada pirinci ılık tuzlu suda beklet, pişirmeden önce yıkayıp süz."
       },
       {
-        "instruction": "Etleri kevgirle al; et suyunu süz ve 3 su bardağı ayır, eksikse sıcak su tamamla. Soğanı çıkar."
+        "instruction": "Etleri kevgirle al; et suyunu süz ve 3 su bardağı ayır, eksikse sıcak suyla tamamla. Soğanı çıkar."
       },
       {
         "instruction": "Başka bir tencerede tereyağını orta ateşte erit, etleri ekleyip hafif kızarana kadar çevir.",
@@ -26796,7 +26849,7 @@
         "timerSeconds": 240
       },
       {
-        "instruction": "Tavanın üstüne geniş bir tabak kapatıp kaygananı ters çevir, sonra pişmemiş yüzü alta gelecek şekilde tavaya geri kaydır."
+        "instruction": "Tavanın üstüne geniş bir tabak kapatıp kayganayı ters çevir, sonra pişmemiş yüzü alta gelecek şekilde tavaya geri kaydır."
       },
       {
         "instruction": "Diğer yüzünü de kapaksız olarak hafif kızarana kadar pişir.",
@@ -28301,7 +28354,7 @@
         "instruction": "Hamuru 9 bezeye böl. Bol nişasta ya da unla her bezeyi tepsinden biraz büyük, ince yufkalar halinde aç; açtıklarını üst üste unlayarak beklet."
       },
       {
-        "instruction": "Geniş bir tencerede bol suyu 1 yemek kaşığı tuzla kaynat, yanına içi soğuk su dolu büyük bir kap hazırla. Tepsini (yaklaşık 30x40 cm) yağla."
+        "instruction": "Geniş bir tencerede bol suyu 1 tutam tuzla kaynat, yanına içi soğuk su dolu büyük bir kap hazırla. Tepsini (yaklaşık 30x40 cm) yağla."
       },
       {
         "instruction": "İlk yufkayı haşlamadan tepsiye ser ve üzerine eritilmiş yağ gezdir. Bu, böreğin altını çıtır yapar."
@@ -29570,7 +29623,7 @@
         "timerSeconds": 300
       },
       {
-        "instruction": "Sıcakken soy, kaseye al ve kış akşamlarında sıcak çay ya da salepin yanında servis et."
+        "instruction": "Sıcakken soy, kaseye al ve kış akşamlarında sıcak çay ya da salebin yanında servis et."
       }
     ],
     "nutrition": {
@@ -29939,7 +29992,7 @@
         "instruction": "Tuzu ekle, blenderla pürüzsüz olana kadar çek. Kalan zeytinyağının çoğunu ve limonun suyunu ekleyip tekrar çek; kıvam koyu bir püre gibi olmalı."
       },
       {
-        "instruction": "Fava'yı içi ıslatılmış bir kaseye ya da kalıba dök, yüzeyini düzle ve soğuyunca buzdolabında katılaşmaya bırak.",
+        "instruction": "Favayı içi ıslatılmış bir kaseye ya da kalıba dök, yüzeyini düzle ve soğuyunca buzdolabında katılaşmaya bırak.",
         "timerSeconds": 7200
       },
       {
@@ -30596,7 +30649,7 @@
       },
       {
         "name": "limon",
-        "quantity": 0.5,
+        "quantity": 1,
         "unit": "adet"
       },
       {
@@ -30822,7 +30875,7 @@
         "instruction": "Ocağa dayanıklı 20x30 cm metal bir tepsiyi tereyağıyla yağla ve tabanına pudra şekerini eşitçe serp."
       },
       {
-        "instruction": "Tepsiyi kısık ateşte ocağın üzerinde gezdirerek şekerin eriyip koyu kahve renge dönmesini sağla. Her yeri eşit karamelize olsun ama siyahlaşmasın.",
+        "instruction": "Tepsiyi kısık ateşte ocağın üzerinde gezdirerek şekerin eriyip koyu kahve rengine dönmesini sağla. Her yeri eşit karamelize olsun ama siyahlaşmasın.",
         "timerSeconds": 270
       },
       {
@@ -30874,7 +30927,7 @@
         "name": "badem",
         "quantity": 100,
         "unit": "gram",
-        "note": "kabuğu soyulmuş, ince çekilmiş"
+        "note": "bütün (kabuklu ya da soyulmuş)"
       },
       {
         "name": "şeker",
@@ -31117,7 +31170,7 @@
   {
     "id": "trilece",
     "title": "Trileçe",
-    "summary": "Üç çeşit sütle ıslanan pamuk gibi pandispanya ve üstünde parlak karamel. Balkanlardan gelip sofralarımızın gözdesi oldu.",
+    "summary": "Sütlü kremalı karışımla ıslanan pamuk gibi pandispanya ve üstünde parlak karamel. Balkanlardan gelip sofralarımızın gözdesi oldu.",
     "category": "tatli",
     "cookingTimeMinutes": 300,
     "difficulty": "medium",
@@ -31580,7 +31633,7 @@
     ],
     "steps": [
       {
-        "instruction": "Şerbeti hazırla: 2 su bardağı şeker ve 1,25 su bardağı suyu kaynat, kısık ateşte koyulaştır. Yarım limonun suyunu ekleyip tamamen soğumaya bırak.",
+        "instruction": "Şerbeti hazırla: Şekerin kalanını ve 1,25 su bardağı suyu kaynat, kısık ateşte koyulaştır. Yarım limonun suyunu ekleyip tamamen soğumaya bırak.",
         "timerSeconds": 600
       },
       {
@@ -31903,7 +31956,7 @@
       },
       {
         "name": "su",
-        "quantity": 5,
+        "quantity": 4.5,
         "unit": "su_bardagi",
         "note": "4 su bardağı pelteye, yarım su bardağı şuruba; ayrıca bir kase buz"
       },
@@ -32031,7 +32084,7 @@
         "instruction": "Bezeyi elinle ve merdaneyle olabildiğince ince, neredeyse şeffaf olana kadar aç."
       },
       {
-        "instruction": "Hamurun ortasında 15x15 cm'lik bir alana kaymağın dörtte birini yay, 1 yemek kaşığı şeker ve fıstığın dörtte birini serp."
+        "instruction": "Hamurun ortasında 15x15 cm'lik bir alana kaymağın dörtte birini yay, 1 yemek kaşığı şeker ve fıstığın bir kısmını serp."
       },
       {
         "instruction": "Hamurun dört kenarını sırayla ortaya katlayarak kare bir zarf yap ve yağlanmış tepsiye al. Kalan bezelerle aynısını yap."
@@ -32504,6 +32557,12 @@
         "unit": "tutam",
         "note": "toz zencefil",
         "optional": true
+      },
+      {
+        "name": "tarçın",
+        "quantity": 0.5,
+        "unit": "cay_kasigi",
+        "note": "toz tarçın"
       }
     ],
     "steps": [
@@ -32590,7 +32649,7 @@
         "instruction": "Daha serin içmek istersen 3-4 buz küpü ekleyip 10 saniye daha çalıştır."
       },
       {
-        "instruction": "Bardaklara dök, üzerine bir tutam tarçın serp ve köpüğü sönmeden hemen servis et."
+        "instruction": "Bardaklara dök, istersen üzerine bir tutam tarçın serp ve köpüğü sönmeden hemen servis et."
       }
     ],
     "nutrition": {

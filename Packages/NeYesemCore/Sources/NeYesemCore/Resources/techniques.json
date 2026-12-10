@@ -20,7 +20,7 @@
       },
       {
         "text": "Kaynamaya başlayınca ocağı en kısığa al ve suyunu çekene kadar 12-15 dakika pişir. Bu sırada kapağı açma, karıştırma.",
-        "tip": "Kapağa yakın bir yerde küçük delikler oluştuysa su çekilmiş demektir."
+        "tip": "Pilavın yüzeyinde küçük delikler oluştuysa su çekilmiş demektir."
       },
       {
         "text": "Ocağı kapat, kapağın altına temiz bir kağıt havlu ya da bez gerip 15 dakika demlendir. Servisten önce çatalla alttan üste havalandır.",
@@ -433,7 +433,7 @@
         "tip": "Soğuk yufka kırılır, açıkta kalan yufka birkaç dakikada kurur."
       },
       {
-        "text": "Sosu hazırla: 1 yumurta, yarım su bardağı süt ve yarım su bardağı sıvı yağı çırp (tepsi böreği için yufka başına yaklaşık bu kadar).",
+        "text": "Sosu hazırla: 1 yumurta, yarım su bardağı süt ve yarım su bardağı sıvı yağı çırp (3 yufkalık bir tepsi böreği için yaklaşık bu kadar).",
         "tip": "Sosu çok sulu yaparsan börek hamurlaşır; yüzeyleri ıslatacak kadar sür."
       },
       {
@@ -452,7 +452,7 @@
     "mistakes": [
       "Yufkayı açık havada bekletmek: çatlar ve katlanmaz.",
       "Harcı sıcak sarmak: buhar yufkayı yumuşatır.",
-      "Sigara böreğini fazla yağda kızartmak: yağı emer. Kızgın yağda, az sayıda kızart.",
+      "Sigara böreğini yeterince ısınmamış yağda kızartmak: yağı emer. Kızgın yağda, az sayıda kızart.",
       "Fırını önceden ısıtmamak: alt kısım hamur kalır."
     ],
     "relatedIngredients": [
@@ -976,7 +976,7 @@
         "tip": "Bu ek süre nişastanın çiğ tadını giderir."
       },
       {
-        "text": "Kıvam testi: Tatlı kaşığın arkasını kaplamalı ve parmağınla çektiğin çizgi birleşmemeli. Ocaktan al, istersen tereyağı ve vanilya ekle.",
+        "text": "Kıvam testi: Tatlı, kaşığın arkasını kaplamalı ve parmağınla çektiğin çizgi birleşmemeli. Ocaktan al, istersen tereyağı ve vanilya ekle.",
         "tip": "Sütlü tatlılar soğudukça belirgin şekilde koyulaşır; ocakta biraz akışkan bırak."
       },
       {
@@ -1131,7 +1131,7 @@
     "steps": [
       {
         "text": "Ekşiyi seç: limon suyu, üzüm sirkesi, elma sirkesi ya da nar ekşisi. Tuzu önce ekşinin içinde erit.",
-        "tip": "Tuz yağda erimez; önce ekşiye eklemek dengeli dağılır."
+        "tip": "Tuz yağda erimez; önce ekşiye eklersen dengeli dağılır."
       },
       {
         "text": "3 ölçü zeytinyağına 1 ölçü ekşi ekle. Bağlamak için bir çay kaşığı hardal ya da yarım çay kaşığı bal katabilirsin.",
@@ -1239,7 +1239,7 @@
     "steps": [
       {
         "text": "Fırını her zaman 10-15 dakika önceden ısıt. Hamur işleri ve kekler soğuk fırına girerse düzgün kabarmaz.",
-        "tip": "Çoğu fırının ışığı hedef dereceye ulaşınca söner."
+        "tip": "Çoğu fırının ısıtma lambası hedef dereceye ulaşınca söner."
       },
       {
         "text": "Derece rehberi: 150-160 °C kurabiye ve beze; 170-180 °C kek ve börek; 180-200 °C tavuk, köfte ve fırın yemekleri; 200-220 °C patates ve sebze kızartma; 220-250 °C pizza ve lahmacun.",

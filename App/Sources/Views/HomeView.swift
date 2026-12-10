@@ -341,7 +341,7 @@ struct HomeView: View {
                 NavigationLink {
                     ChefChatView()
                 } label: {
-                    HomeLinkRow(title: String(localized: "Şefe sor"))
+                    HomeLinkRow(title: String(localized: "Şef'e sor"))
                 }
                 .buttonStyle(PressableRowStyle())
                 .accessibilityIdentifier("home_chef_chat")

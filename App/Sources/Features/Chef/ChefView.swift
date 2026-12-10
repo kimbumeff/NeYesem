@@ -262,20 +262,20 @@ struct ChefView: View {
         .accessibilityIdentifier("chef_generate")
     }
 
-    /// Secondary entry to "Şefe sor": cobalt text in the bar (chef.md ⑧).
+    /// Secondary entry to "Şef'e sor": cobalt text in the bar (chef.md ⑧).
     private var chatLink: some View {
         NavigationLink {
             ChefChatView()
         } label: {
             HStack(spacing: Space.s1) {
-                Text("Şefe sor")
+                Text("Şef'e sor")
                 Image(systemName: "arrow.right")
                     .font(.footnote.weight(.semibold))
                     .accessibilityHidden(true)
             }
         }
         .buttonStyle(TextButtonStyle())
-        .accessibilityHint("Şefle sohbet ekranını açar")
+        .accessibilityHint("Şef'le sohbet ekranını açar")
         .accessibilityIdentifier("chef_open_chat")
     }
 

@@ -71,7 +71,7 @@ Display Name en fazla 30, Description en fazla 45 karakter.
 | English (U.S.) | Premium Monthly | All AI features, billed monthly |
 
 "Tüm AI özellikleri": AI fotoğraf tarama, AI Şef, fiş okuma, tarif içe aktarma, haftalık menü,
-Şefe sor ve tabak analizi (`AIFeature`). Premium'da her biri için aylık adil kullanım sınırı vardır.
+Şef'e sor ve tabak analizi (`AIFeature`). Premium'da her biri için aylık adil kullanım sınırı vardır.
 
 ## 3. Ücretsiz deneme (yalnızca yıllık)
 

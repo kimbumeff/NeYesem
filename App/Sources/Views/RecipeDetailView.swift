@@ -353,7 +353,7 @@ struct RecipeDetailView: View {
                     NavigationLink {
                         ChefChatView(recipeTitle: recipe.title)
                     } label: {
-                        Text("Şefe sor")
+                        Text("Şef'e sor")
                     }
                     .buttonStyle(TextButtonStyle())
                 }

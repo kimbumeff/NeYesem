@@ -1,10 +1,10 @@
 import NeYesemCore
 import SwiftUI
 
-/// "Şefe sor": a short cooking conversation with the AI chef. Uses the pantry, allergies,
+/// "Şef'e sor": a short cooking conversation with the AI chef. Uses the pantry, allergies,
 /// dislikes and onboarding diets as context. Must be shown inside a NavigationStack
 /// (ChefView pushes it); wrap it in one when presenting it as a sheet.
-/// Opened from a recipe ("Şefe sor" on the detail), the composer starts with a question
+/// Opened from a recipe ("Şef'e sor" on the detail), the composer starts with a question
 /// naming that recipe; nothing is sent until the user taps send.
 struct ChefChatView: View {
     @Environment(AIClient.self) private var ai
@@ -95,7 +95,7 @@ struct ChefChatView: View {
         .readableContentWidth()
         .paperBackground()
         .safeAreaInset(edge: .bottom, spacing: 0) { composer.readableContentWidth() }
-        .navigationTitle("Şefe sor")
+        .navigationTitle("Şef'e sor")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear(perform: prefillRecipeQuestion)
         .onDisappear(perform: cancelPendingReply)
@@ -213,7 +213,7 @@ struct ChefChatView: View {
         FolioBottomBar {
             if !messages.isEmpty { suggestionWords }
             HStack(alignment: .bottom, spacing: Space.s2) {
-                TextField("Şefe bir şey sor…", text: $draft, axis: .vertical)
+                TextField("Şef'e bir şey sor…", text: $draft, axis: .vertical)
                     .lineLimit(1...4)
                     .focused($isInputFocused)
                     .typeStyle(.body)

@@ -1,6 +1,6 @@
 import XCTest
 
-/// "Şefe sor" with the mock service: suggestion chip → answer, typed question → answer.
+/// "Şef'e sor" with the mock service: suggestion chip → answer, typed question → answer.
 final class ChefChatUITests: XCTestCase {
     private var app: XCUIApplication!
 
@@ -21,7 +21,7 @@ final class ChefChatUITests: XCTestCase {
         let openChat = app.buttons["chef_open_chat"]
         XCTAssertTrue(openChat.waitForExistence(timeout: 5))
         openChat.tap()
-        XCTAssertTrue(app.navigationBars["Şefe sor"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Şef'e sor"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.descendants(matching: .any)["chef_chat_remaining"].exists)
 
         let eggSuggestion = app.buttons["chef_chat_suggestion_1"]

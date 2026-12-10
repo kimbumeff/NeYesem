@@ -2927,7 +2927,7 @@
         }
       }
     },
-    "Bir bağlantı ya da tarif metni yapıştır; düzenleyip Tariflerine ekleyelim.": {
+    "Bir bağlantı ya da tarif metni yapıştır; düzenleyip tariflerine ekleyelim.": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2962,7 +2962,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pick up one thing and %@ is on."
+            "value": "Pick up one more ingredient and you can make %@."
           }
         }
       }
@@ -3162,7 +3162,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Use it up"
+            "value": "Use them up"
           }
         }
       }
@@ -3884,7 +3884,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Today's AI use is used up. Try again tomorrow."
+            "value": "You've reached today's AI limit. Try again tomorrow."
           }
         }
       }
@@ -4109,12 +4109,12 @@
         }
       }
     },
-    "Devam etmek istersen bir şey yapmana gerek yok. İstemezsen Ayarlar > Apple Kimliği > Abonelikler'den iptal edebilirsin.": {
+    "Devam etmek istersen bir şey yapmana gerek yok. İstemezsen Ayarlar > Apple Hesabı > Abonelikler'den iptal edebilirsin.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "To keep Premium you don't need to do anything. If you'd rather not, cancel in Settings > Apple ID > Subscriptions."
+            "value": "To keep Premium you don't need to do anything. If you'd rather not, cancel in Settings > Apple Account > Subscriptions."
           }
         }
       }
@@ -5111,7 +5111,7 @@
         }
       }
     },
-    "Elinize sağlık.": {
+    "Eline sağlık.": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -8078,7 +8078,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Microphone and speech recognition access are needed. You can turn them on in Settings > Ne Yesem?."
+            "value": "Microphone and speech recognition access is needed. You can turn them on in Settings > Ne Yesem?."
           }
         }
       }
@@ -8378,7 +8378,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ne Yesem? stays free. Premium is for anyone who wants to use scanning, Chef, the weekly menu and dish analysis every day without limits."
+            "value": "Ne Yesem? stays free. Premium is for anyone who wants to use scanning, Chef, the weekly menu and dish analysis every day without worrying about limits."
           }
         }
       }
@@ -10885,7 +10885,7 @@
         }
       }
     },
-    "Uygulamayı iyileştirmek için anonim kullanım istatistikleri ve çökme raporları toplarız. Kişisel bilgi, dolap içeriği veya alerji bilgisi gönderilmez. Kapatırsan analiz hemen, çökme raporları en geç bir sonraki açılışta durur.": {
+    "Uygulamayı iyileştirmek için anonim kullanım istatistikleri ve çökme raporları toplarız. Kişisel bilgi, dolap içeriği veya alerji bilgisi gönderilmez. Kapatırsan kullanım istatistikleri hemen, çökme raporları en geç bir sonraki açılışta durur.": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -11765,12 +11765,12 @@
         }
       }
     },
-    "Ücretsiz AI hakların her ayın başında yenilenir. Premium'da sınır yok.": {
+    "Ücretsiz AI hakların her ayın başında yenilenir. Premium'da sınırlar çok daha geniş.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your free AI uses reset at the start of each month. Premium has no limits."
+            "value": "Free AI uses renew at the start of every month. Premium gives you much higher limits."
           }
         }
       }
@@ -11935,17 +11935,7 @@
         }
       }
     },
-    "Şef: %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chef: %@"
-          }
-        }
-      }
-    },
-    "Şefe bir şey sor…": {
+    "Şef'e bir şey sor…": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -11955,7 +11945,7 @@
         }
       }
     },
-    "Şefe sor": {
+    "Şef'e sor": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -11965,7 +11955,7 @@
         }
       }
     },
-    "Şefin modu": {
+    "Şef'in modu": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -11975,12 +11965,22 @@
         }
       }
     },
-    "Şefle sohbet ekranını açar": {
+    "Şef'le sohbet ekranını açar": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Opens the chat with Chef"
+          }
+        }
+      }
+    },
+    "Şef: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chef: %@"
           }
         }
       }
@@ -12105,7 +12105,7 @@
         }
       }
     },
-    "“%@” Tariflerine eklendi.": {
+    "“%@” tariflerine eklendi.": {
       "localizations": {
         "en": {
           "stringUnit": {

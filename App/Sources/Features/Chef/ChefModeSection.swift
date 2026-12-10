@@ -16,7 +16,7 @@ struct ChefModeOptions: Equatable {
     static let maxLeftoverLength = 40
 }
 
-/// "Şefin modu" (chef.md ④): a ruled list of selectable modes (several can be on), each opening
+/// "Şef'in modu" (chef.md ④): a ruled list of selectable modes (several can be on), each opening
 /// its detail under the row, then the cuisine word row and the learned taste toggle.
 struct ChefModeSection: View {
     @Binding var options: ChefModeOptions
@@ -31,7 +31,7 @@ struct ChefModeSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            SectionHeader(String(localized: "Şefin modu"))
+            SectionHeader(String(localized: "Şef'in modu"))
                 .padding(.bottom, Space.s2)
             VStack(alignment: .leading, spacing: 0) {
                 useSoonRow

@@ -37,6 +37,11 @@ struct ShelfLifeTests {
     func storageChanges() {
         #expect(ShelfLife.days(for: "kıyma", storage: .dondurucu) == 90)
         #expect(ShelfLife.days(for: "süt", storage: .dolap) == 2)
+        // Raw meat, poultry and fish left out: today only, never "1 more day".
+        #expect(ShelfLife.days(for: "kıyma", storage: .dolap) == 0)
+        #expect(ShelfLife.days(for: "tavuk", storage: .dolap) == 0)
+        #expect(ShelfLife.days(for: "balık", storage: .dolap) == 0)
+        #expect(ShelfLife.days(for: "kıyma", storage: .buzdolabi) == 2)
         #expect(ShelfLife.days(for: "pirinç", storage: .buzdolabi) == 365)
         #expect(ShelfLife.days(for: "pirinç", storage: .dondurucu) == 365)
         #expect(ShelfLife.days(for: "domates", storage: .dondurucu) == ShelfLife.defaultFreezerDays)

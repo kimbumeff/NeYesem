@@ -94,7 +94,7 @@ struct CookingModeView: View {
         // The stove surface is dark in light mode too (SYSTEM.md §1.1). Sheets presented below
         // keep the app's own appearance.
         .environment(\.colorScheme, .dark)
-        .celebration(isPresented: $showsCelebration, message: String(localized: "Elinize sağlık."))
+        .celebration(isPresented: $showsCelebration, message: String(localized: "Eline sağlık."))
         .sheet(isPresented: $showsIngredients) {
             CookingIngredientsSheet(recipe: recipe)
                 .presentationDetents([.medium, .large])

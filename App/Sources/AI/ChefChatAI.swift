@@ -2,7 +2,7 @@ import FirebaseAILogic
 import Foundation
 import NeYesemCore
 
-// "Şefe sor": a short, multi-turn cooking conversation (AIFeature.chefChat).
+// "Şef'e sor": a short, multi-turn cooking conversation (AIFeature.chefChat).
 
 /// One bubble in the chef chat.
 struct ChefChatMessage: Identifiable, Equatable, Sendable {

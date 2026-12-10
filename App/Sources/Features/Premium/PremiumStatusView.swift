@@ -76,7 +76,7 @@ struct PremiumStatusView: View {
             let date: String = end.formatted(.dateTime.day().month(.wide).year().locale(Locale(identifier: "tr_TR")))
             return String(localized: "Mevcut dönem \(date) tarihinde biter; iptal etmediysen otomatik yenilenir. \(fairUse)")
         }
-        return String(localized: "Ücretsiz AI hakların her ayın başında yenilenir. Premium'da sınır yok.")
+        return String(localized: "Ücretsiz AI hakların her ayın başında yenilenir. Premium'da sınırlar çok daha geniş.")
     }
 }
 

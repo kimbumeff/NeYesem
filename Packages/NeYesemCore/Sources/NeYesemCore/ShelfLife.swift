@@ -78,6 +78,11 @@ public enum ShelfLife {
         ShelfLifeRule(defaultStorage: .buzdolabi, fridgeDays: days, freezerDays: freezer)
     }
 
+    /// Raw meat, poultry and fish: a cupboard is never safe, so "dolap" means today only.
+    static func perishable(_ days: Int, freezer: Int) -> ShelfLifeRule {
+        ShelfLifeRule(defaultStorage: .buzdolabi, fridgeDays: days, pantryDays: 0, freezerDays: freezer)
+    }
+
     static func pantry(_ days: Int, fridge: Int? = nil, freezer: Int? = nil) -> ShelfLifeRule {
         ShelfLifeRule(defaultStorage: .dolap, fridgeDays: fridge, pantryDays: days, freezerDays: freezer)
     }
@@ -99,11 +104,11 @@ public enum ShelfLife {
         set(fridge(30, freezer: 180), ["tereyağı"])
         set(fridge(28), ["yumurta"])
         // Meat, poultry, fish.
-        set(fridge(2, freezer: 90), ["kıyma"])
-        set(fridge(3, freezer: 180), ["et", "kuşbaşı", "biftek", "bonfile", "pirzola"])
-        set(fridge(2, freezer: 180), ["tavuk", "hindi"])
-        set(fridge(1, freezer: 90), ["balık", "hamsi", "midye", "istavrit"])
-        set(fridge(2, freezer: 90), ["somon", "levrek", "çipura", "karides"])
+        set(perishable(2, freezer: 90), ["kıyma"])
+        set(perishable(3, freezer: 180), ["et", "kuşbaşı", "biftek", "bonfile", "pirzola"])
+        set(perishable(2, freezer: 180), ["tavuk", "hindi"])
+        set(perishable(1, freezer: 90), ["balık", "hamsi", "midye", "istavrit"])
+        set(perishable(2, freezer: 90), ["somon", "levrek", "çipura", "karides"])
         set(fridge(30, freezer: 90), ["sucuk", "pastırma"])
         set(fridge(7, freezer: 60), ["salam", "sosis"])
         set(pantry(365), ["ton balığı"])

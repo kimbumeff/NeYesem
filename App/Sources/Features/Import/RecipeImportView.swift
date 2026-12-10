@@ -149,13 +149,13 @@ struct RecipeImportView: View {
         }
     }
 
-    /// "“Mercimek çorbası” Tariflerine eklendi." in olive with a check glyph; no fill.
+    /// "“Mercimek çorbası” tariflerine eklendi." in olive with a check glyph; no fill.
     private func savedBanner(_ title: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
             Image(systemName: "checkmark")
                 .foregroundStyle(Color.olive)
                 .accessibilityHidden(true)
-            Text("“\(title)” Tariflerine eklendi.")
+            Text("“\(title)” tariflerine eklendi.")
                 .typeStyle(.callout)
                 .foregroundStyle(Color.ink)
                 .fixedSize(horizontal: false, vertical: true)
@@ -362,7 +362,7 @@ private struct ImportHeader: View {
         SectionHeader(
             String(localized: "Beğendiğin tarifi getir"),
             variant: .headline,
-            subtitle: String(localized: "Bir bağlantı ya da tarif metni yapıştır; düzenleyip Tariflerine ekleyelim.")
+            subtitle: String(localized: "Bir bağlantı ya da tarif metni yapıştır; düzenleyip tariflerine ekleyelim.")
         )
         .padding(.top, Space.s4)
     }

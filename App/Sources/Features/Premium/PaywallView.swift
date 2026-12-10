@@ -206,7 +206,7 @@ extension AIFeature {
         case .receiptScan: return String(localized: "Fiş okuma")
         case .recipeImport: return String(localized: "Tarif içe aktarma")
         case .mealPlan: return String(localized: "Haftalık menü")
-        case .chefChat: return String(localized: "Şefe sor")
+        case .chefChat: return String(localized: "Şef'e sor")
         case .dishAnalysis: return String(localized: "Tabak analizi")
         }
     }

@@ -4,7 +4,7 @@
 
 **Sign-in information:** "Sign-in required" kutusunu **işaretleme**. Uygulamada üç giriş yöntemi var: Apple ile giriş, Google ile giriş ve e-posta + şifre (Firebase Authentication). Hazır demo hesap yok ve gerekmiyor: inceleme ekibi kendi Apple Kimliği veya Google hesabıyla girebilir ya da uygulama içinden kendi e-posta hesabını oluşturabilir (doğrulama e-postası gönderilir).
 
-Son güncelleme: 8 Aralık 2026 (Google ve e-posta ile giriş eklendi; barkod, fiş, ses, Şefe sor, tabak analizi, haftalık menü, linkten tarif, widget'lar ve Canlı Etkinlik eklendi).
+Son güncelleme: 8 Aralık 2026 (Google ve e-posta ile giriş eklendi; barkod, fiş, ses, Şef'e sor, tabak analizi, haftalık menü, linkten tarif, widget'lar ve Canlı Etkinlik eklendi).
 
 ---
 
@@ -30,7 +30,7 @@ AI requests go through Firebase AI Logic (Google Gemini) and need an account for
 - Photo scan: "Ekle" > "Fotoğrafla Tara", up to 5 photos of food. Results are shown for review first.
 - Receipt: "Ekle" > "Barkod, fiş ya da sesle ekle" > "Fiş", photograph a grocery receipt.
 - AI Chef: "Tarifler" > "AI Şef" (toolbar) > "Tarif oluştur". Generated recipes containing a selected allergen are discarded on device.
-- Ask the Chef: Home > "Şefe sor", ask a cooking question.
+- Ask the Chef: Home > "Şef'e sor", ask a cooking question.
 - Plate analysis: Profile > "Tabağımı analiz et", take or pick a meal photo; estimated nutrition with a "not medical advice" note.
 - Weekly menu: after "Menüyü oluştur", tap "AI ile dengele".
 - Recipe import: pasted text or pages without structured data are converted by AI.
@@ -52,7 +52,7 @@ Support: https://kimbumeff.github.io/NeYesem/en/support.html
 ```
 
 Notlar:
-- Kotalar `Packages/NeYesemCore/Sources/NeYesemCore/UsageQuota.swift` → `UsageLimits.standard`. Ücretsiz/ay: fotoğraf 5, fiş 5, AI Şef 5, tabak 5, Şefe sor 20, AI menü 2, AI içe aktarma 10. Premium/ay (adil kullanım): 200, 200, 200, 200, 1000, 60, 300. Remote Config `free_scan_per_month` / `free_chef_per_month` ücretsiz tarama ve AI Şef sınırını değiştirebilir; değiştirirsen metindeki sayıları güncelle.
+- Kotalar `Packages/NeYesemCore/Sources/NeYesemCore/UsageQuota.swift` → `UsageLimits.standard`. Ücretsiz/ay: fotoğraf 5, fiş 5, AI Şef 5, tabak 5, Şef'e sor 20, AI menü 2, AI içe aktarma 10. Premium/ay (adil kullanım): 200, 200, 200, 200, 1000, 60, 300. Remote Config `free_scan_per_month` / `free_chef_per_month` ücretsiz tarama ve AI Şef sınırını değiştirebilir; değiştirirsen metindeki sayıları güncelle.
 - Remote Config `ai_daily_cap` (varsayılan 0 = kapalı) cihaz başına günlük AI isteği için acil maliyet frenidir. İnceleme sırasında 0 bırak; açılırsa sınırı aşan kullanıcı "Bugünlük AI kullanımı doldu" mesajını görür.
 - "Örnek fotoğrafla dene" / "Örnek tabakla dene" düğmeleri yalnızca UI testlerinde görünür; inceleme ekibine anlatılmadı.
 - Apple Watch hedefi (`NeYesemWatch`) `project.yml`'de iOS uygulamasına **gömülü değil**; bu derlemede saat uygulaması yok. Bu yüzden Notes metninde, mağaza açıklamasında ve ekran görüntülerinde saatten söz edilmiyor. Saat uygulaması gömüldüğünde Notes'a bir madde eklenmeli.
@@ -66,7 +66,7 @@ Bunlar kodla doğrulanamayan, ama inceleme sırasında AI'ın çalışması ve r
 
 - [ ] **`GoogleService-Info.plist` sürüm derlemesinde var mı?** Dosya `.gitignore`'da. CI'da eklenmezse uygulama Firebase'i hiç başlatmaz: hesap bölümü "Bu sürümde hesap ve bulut yedekleme kapalı" der ve AI "AI özellikleri bu sürümde kapalı" hatası verir → inceleme reddi (Guideline 2.1).
 - [ ] **App Check:** Sürüm derlemesi App Attest kullanıyor (`appattest-environment = production`). Firebase konsolunda App Attest sağlayıcısı (Team ID `C4VK6K2BT8`, bundle `com.neyesem.app`) kayıtlı olmalı; AI Logic için App Check zorunlu kılındıysa bu eksiklik inceleme cihazında AI'ı bozar. DeviceCheck yedeği için DeviceCheck anahtarı da yüklenmeli.
-- [ ] **Firebase AI Logic** projede etkin, Gemini Developer API açık, Remote Config'teki `ai_vision_model` / `ai_chef_model` / `ai_fallback_chef_model` değerleri yayında olan model adları. Fiş, tabak analizi, Şefe sor, AI menü ve AI içe aktarma da bu modelleri kullanır; her birini gerçek cihazda bir kez dene.
+- [ ] **Firebase AI Logic** projede etkin, Gemini Developer API açık, Remote Config'teki `ai_vision_model` / `ai_chef_model` / `ai_fallback_chef_model` değerleri yayında olan model adları. Fiş, tabak analizi, Şef'e sor, AI menü ve AI içe aktarma da bu modelleri kullanır; her birini gerçek cihazda bir kez dene.
 - [ ] **Remote Config özellik bayrakları** `feature_barcode`, `feature_receipt_mode`, `feature_chef_chat`, `feature_meal_planner` yayında `true` (kod varsayılanı `true`; konsolda `false` yapılırsa Notes'taki adımlar inceleme cihazında görünmez → 2.1 reddi riski).
 - [ ] **Open Food Facts** erişilebilir (ör. `https://world.openfoodfacts.org/api/v2/product/3017620422003.json` açılıyor). Barkod okuma için gerçek cihaz ve kamera izni gerekir; bulunamayan barkodda "elle adlandır" akışı çalışıyor.
 - [ ] **Sesle ekleme:** Türkçe (`tr-TR`) konuşma tanıma inceleme cihazında çalışıyor; izin metinleri (`NSMicrophoneUsageDescription`, `NSSpeechRecognitionUsageDescription`) `project.yml`'de var.
