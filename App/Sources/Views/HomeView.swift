@@ -53,6 +53,7 @@ struct HomeView: View {
                     }
                     .buttonStyle(IconButtonStyle())
                     .accessibilityLabel("Profil ve tercihler")
+                    .accessibilityIdentifier("home_profile")
                 }
             }
             .sheet(isPresented: $isProfilePresented) { ProfileView() }
