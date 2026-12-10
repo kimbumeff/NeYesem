@@ -11,7 +11,7 @@ vardı, kontrol edildi) · **🔶 kısmen** · **⏳ kalan** · **👤 sahip** (
 
 | Blok | Durum |
 |---|---|
-| A 1–20 | ✅ (1–19) · 🔶 20 (critique + QA r2 yazıldı, P1'ler düzeltildi; r3 doğrulaması bir sonraki CI ekran görüntüleriyle) |
+| A 1–20 | ✅ (1–19) · ✅ 20 (critique + QA r2 → düzeltmeler → r3 doğrulandı: docs/design/qa/2026-12-10-r3.md) |
 | B 21–32 | ✅ 21–26, 28–31 · 🔶 27 (13 kâseden 9'u düzeldi; beyran, ıspanak, mısır, pırasa eski hâliyle) · ✅ 32 (sessiz hata + Swift inceleme r2: docs/design/qa/2026-12-10-*) |
 | C 33–50 | 👤 33, 34, 36, 37, 38, 48, 50 · ☑️ 39, 40, 41, 46, 47 (belgeler güncel, 46'ya maliyet freni notu eklendi) · ✅ 42, 44, 45 · ☑️ 35 (NeYesem.storekit kimlikleri PremiumConfig ile birebir, yıllıkta ücretsiz deneme; App Store Connect tarafı 34'e bağlı), 43 (önizleme videosu), 49 (dış test geri bildirimine bağlı) |
 | D 51–65 | ✅ 51, 52, 53, 55, 59, 61, 62, 63, 64, 65 · ☑️ 54, 57, 58 · ✅ 56 (MarketNameMapper: fiş kısaltmaları + ASCII yazımlar + ters sözcük sırası, AI normalize edemezse devreye girer) · ✅ 60 (LowStock eşikleri; Alışveriş'te kalan miktarla "Bitiyor" satırı, dolap satırında "azalıyor") |
