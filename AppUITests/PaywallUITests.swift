@@ -53,11 +53,17 @@ final class PaywallUITests: XCTestCase {
         app.buttons["Profil ve tercihler"].nyTapWhenHittable(timeout: UITestTimeout.long)
         XCTAssertTrue(app.navigationBars["Profil"].nyWait())
         let upgrade = app.buttons["premium_upgrade"]
-        // On the iPad form sheet a tap right after the scroll can land before the card settles and
-        // open nothing; the paywall's own "Kapat" proves the sheet is up, else scroll and tap again.
+        // On the iPad form sheet the swipe can park the card under the Profil navigation bar: it
+        // still reports hittable, but the tap lands on the bar. Drag it back into the open first;
+        // the paywall's own "Kapat" proves the sheet is up, else scroll and tap again.
         let paywallClose = app.buttons["paywall_close"]
+        let navBar = app.navigationBars["Profil"]
         for _ in 0..<3 {
             XCTAssertTrue(app.nyScrollTo(upgrade), "Premium upgrade card should be reachable in Profil")
+            if upgrade.frame.minY < navBar.frame.maxY + 8 {
+                let middle = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+                middle.press(forDuration: 0.05, thenDragTo: middle.withOffset(CGVector(dx: 0, dy: 220)))
+            }
             upgrade.nyTapWhenHittable()
             if paywallClose.nyWait(timeout: UITestTimeout.standard) { return }
         }
