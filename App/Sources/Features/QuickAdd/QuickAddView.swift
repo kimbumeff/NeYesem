@@ -326,7 +326,7 @@ struct QuickAddTile: View {
             .buttonStyle(PressableRowStyle())
             .accessibilityLabel(product.displayName)
             .accessibilityValue(selection?.amountText ?? String(localized: "Eklenmedi"))
-            .accessibilityHint("Dokununca \(portion.stepText) ekler")
+            .accessibilityHint("Dokununca \(portion.localizedStepText) ekler")
             .accessibilityIdentifier("quick_\(product.slug)")
 
             stepper
@@ -355,7 +355,7 @@ struct QuickAddTile: View {
             .overlay(Capsule().strokeBorder(Color.rule, lineWidth: 1))
             .transition(.opacity)
         } else {
-            Text("+ \(portion.stepText)")
+            Text("+ \(portion.localizedStepText)")
                 .typeStyle(.footnote)
                 .foregroundStyle(Color.inkSoft)
                 .frame(maxWidth: .infinity)

@@ -23,3 +23,10 @@ enum LocalizedQuantity {
         return number + " " + unit.displayName.localizedKey
     }
 }
+
+extension DefaultPortion {
+    /// `stepText` with the unit in the app's language: "1 adet" in Turkish, "1 pcs" in English.
+    var localizedStepText: String {
+        LocalizedQuantity.format(step, unit) ?? unit.displayName.localizedKey
+    }
+}
