@@ -25,7 +25,9 @@ final class PaywallUITests: XCTestCase {
         let app = nyLaunchApp(arguments: ["-paywallVariant", "b"])
         openPaywall(in: app)
 
-        XCTAssertTrue(app.nyElement(labelContaining: Self.titleB).nyWait())
+        let titleFound = app.nyElement(labelContaining: Self.titleB).nyWait()
+        if !titleFound { print(app.debugDescription) }
+        XCTAssertTrue(titleFound, "Variant B headline")
         nySnapshot("paywall-b")
         // The plan area sits below the illustration; on the iPad form sheet it starts off screen.
         let purchaseOff = app.nyElement(labelContaining: "Satın alma bu sürümde kapalı")
@@ -51,8 +53,16 @@ final class PaywallUITests: XCTestCase {
         app.buttons["Profil ve tercihler"].nyTapWhenHittable(timeout: UITestTimeout.long)
         XCTAssertTrue(app.navigationBars["Profil"].nyWait())
         let upgrade = app.buttons["premium_upgrade"]
-        XCTAssertTrue(app.nyScrollTo(upgrade), "Premium upgrade card should be reachable in Profil")
-        upgrade.tap()
+        // On the iPad form sheet a tap right after the scroll can land before the card settles and
+        // open nothing; the paywall's own "Kapat" proves the sheet is up, else scroll and tap again.
+        let paywallClose = app.buttons["paywall_close"]
+        for _ in 0..<3 {
+            XCTAssertTrue(app.nyScrollTo(upgrade), "Premium upgrade card should be reachable in Profil")
+            upgrade.nyTapWhenHittable()
+            if paywallClose.nyWait(timeout: UITestTimeout.standard) { return }
+        }
+        print(app.debugDescription)
+        XCTFail("The paywall sheet did not open from Profil")
     }
 
     /// Taps "Kapat" (by identifier; the Profil sheet has its own "Kapat", so no label fallback),
