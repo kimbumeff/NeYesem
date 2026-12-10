@@ -13,10 +13,10 @@ extension RemoteFlags {
     /// Stable, no-billing Gemini Developer API models (firebase.google.com/docs/ai-logic/models,
     /// checked 2026-12). Vision uses the full Flash model (reads package labels well and answers
     /// within the timeout); TestFlight showed the larger model timing out on pantry photos.
-    static let defaultVisionModel = "gemini-3.5-flash"
+    static let defaultVisionModel = "gemini-3.8-flash"
     static let defaultChefModel = "gemini-3.5-flash-lite"
     /// Tried when the chef model fails (retired, overloaded, quota).
-    static let defaultFallbackChefModel = "gemini-3.5-flash"
+    static let defaultFallbackChefModel = "gemini-3.8-flash"
     private static let maxModelNameLength = 80
 
     var visionModel: String { modelName(for: .aiVisionModel, fallback: Self.defaultVisionModel) }
