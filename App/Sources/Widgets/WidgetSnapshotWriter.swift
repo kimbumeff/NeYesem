@@ -159,7 +159,7 @@ final class WidgetSnapshotWriter {
         WidgetShoppingItem(
             id: item.id.uuidString,
             name: item.displayName,
-            detail: QuantityFormatter.format(item.quantity, item.unit)
+            detail: LocalizedQuantity.format(item.quantity, item.unit)
         )
     }
 

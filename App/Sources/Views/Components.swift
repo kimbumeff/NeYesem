@@ -22,16 +22,16 @@ extension RecipeCategory {
 
 extension InventoryItem {
     /// "2 L", or nil when the amount is unknown (never invented).
-    var quantityText: String? { QuantityFormatter.format(quantity, unit) }
+    var quantityText: String? { LocalizedQuantity.format(quantity, unit) }
 }
 
 extension ShoppingItem {
-    var quantityText: String? { QuantityFormatter.format(quantity, unit) }
+    var quantityText: String? { LocalizedQuantity.format(quantity, unit) }
 }
 
 extension RecipeIngredient {
     var amountText: String? {
-        let amount = QuantityFormatter.format(quantity, unit)
+        let amount = LocalizedQuantity.format(quantity, unit)
         switch (amount, note) {
         case let (amount?, note?): return "\(amount) (\(note))"
         case let (amount?, nil): return amount

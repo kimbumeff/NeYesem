@@ -115,7 +115,7 @@ private struct MacroRow: View {
     }
 
     private var amountText: String {
-        QuantityFormatter.format(grams, .gram) ?? "0 g"
+        LocalizedQuantity.format(grams, .gram) ?? "0 g"
     }
 
     var body: some View {

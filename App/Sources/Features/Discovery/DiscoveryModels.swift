@@ -183,8 +183,8 @@ extension IngredientSubstitution {
     /// recipe gives no amount.
     func usageText(for ingredient: RecipeIngredient) -> String {
         if let quantity = ingredient.quantity,
-           let original: String = QuantityFormatter.format(quantity, ingredient.unit),
-           let replacement: String = QuantityFormatter.format(substituteQuantity(for: quantity), ingredient.unit) {
+           let original: String = LocalizedQuantity.format(quantity, ingredient.unit),
+           let replacement: String = LocalizedQuantity.format(substituteQuantity(for: quantity), ingredient.unit) {
             let ingredientName: String = ingredient.name
             return String(localized: "\(original) \(ingredientName) yerine \(replacement) \(substitute)")
         }

@@ -192,6 +192,9 @@ struct Kicker: View {
             .foregroundStyle(color)
             // Already upper-cased with Turkish rules; Form headers must not re-case it ("ISTEĞE").
             .textCase(nil)
+            // Letter-spaced capitals at AX4–AX5 no longer fit one word per line on a phone
+            // ("BOZULACAKLA / R"); kickers stop growing at AX2, still well above the default.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 }
 

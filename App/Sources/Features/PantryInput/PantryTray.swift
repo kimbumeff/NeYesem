@@ -41,7 +41,7 @@ struct PantryTrayItem: Identifiable, Hashable, Sendable {
     }
 
     var displayName: String { TextNormalizer.capitalizedTurkish(name) }
-    var amountText: String { QuantityFormatter.format(quantity, unit) ?? "" }
+    var amountText: String { LocalizedQuantity.format(quantity, unit) ?? "" }
     var slug: String { Illustration.slug(name) }
 
     func withQuantity(_ newQuantity: Double) -> PantryTrayItem {

@@ -452,7 +452,7 @@ struct ItemEditorView: View {
         didLoad = true
         if case let .edit(item) = mode {
             name = item.displayName
-            quantityText = item.quantity.map { QuantityFormatter.format($0, nil) ?? "" } ?? ""
+            quantityText = item.quantity.map { LocalizedQuantity.format($0, nil) ?? "" } ?? ""
             unit = item.unit ?? .adet
             category = item.category
             categoryTouched = true

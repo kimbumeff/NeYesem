@@ -130,7 +130,7 @@ private struct ScanDraft: Identifiable {
         source = item
         isSelected = item.confidence >= Self.preselectThreshold
         name = item.displayName
-        quantityText = item.quantity.flatMap { QuantityFormatter.format($0, nil) } ?? ""
+        quantityText = item.quantity.flatMap { LocalizedQuantity.format($0, nil) } ?? ""
         unit = item.unit ?? .adet
         category = item.category
     }

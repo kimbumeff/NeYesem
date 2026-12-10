@@ -89,7 +89,7 @@ struct QuickSelection: Identifiable, Hashable, Sendable {
     let quantity: Double
 
     var id: String { product.id }
-    var amountText: String { QuantityFormatter.format(quantity, portion.unit) ?? portion.stepText }
+    var amountText: String { LocalizedQuantity.format(quantity, portion.unit) ?? portion.stepText }
 
     /// Copy moved by `steps` portions (negative to remove), never below zero.
     func moved(by steps: Double) -> QuickSelection {

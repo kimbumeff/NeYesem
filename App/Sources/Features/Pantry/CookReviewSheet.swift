@@ -126,8 +126,8 @@ struct CookReviewSheet: View {
 
     /// "Yumurta        6 adet → 4 adet" or "… bitecek" in mustard.
     private func deductionRow(_ deduction: PantryDeduction, usedUp: Bool) -> some View {
-        let before: String = QuantityFormatter.format(deduction.remaining + deduction.amount, deduction.unit) ?? ""
-        let after: String = QuantityFormatter.format(deduction.remaining, deduction.unit) ?? ""
+        let before: String = LocalizedQuantity.format(deduction.remaining + deduction.amount, deduction.unit) ?? ""
+        let after: String = LocalizedQuantity.format(deduction.remaining, deduction.unit) ?? ""
         return HStack(alignment: .firstTextBaseline, spacing: Space.s3) {
             PlateImage(ingredient: TextNormalizer.normalizeIngredient(deduction.itemName), size: .xs)
                 .alignmentGuide(.firstTextBaseline) { dimensions in dimensions[VerticalAlignment.center] }
@@ -179,7 +179,7 @@ struct CookReviewSheet: View {
                         .typeStyle(.body)
                         .foregroundStyle(Color.ink)
                     Text(left <= 0 ? String(localized: "Bitti")
-                         : String(localized: "Kalan: \(QuantityFormatter.format(left, item.unit) ?? "")"))
+                         : String(localized: "Kalan: \(LocalizedQuantity.format(left, item.unit) ?? "")"))
                         .typeStyle(.meta)
                         .foregroundStyle(left <= 0 ? Color.mustard : Color.inkSoft)
                     Text(verbatim: reason)
