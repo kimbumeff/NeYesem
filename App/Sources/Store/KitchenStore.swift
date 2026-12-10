@@ -69,6 +69,12 @@ final class KitchenStore {
         return habits.frequentPurchases(excluding: present)
     }
 
+    /// Staples about to run out ("Bitiyor") that are not on the list yet.
+    var runningLow: [InventoryItem] {
+        let listed = Set(shopping.filter { !$0.isChecked }.map(\.normalizedName))
+        return LowStock.runningLow(in: inventory, excluding: listed)
+    }
+
     /// This month's used-up and wasted counts.
     var monthOutcome: PantryHabits.MonthOutcome {
         habits.outcome(at: now(), calendar: freshnessCalendar)

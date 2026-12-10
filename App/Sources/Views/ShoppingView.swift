@@ -50,6 +50,11 @@ struct ShoppingView: View {
                 inputRow
                     .shoppingListRow()
                     .listRowSeparator(.hidden)
+                if !store.runningLow.isEmpty {
+                    runningLowRow
+                        .shoppingListRow()
+                        .listRowSeparator(.hidden)
+                }
                 if !store.frequentPurchases.isEmpty {
                     frequentRow
                         .shoppingListRow()
@@ -209,6 +214,30 @@ struct ShoppingView: View {
 
     /// "Sık aldıkların": products bought often that are not on the list or in the pantry; a tap
     /// adds one to the list (roadmap #59).
+    /// "Bitiyor": staples under their usual minimum in the pantry, one tap to put on the list.
+    private var runningLowRow: some View {
+        VStack(alignment: .leading, spacing: Space.s2) {
+            Kicker(String(localized: "Bitiyor"))
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: Space.s2) {
+                    ForEach(store.runningLow) { item in
+                        let name: String = item.displayName
+                        SelectableChip(title: "+ " + name, isSelected: false) {
+                            withAnimation(Motion.settle.animation(reduceMotion: reduceMotion)) {
+                                store.addShopping(text: name)
+                            }
+                        }
+                        .fixedSize()
+                        .accessibilityLabel(Text("\(name) azalıyor, listeye ekle"))
+                    }
+                }
+            }
+            .scrollClipDisabled()
+        }
+        .padding(.bottom, Space.s2)
+        .accessibilityIdentifier("shopping_running_low")
+    }
+
     private var frequentRow: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
             Kicker(String(localized: "Sık aldıkların"))

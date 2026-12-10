@@ -141,6 +141,16 @@
         }
       }
     },
+    "%@ azalıyor, listeye ekle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is running low, add to list"
+          }
+        }
+      }
+    },
     "%@ açıldı, tarihi güncellendi": {
       "localizations": {
         "en": {
@@ -3103,6 +3113,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Finish"
+          }
+        }
+      }
+    },
+    "Bitiyor": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Running low"
           }
         }
       }
