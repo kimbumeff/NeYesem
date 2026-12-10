@@ -21,6 +21,7 @@ struct ShoppingView: View {
     /// Pending items grouped by supermarket aisle (default) or in the order they were added.
     @AppStorage("shopping.groupByAisle") private var groupByAisle = true
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.dynamicTypeSize) private var chipTypeSize
     @State private var screenWidth: CGFloat = 0
 
     /// Wide iPad windows flow the aisles in two columns (shopping.md "iPad": ≥ 1000pt).
@@ -218,8 +219,7 @@ struct ShoppingView: View {
     private var runningLowRow: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
             Kicker(String(localized: "Bitiyor"))
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: Space.s2) {
+            chipRail {
                     ForEach(store.runningLow) { item in
                         let name: String = item.displayName
                         // "+ Süt · 200 ml": how much is left is the reason it is suggested.
@@ -229,36 +229,45 @@ struct ShoppingView: View {
                                 store.addShopping(text: name)
                             }
                         }
-                        .fixedSize()
+                        .fixedSize(horizontal: !chipTypeSize.isAccessibilitySize, vertical: true)
                         .accessibilityLabel(Text("\(name) azalıyor, listeye ekle"))
                         .accessibilityValue(Text(verbatim: item.quantityText ?? ""))
                     }
-                }
             }
-            .scrollClipDisabled()
         }
         .padding(.bottom, Space.s2)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("shopping_running_low")
     }
 
+    /// One-tap suggestion chips: a sideways rail, or stacked at AX sizes where a single chip
+    /// ("+ Tereyağı · 80 g") is wider than the screen and would be cut off.
+    @ViewBuilder
+    private func chipRail<Chips: View>(@ViewBuilder _ chips: () -> Chips) -> some View {
+        if chipTypeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: Space.s2) { chips() }
+        } else {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: Space.s2) { chips() }
+            }
+            .scrollClipDisabled()
+        }
+    }
+
     private var frequentRow: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
             Kicker(String(localized: "Sık aldıkların"))
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: Space.s2) {
+            chipRail {
                     ForEach(store.frequentPurchases, id: \.displayName) { purchase in
                         SelectableChip(title: "+ " + purchase.displayName, isSelected: false) {
                             withAnimation(Motion.settle.animation(reduceMotion: reduceMotion)) {
                                 store.addShopping(text: purchase.displayName)
                             }
                         }
-                        .fixedSize()
+                        .fixedSize(horizontal: !chipTypeSize.isAccessibilitySize, vertical: true)
                         .accessibilityLabel(Text("\(purchase.displayName) listeye ekle"))
                     }
-                }
             }
-            .scrollClipDisabled()
         }
         .padding(.bottom, Space.s2)
         .accessibilityIdentifier("shopping_frequent")

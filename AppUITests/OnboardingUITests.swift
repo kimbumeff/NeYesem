@@ -22,6 +22,9 @@ final class OnboardingUITests: XCTestCase {
         let gluten = app.buttons["onboarding_allergy_gluten"]
         XCTAssertTrue(gluten.waitForExistence(timeout: 5))
         gluten.tap()
+        // Wait for the chip to show as selected (accent fill animates in) before the shot.
+        let selected = expectation(for: NSPredicate(format: "isSelected == true"), evaluatedWith: gluten)
+        wait(for: [selected], timeout: 5)
         snapshot("41-onboarding-tercihler")
         // The diet chips sit below the allergy grid (a lazy grid): scroll them into view first.
         let vegetarian = app.buttons["onboarding_diet_vejetaryen"]

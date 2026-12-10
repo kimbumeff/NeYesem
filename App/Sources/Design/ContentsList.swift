@@ -64,6 +64,8 @@ struct ContentsListRow: View {
             .typeStyle(.lede)
             .foregroundStyle(Color.ink)
             .fixedSize(horizontal: false, vertical: true)
+            // The dot leader gives way first: "Atıştırmalık" must not break into "Atıştırmalı/k".
+            .layoutPriority(1)
     }
 
     private var countText: some View {

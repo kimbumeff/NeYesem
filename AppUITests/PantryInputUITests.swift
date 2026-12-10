@@ -124,6 +124,8 @@ final class PantryInputUITests: XCTestCase {
         let confirm = app.buttons["scan_confirm"]
         XCTAssertTrue(confirm.waitForExistence(timeout: 15), "Receipt results should open the review screen")
         XCTAssertEqual(confirm.label, "3 ürünü dolabıma ekle", "Doubtful Ekmek starts unselected")
+        // Let the push finish: mid-transition the back button is an empty disc in the shot.
+        _ = app.navigationBars.buttons.firstMatch.nyWaitUntilHittable()
         snapshot("44-fis-onay")
         confirm.tap()
         assertPantryContains("Süt")

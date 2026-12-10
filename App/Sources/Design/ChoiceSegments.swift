@@ -55,10 +55,14 @@ struct ChoiceSegments<Value: Hashable>: View {
         } label: {
             Text(verbatim: option.title)
                 .typeStyle(.callout)
-                .fontWeight(isSelected ? .semibold : .regular)
+                // Same weight in both states: the bolder selected title no longer fits and gets
+                // cut ("Dolabımdakile…"); the raised pill already marks the selection.
+                .fontWeight(.medium)
                 .foregroundStyle(isSelected ? Color.ink : Color.inkSoft)
-                .lineLimit(isAX ? nil : 1)
-                .minimumScaleFactor(isAX ? 1 : 0.75)
+                // One line in both layouts: at AX sizes the stacked segment is full width, and a
+                // long single word ("Dolabımdakilerle") shrinks instead of breaking mid-word.
+                .lineLimit(1)
+                .minimumScaleFactor(isAX ? 0.5 : 0.7)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, Space.s2)
                 .padding(.vertical, isAX ? Space.s2 : 0)
