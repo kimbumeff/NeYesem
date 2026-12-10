@@ -116,8 +116,7 @@ struct InventoryView: View {
                 lines.append("• " + [item.displayName, item.quantityText].compactMap { $0 }.joined(separator: ", "))
             }
         }
-        return lines.joined(separator: "
-")
+        return lines.joined(separator: "\n")
     }
 
     /// "38 ürün · 3 tanesi bu hafta bitmeli" / "38 ürün · acil bir şey yok".
