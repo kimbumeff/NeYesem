@@ -22,7 +22,7 @@ Ne Yesem?, "Akşama ne yapsak?" sorusuna dolabını açmadan cevap veren Türkç
 
 ### Öne çıkan özellikler
 
-- **Dolabındakilerle tarif:** 305 gömülü tarif arasından hemen yapılabilenler ve birkaç eksikle yapılabilenler; eksikler tek dokunuşla alışveriş listesine.
+- **Dolabındakilerle tarif:** 400 gömülü tarif arasından hemen yapılabilenler ve birkaç eksikle yapılabilenler; eksikler tek dokunuşla alışveriş listesine.
 - **Hızlı dolap güncelleme:** Hızlı ekle, barkod (Open Food Facts; yalnızca barkod numarası gönderilir), market fişi fotoğrafı, sesle ekleme (Apple konuşma tanıma; destekleyen cihazlarda telefonda) ve dolap fotoğrafı. Hiçbir şey kullanıcı onaylamadan eklenmez.
 - **AI Şef ve Şefe sor:** Süre, porsiyon ve isteğe göre dolaptakilerle tarif; kısa mutfak sohbeti.
 - **Alerjen filtresi:** 14 alerjen arasından seçim; seçilen alerjenleri içeren tarifler gösterilmez (etiketleri kontrol etme uyarısıyla).
@@ -50,7 +50,7 @@ Ne Yesem? ("What should I eat?") is a Turkish-language kitchen assistant that an
 
 ### Key features
 
-- **Recipes from your pantry:** 305 built-in recipes, split into "cook now" and "a few ingredients away"; missing items go to the shopping list in one tap.
+- **Recipes from your pantry:** 400 built-in recipes, split into "cook now" and "a few ingredients away"; missing items go to the shopping list in one tap.
 - **Fast pantry updates:** Quick add, barcode (Open Food Facts; only the barcode number is sent), receipt photo, voice add (Apple speech recognition, on device where supported) and pantry photo. Nothing is added without the user's confirmation.
 - **AI Chef and Ask the Chef:** Recipes from the pantry by time, servings and wishes; short cooking conversations.
 - **Allergen filter:** Choose from 14 allergens; recipes containing them are hidden (with a reminder to check labels).

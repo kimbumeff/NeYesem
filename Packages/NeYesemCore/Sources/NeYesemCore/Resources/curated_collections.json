@@ -84,5 +84,19 @@
     "subtitle": "Canın tatlı çektiğinde",
     "emoji": "🍰",
     "rule": { "categories": ["tatli"] }
+  },
+  {
+    "id": "tek-kisilik",
+    "title": "Tek kişilik",
+    "subtitle": "Kendine pişir, artık kalmasın",
+    "emoji": "🍳",
+    "recipeIds": ["tereyagli-tavada-biftek", "kiymali-kabak-sote", "kasarli-mantar-guvec", "tavada-levrek-fileto", "sucuklu-patates-kavurma", "tek-tencerede-kiymali-bulgur", "arnavut-cigeri", "kagitta-sebzeli-tavuk", "tavuklu-lavas-durum", "zeytinyagli-sarimsakli-makarna", "sucuklu-makarna", "ispanakli-lorlu-omlet", "muzlu-yulaf-pankeki", "karpuzlu-beyaz-peynirli-salata", "yumurtali-roka-salatasi", "un-corbasi", "tavuklu-bezelyeli-makarna", "sarimsakli-ekmek-corbasi", "kavurmali-yumurta", "tavada-karamelize-muz", "kofteli-domates-soslu-makarna", "tavuklu-misirli-marul-salatasi", "sarimsakli-karides-tava", "lorlu-domatesli-kizarmis-ekmek"]
+  },
+  {
+    "id": "vegan-sofra",
+    "title": "Vegan sofra",
+    "subtitle": "Etsiz, sütsüz, yumurtasız ve doyurucu",
+    "emoji": "🌱",
+    "rule": { "dietaryTags": ["vegan"] }
   }
 ]

@@ -4,7 +4,7 @@ Hazırlandı: 2026-12-10, build 121 (testflight-21) sonrası. Sıra öncelik sı
 içinde de yukarıdan aşağı yapılır. `[Sahip]` = senin yapman gereken (hesap, onay, cihaz testi).
 Kalanını ben yaparım; tasarım değişiklikleri v3 "Sıcak Mutfak" yönüne bağlı kalır.
 
-## Durum (2026-12-10, gece)
+## Durum (2026-12-11)
 
 İşaretler: **✅ kodda** (yazıldı, CI doğrulaması bekliyor) · **☑️ vardı** (uygulamada zaten
 vardı, kontrol edildi) · **🔶 kısmen** · **⏳ kalan** · **👤 sahip** (senin hesabınla yapılacak).
@@ -13,11 +13,11 @@ vardı, kontrol edildi) · **🔶 kısmen** · **⏳ kalan** · **👤 sahip** (
 |---|---|
 | A 1–20 | ✅ (1–19) · ✅ 20 (critique + QA r2 → düzeltmeler → r3 doğrulandı: docs/design/qa/2026-12-10-r3.md) |
 | B 21–32 | ✅ 21–26, 28–31 · 🔶 27 (13 kâseden 9'u düzeldi; beyran, ıspanak, mısır, pırasa eski hâliyle) · ✅ 32 (sessiz hata + Swift inceleme r2: docs/design/qa/2026-12-10-*) |
-| C 33–50 | 👤 33, 34, 36, 37, 38, 48, 50 · ☑️ 39, 40, 41, 46, 47 (belgeler güncel, 46'ya maliyet freni notu eklendi) · ✅ 42, 44, 45 · ☑️ 35 (NeYesem.storekit kimlikleri PremiumConfig ile birebir, yıllıkta ücretsiz deneme; App Store Connect tarafı 34'e bağlı), 43 (önizleme videosu), 49 (dış test geri bildirimine bağlı) |
+| C 33–50 | 👤 33, 36, 37, 38, 48, 50 · ✅ 34 (App Store Connect: "Ne Yesem Premium" grubu; yıllık 399,99 ₺ + 7 gün ücretsiz deneme, aylık 49,99 ₺; TR/EN adlar, inceleme notları, tüm ülkeler; kalan: her aboneliğe paywall ekran görüntüsü yüklemek) · ☑️ 39, 40, 41, 46, 47 (belgeler güncel, 46'ya maliyet freni notu eklendi) · ✅ 42, 44, 45 · ☑️ 35 (NeYesem.storekit kimlikleri PremiumConfig ve App Store Connect ürünleriyle birebir) · 🔶 43 (CI önizleme kaydı: AppPreviewUITests + simctl recordVideo) · ⏳ 49 (dış test geri bildirimine bağlı) |
 | D 51–65 | ✅ 51, 52, 53, 55, 59, 61, 62, 63, 64, 65 · ☑️ 54, 57, 58 · ✅ 56 (MarketNameMapper: fiş kısaltmaları + ASCII yazımlar + ters sözcük sırası, AI normalize edemezse devreye girer) · ✅ 60 (LowStock eşikleri; Alışveriş'te kalan miktarla "Bitiyor" satırı, dolap satırında "azalıyor") |
-| E 66–78 | ✅ 67, 70, 71, 75, 77, 78 · ☑️ 68, 69, 72, 73, 74, 76 · ⏳ 66 (yeni tarif görselleri için ComfyUI'da görsel modeli yüklü değil) |
+| E 66–78 | ✅ 67, 70, 71, 75, 77, 78 · ☑️ 68, 69, 72, 73, 74, 76 · 🔶 66 (305 → 400 tarif: 47 vegan, 24 çocuk, 24 tek kişilik; "Tek kişilik" ve "Vegan sofra" koleksiyonları. Yeni 95 tarifin görseli yok, kategori simgesine düşüyor; ComfyUI'da görsel modeli yüklenince üretilecek) |
 | F 79–86 | ☑️ 79, 80, 81, 83, 84 · ✅ 82, 85, 86 |
-| G 87–94 | ✅ 87, 88 · ☑️ 89, 90, 91, 92, 94 · 🔶 93 (tüm metinlerin İngilizcesi var; EnglishTourUITests en-01…en-08 ekran görüntülerini üretiyor, kontrol CI sonrası) |
+| G 87–94 | ✅ 87, 88 · ☑️ 89, 90, 91, 92, 94 · 🔶 93 (en-01…en-08 kontrol edildi; tek arayüz hatası "+ 1 adet" düzeltildi. Tarif içerikleri Türkçe: çevirmek sahip kararı) |
 | H 95–100 | ✅ 95, 96, 97 (AX5 testi), 98 (CI ölçüm testi) · ☑️ 99 · 👤 100 |
 
 ## A. v3 tasarım geçişini bitir (1–20)

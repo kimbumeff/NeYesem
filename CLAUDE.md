@@ -2,7 +2,7 @@
 
 "Ne Yesem?" ("What should I eat?") is a Turkish pantry + recipe iOS app. The user records what is
 in their kitchen (photo scan, barcode, receipt, voice, quick add, manual), and the app shows what
-they can cook **right now** from 305 bundled recipes, adds missing items to a shopping list, and
+they can cook **right now** from 400 bundled recipes, adds missing items to a shopping list, and
 offers an AI chef (Gemini via Firebase AI Logic), a meal planner, cooking mode with timers, home
 screen widgets, a Live Activity and a watch app. Free tier + Premium subscription (StoreKit 2).
 
@@ -45,7 +45,7 @@ App/
   Resources/           Assets.xcassets (AppIcon, AccentColor, Illustrations/), Localizable.xcstrings
                        (source tr, + en), InfoPlist.xcstrings, PrivacyInfo.xcprivacy
 Packages/NeYesemCore/  pure Swift business logic, Swift 6 language mode, Swift Testing tests;
-                       Resources/recipes.json (305 recipes), ingredient_guides, techniques, collections
+                       Resources/recipes.json (400 recipes), ingredient_guides, techniques, collections
 AppUITests/            XCUITest suites + Support/UITestHelpers.swift (nyLaunchApp, nySnapshot ...)
 Widgets/ WatchApp/ Shared/   widget extension + Live Activity, watchOS app, shared message types
 firebase/              Firestore rules + emulator tests
@@ -68,7 +68,7 @@ Facts that bite:
   column, a no-op on compact width so iPhone is unchanged); recipe grids use
   `AdaptiveGridColumns`. New screens must apply both. Do not use `UIScreen.main` or fixed widths.
 - New Swift files under `App/Sources` are picked up automatically (folder source); no project edit.
-- Illustrations: `Assets.xcassets/Illustrations` has 305 `recipe-<id>` (every recipe) and 114 `ing-<slug>` image
+- Illustrations: `Assets.xcassets/Illustrations` has 305 `recipe-<id>` (the 95 recipes added in Dec 2026 have none yet and use the fallback) and 114 `ing-<slug>` image
   sets (flat style, generated locally with ComfyUI Flux; samples in `docs/illustration-samples/`).
   Recipes without artwork fall back to the category symbol/tint (`Illustration` in Illustrations.swift).
 - `docs/DESIGN.md` describes v1.2 "Sade iOS" and is **stale**: the live tokens in `Theme.swift`

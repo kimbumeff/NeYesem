@@ -319,27 +319,30 @@ public enum CategoryGuesser {
     /// Ordered: earlier entries win. Matching is whole-word on the normalized name.
     static let rules: [(FoodCategory, [String])] = [
         (.balikDeniz, ["balık", "balığı", "somon", "hamsi", "levrek", "çipura", "karides", "midye", "kalamar", "uskumru"]),
-        (.etTavuk, ["et", "kıyma", "tavuk", "but", "göğsü", "kuşbaşı", "sucuk", "pastırma", "köfte", "hindi", "bonfile", "kanat", "salam", "sosis"]),
+        (.etTavuk, ["et", "kıyma", "tavuk", "but", "göğsü", "kuşbaşı", "sucuk", "pastırma", "köfte", "hindi", "bonfile", "kanat", "salam", "sosis",
+                       "ciğer", "ciğeri", "kavurma", "antrikot"]),
         (.sutUrunleri, ["süt", "yoğurt", "peynir", "peyniri", "kaşar", "lor", "tereyağı", "krema", "kaymak", "labne", "ayran"]),
         (.kahvaltilik, ["zeytin", "bal", "reçel", "pekmez", "tahin", "yumurta", "fındık ezmesi"]),
-        (.bakliyat, ["mercimek", "nohut", "fasulye", "barbunya", "bezelye", "börülce", "bakla"]),
-        (.kuruGida, ["makarna", "pirinç", "bulgur", "şehriye", "erişte", "yulaf", "irmik", "kuskus", "tarhana"]),
-        (.firin, ["ekmek", "lavaş", "yufka", "simit", "pide", "tortilla", "galeta"]),
+        (.bakliyat, ["mercimek", "nohut", "fasulye", "barbunya", "bezelye", "börülce", "bakla", "maş fasulyesi"]),
+        (.kuruGida, ["makarna", "pirinç", "bulgur", "şehriye", "erişte", "yulaf", "irmik", "kuskus", "tarhana", "buğday"]),
+        (.firin, ["ekmek", "lavaş", "yufka", "simit", "pide", "tortilla", "galeta", "hamburger ekmeği"]),
         (.tatliMalzemeleri, ["kakao", "çikolata", "vanilya", "vanilin", "kabartma tozu", "jelatin", "pudra şekeri",
-                              "hindistan cevizi", "nişasta", "mısır nişastası", "buğday nişastası", "karbonat"]),
+                              "hindistan cevizi", "nişasta", "mısır nişastası", "buğday nişastası", "karbonat",
+                              "gül suyu", "gül yaprağı"]),
         (.atistirmalik, ["cips", "kraker", "bisküvi", "kuruyemiş", "ceviz", "badem", "fındık", "leblebi",
-                          "çam fıstığı", "antep fıstığı", "fıstık", "kaju"]),
+                          "çam fıstığı", "antep fıstığı", "fıstık", "kaju", "kuş üzümü"]),
         (.icecek, ["su", "maden suyu", "meyve suyu", "çay", "kahve", "gazoz", "kola", "salep"]),
         (.temelMalzemeler, ["tuz", "şeker", "un", "sıvı yağ", "zeytinyağı", "sirke", "salça", "domates salçası", "biber salçası", "karabiber", "pul biber", "kimyon", "nane", "kekik", "maya", "soya sosu",
                                 "tarçın", "sumak", "karanfil", "yenibahar", "zerdeçal", "köri", "susam", "haşhaş",
                                 "çörek otu", "nar ekşisi", "limon tuzu", "isot", "kuru nane", "defne yaprağı",
-                                "toz biber", "hardal", "ketçap", "mayonez", "bulyon"]),
+                                "toz biber", "hardal", "ketçap", "mayonez", "bulyon", "safran", "zahter"]),
         (.sebzeMeyve, ["domates", "biber", "soğan", "sarımsak", "patates", "havuç", "salatalık", "patlıcan", "kabak", "ıspanak", "marul", "maydanoz", "dereotu", "limon", "elma", "muz", "portakal", "mantar", "brokoli", "lahana", "pırasa", "taze fasulye", "roka", "avokado", "çilek", "nar", "kereviz", "turp", "mısır",
                        "karnabahar", "pırasa", "pancar", "enginar", "bamya", "bakla", "bal kabağı", "tatlı patates",
                        "kuşkonmaz", "zencefil", "fesleğen", "biberiye", "semizotu", "pazı", "tere", "armut",
                        "ayva", "kiraz", "vişne", "kayısı", "şeftali", "nektarin", "erik", "incir", "karpuz",
                        "kavun", "mandalina", "greyfurt", "kivi", "ananas", "mango", "hurma", "dut",
-                       "yaban mersini", "ahududu", "böğürtlen", "misket limonu", "kestane", "üzüm"])
+                       "yaban mersini", "ahududu", "böğürtlen", "misket limonu", "kestane", "üzüm",
+                       "ebegümeci", "kızılcık", "yer elması"])
     ]
 
     public static func guess(_ name: String) -> FoodCategory {

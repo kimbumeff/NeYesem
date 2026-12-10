@@ -2,7 +2,7 @@
 
 Hazırlanma: 8 Aralık 2026. Tüm özellikler koddan doğrulandı (bkz. `docs/app-store/listing-tr.md`). Kurallar:
 
-- **Uydurma sayı, yorum, puan veya "binlerce kullanıcı" gibi iddia yok.** Kullanılabilecek gerçek sayılar: 305 gömülü tarif, 14 alerjen seçeneği, ücretsiz planda her ay 5 fotoğraf tarama / 5 fiş / 5 AI Şef tarifi / 5 tabak analizi / 20 Şefe sor cevabı.
+- **Uydurma sayı, yorum, puan veya "binlerce kullanıcı" gibi iddia yok.** Kullanılabilecek gerçek sayılar: 400 gömülü tarif, 14 alerjen seçeneği, ücretsiz planda her ay 5 fotoğraf tarama / 5 fiş / 5 AI Şef tarifi / 5 tabak analizi / 20 Şefe sor cevabı.
 - **Apple Watch'tan hiç söz etme** (saat uygulaması bu sürümde yok).
 - Ücretsiz deneme App Store Connect'te tanımlanmadan "7 gün ücretsiz" deme; en fazla "uygun kullanıcılar için ücretsiz deneme" de.
 - Tabak analizi için her zaman "tahmini" de; sağlık/diyet vaadi verme ("kilo verdirir" vb. yok).

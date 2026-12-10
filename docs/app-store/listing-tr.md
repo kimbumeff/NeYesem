@@ -57,7 +57,7 @@ DOLABIM
 • Pişirdiğin yemeği işaretle, kullandığın malzemeler dolabından düşsün.
 
 NE YESEM?
-• 305 tarif arasından elindekilerle hemen yapabileceklerini ve birkaç eksikle yapabileceklerini gör.
+• 400 tarif arasından elindekilerle hemen yapabileceklerini ve birkaç eksikle yapabileceklerini gör.
 • Eksik malzemeleri tek dokunuşla alışveriş listesine at.
 • Pişirme modunda adım adım ilerle; zamanlayıcıları kilit ekranından da takip et.
 
@@ -178,7 +178,7 @@ Uygulamadaki `PremiumConfig` (`App/Sources/Features/Premium/SubscriptionStore.sw
 
 **Beklenen sonuç: 4+**
 
-(*) Gömülü 305 tarifin hiçbirinde alkol malzeme olarak yok (8 Aralık 2026'da `recipes.json` tarandı); yalnızca bir meze tarifinin açıklamasında "rakı sofrasında meze" ifadesi geçiyor. AI Şef'in nadiren yemekte şarap gibi bir malzeme önermesi teorik olarak mümkün; yemekte malzeme olarak geçmesi Apple'ın "alkol atfı" kategorisi için genelde yeterli görülmez, ama ihtiyatlı davranmak istersen "Seyrek/Hafif" seçilebilir (sonuç yine düşük yaş grubunda kalır).
+(*) Gömülü 400 tarifin hiçbirinde alkol malzeme olarak yok (11 Aralık 2026'da `recipes.json` tarandı); yalnızca bir meze tarifinin açıklamasında "rakı sofrasında meze" ifadesi geçiyor. AI Şef'in nadiren yemekte şarap gibi bir malzeme önermesi teorik olarak mümkün; yemekte malzeme olarak geçmesi Apple'ın "alkol atfı" kategorisi için genelde yeterli görülmez, ama ihtiyatlı davranmak istersen "Seyrek/Hafif" seçilebilir (sonuç yine düşük yaş grubunda kalır).
 
 ## App Privacy ("Gizlilik etiketi") cevapları
 

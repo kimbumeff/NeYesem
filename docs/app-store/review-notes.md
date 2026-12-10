@@ -17,7 +17,7 @@ Ne Yesem? ("What should I eat?") is a Turkish-language kitchen assistant. Labels
 
 CORE FEATURES (no account needed; data stays on the device)
 1. "Ekle" (Add) tab: tap products in "Hızlı ekle" (Quick add) or use "Elle Ekle" (Add manually), e.g. "yumurta", "domates", "soğan".
-2. "Tarifler" (Recipes): recipes you can cook now or with a few missing items (305 built-in). Open one, add missing items to the shopping list, start cooking mode. Step timers also show as a Live Activity on the Lock Screen.
+2. "Tarifler" (Recipes): recipes you can cook now or with a few missing items (400 built-in). Open one, add missing items to the shopping list, start cooking mode. Step timers also show as a Live Activity on the Lock Screen.
 3. "Alışveriş" (Shopping): tick items, then "Ekle" > "Alışverişten" moves them to "Dolabım" (Pantry).
 4. Barcode: "Ekle" > "Barkod, fiş ya da sesle ekle" > "Barkod". The code is read on device; only the barcode number is looked up in the public Open Food Facts database. Unknown codes can be named by hand.
 5. Voice: same screen > "Sesle". Hold the mic and say e.g. "iki kilo domates, bir litre süt". Apple Speech, on device where supported. Nothing is added until you confirm.

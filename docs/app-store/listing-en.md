@@ -54,7 +54,7 @@ MY PANTRY
 • Mark a dish as cooked and its ingredients come off your pantry.
 
 RECIPES
-• From 305 recipes, see what you can make right now and what you're only a few ingredients away from.
+• From 400 recipes, see what you can make right now and what you're only a few ingredients away from.
 • Send missing ingredients to your shopping list in one tap.
 • Follow along step by step in cooking mode; keep an eye on timers from the Lock Screen.
 
