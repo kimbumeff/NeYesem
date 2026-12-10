@@ -284,6 +284,32 @@ jobs:
             $XCB_SETTINGS \
             2>&1 | tee ci-out/ios-store.log | grep -E "Test Case .* (failed|passed)|\*\* TEST" || true
           gzip -f ci-out/ios-store.log
+      - name: App preview recording (6.9-inch)
+        # Roadmap #43: AppPreviewUITests walks the core loop slowly while the simulator screen is
+        # recorded; the raw .mov is trimmed and encoded for App Store Connect outside CI.
+        if: ${{ !cancelled() && env.SKIP_SHOTS != '1' }}
+        continue-on-error: true
+        run: |
+          if [ -z "$BIG_ID" ]; then echo "No Pro Max simulator"; exit 0; fi
+          START=$(date +%s)
+          trap 'echo "app preview: $(( $(date +%s) - START ))s" >> ci-out/timings.txt' EXIT
+          xcrun simctl boot "$BIG_ID" 2>/dev/null || true
+          mkdir -p ci-out/preview
+          xcrun simctl io "$BIG_ID" recordVideo --codec=h264 --force ci-out/preview/app-preview-raw.mov &
+          REC=$!
+          sleep 3
+          TEST_RUNNER_NY_APP_PREVIEW=1 xcodebuild test-without-building $XCB_COMMON \
+            -destination "id=$BIG_ID" \
+            -resultBundlePath build/ResultsPreview.xcresult \
+            -only-testing:NeYesemUITests/AppPreviewUITests \
+            $XCB_TEST_FLAGS \
+            $XCB_SETTINGS \
+            > ci-out/ios-preview.log 2>&1 || true
+          kill -INT "$REC" 2>/dev/null || true
+          wait "$REC" 2>/dev/null || true
+          grep -E "Test Case .* (failed|passed|skipped)|error:" ci-out/ios-preview.log || true
+          gzip -f ci-out/ios-preview.log
+          ls -la ci-out/preview || true
       - name: App Store screenshots (iPad 13-inch)
         if: ${{ !cancelled() && env.SKIP_SHOTS != '1' }}
         continue-on-error: true
