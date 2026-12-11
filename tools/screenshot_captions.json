@@ -5,14 +5,14 @@
     "height": 2868
   },
   "palette": {
-    "top": "#F6F0E6",
-    "middle": "#F3ECE1",
-    "bottom": "#EBDDC9",
-    "glow": "#F6A58C",
-    "headline": "#221C16",
-    "subline": "#75695C",
-    "bezel": "#221C16",
-    "shadow": "#5A3719"
+    "top": "#FAFAF8",
+    "middle": "#F6F6F4",
+    "bottom": "#ECECE8",
+    "glow": "#F4A08E",
+    "headline": "#141414",
+    "subline": "#6B6B66",
+    "bezel": "#141414",
+    "shadow": "#3A3A36"
   },
   "screens": [
     {

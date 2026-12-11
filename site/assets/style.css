@@ -5,20 +5,20 @@
 
 :root {
   color-scheme: light dark;
-  /* v3 "Sıcak Mutfak" (docs/design/SYSTEM.md §v3, App/Sources/Design/Theme.swift). */
-  --paper: #f3ece1;
-  --raised: #fffdf9;
-  --ink: #221c16;
-  --ink-soft: #75695c;
-  --rule: #e6dccd;
-  --rule-strong: #cdbfac;
-  --accent: #cf4a2b;
-  --accent-pressed: #b23d22;
-  --on-accent: #fffdf9;
-  --cobalt: #b23d22;
-  --olive: #4e7a2f;
-  --mustard: #9a6412;
-  --shadow: 90 55 25;
+  /* v3.1 "Taze ve net" light palette (docs/design/SYSTEM.md §v3, App/Sources/Design/Theme.swift). */
+  --paper: #f6f6f4;
+  --raised: #ffffff;
+  --ink: #141414;
+  --ink-soft: #6b6b66;
+  --rule: #e6e6e2;
+  --rule-strong: #8e8e88;
+  --accent: #d4301f;
+  --accent-pressed: #b8261c;
+  --on-accent: #ffffff;
+  --cobalt: #b8261c;
+  --olive: #157a3f;
+  --mustard: #946000;
+  --shadow: 42 42 38;
   --radius-control: 14px;
   --radius-card: 22px;
   --max: 1120px;

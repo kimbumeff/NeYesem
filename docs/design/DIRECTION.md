@@ -41,7 +41,9 @@ Kesin token'lar: `SYSTEM.md` §v3 (bu belgeyle çelişen eski SYSTEM bölümleri
 ## 5. Yazı ve renk (özet; kesin değerler SYSTEM §v3)
 
 - Başlıklar: sistem **New York** (serif, ek font yok). Metin ve arayüz: **SF Pro**. Rakamlar SF Pro, tabular.
-- Keten `#F3ECE1` zemin, kart `#FFFDF9`, mürekkep `#221C16`, domates `#CF4A2B`, var `#4E7A2F`, yakında `#B9791A`.
+- **v3.1 (sahip, 2026-12-11):** açık temada keten/terrakota bırakıldı; TestFlight testçileri "yapay zekâ
+  diye bağırıyor" dedi. Zemin `#F6F6F4`, kart `#FFFFFF`, mürekkep `#141414`, canlı domates `#D4301F`,
+  var `#157A3F`, yakında `#946000`. Serif başlıklar aynen kalır (sahip: "yazı tarzı şu anki daha iyi").
 - Karanlık: ocak `#16120F`, kart `#241E19`, domates `#F08A6C`.
 
 ## 6. Ekranlar (öncelik sırası)

@@ -2,7 +2,8 @@ import NeYesemCore
 import SwiftUI
 import UIKit
 
-// v3 "Sıcak Mutfak" tokens (docs/design/SYSTEM.md §v3). Linen paper, warm white cards with soft
+// v3 "Sıcak Mutfak" tokens (docs/design/SYSTEM.md §v3). Light mode uses the v3.1 "Taze ve net"
+// palette (owner, 2026-12-11): near-white paper, pure white cards, vivid tomato. Soft
 // shadows, one tomato fill per screen, cut-out food objects. Token names are kept from v2.
 //
 // The v1 aliases (`card`, `well`, `tomato`, `saffron`, `plum`, `amber` …) were removed in the
@@ -11,22 +12,22 @@ import UIKit
 /// Raw light/dark pairs of the semantic colours. `Color` and `UIColor` (navigation/tab bar
 /// appearance) are both built from these, so every hex lives in exactly one place.
 enum Palette {
-    static let paper = UIColor.dynamic(light: 0xF3ECE1, dark: 0x16120F)
-    static let raised = UIColor.dynamic(light: 0xFFFDF9, dark: 0x241E19)
-    static let ink = UIColor.dynamic(light: 0x221C16, dark: 0xF3ECE2)
+    static let paper = UIColor.dynamic(light: 0xF6F6F4, dark: 0x16120F)
+    static let raised = UIColor.dynamic(light: 0xFFFFFF, dark: 0x241E19)
+    static let ink = UIColor.dynamic(light: 0x141414, dark: 0xF3ECE2)
     /// Increase Contrast: secondary text resolves to `ink` (SYSTEM.md §4).
-    static let inkSoft = UIColor.dynamic(light: 0x75695C, dark: 0xA89B8B, highContrastLight: 0x221C16, highContrastDark: 0xF3ECE2)
+    static let inkSoft = UIColor.dynamic(light: 0x6B6B66, dark: 0xA89B8B, highContrastLight: 0x141414, highContrastDark: 0xF3ECE2)
     /// Increase Contrast: decorative hairlines resolve to `ruleStrong` (SYSTEM.md §4).
-    static let rule = UIColor.dynamic(light: 0xE6DCCD, dark: 0x3A322B, highContrastLight: 0x8A7E70, highContrastDark: 0x7A6F63)
-    static let ruleStrong = UIColor.dynamic(light: 0xB9AC9B, dark: 0x6E6358)
-    static let accent = UIColor.dynamic(light: 0xCF4A2B, dark: 0xF08A6C)
-    static let accentPressed = UIColor.dynamic(light: 0xB23D22, dark: 0xF6A58C)
-    static let onAccent = UIColor.dynamic(light: 0xFFFDF9, dark: 0x16120F)
-    static let onInk = UIColor.dynamic(light: 0xFFFDF9, dark: 0x16120F)
+    static let rule = UIColor.dynamic(light: 0xE6E6E2, dark: 0x3A322B, highContrastLight: 0x8A8A84, highContrastDark: 0x7A6F63)
+    static let ruleStrong = UIColor.dynamic(light: 0x8E8E88, dark: 0x6E6358)
+    static let accent = UIColor.dynamic(light: 0xD4301F, dark: 0xF08A6C)
+    static let accentPressed = UIColor.dynamic(light: 0xB8261C, dark: 0xF6A58C)
+    static let onAccent = UIColor.dynamic(light: 0xFFFFFF, dark: 0x16120F)
+    static let onInk = UIColor.dynamic(light: 0xFFFFFF, dark: 0x16120F)
     /// v3: no blue. The token keeps its name (links, selection, tint) and is a deep tomato now.
-    static let cobalt = UIColor.dynamic(light: 0xB23D22, dark: 0xF6A58C)
-    static let olive = UIColor.dynamic(light: 0x4E7A2F, dark: 0x8DB56A)
-    static let mustard = UIColor.dynamic(light: 0x9A6412, dark: 0xE0A54A)
+    static let cobalt = UIColor.dynamic(light: 0xB8261C, dark: 0xF6A58C)
+    static let olive = UIColor.dynamic(light: 0x157A3F, dark: 0x8DB56A)
+    static let mustard = UIColor.dynamic(light: 0x946000, dark: 0xE0A54A)
 }
 
 extension Color {
@@ -253,6 +254,7 @@ extension View {
 }
 
 extension Color {
-    /// Warm brown used only for shadows (black looks grey on linen); darker in dark mode.
-    static let shadowWarm = Color(light: 0x5A3719, dark: 0x000000)
+    /// Shadow colour only. v3.1 light paper is near-white, so a neutral charcoal (the v3 warm
+    /// brown looked muddy on it); black in dark mode.
+    static let shadowWarm = Color(light: 0x2A2A26, dark: 0x000000)
 }

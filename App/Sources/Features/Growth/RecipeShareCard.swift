@@ -13,12 +13,12 @@ struct RecipeShareCard: View {
 
     /// Light values of docs/design/SYSTEM.md §1.1.
     private enum Palette {
-        // v3 "Sıcak Mutfak" light palette, fixed (the shared image never follows dark mode).
-        static let paper = Color(uiColor: UIColor(hex: 0xF3ECE1))
-        static let raised = Color(uiColor: UIColor(hex: 0xFFFDF9))
-        static let ink = Color(uiColor: UIColor(hex: 0x221C16))
-        static let inkSoft = Color(uiColor: UIColor(hex: 0x75695C))
-        static let accent = Color(uiColor: UIColor(hex: 0xCF4A2B))
+        // v3.1 "Taze ve net" light palette, fixed (the shared image never follows dark mode).
+        static let paper = Color(uiColor: UIColor(hex: 0xF6F6F4))
+        static let raised = Color(uiColor: UIColor(hex: 0xFFFFFF))
+        static let ink = Color(uiColor: UIColor(hex: 0x141414))
+        static let inkSoft = Color(uiColor: UIColor(hex: 0x6B6B66))
+        static let accent = Color(uiColor: UIColor(hex: 0xD4301F))
     }
 
     private enum Metric {

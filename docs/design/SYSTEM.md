@@ -7,26 +7,29 @@ accessibility). Where they disagree with this section on colour, type, shape, el
 imagery, this section wins. Token **names** are kept so screen code does not churn; their values
 and meaning changed.
 
-**Colour** (`Palette` in `Theme.swift`, light / dark):
+**Colour** (`Palette` in `Theme.swift`, light / dark). Light values are the v3.1 "Taze ve net"
+palette (owner, 2026-12-11, after TestFlight testers said the linen/terracotta look "screams AI"):
+near-white paper, pure white cards, vivid tomato. Dark values are unchanged v3. New York titles stay.
 
 | token | light | dark | use |
 |---|---|---|---|
-| `paper` | `#F3ECE1` keten | `#16120F` ocak | screen background |
-| `raised` | `#FFFDF9` kart | `#241E19` | cards, fields, sheets (v3: cards are allowed and expected) |
-| `ink` | `#221C16` | `#F3ECE2` | primary text |
-| `inkSoft` | `#75695C` | `#A89B8B` | secondary text (≥ 4.5:1 on paper and raised) |
-| `rule` / `ruleStrong` | `#E6DCCD` / `#B9AC9B` | `#3A322B` / `#6E6358` | hairlines / field borders, rings |
-| `accent` | `#CF4A2B` domates | `#F08A6C` | the one primary fill per screen, recipe name in headline |
-| `cobalt` | `#B23D22` | `#F6A58C` | *renamed meaning*: links, selection, tint. No blue anywhere. |
-| `olive` | `#4E7A2F` | `#8DB56A` | "var", success, done check |
-| `mustard` | `#9A6412` | `#E0A54A` | "yakında" (1–3 days) |
+| `paper` | `#F6F6F4` | `#16120F` ocak | screen background |
+| `raised` | `#FFFFFF` kart | `#241E19` | cards, fields, sheets (v3: cards are allowed and expected) |
+| `ink` | `#141414` | `#F3ECE2` | primary text |
+| `inkSoft` | `#6B6B66` | `#A89B8B` | secondary text (4.95:1 on paper, 5.4:1 on raised) |
+| `rule` / `ruleStrong` | `#E6E6E2` / `#8E8E88` | `#3A322B` / `#6E6358` | hairlines / field borders, rings (ruleStrong ≥ 3:1) |
+| `accent` | `#D4301F` domates | `#F08A6C` | the one primary fill per screen, recipe name in headline (4.6:1 on paper) |
+| `accentPressed` / `cobalt` | `#B8261C` | `#F6A58C` | pressed fill; *renamed meaning*: links, selection, tint. No blue anywhere. |
+| `olive` | `#157A3F` | `#8DB56A` | "var", success, done check (5.0:1) |
+| `mustard` | `#946000` | `#E0A54A` | "yakında" (1–3 days) (4.9:1) |
+| `shadowWarm` | `#2A2A26` | `#000000` | shadows only |
 
 **Type**: display/title roles = system **New York** (`design: .serif`, semibold); numerals = SF Pro
 semibold `monospacedDigit` at modest sizes (numeralXL 56, numeralL 34, numeralM 20, numeralS 15);
 everything else unchanged (SF Pro). Archivo stays bundled but unused by roles.
 
 **Shape and elevation**: `Radius.control` 14 (buttons, fields, steppers), `Radius.card` 22 (cards,
-rows grouped in a card), `Radius.hero` 30. Cards use `cardSurface()`: `raised` fill + two warm
+rows grouped in a card), `Radius.hero` 30. Cards use `cardSurface()`: `raised` fill + two soft
 shadows (`0 1 2 @5%`, `0 12 26 @-18 spread`). Nested corners are concentric.
 
 **Imagery**: every `recipe-*` / `ing-*` asset is a transparent cut-out PNG (square canvas, 3%
