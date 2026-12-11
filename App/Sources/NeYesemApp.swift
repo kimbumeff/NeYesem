@@ -64,6 +64,8 @@ final class AppServices {
     let network: NetworkMonitor
 
     init() {
+        // Decode the recipe catalog while Firebase and the other services start.
+        CatalogPrefetch.shared.start()
         let isUITesting = ProcessInfo.processInfo.arguments.contains("-uiTesting")
         let firebaseReady = AccountService.configureFirebaseIfPossible()
         // Observability right after Firebase: never in UI tests (firebaseReady is false there),
