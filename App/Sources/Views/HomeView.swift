@@ -73,6 +73,7 @@ struct HomeView: View {
                 HomeCounterShelf(onShowAll: onShowPantry)
                 cookNowSection(limit: Self.cookListLimit)
             }
+            likedSection
             categoryIndex
                 .screenMargin()
             if flags.isMealPlannerEnabled {
@@ -104,6 +105,7 @@ struct HomeView: View {
                 if !store.inventory.isEmpty {
                     cookNowSection(limit: Self.spreadCookListLimit)
                 }
+                likedSection
                 categoryIndex
                     .screenMargin()
                 if flags.isMealPlannerEnabled {
@@ -275,9 +277,8 @@ struct HomeView: View {
             }
         }
         ShareLink(
-            item: GrowthLinks.recipe(id: match.recipe.id),
-            subject: Text(match.recipe.title),
-            message: Text(RecipeShareRenderer.message(for: match.recipe))
+            item: RecipeShareRenderer.message(for: match.recipe),
+            subject: Text(match.recipe.title)
         ) {
             Label("Tarifi paylaş", systemImage: "square.and.arrow.up")
         }
@@ -302,6 +303,30 @@ struct HomeView: View {
             .screenMargin()
         }
     }
+
+    // MARK: Liked
+
+    /// "En çok beğendiklerin": recipes rated "Beğendim" after cooking, most cooked first.
+    @ViewBuilder
+    private var likedSection: some View {
+        let liked = store.mostLikedMatches(limit: Self.likedListLimit)
+        if !liked.isEmpty {
+            VStack(alignment: .leading, spacing: 0) {
+                SectionHeader(String(localized: "En çok beğendiklerin"))
+                    .padding(.bottom, Space.s1)
+                    .accessibilityIdentifier("home_liked_header")
+                ForEach(liked) { match in
+                    NavigationLink(value: match.recipe) {
+                        RuledRecipeRow(match: match)
+                    }
+                    .buttonStyle(PressableRowStyle())
+                }
+            }
+            .screenMargin()
+        }
+    }
+
+    private static let likedListLimit = 4
 
     // MARK: ⑥ Index
 
@@ -602,7 +627,15 @@ private struct HomeCounterShelf: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(alignment: .top, spacing: Space.s5) {
                         ForEach(items) { item in
-                            HomeShelfItem(item: item, daysLeft: store.daysLeft(item))
+                            // Tap: every recipe that uses this item ("Mantar" → mantarlı tarifler).
+                            NavigationLink {
+                                IngredientRecipesView(displayName: item.displayName, normalizedName: item.normalizedName)
+                            } label: {
+                                HomeShelfItem(item: item, daysLeft: store.daysLeft(item))
+                            }
+                            .buttonStyle(PressableRowStyle())
+                            .accessibilityHint(Text("Bu malzemeyle yapılan tarifleri gösterir"))
+                            .accessibilityIdentifier("home_shelf_item")
                         }
                     }
                 }
