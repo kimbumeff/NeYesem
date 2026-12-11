@@ -57,8 +57,8 @@ final class ChefChatUITests: XCTestCase {
 
         let askChef = app.buttons["recipe_ask_chef"]
         XCTAssertTrue(app.nyScrollTo(askChef, maxSwipes: 12), "Recipe detail should offer Şef'e sor")
-        XCTAssertTrue(app.nyDragIntoView(askChef))
-        askChef.tap()
+        _ = app.nyDragIntoView(askChef) // near the end of the detail: may not reach mid-screen
+        askChef.nyTapWhenHittable()
         XCTAssertTrue(app.navigationBars["Şef'e sor"].waitForExistence(timeout: 5))
 
         let first = app.buttons["chef_chat_suggestion_0"]
