@@ -1,9 +1,11 @@
 import SwiftUI
 
-// Short branded intro (docs/design/screens/onboarding.md "Açılış animasyonu"): on paper, one
-// plate slides in from the trailing edge and settles in the top-leading column next to the
-// Archivo "Ne Yesem?" wordmark; about 600 ms, then it fades away over the app.
-// - Reduce Motion: no sliding or turning; the mark simply fades in and out.
+// Animated logo intro (docs/design/screens/onboarding.md "Açılış animasyonu"). The system launch
+// screen (project.yml `UILaunchScreen`: `LaunchBackground` + `LaunchLogo`) already shows the mark
+// centred on paper while the app starts, so the first frame here is identical and the hand-off is
+// invisible. Then the mark settles, the "Ne Yesem?" wordmark rises in under it, and the whole
+// layer zooms slightly and fades into the app. About 0.9 s in total.
+// - Reduce Motion: no scaling or rising; the wordmark fades in, the layer fades out.
 // - UI tests (`-uiTesting`): never shown, so tests start on the tab bar immediately.
 // Apply with `.launchAnimation()` on the root view.
 
@@ -16,76 +18,90 @@ extension View {
 
 private struct LaunchAnimationModifier: ViewModifier {
     @State private var isShowing = !ProcessInfo.processInfo.arguments.contains("-uiTesting")
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func body(content: Content) -> some View {
         content.overlay {
             if isShowing {
-                LaunchAnimationView {
-                    withAnimation(Motion.appear.animation(reduceMotion: reduceMotion)) {
-                        isShowing = false
-                    }
-                }
-                .transition(.opacity)
-                .zIndex(1)
+                LaunchAnimationView { isShowing = false }
+                    .zIndex(1)
             }
         }
     }
 }
 
-/// The intro itself. `onFinished` is called when the mark has played (≈0.6 s); the caller
-/// fades it out.
+/// The intro itself. Calls `onFinished` once it has faded out completely.
 struct LaunchAnimationView: View {
     var onFinished: () -> Void = {}
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var isSettled = false
+    @State private var phase: Phase = .launchScreen
 
-    /// Plate diameter (scaled with Dynamic Type by `PlateImage`).
-    private static let plate: Plate = .l
-    /// How far right of its resting place the plate starts.
-    private static let slideDistance: CGFloat = 240
-    private static let settleDuration: Double = 0.36
-    private static let holdMilliseconds = 600
+    private enum Phase: Int, Comparable {
+        /// Identical to the system launch screen.
+        case launchScreen
+        /// Mark settled, wordmark in.
+        case settled
+        /// Zooming and fading into the app.
+        case leaving
+
+        static func < (lhs: Phase, rhs: Phase) -> Bool { lhs.rawValue < rhs.rawValue }
+    }
+
+    /// Same point size as the `LaunchLogo` asset (120 pt; @2x 240 px, @3x 360 px).
+    static let logoSize: CGFloat = 120
+    private static let settledScale: CGFloat = 0.92
+    private static let leavingScale: CGFloat = 1.12
+    private static let settleDuration: Double = 0.32
+    private static let holdDuration: Double = 0.28
+    private static let leaveDuration: Double = 0.28
 
     var body: some View {
-        ZStack(alignment: .topLeading) {
-            Color.paper.ignoresSafeArea()
-            VStack(alignment: .leading, spacing: Space.s4) {
-                Rule(.heavy)
-                HStack(alignment: .center, spacing: Space.s4) {
-                    PlateImage(assetName: "recipe-menemen", title: "Ne Yesem?", size: Self.plate)
-                        .offset(x: isSettled || reduceMotion ? 0 : Self.slideDistance)
-                        .opacity(isSettled ? 1 : 0)
-                    Text(verbatim: "Ne Yesem?")
-                        .typeStyle(.display)
-                        .foregroundStyle(Color.ink)
-                        .opacity(isSettled ? 1 : 0)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Text("Dolabında ne varsa, sofrada o var")
-                    .typeStyle(.lede)
-                    .foregroundStyle(Color.inkSoft)
-                    .opacity(isSettled ? 1 : 0)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .screenMargin()
-            .padding(.top, Space.s16)
+        ZStack {
+            Color.paper
+            Image("LaunchLogo")
+                .resizable()
+                .frame(width: Self.logoSize, height: Self.logoSize)
+                .scaleEffect(logoScale)
+                .overlay(alignment: .top) { wordmark }
         }
+        // Full-screen centre, like the launch screen (which ignores the safe area).
+        .ignoresSafeArea()
+        .opacity(phase == .leaving ? 0 : 1)
+        .allowsHitTesting(phase != .leaving)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Ne Yesem?")
         .accessibilityIdentifier("launch_animation")
         .task { await play() }
     }
 
-    private func play() async {
-        let animation: Animation = reduceMotion
-            ? Motion.appear.animation(reduceMotion: true)
-            : .timingCurve(0.2, 0.8, 0.2, 1, duration: Self.settleDuration)
-        withAnimation(animation) {
-            isSettled = true
+    private var wordmark: some View {
+        Text(verbatim: "Ne Yesem?")
+            .typeStyle(.display)
+            .foregroundStyle(Color.ink)
+            .fixedSize()
+            .opacity(phase >= .settled ? 1 : 0)
+            .offset(y: phase >= .settled || reduceMotion ? 0 : Motion.appearRise * 2)
+            // Hang the wordmark under the logo without moving the logo off-centre.
+            .alignmentGuide(.top) { _ in -(Self.logoSize + Space.s4) }
+    }
+
+    private var logoScale: CGFloat {
+        guard !reduceMotion else { return 1 }
+        switch phase {
+        case .launchScreen: return 1
+        case .settled: return Self.settledScale
+        case .leaving: return Self.leavingScale
         }
-        try? await Task.sleep(for: .milliseconds(Self.holdMilliseconds))
+    }
+
+    private func play() async {
+        let settle: Animation = reduceMotion
+            ? .easeOut(duration: Self.settleDuration)
+            : .timingCurve(0.2, 0.8, 0.2, 1, duration: Self.settleDuration)
+        withAnimation(settle) { phase = .settled }
+        try? await Task.sleep(for: .seconds(Self.settleDuration + Self.holdDuration))
+        withAnimation(.easeIn(duration: Self.leaveDuration)) { phase = .leaving }
+        try? await Task.sleep(for: .seconds(Self.leaveDuration))
         onFinished()
     }
 }

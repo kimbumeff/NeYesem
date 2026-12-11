@@ -88,8 +88,13 @@ değil" (`onboarding_later`).
 - Reduce Motion: açılış animasyonu (`launch_animation`) yalnız opaklık; tabak dönmez.
 
 ## Açılış animasyonu (Launch)
-Kâğıt zemin; tek tabak dairesi sağdan kayıp merkeze değil **sol-üst kolona** oturur, "Ne Yesem?"
-Archivo yazısı yanına; 600 ms toplam, sonra Ana Sayfa/onboarding'e opaklıkla. Zıplama/FoodHop yok.
+Sahip isteği (2026-12-11, TestFlight geri bildirimi "açılış çok yavaş"): **animasyonlu logo**.
+Sistem açılış ekranı (`UILaunchScreen`: `LaunchBackground` kâğıt rengi + `LaunchLogo` 120 pt
+işaret, açık modda mürekkep, koyu modda krem) uygulama yüklenirken logoyu ortada gösterir.
+`LaunchAnimationView` ilk karesi bununla aynıdır; işaret 0,32 s'de hafifçe oturur (ölçek 0,92),
+altına "Ne Yesem?" yazısı yükselerek gelir, kısa bekleme, sonra katman 0,28 s'de hafif büyüyüp
+kaybolarak uygulamaya geçer (toplam ≈ 0,9 s; eskisi ≈ 1,25 s idi). Zıplama yok.
+Hareketi azalt: ölçek/yükselme yok, yalnızca opaklık.
 
 ## Metin
 Geç · Geri · {n} / 4 · Ne Yesem?'e hoş geldin · Dolabındakilerle ne pişireceğini bul · Evdeki

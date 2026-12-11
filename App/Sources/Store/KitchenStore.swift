@@ -95,6 +95,10 @@ final class KitchenStore {
     private func load() {
         do {
             recipes = try RecipeCatalog.loadBundled()
+            // Scan every ingredient name for allergens in the background, so the first allergy
+            // tap (onboarding, Profil) only reads the cache instead of stalling the main thread.
+            let catalog = recipes
+            Task.detached(priority: .utility) { AllergyGuard.prewarm(catalog) }
         } catch {
             logger.error("Recipe catalog failed: \(String(describing: error), privacy: .public)")
             userMessage = String(localized: "Tarifler şu anda yüklenemedi. Uygulamayı yeniden başlatmayı dene.")

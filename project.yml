@@ -66,7 +66,11 @@ targets:
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         CFBundleDevelopmentRegion: tr
         CFBundleLocalizations: [tr, en]
-        UILaunchScreen: {}
+        # Branded launch screen: paper + the logo mark, matched pixel for pixel by the first
+        # frame of LaunchAnimationView so the hand-off is seamless.
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+          UIImageName: LaunchLogo
         UIApplicationSupportsIndirectInputEvents: true
         # Archivo Condensed (SIL OFL 1.1, App/Resources/Fonts/OFL.txt): headlines and numerals.
         # The .ttf files are copied to the bundle root by the App/Resources source above.

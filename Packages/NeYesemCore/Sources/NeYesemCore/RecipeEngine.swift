@@ -244,7 +244,30 @@ public enum AllergyGuard {
     }
 
     /// Allergens detected in a single ingredient name (Turkish suffixes, brands and punctuation tolerated).
+    /// Memoized: the scan is pure, and filtering the catalog asks about the same few hundred names
+    /// on every allergy change (uncached, one tap re-scanned ~5000 names on the main thread).
     public static func allergens(inIngredientNamed name: String) -> Set<Allergen> {
+        if let cached = cache.value(for: name) { return cached }
+        let found = scanAllergens(inIngredientNamed: name)
+        cache.store(found, for: name)
+        return found
+    }
+
+    /// Scans every ingredient name of `recipes` once so later allergy filtering only reads the
+    /// cache. Thread-safe; call it off the main thread right after the catalog loads.
+    public static func prewarm(_ recipes: [Recipe]) {
+        for recipe in recipes {
+            for ingredient in recipe.ingredients {
+                for name in ingredient.acceptedNames {
+                    _ = allergens(inIngredientNamed: name)
+                }
+            }
+        }
+    }
+
+    private static let cache = AllergenScanCache()
+
+    static func scanAllergens(inIngredientNamed name: String) -> Set<Allergen> {
         let raw = TextNormalizer.strippingPunctuation(TextNormalizer.normalize(name))
         let rawTokens = raw.split(separator: " ").map(String.init)
         // The canonical form may drop words ("glutensiz makarna" → "makarna"), so free-from
@@ -298,6 +321,34 @@ public enum AllergyGuard {
 }
 
 /// Token-based keyword matching for `AllergyGuard`.
+/// Lock-protected memo for `AllergyGuard.allergens(inIngredientNamed:)`. Bounded: user-typed
+/// names can add entries, so it starts over when it grows past `limit` (the catalog needs ~1000).
+final class AllergenScanCache: @unchecked Sendable {
+    static let limit = 8000
+
+    private let lock = NSLock()
+    private var storage: [String: Set<Allergen>] = [:]
+
+    func value(for name: String) -> Set<Allergen>? {
+        lock.lock()
+        defer { lock.unlock() }
+        return storage[name]
+    }
+
+    func store(_ allergens: Set<Allergen>, for name: String) {
+        lock.lock()
+        defer { lock.unlock() }
+        if storage.count >= Self.limit { storage.removeAll(keepingCapacity: true) }
+        storage[name] = allergens
+    }
+
+    var count: Int {
+        lock.lock()
+        defer { lock.unlock() }
+        return storage.count
+    }
+}
+
 enum AllergenMatcher {
     /// Keywords this short only match whole tokens.
     static let shortKeywordLength = 2
