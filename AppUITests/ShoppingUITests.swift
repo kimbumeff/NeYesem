@@ -43,6 +43,27 @@ final class ShoppingUITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["aisle_manav"].waitForExistence(timeout: 5))
     }
 
+    func test51_swipeDeletesAnItem() {
+        app.nyTab("Alışveriş").tap()
+        XCTAssertTrue(app.navigationBars["Alışveriş"].waitForExistence(timeout: 10))
+        chooseOrder("Eklenme sırası")
+        let input = app.textFields["shopping_input"]
+        XCTAssertTrue(input.waitForExistence(timeout: 5))
+        input.tap()
+        input.typeText("Maydanoz\n")
+        let rows = app.buttons.matching(identifier: "shopping_row")
+        XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 5))
+        let before = rows.count
+
+        rows.firstMatch.swipeLeft()
+        let delete = app.buttons["shopping_row_delete"]
+        XCTAssertTrue(delete.waitForExistence(timeout: 5), "Swiping a row should reveal Sil")
+        delete.tap()
+        let gone = NSPredicate(format: "count == %d", before - 1)
+        expectation(for: gone, evaluatedWith: rows)
+        waitForExpectations(timeout: 5)
+    }
+
     // MARK: - Helpers
 
     private func chooseOrder(_ title: String) {

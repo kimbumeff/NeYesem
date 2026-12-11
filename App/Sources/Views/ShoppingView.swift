@@ -70,7 +70,6 @@ struct ShoppingView: View {
                 if !purchased.isEmpty {
                     Section {
                         ForEach(purchased) { row($0) }
-                            .onDelete { delete($0, from: purchased) }
                         moveButton
                     } header: {
                         ShelfIndexHeader(title: String(localized: "Alındı"), count: purchased.count)
@@ -117,7 +116,6 @@ struct ShoppingView: View {
                 ForEach(aisleSections) { section in
                     Section {
                         ForEach(section.items) { row($0) }
-                            .onDelete { delete($0, from: section.items) }
                     } header: {
                         ShelfIndexHeader(title: section.aisle.title.localizedKey, count: section.items.count)
                             .accessibilityIdentifier("aisle_\(section.aisle.key)")
@@ -127,7 +125,6 @@ struct ShoppingView: View {
             } else {
                 Section {
                     ForEach(pending) { row($0) }
-                        .onDelete { delete($0, from: pending) }
                 } header: {
                     ShelfIndexHeader(title: String(localized: "Alınacaklar"), count: pending.count)
                         .shoppingListRow()
@@ -157,7 +154,6 @@ struct ShoppingView: View {
                         .accessibilityIdentifier("aisle_\(section.aisle.key)")
                     ForEach(section.items) { item in
                         row(item)
-                            .contextMenu { deleteButton(item) }
                         Rule(.hair)
                     }
                 }
@@ -333,6 +329,19 @@ struct ShoppingView: View {
         .accessibilityValue(item.isChecked ? String(localized: "Alındı") : String(localized: "Alınacak"))
         .accessibilityHint(Text("İşaretlemek için iki kez dokun"))
         .accessibilityIdentifier("shopping_row")
+        // Swipe left to delete (full swipe works too); long press offers the same.
+        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+            Button(role: .destructive) {
+                withAnimation(Motion.settle.animation(reduceMotion: reduceMotion)) {
+                    store.removeShopping(ids: [item.id])
+                }
+            } label: {
+                Label("Sil", systemImage: "trash")
+            }
+            .accessibilityIdentifier("shopping_row_delete")
+        }
+        .contextMenu { deleteButton(item) }
+        .accessibilityAction(named: Text("Sil")) { store.removeShopping(ids: [item.id]) }
         .shoppingListRow()
     }
 
@@ -485,9 +494,6 @@ struct ShoppingView: View {
         isInputFocused = true
     }
 
-    private func delete(_ offsets: IndexSet, from items: [ShoppingItem]) {
-        store.removeShopping(ids: Set(offsets.map { items[$0].id }))
-    }
 }
 
 // MARK: - Aisle columns
