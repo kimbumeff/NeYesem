@@ -261,12 +261,32 @@
         }
       }
     },
+    "%@ ile yapılanlar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Made with %@"
+          }
+        }
+      }
+    },
     "%@ isteğe bağlı; koymadan yapabilirsin.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "%@ is optional; you can leave it out."
+          }
+        }
+      }
+    },
+    "%@ içerir": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contains %@"
           }
         }
       }
@@ -481,12 +501,12 @@
         }
       }
     },
-    "%@ — %lld dk, %lld kişilik. Ne Yesem? ile dolabındakilerle pişir 🍳\n%@": {
+    "%@ — %lld dk, %lld kişilik.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ — %lld min, serves %lld. Cook with what's in your pantry using Ne Yesem? 🍳\n%@"
+            "value": "%@ — %lld min, serves %lld."
           }
         }
       }
@@ -1997,6 +2017,16 @@
         }
       }
     },
+    "Alerjen uyarısı: %@ içerir": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allergen warning: contains %@"
+          }
+        }
+      }
+    },
     "Alerjenlerini içeren tarifler gizlendi.": {
       "localizations": {
         "en": {
@@ -2877,6 +2907,16 @@
         }
       }
     },
+    "Beğendim": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liked it"
+          }
+        }
+      }
+    },
     "Beğendiğin bir tarifte kalbe dokun, burada seni beklesin.": {
       "localizations": {
         "en": {
@@ -2913,6 +2953,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Import recipes you love into your own cookbook."
+          }
+        }
+      }
+    },
+    "Beğenmedim": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Didn't like it"
           }
         }
       }
@@ -3749,12 +3799,32 @@
         }
       }
     },
+    "Bu malzemeyle tarif bulamadık": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No recipes with this ingredient"
+          }
+        }
+      }
+    },
     "Bu malzemeyle yapılabilecek tarifler": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Recipes with this ingredient"
+          }
+        }
+      }
+    },
+    "Bu malzemeyle yapılan tarifleri gösterir": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shows recipes made with this ingredient"
           }
         }
       }
@@ -5257,6 +5327,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Whatever's easiest. Your pantry is up to date in seconds, and recipes follow."
+          }
+        }
+      }
+    },
+    "En çok beğendiklerin": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your favourites"
           }
         }
       }
@@ -7903,6 +7983,16 @@
         }
       }
     },
+    "Malzemeler:": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingredients:"
+          }
+        }
+      }
+    },
     "Malzemelere bakarak kendi yöntemini izleyebilirsin.": {
       "localizations": {
         "en": {
@@ -8353,6 +8443,16 @@
         }
       }
     },
+    "Nasıldı?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How was it?"
+          }
+        }
+      }
+    },
     "Ne için?": {
       "localizations": {
         "en": {
@@ -8389,6 +8489,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "What's new in Ne Yesem? %@"
+          }
+        }
+      }
+    },
+    "Ne Yesem? ile dolabındakilerle pişir 🍳": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cook with what's in your pantry using Ne Yesem? 🍳"
           }
         }
       }
@@ -9563,12 +9673,12 @@
         }
       }
     },
-    "Seçtiğin alerjenleri içeren tarifler gösterilmez. Bu kontrol malzeme listesine göre yapılır; etiketleri yine de kontrol et. Alerji seçimin sağlık bilgisi sayılabilir; yalnızca tarifleri filtrelemek için kullanılır, giriş yaptıysan hesabınla eşitlenir ve istediğin an kaldırabilirsin. Seçim yaparak bu kullanıma açık rıza vermiş olursun.": {
+    "Seçtiğin alerjenleri içeren tarifler önerilerde gösterilmez; aramada uyarı işaretiyle çıkar (misafirin için pişirebilirsin). Bu kontrol malzeme listesine göre yapılır; etiketleri yine de kontrol et. Alerji seçimin sağlık bilgisi sayılabilir; yalnızca tarifleri filtrelemek için kullanılır, giriş yaptıysan hesabınla eşitlenir ve istediğin an kaldırabilirsin. Seçim yaparak bu kullanıma açık rıza vermiş olursun.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recipes with the allergens you pick are hidden. This check is based on the ingredient list, so still read the labels. Your allergy choices may count as health information; they're used only to filter recipes, sync with your account if you're signed in, and can be removed anytime. By making a selection, you explicitly consent to this use."
+            "value": "Recipes with the allergens you pick are left out of suggestions; search still shows them with a warning (so you can cook for guests). This check is based on the ingredient list, so still read the labels. Your allergy choices may count as health information; they're used only to filter recipes, sync with your account if you're signed in, and can be removed anytime. By making a selection, you explicitly consent to this use."
           }
         }
       }
@@ -11975,6 +12085,16 @@
         }
       }
     },
+    "Şef'e sorarsan elindekilerle bir fikir bulur.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask the Chef and it'll find an idea with what you have."
+          }
+        }
+      }
+    },
     "Şef'in modu": {
       "localizations": {
         "en": {
@@ -12183,6 +12303,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "≈ %lld kcal"
+          }
+        }
+      }
+    },
+    "≈ %lld kcal/porsiyon": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈ %lld kcal/serving"
           }
         }
       }
