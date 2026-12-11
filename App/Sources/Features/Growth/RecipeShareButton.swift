@@ -4,7 +4,7 @@ import UIKit
 import UniformTypeIdentifiers
 
 /// PNG share card as a `Transferable` item, so `ShareLink` sends the picture itself
-/// (message + link travel in the share sheet's `message`).
+/// (the recipe text travels in the share sheet's `message`).
 struct RecipeShareImage: Transferable {
     let pngData: Data
 
@@ -14,8 +14,8 @@ struct RecipeShareImage: Transferable {
     }
 }
 
-/// Toolbar-friendly share button for a recipe: card image + text + link. Until the card is
-/// rendered (a few ms after appearing) it shares the text and link only.
+/// Toolbar-friendly share button for a recipe: card image + recipe text. Until the card is
+/// rendered (a few ms after appearing) it shares the text only.
 struct RecipeShareButton: View {
     let recipe: Recipe
 
@@ -27,8 +27,6 @@ struct RecipeShareButton: View {
         let preview: Image
         let payload: RecipeShareImage
     }
-
-    private var link: URL { GrowthLinks.recipe(id: recipe.id) }
 
     var body: some View {
         Group {
@@ -43,9 +41,8 @@ struct RecipeShareButton: View {
                 }
             } else {
                 ShareLink(
-                    item: link,
-                    subject: Text(recipe.title),
-                    message: Text(RecipeShareRenderer.message(for: recipe))
+                    item: RecipeShareRenderer.message(for: recipe),
+                    subject: Text(recipe.title)
                 ) {
                     label
                 }

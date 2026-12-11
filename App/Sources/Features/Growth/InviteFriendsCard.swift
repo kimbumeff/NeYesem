@@ -16,7 +16,7 @@ struct InviteFriendsCard: View {
                 .foregroundStyle(Color.inkSoft)
                 .fixedSize(horizontal: false, vertical: true)
             ShareLink(
-                item: GrowthLinks.landing,
+                item: GrowthLinks.appStore,
                 subject: Text("Ne Yesem?"),
                 message: Text(Self.inviteMessage)
             ) {

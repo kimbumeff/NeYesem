@@ -168,11 +168,25 @@ enum RecipeShareRenderer {
         return renderer.uiImage
     }
 
-    /// "Mercimek Çorbası — 30 dk, 4 kişilik…" plus the recipe link.
+    /// "Mercimek Çorbası — 30 dk, 4 kişilik." then the ingredients with amounts, so the
+    /// message is a usable recipe on its own (no web link).
     static func message(for recipe: Recipe) -> String {
-        let link: String = GrowthLinks.recipe(id: recipe.id).absoluteString
         let recipeTitle: String = recipe.title
         let servingCount: Int = recipe.servings
-        return String(localized: "\(recipeTitle) — \(recipe.cookingTimeMinutes) dk, \(servingCount) kişilik. Ne Yesem? ile dolabındakilerle pişir 🍳\n\(link)")
+        let minutes: Int = recipe.cookingTimeMinutes
+        var lines = [String(localized: "\(recipeTitle) — \(minutes) dk, \(servingCount) kişilik.")]
+        let ingredients = recipe.ingredients.filter { !$0.isOptional }
+        if !ingredients.isEmpty {
+            lines.append("")
+            lines.append(String(localized: "Malzemeler:"))
+            lines += ingredients.map { ingredient in
+                let name = TextNormalizer.capitalizedTurkish(ingredient.name)
+                guard let amount = LocalizedQuantity.format(ingredient.quantity, ingredient.unit) else { return "- \(name)" }
+                return "- \(amount) \(name)"
+            }
+        }
+        lines.append("")
+        lines.append(String(localized: "Ne Yesem? ile dolabındakilerle pişir 🍳"))
+        return lines.joined(separator: "\n")
     }
 }

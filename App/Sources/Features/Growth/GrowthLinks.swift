@@ -1,18 +1,10 @@
 import Foundation
 
-/// Public web links used by sharing and invites. The site lives in `site/` (GitHub Pages).
+/// Public links used by sharing and invites. Shares never point at the GitHub Pages host:
+/// recipes travel as a picture plus the recipe text, invites point at the App Store page.
 enum GrowthLinks {
-    static let siteBase = "https://kimbumeff.github.io/NeYesem/"
+    /// The app's App Store page (Turkish storefront).
+    static let appStore = URL(string: "https://apps.apple.com/tr/app/id6800510968")!
     /// Short form printed on share cards.
-    static let displayHost = "kimbumeff.github.io/NeYesem"
-
-    // A literal, known-valid URL: force unwrapping cannot fail.
-    static let landing = URL(string: siteBase)!
-
-    /// `https://kimbumeff.github.io/NeYesem/tarif/?id=<recipe id>` (id percent-encoded).
-    static func recipe(id: String) -> URL {
-        var components = URLComponents(string: siteBase + "tarif/")
-        components?.queryItems = [URLQueryItem(name: "id", value: id)]
-        return components?.url ?? landing
-    }
+    static let displayHost = "Ne Yesem? · App Store"
 }
