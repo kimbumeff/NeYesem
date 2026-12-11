@@ -209,8 +209,16 @@ struct RecipeDetailView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: Theme.readingWidth, alignment: .leading)
             }
-            RecipeFactLine(recipe: scaledRecipe, showsServings: true)
+            RecipeFactLine(recipe: scaledRecipe, extra: calorieFact, showsServings: true)
+                .accessibilityIdentifier("recipe_fact_line")
         }
+    }
+
+    /// "≈ 350 kcal/porsiyon" right under the title (the full table stays further down).
+    private var calorieFact: (text: String, isAccent: Bool)? {
+        guard let value = recipe.nutrition?.kcal, value > 0 else { return nil }
+        let kcal: Int = value
+        return (text: String(localized: "≈ \(kcal) kcal/porsiyon"), isAccent: false)
     }
 
     /// "KAHVALTI · EGE"
