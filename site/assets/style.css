@@ -29,19 +29,19 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #16120f;
-    --raised: #241e19;
-    --ink: #f3ece2;
-    --ink-soft: #a89b8b;
-    --rule: #3a322b;
-    --rule-strong: #5a4f45;
-    --accent: #f08a6c;
-    --accent-pressed: #f6a58c;
-    --on-accent: #16120f;
+    --paper: #111111;
+    --raised: #1d1d1c;
+    --ink: #f2f2ef;
+    --ink-soft: #9a9a94;
+    --rule: #2c2c2a;
+    --rule-strong: #6a6a65;
+    --accent: #ff5a45;
+    --accent-pressed: #ff8a78;
+    --on-accent: #111111;
     --shadow: 0 0 0;
-    --cobalt: #f6a58c;
-    --olive: #8db56a;
-    --mustard: #e0a54a;
+    --cobalt: #ff8a78;
+    --olive: #45b96f;
+    --mustard: #e8a93a;
   }
 }
 

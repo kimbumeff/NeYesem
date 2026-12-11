@@ -1,27 +1,28 @@
 import SwiftUI
 
 /// The phone app's palette, dark variants only (watchOS is always dark, on #000000).
-/// Mirrors docs/design/SYSTEM.md §1.1 (v2); kept local because the watch does not link the app.
+/// Mirrors the dark column of docs/design/SYSTEM.md §v3 (v3.1 charcoal); kept local because the
+/// watch does not link the app.
 /// v1 names are kept until the watch screens are migrated.
 enum WatchPalette {
     /// Coral accent (`accent`).
-    static let tomato = Color(watchHex: 0xF08A6C)
+    static let tomato = Color(watchHex: 0xFF5A45)
     /// Pressed coral (`accentPressed`).
-    static let tomatoDeep = Color(watchHex: 0xF6A58C)
+    static let tomatoDeep = Color(watchHex: 0xFF8A78)
     /// "Bought" / success (`olive`).
-    static let olive = Color(watchHex: 0x8DB56A)
+    static let olive = Color(watchHex: 0x45B96F)
     /// Time and freshness (`mustard`).
-    static let saffron = Color(watchHex: 0xE0A54A)
+    static let saffron = Color(watchHex: 0xE8A93A)
     /// Chef / special moments (`cobalt`).
-    static let plum = Color(watchHex: 0xF6A58C)
+    static let plum = Color(watchHex: 0xFF8A78)
     /// Primary text (`ink`).
-    static let ink = Color(watchHex: 0xF3ECE2)
+    static let ink = Color(watchHex: 0xF2F2EF)
     /// Secondary text (`inkSoft`).
-    static let inkSoft = Color(watchHex: 0xA89B8B)
+    static let inkSoft = Color(watchHex: 0x9A9A94)
     /// Row surfaces (`raised`).
-    static let card = Color(watchHex: 0x241E19)
+    static let card = Color(watchHex: 0x1D1D1C)
     /// Charcoal (`paper` / `onAccent`): text placed on the accent.
-    static let paper = Color(watchHex: 0x16120F)
+    static let paper = Color(watchHex: 0x111111)
 }
 
 extension Color {

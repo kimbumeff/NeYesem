@@ -44,6 +44,7 @@ Kesin token'lar: `SYSTEM.md` §v3 (bu belgeyle çelişen eski SYSTEM bölümleri
 - **v3.1 (sahip, 2026-12-11):** açık temada keten/terrakota bırakıldı; TestFlight testçileri "yapay zekâ
   diye bağırıyor" dedi. Zemin `#F6F6F4`, kart `#FFFFFF`, mürekkep `#141414`, canlı domates `#D4301F`,
   var `#157A3F`, yakında `#946000`. Serif başlıklar aynen kalır (sahip: "yazı tarzı şu anki daha iyi").
+  Koyu tema da aynı gün nötr kömüre döndü: zemin `#111111`, kart `#1D1D1C`, domates `#FF5A45`.
 - Karanlık: ocak `#16120F`, kart `#241E19`, domates `#F08A6C`.
 
 ## 6. Ekranlar (öncelik sırası)
