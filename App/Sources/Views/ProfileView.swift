@@ -62,7 +62,7 @@ struct ProfileView: View {
             ProfileSectionHead(title: String(localized: "Alerjilerim"), trailing: allergyCountText)
                 .accessibilityIdentifier("profile_allergies_header")
         } footer: {
-            ProfileFootnote(text: String(localized: "Seçtiğin alerjenleri içeren tarifler gösterilmez. Bu kontrol malzeme listesine göre yapılır; etiketleri yine de kontrol et. Alerji seçimin sağlık bilgisi sayılabilir; yalnızca tarifleri filtrelemek için kullanılır, giriş yaptıysan hesabınla eşitlenir ve istediğin an kaldırabilirsin. Seçim yaparak bu kullanıma açık rıza vermiş olursun."))
+            ProfileFootnote(text: String(localized: "Seçtiğin alerjenleri içeren tarifler önerilerde gösterilmez; aramada uyarı işaretiyle çıkar (misafirin için pişirebilirsin). Bu kontrol malzeme listesine göre yapılır; etiketleri yine de kontrol et. Alerji seçimin sağlık bilgisi sayılabilir; yalnızca tarifleri filtrelemek için kullanılır, giriş yaptıysan hesabınla eşitlenir ve istediğin an kaldırabilirsin. Seçim yaparak bu kullanıma açık rıza vermiş olursun."))
         }
     }
 

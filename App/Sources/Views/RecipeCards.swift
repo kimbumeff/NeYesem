@@ -26,6 +26,8 @@ struct RuledRecipeRow: View {
     var plate: Plate = .m
     /// Leading slot for a user photo (library); `nil` uses the recipe artwork.
     var photo: UIImage? = nil
+    /// The user's allergens this recipe contains (search results only); shown as a warning line.
+    var allergenWarning: Set<Allergen> = []
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -78,6 +80,9 @@ struct RuledRecipeRow: View {
                 .multilineTextAlignment(.leading)
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
             metaLine
+            if !allergenWarning.isEmpty {
+                AllergenWarningLine(allergens: allergenWarning)
+            }
             IngredientStack(match: match)
                 .padding(.top, Space.s1)
         }
@@ -311,5 +316,29 @@ struct WaitingItemRow: View {
         .padding(.vertical, Theme.rowPadding)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(item.displayName), \(days) gündür dolabında")
+    }
+}
+
+
+/// "⚠ Gluten, Süt içerir" in accent: marks a recipe that conflicts with the user's allergies
+/// where it is still listed (search), so cooking for guests stays possible.
+struct AllergenWarningLine: View {
+    let allergens: Set<Allergen>
+
+    private var names: String {
+        allergens.map(\.displayName.localizedKey).sorted().joined(separator: ", ")
+    }
+
+    var body: some View {
+        Label {
+            Text("\(names) içerir")
+        } icon: {
+            Image(systemName: "exclamationmark.triangle.fill")
+        }
+        .typeStyle(.meta)
+        .foregroundStyle(Color.accent)
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityLabel(Text("Alerjen uyarısı: \(names) içerir"))
+        .accessibilityIdentifier("recipe_allergen_warning")
     }
 }

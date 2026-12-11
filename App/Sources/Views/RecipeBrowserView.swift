@@ -82,11 +82,14 @@ struct RecipeBrowserView: View {
         // (title and ingredient names); RecipeSearchFilter adds the catalog metadata.
         // `store.safeMatches` is already allergy-filtered and cached, so the allergy scan is not
         // repeated here (same result: RecipeFilter is a pure, order-preserving conjunction).
+        // Search reaches every recipe (cooking for guests); allergen conflicts are marked on the
+        // row instead of hidden. Browsing without a query keeps them out.
+        let pool = isSearching ? store.rankedMatches : store.safeMatches
         let base = RecipeFilter(
             searchText: trimmedSearch,
             excludeAllergens: false,
             excludeDisliked: filters.excludeDisliked
-        ).apply(store.safeMatches, preferences: store.preferences)
+        ).apply(pool, preferences: store.preferences)
         return base.filter { match in
             search.accepts(match.recipe)
                 && (!search.onlyCookable || match.tier == .canCookNow)
@@ -139,7 +142,7 @@ struct RecipeBrowserView: View {
                         categorySection(group)
                     }
                 }
-                if !found.isEmpty, !store.preferences.allergies.isEmpty {
+                if !found.isEmpty, !isSearching, !store.preferences.allergies.isEmpty {
                     allergyFootnote
                 }
             }
@@ -325,11 +328,17 @@ struct RecipeBrowserView: View {
 
     private func pairedLink(_ match: RecipeMatch) -> some View {
         NavigationLink(value: match.recipe) {
-            RuledRecipeRow(match: match, detail: mode.rowDetail)
+            RuledRecipeRow(match: match, detail: mode.rowDetail, allergenWarning: conflicts(match))
         }
         .buttonStyle(PressableRowStyle())
         .frame(maxWidth: .infinity, alignment: .leading)
         .contextMenu { favoriteButton(match) }
+    }
+
+    /// The user's allergens in this recipe; only search results can contain such recipes.
+    private func conflicts(_ match: RecipeMatch) -> Set<Allergen> {
+        guard isSearching, !store.preferences.allergies.isEmpty else { return [] }
+        return AllergyGuard.allergens(in: match.recipe).intersection(store.preferences.allergies)
     }
 
     private func favoriteButton(_ match: RecipeMatch) -> some View {
@@ -345,7 +354,7 @@ struct RecipeBrowserView: View {
     private func recipeLink(_ match: RecipeMatch) -> some View {
         let isFavorite = store.isFavorite(match.recipe)
         return NavigationLink(value: match.recipe) {
-            RuledRecipeRow(match: match, detail: mode.rowDetail)
+            RuledRecipeRow(match: match, detail: mode.rowDetail, allergenWarning: conflicts(match))
         }
         .modifier(BrowserRowInsets())
         .listRowSeparator(.hidden)
