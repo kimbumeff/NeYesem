@@ -46,6 +46,29 @@ final class ChefChatUITests: XCTestCase {
         snapshot("41-sefe-sor-cevap")
     }
 
+    /// Opened from a recipe, the suggested questions name that dish (TestFlight feedback).
+    func test41_chefChatFromRecipeSuggestsDishQuestions() {
+        app.nyTab("Tarifler").tap()
+        XCTAssertTrue(app.navigationBars["Tarifler"].waitForExistence(timeout: 10))
+        let menemen = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Menemen'")).firstMatch
+        XCTAssertTrue(menemen.waitForExistence(timeout: 5), "Seeded pantry should make Menemen cookable")
+        menemen.tap()
+        XCTAssertTrue(app.navigationBars["Menemen"].waitForExistence(timeout: 5))
+
+        let askChef = app.buttons["recipe_ask_chef"]
+        XCTAssertTrue(app.nyScrollTo(askChef, maxSwipes: 12), "Recipe detail should offer Şef'e sor")
+        XCTAssertTrue(app.nyDragIntoView(askChef))
+        askChef.tap()
+        XCTAssertTrue(app.navigationBars["Şef'e sor"].waitForExistence(timeout: 5))
+
+        let first = app.buttons["chef_chat_suggestion_0"]
+        XCTAssertTrue(first.waitForExistence(timeout: 5))
+        XCTAssertTrue(first.label.contains("Menemen"), "Suggestion should name the dish, got: \(first.label)")
+        XCTAssertTrue(first.label.contains("gramaj"))
+        XCTAssertTrue(app.buttons["chef_chat_suggestion_2"].label.contains("Menemen"))
+        snapshot("42-sefe-sor-tarif")
+    }
+
     // MARK: - Screenshots
 
     private func snapshot(_ name: String) {

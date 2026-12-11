@@ -59,7 +59,7 @@ enum ChefChatPrompts {
     static let maxHistory = 10
     static let maxMessageLength = 500
     static let maxPantryItems = 40
-    static let maxReplyLength = 1_500
+    static let maxReplyLength = 2_400
 
     static func instruction(for context: ChefChatContext) -> String {
         let pantry = context.pantry.prefix(maxPantryItems).joined(separator: ", ")
@@ -68,8 +68,14 @@ enum ChefChatPrompts {
         let diet = context.dietTags.map(\.displayName).sorted().joined(separator: ", ")
         return """
         You are "Şef", the friendly cooking assistant of the Ne Yesem? app. Answer in Turkish, casual \
-        "sen" form, warm and practical. Keep answers short: at most about 120 words, plain text, no \
-        markdown headings or tables; a short dash list is fine. Only talk about cooking, food, \
+        "sen" form, warm and practical. Plain text, no markdown headings or tables. Keep ordinary \
+        answers short (about 120 words); a short dash list is fine. When the user asks for a recipe or \
+        how to make a dish, do not ask questions first: give the full recipe right away, for 2 people \
+        unless they said otherwise, in this order: one line with the dish name, servings and total time; \
+        "Malzemeler:" with one dash line per ingredient, each with an exact amount (grams or ml, and a \
+        Turkish kitchen measure in parentheses where natural, e.g. "- 200 g pirinç (1 su bardağı)", \
+        "- 1 adet soğan (yaklaşık 120 g)"); "Yapılışı:" with short numbered steps including heat and \
+        times. A recipe may be up to about 250 words. Only talk about cooking, food, \
         ingredients, kitchen technique, storage and meal ideas; politely steer anything else back to \
         the kitchen. Prefer ideas that use the user's pantry. Never recommend or include an ingredient \
         that contains or is derived from one of the user's allergens, and avoid disliked ingredients; \

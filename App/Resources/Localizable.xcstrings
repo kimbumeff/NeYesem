@@ -271,6 +271,26 @@
         }
       }
     },
+    "%@ için eksik malzemenin yerine ne kullanırım?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What can I use instead of a missing ingredient in %@?"
+          }
+        }
+      }
+    },
+    "%@ için malzemeler ve gramajları neler?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What are the ingredients and amounts for %@?"
+          }
+        }
+      }
+    },
     "%@ koleksiyonunu sil": {
       "localizations": {
         "en": {
@@ -327,6 +347,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ cuisine"
+          }
+        }
+      }
+    },
+    "%@ nasıl daha lezzetli olur?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How can I make %@ tastier?"
           }
         }
       }
@@ -4537,16 +4567,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Search your pantry"
-          }
-        }
-      }
-    },
-    "Dolabında ne varsa, sofrada o var": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "What's in your pantry is what's on your table"
           }
         }
       }

@@ -1399,5 +1399,8 @@
   "Premium'la rahatça tarif isteyebilirsin.": "With Premium, ask for recipes as often as you like.",
   "Premium'la rahatça analiz edebilirsin.": "With Premium, analyse your plates as often as you like.",
   "ayda %lld": "%lld a month",
-  "Aylık ücretsiz haklar yerine her gün rahatça kullan (adil kullanım: çoğu özellik için ayda %lld).": "Use them comfortably every day instead of a monthly free allowance (fair use: %lld a month for most features)."
+  "Aylık ücretsiz haklar yerine her gün rahatça kullan (adil kullanım: çoğu özellik için ayda %lld).": "Use them comfortably every day instead of a monthly free allowance (fair use: %lld a month for most features).",
+  "%@ için malzemeler ve gramajları neler?": "What are the ingredients and amounts for %@?",
+  "%@ nasıl daha lezzetli olur?": "How can I make %@ tastier?",
+  "%@ için eksik malzemenin yerine ne kullanırım?": "What can I use instead of a missing ingredient in %@?"
 }

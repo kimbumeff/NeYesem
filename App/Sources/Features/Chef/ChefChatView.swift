@@ -31,6 +31,22 @@ struct ChefChatView: View {
         String(localized: "Yumurtanın yerine ne kullanırım?"),
         String(localized: "Pirinç nasıl tane tane olur?")
     ]
+
+    /// Suggested questions about the recipe the chat was opened from (TestFlight feedback: the
+    /// general ones felt unrelated to the dish).
+    static func recipeSuggestions(for recipeTitle: String) -> [String] {
+        let title: String = recipeTitle
+        return [
+            String(localized: "\(title) için malzemeler ve gramajları neler?"),
+            String(localized: "\(title) nasıl daha lezzetli olur?"),
+            String(localized: "\(title) için eksik malzemenin yerine ne kullanırım?")
+        ]
+    }
+
+    /// Recipe-specific questions when opened from a recipe, the general ones otherwise.
+    private var suggestions: [String] {
+        recipeTitle.map(Self.recipeSuggestions(for:)) ?? Self.suggestions
+    }
     private static let maxDraftLength = ChefChatPrompts.maxMessageLength
     private static let bottomAnchor = "chef_chat_bottom"
 
@@ -137,7 +153,7 @@ struct ChefChatView: View {
     private var suggestionRows: some View {
         VStack(alignment: .leading, spacing: 0) {
             Rule(.section)
-            ForEach(Array(Self.suggestions.enumerated()), id: \.offset) { index, suggestion in
+            ForEach(Array(suggestions.enumerated()), id: \.offset) { index, suggestion in
                 Button {
                     send(suggestion)
                 } label: {
@@ -248,7 +264,7 @@ struct ChefChatView: View {
     private var suggestionWords: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: Space.s2) {
-                ForEach(Array(Self.suggestions.enumerated()), id: \.offset) { index, suggestion in
+                ForEach(Array(suggestions.enumerated()), id: \.offset) { index, suggestion in
                     FolioWord(suggestion, isSelected: false) { send(suggestion) }
                         .disabled(isSending || !isOnline)
                         .accessibilityIdentifier("chef_chat_suggestion_\(index)")

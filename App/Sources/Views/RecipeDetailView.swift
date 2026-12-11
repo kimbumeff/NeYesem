@@ -356,6 +356,7 @@ struct RecipeDetailView: View {
                         Text("Şef'e sor")
                     }
                     .buttonStyle(TextButtonStyle())
+                    .accessibilityIdentifier("recipe_ask_chef")
                 }
             }
             if recipe.steps.isEmpty {

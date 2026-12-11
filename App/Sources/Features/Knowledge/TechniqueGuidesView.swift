@@ -46,13 +46,16 @@ struct TechniqueGuidesView: View {
     }
 }
 
-/// Ruled row: title, two-line summary, step count numeral. No emoji disc, no card.
+/// Ruled row: guide picture (when it has one), title, two-line summary, step count numeral.
 struct TechniqueGuideRow: View {
     let guide: TechniqueGuide
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top, spacing: Space.s3) {
+                if let art = TechniqueArt.hero(for: guide.id) {
+                    PlateImage(assetName: art, title: guide.title, size: .m)
+                }
                 VStack(alignment: .leading, spacing: Space.s1) {
                     Text(verbatim: guide.title)
                         .typeStyle(.rowTitle)
@@ -109,6 +112,8 @@ struct TechniqueGuideDetailView: View {
 
     private var hero: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
+            TechniqueHeroArt(guideID: guide.id, title: guide.title)
+                .padding(.bottom, Space.s2)
             Kicker(guide.group.displayName.localizedKey)
             Text(verbatim: guide.title)
                 .typeStyle(.display)
