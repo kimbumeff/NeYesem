@@ -18,6 +18,8 @@ final class KitchenStore {
     private(set) var cookLog: [CookLogEntry] = []
     /// Purchases and monthly used-up / wasted counts. Device only, never synced.
     private(set) var habits: PantryHabits = .empty
+    /// "Beğendim" / "Beğenmedim" per recipe id, from the cook sheet. Device only, never synced.
+    private(set) var ratings: [String: RecipeRating] = [:]
     private(set) var syncStatus: SyncStatus = .off
     /// Human-readable problem to show in UI; never a raw error.
     var userMessage: String?
@@ -46,6 +48,7 @@ final class KitchenStore {
         self.now = now
         load()
         habits = Self.loadHabits(from: defaults)
+        ratings = RecipeRatingStorage.decode(defaults.data(forKey: Self.ratingsKey))
     }
 
     // MARK: Habits (device only)
@@ -94,7 +97,7 @@ final class KitchenStore {
 
     private func load() {
         do {
-            recipes = try RecipeCatalog.loadBundled()
+            recipes = try CatalogPrefetch.shared.recipes()
             // Scan every ingredient name for allergens in the background, so the first allergy
             // tap (onboarding, Profil) only reads the cache instead of stalling the main thread.
             let catalog = recipes
@@ -676,6 +679,35 @@ final class KitchenStore {
 
     var favoriteMatches: [RecipeMatch] {
         safeMatches.filter { preferences.favoriteRecipeIds.contains($0.recipe.id) }
+    }
+
+    // MARK: Ratings (device only)
+
+    private static let ratingsKey = "kitchen.ratings.v1"
+
+    func rating(for recipe: Recipe) -> RecipeRating? {
+        ratings[recipe.id]
+    }
+
+    /// Sets or clears (`nil`) the user's verdict on a recipe.
+    func rate(_ recipe: Recipe, _ rating: RecipeRating?) {
+        var next = ratings
+        next[recipe.id] = rating
+        guard next != ratings else { return }
+        ratings = next
+        defaults.set(RecipeRatingStorage.encode(next), forKey: Self.ratingsKey)
+    }
+
+    /// "En çok beğendiklerin": liked recipes that are still safe for the user's allergies.
+    func mostLikedMatches(limit: Int = 10) -> [RecipeMatch] {
+        let byId = Dictionary(safeMatches.map { ($0.recipe.id, $0) }, uniquingKeysWith: { first, _ in first })
+        return RecipeRatingRanking.mostLiked(
+            ratings: ratings,
+            cookLog: cookLog,
+            recipes: safeMatches.map(\.recipe),
+            limit: limit
+        )
+        .compactMap { byId[$0.id] }
     }
 
     // MARK: AI results

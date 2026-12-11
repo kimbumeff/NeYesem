@@ -15,6 +15,8 @@ struct CookReviewSheet: View {
     @State private var servings: Int
     /// Manual check item id → what is left, in the item's unit (0 = used up).
     @State private var manualRemaining: [UUID: Double] = [:]
+    /// "Nasıldı?": the verdict saved with the dish (prefilled with an earlier one).
+    @State private var rating: RecipeRating?
 
     init(recipe: Recipe, onFinished: @escaping () -> Void) {
         self.recipe = recipe
@@ -51,6 +53,7 @@ struct CookReviewSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.s6) {
                     servingsBlock
+                    ratingBlock
                     if current.isEmpty {
                         Text("Bu tarifin malzemeleri dolabında kayıtlı değil. Yine de pişirdiklerine ekleyebilirsin.")
                             .typeStyle(.reading)
@@ -79,6 +82,7 @@ struct CookReviewSheet: View {
                 }
             }
             .safeAreaInset(edge: .bottom) { actions(current).readableContentWidth() }
+            .onAppear { rating = store.rating(for: recipe) }
         }
         .presentationBackground(Color.raised)
     }
@@ -109,6 +113,24 @@ struct CookReviewSheet: View {
                 label: String(localized: "Kaç kişilik pişirdin?")
             )
             .accessibilityIdentifier("cook_servings")
+        }
+    }
+
+    /// "Nasıldı?" Beğendim / Beğenmedim; tapping the chosen one again clears it.
+    private var ratingBlock: some View {
+        VStack(alignment: .leading, spacing: Space.s3) {
+            blockHeader(String(localized: "Nasıldı?"))
+            HStack(spacing: Space.s2) {
+                SelectableChip(title: String(localized: "Beğendim"), isSelected: rating == .liked, fill: true) {
+                    rating = rating == .liked ? nil : .liked
+                }
+                .accessibilityIdentifier("cook_rate_liked")
+                SelectableChip(title: String(localized: "Beğenmedim"), isSelected: rating == .disliked, fill: true) {
+                    rating = rating == .disliked ? nil : .disliked
+                }
+                .accessibilityIdentifier("cook_rate_disliked")
+            }
+            .sensoryFeedback(.selection, trigger: rating)
         }
     }
 
@@ -266,6 +288,7 @@ struct CookReviewSheet: View {
     }
 
     private func finish(deducting: Bool, plan: CookDeductionPlan) {
+        store.rate(recipe, rating)
         if deducting {
             store.applyCook(plan, recipe: recipe, servings: servings, manualRemaining: manualRemaining)
         } else {

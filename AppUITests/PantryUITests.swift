@@ -56,6 +56,10 @@ final class PantryUITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS[c] 'düşülecek'")).firstMatch.exists,
             "Seeded eggs and tomatoes should be deducted")
+        let like = app.buttons["cook_rate_liked"]
+        XCTAssertTrue(like.waitForExistence(timeout: 5), "The cook sheet should ask Nasıldı?")
+        like.tap()
+        nySnapshot("45-pisirdim-puan")
         apply.tap()
 
         // Saving closes the review sheet and cooking mode, back on the recipe.
@@ -68,6 +72,11 @@ final class PantryUITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS 'Menemen'")).firstMatch
             .waitForExistence(timeout: 5), "The cooked dish should be in Pişirdiklerim")
+
+        // A liked dish shows up on Home under "En çok beğendiklerin".
+        app.nyTab("Ana Sayfa").tap()
+        let liked = app.descendants(matching: .any)["home_liked_header"]
+        XCTAssertTrue(app.nyScrollTo(liked, maxSwipes: 12), "Liked recipes should be listed on Home")
     }
 
     func test03_shelfLayoutShowsStoragePlaces() {
