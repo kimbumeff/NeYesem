@@ -10,13 +10,13 @@ Son güncelleme: 8 Aralık 2026 (Google ve e-posta ile giriş eklendi; barkod, f
 
 ## 1. Notes alanına yapıştırılacak metin
 
-Uzunluk: 3,982 / 4000 karakter (Python ile ölçüldü, 8 Aralık 2026). Kişisel ad veya e-posta yok; iletişim için destek sayfası verildi. Metni değiştirirsen yeniden ölç.
+Uzunluk: 3,970 / 4000 karakter (Python ile ölçüldü, 11 Aralık 2026; App Store Connect'e bu hâliyle girildi). Kişisel ad veya e-posta yok; iletişim için destek sayfası verildi. Metni değiştirirsen yeniden ölç.
 
 ```text
 Ne Yesem? ("What should I eat?") is a Turkish-language kitchen assistant. Labels: Turkish (English).
 
 CORE FEATURES (no account needed; data stays on the device)
-1. "Ekle" (Add) tab: tap products in "Hızlı ekle" (Quick add) or use "Elle Ekle" (Add manually), e.g. "yumurta", "domates", "soğan".
+1. "Ekle" (Add) tab: tap products in "Hızlı ekle" (Quick add) or use "Elle Ekle" (Add manually).
 2. "Tarifler" (Recipes): recipes you can cook now or with a few missing items (400 built-in). Open one, add missing items to the shopping list, start cooking mode. Step timers also show as a Live Activity on the Lock Screen.
 3. "Alışveriş" (Shopping): tick items, then "Ekle" > "Alışverişten" moves them to "Dolabım" (Pantry).
 4. Barcode: "Ekle" > "Barkod, fiş ya da sesle ekle" > "Barkod". The code is read on device; only the barcode number is looked up in the public Open Food Facts database. Unknown codes can be named by hand.
@@ -37,7 +37,7 @@ AI requests go through Firebase AI Logic (Google Gemini) and need an account for
 Free monthly limits: 5 photo scans, 5 receipts, 5 AI Chef recipes, 5 plate analyses, 20 Ask the Chef replies, 2 AI menus, 10 AI imports. Offline, AI shows an error; the rest works offline.
 
 SUBSCRIPTION (auto-renewable)
-"Ne Yesem Premium" (com.neyesem.premium.monthly / com.neyesem.premium.yearly) raises the AI limits to fair-use caps. The paywall opens from Profile > "Premium" or when a free limit is reached, and shows price, period, renewal terms, "Satın alımları geri yükle" (Restore Purchases), Terms of Use (Apple standard EULA) and Privacy Policy. StoreKit 2.
+"Ne Yesem Premium" (com.neyesem.premium.monthly / com.neyesem.premium.yearly) raises the AI limits to fair-use caps. The paywall opens from Profile > "Premium" or when a free limit is reached, and shows price, period, renewal terms, "Satın alımları geri yükle" (Restore Purchases), Terms of Use (Apple standard EULA) and Privacy Policy. StoreKit 2. The yearly plan offers a 7-day free trial for eligible new subscribers.
 
 HOUSEHOLD (optional, needs a second account)
 Profile > "Evim": "Evi kur" (create) and share the 8-character code; another signed-in user taps "Eve katıl" (Join). Pantry, shopping list and saved recipes are shared; allergies and preferences are not.
@@ -46,7 +46,7 @@ ACCOUNT DELETION
 Profile > "Hesap" > "Hesabı sil": re-verify with the same method (Apple/Google again, or password); the app deletes cloud data, leaves or deletes the household, revokes the Apple token (Apple accounts), deletes the Firebase account and clears local data.
 
 PRIVACY
-No ads, no tracking, no IDFA. Firebase Analytics and Crashlytics run without a user ID and can be turned off in Profile ("Anonim kullanım verileri ve çökme raporları"). Photos are sent to Gemini only for recognition and are not stored by our backend. Privacy Policy: Profile > "Gizlilik Politikası".
+No ads, no tracking, no IDFA. Firebase Analytics and Crashlytics run without a user ID and can be turned off in Profile ("Anonim kullanım verileri ve çökme raporları"). Photos are sent to Gemini only for recognition and are not stored by our backend.
 
 Support: https://kimbumeff.github.io/NeYesem/en/support.html
 ```
