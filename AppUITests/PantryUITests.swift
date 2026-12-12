@@ -59,6 +59,10 @@ final class PantryUITests: XCTestCase {
         let like = app.buttons["cook_rate_liked"]
         XCTAssertTrue(like.waitForExistence(timeout: 5), "The cook sheet should ask Nasıldı?")
         like.tap()
+        // Let the chip's selection animation finish so the screenshot shows the settled colours.
+        let settled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isSelected == true"), object: like)
+        XCTAssertEqual(XCTWaiter().wait(for: [settled], timeout: 3), .completed)
+        RunLoop.current.run(until: Date().addingTimeInterval(0.6))
         nySnapshot("45-pisirdim-puan")
         apply.tap()
 
