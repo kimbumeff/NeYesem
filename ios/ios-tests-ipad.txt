@@ -1,0 +1,18 @@
+passed   ChefChatUITests/test40_chefChatAnswersSuggestionAndTypedQuestion()   1m 27s
+passed   ChefChatUITests/test41_chefChatFromRecipeSuggestsDishQuestions()   1m 29s
+passed   ChefUITests/test30_chefGeneratesAndSavesRecipe()   1m
+passed   ChefUITests/test32_chefModesShapeTheRequest()   1m 26s
+passed   CoreLoopUITests/test01_homeShowsCookableRecipes()   15s
+passed   CoreLoopUITests/test02_recipeDiscoveryAndDetail()   1m 9s
+passed   CoreLoopUITests/test03_missingIngredientsGoToShoppingList()   52s
+passed   CoreLoopUITests/test04_manualAddParsesQuantity()   49s
+passed   CoreLoopUITests/test05_purchasedItemMovesToPantry()   45s
+passed   CoreLoopUITests/test06_profileWorksWithoutAccount()   21s
+passed   CoreLoopUITests/test07_quickAddAddsSeveralProductsAtOnce()   1m 3s
+passed   CoreLoopUITests/test08_pantryRowAdjustsAmountInline()   30s
+passed   PaywallUITests/test01_variantAShowsCalmLayout()   1m 1s
+passed   PaywallUITests/test02_variantBShowsIllustratedLayoutWithAllFeatures()   1m 37s
+passed   PlannerUITests/test70_plannerGeneratesSwapsLocksAndShops()   54s
+passed   PlannerUITests/test71_plannerRemembersPlanWhenReopened()   44s
+passed   ScanUITests/test01_scanReviewAndConfirmAddsToPantry()   53s
+# total 17, passed 17, failed 0, skipped 0, other 0

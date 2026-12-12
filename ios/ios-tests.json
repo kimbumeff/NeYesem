@@ -1,0 +1,646 @@
+{
+  "devices" : [
+    {
+      "architecture" : "arm64",
+      "deviceId" : "D549B314-B6F9-409C-96DA-7AB35CD691EC",
+      "deviceName" : "iPhone 17e",
+      "modelName" : "iPhone 17e",
+      "osBuildNumber" : "23F77",
+      "osVersion" : "26.5",
+      "platform" : "iOS Simulator"
+    }
+  ],
+  "testNodes" : [
+    {
+      "children" : [
+        {
+          "children" : [
+            {
+              "children" : [
+                {
+                  "duration" : "49s",
+                  "durationInSeconds" : 49.692006945610046,
+                  "name" : "test01_homeAtLargestSize()",
+                  "nodeIdentifier" : "AccessibilitySizeUITests/test01_homeAtLargestSize()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/AccessibilitySizeUITests/test01_homeAtLargestSize",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "22s",
+                  "durationInSeconds" : 22.628912925720215,
+                  "name" : "test02_recipesAtLargestSize()",
+                  "nodeIdentifier" : "AccessibilitySizeUITests/test02_recipesAtLargestSize()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/AccessibilitySizeUITests/test02_recipesAtLargestSize",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "21s",
+                  "durationInSeconds" : 21.98818600177765,
+                  "name" : "test03_pantryAtLargestSize()",
+                  "nodeIdentifier" : "AccessibilitySizeUITests/test03_pantryAtLargestSize()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/AccessibilitySizeUITests/test03_pantryAtLargestSize",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "21s",
+                  "durationInSeconds" : 21.856178045272827,
+                  "name" : "test04_shoppingAtLargestSize()",
+                  "nodeIdentifier" : "AccessibilitySizeUITests/test04_shoppingAtLargestSize()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/AccessibilitySizeUITests/test04_shoppingAtLargestSize",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "AccessibilitySizeUITests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/AccessibilitySizeUITests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+            },
+            {
+              "children" : [
+                {
+                  "duration" : "1m",
+                  "durationInSeconds" : 60.25508093833923,
+                  "name" : "test62_searchShowsAllergenRecipesWithWarning()",
+                  "nodeIdentifier" : "AllergySearchUITests/test62_searchShowsAllergenRecipesWithWarning()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/AllergySearchUITests/test62_searchShowsAllergenRecipesWithWarning",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "AllergySearchUITests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/AllergySearchUITests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+            },
+            {
+              "children" : [
+                {
+                  "children" : [
+                    {
+                      "name" : "Test skipped - App preview recording runs only in its own CI step",
+                      "nodeType" : "Failure Message"
+                    }
+                  ],
+                  "duration" : "4s",
+                  "durationInSeconds" : 4.841577053070068,
+                  "name" : "test01_appPreviewTour()",
+                  "nodeIdentifier" : "AppPreviewUITests/test01_appPreviewTour()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/AppPreviewUITests/test01_appPreviewTour",
+                  "nodeType" : "Test Case",
+                  "result" : "Skipped"
+                }
+              ],
+              "name" : "AppPreviewUITests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/AppPreviewUITests",
+              "nodeType" : "Test Suite",
+              "result" : "Skipped"
+            },
+            {
+              "children" : [
+                {
+                  "duration" : "37s",
+                  "durationInSeconds" : 37.93696308135986,
+                  "name" : "test40_chefChatAnswersSuggestionAndTypedQuestion()",
+                  "nodeIdentifier" : "ChefChatUITests/test40_chefChatAnswersSuggestionAndTypedQuestion()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/ChefChatUITests/test40_chefChatAnswersSuggestionAndTypedQuestion",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "40s",
+                  "durationInSeconds" : 40.22925293445587,
+                  "name" : "test41_chefChatFromRecipeSuggestsDishQuestions()",
+                  "nodeIdentifier" : "ChefChatUITests/test41_chefChatFromRecipeSuggestsDishQuestions()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/ChefChatUITests/test41_chefChatFromRecipeSuggestsDishQuestions",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "ChefChatUITests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/ChefChatUITests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+            },
+            {
+              "children" : [
+                {
+                  "duration" : "48s",
+                  "durationInSeconds" : 48.56573402881622,
+                  "name" : "test30_chefGeneratesAndSavesRecipe()",
+                  "nodeIdentifier" : "ChefUITests/test30_chefGeneratesAndSavesRecipe()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/ChefUITests/test30_chefGeneratesAndSavesRecipe",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "1m 21s",
+                  "durationInSeconds" : 81.44812500476837,
+                  "name" : "test32_chefModesShapeTheRequest()",
+                  "nodeIdentifier" : "ChefUITests/test32_chefModesShapeTheRequest()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/ChefUITests/test32_chefModesShapeTheRequest",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "ChefUITests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/ChefUITests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+            },
+            {
+              "children" : [
+                {
+                  "duration" : "14s",
+                  "durationInSeconds" : 14.60942006111145,
+                  "name" : "test01_homeShowsCookableRecipes()",
+                  "nodeIdentifier" : "CoreLoopUITests/test01_homeShowsCookableRecipes()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/CoreLoopUITests/test01_homeShowsCookableRecipes",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "children" : [
+                    {
+                      "name" : "[Internal] Thread running at User-interactive quality-of-service class waiting on a lower QoS thread running at Default quality-of-service class. Investigate ways to avoid priority inversions",
+                      "nodeType" : "Runtime Warning"
+                    }
+                  ],
+                  "duration" : "1m",
+                  "durationInSeconds" : 60.961925983428955,
+                  "name" : "test02_recipeDiscoveryAndDetail()",
+                  "nodeIdentifier" : "CoreLoopUITests/test02_recipeDiscoveryAndDetail()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/CoreLoopUITests/test02_recipeDiscoveryAndDetail",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "32s",
+                  "durationInSeconds" : 32.6814090013504,
+                  "name" : "test03_missingIngredientsGoToShoppingList()",
+                  "nodeIdentifier" : "CoreLoopUITests/test03_missingIngredientsGoToShoppingList()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/CoreLoopUITests/test03_missingIngredientsGoToShoppingList",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "33s",
+                  "durationInSeconds" : 33.63416802883148,
+                  "name" : "test04_manualAddParsesQuantity()",
+                  "nodeIdentifier" : "CoreLoopUITests/test04_manualAddParsesQuantity()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/CoreLoopUITests/test04_manualAddParsesQuantity",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "31s",
+                  "durationInSeconds" : 31.026288986206055,
+                  "name" : "test05_purchasedItemMovesToPantry()",
+                  "nodeIdentifier" : "CoreLoopUITests/test05_purchasedItemMovesToPantry()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/CoreLoopUITests/test05_purchasedItemMovesToPantry",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "18s",
+                  "durationInSeconds" : 18.002879977226257,
+                  "name" : "test06_profileWorksWithoutAccount()",
+                  "nodeIdentifier" : "CoreLoopUITests/test06_profileWorksWithoutAccount()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/CoreLoopUITests/test06_profileWorksWithoutAccount",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "46s",
+                  "durationInSeconds" : 46.754838943481445,
+                  "name" : "test07_quickAddAddsSeveralProductsAtOnce()",
+                  "nodeIdentifier" : "CoreLoopUITests/test07_quickAddAddsSeveralProductsAtOnce()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/CoreLoopUITests/test07_quickAddAddsSeveralProductsAtOnce",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "28s",
+                  "durationInSeconds" : 28.14350700378418,
+                  "name" : "test08_pantryRowAdjustsAmountInline()",
+                  "nodeIdentifier" : "CoreLoopUITests/test08_pantryRowAdjustsAmountInline()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/CoreLoopUITests/test08_pantryRowAdjustsAmountInline",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "CoreLoopUITests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/CoreLoopUITests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+            },
+            {
+              "children" : [
+                {
+                  "duration" : "35s",
+                  "durationInSeconds" : 35.374151945114136,
+                  "name" : "test01_searchFindsRecipesIgnoringTurkishLetters()",
+                  "nodeIdentifier" : "DiscoveryUITests/test01_searchFindsRecipesIgnoringTurkishLetters()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/DiscoveryUITests/test01_searchFindsRecipesIgnoringTurkishLetters",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "58s",
+                  "durationInSeconds" : 58.82661998271942,
+                  "name" : "test02_filterSheetNarrowsAndClears()",
+                  "nodeIdentifier" : "DiscoveryUITests/test02_filterSheetNarrowsAndClears()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/DiscoveryUITests/test02_filterSheetNarrowsAndClears",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "DiscoveryUITests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/DiscoveryUITests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+            },
+            {
+              "children" : [
+                {
+                  "duration" : "27s",
+                  "durationInSeconds" : 27.659162998199463,
+                  "name" : "test01_homeAndRecipes()",
+                  "nodeIdentifier" : "EnglishTourUITests/test01_homeAndRecipes()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/EnglishTourUITests/test01_homeAndRecipes",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "26s",
+                  "durationInSeconds" : 26.981556057929993,
+                  "name" : "test02_pantryShoppingAdd()",
+                  "nodeIdentifier" : "EnglishTourUITests/test02_pantryShoppingAdd()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/EnglishTourUITests/test02_pantryShoppingAdd",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "18s",
+                  "durationInSeconds" : 18.142320036888123,
+                  "name" : "test03_profile()",
+                  "nodeIdentifier" : "EnglishTourUITests/test03_profile()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/EnglishTourUITests/test03_profile",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "EnglishTourUITests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/EnglishTourUITests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+            },
+            {
+              "children" : [
+                {
+                  "duration" : "28s",
+                  "durationInSeconds" : 28.5993310213089,
+                  "name" : "test63_shelfItemOpensItsRecipes()",
+                  "nodeIdentifier" : "HomeShelfUITests/test63_shelfItemOpensItsRecipes()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/HomeShelfUITests/test63_shelfItemOpensItsRecipes",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "HomeShelfUITests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/HomeShelfUITests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+            },
+            {
+              "children" : [
+                {
+                  "duration" : "56s",
+                  "durationInSeconds" : 56.690966963768005,
+                  "name" : "test01_importPastedTextSavesToMyRecipes()",
+                  "nodeIdentifier" : "ImportUITests/test01_importPastedTextSavesToMyRecipes()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/ImportUITests/test01_importPastedTextSavesToMyRecipes",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "48s",
+                  "durationInSeconds" : 48.40751099586487,
+                  "name" : "test02_dishAnalysisShowsNutritionAndSimilarRecipes()",
+                  "nodeIdentifier" : "ImportUITests/test02_dishAnalysisShowsNutritionAndSimilarRecipes()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/ImportUITests/test02_dishAnalysisShowsNutritionAndSimilarRecipes",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "ImportUITests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/ImportUITests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+            },
+            {
+              "children" : [
+                {
+                  "duration" : "44s",
+                  "durationInSeconds" : 44.15716099739075,
+                  "name" : "test01_favoriteAppearsInLibrary()",
+                  "nodeIdentifier" : "LibraryUITests/test01_favoriteAppearsInLibrary()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/LibraryUITests/test01_favoriteAppearsInLibrary",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "52s",
+                  "durationInSeconds" : 52.37542402744293,
+                  "name" : "test02_noteIsSavedOnRecipe()",
+                  "nodeIdentifier" : "LibraryUITests/test02_noteIsSavedOnRecipe()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/LibraryUITests/test02_noteIsSavedOnRecipe",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "LibraryUITests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/LibraryUITests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+            },
+            {
+              "children" : [
+                {
+                  "duration" : "47s",
+                  "durationInSeconds" : 47.88105797767639,
+                  "name" : "test40_onboardingFillsPantryAndFinishes()",
+                  "nodeIdentifier" : "OnboardingUITests/test40_onboardingFillsPantryAndFinishes()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/OnboardingUITests/test40_onboardingFillsPantryAndFinishes",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "13s",
+                  "durationInSeconds" : 13.424142003059387,
+                  "name" : "test41_skipClosesOnboarding()",
+                  "nodeIdentifier" : "OnboardingUITests/test41_skipClosesOnboarding()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/OnboardingUITests/test41_skipClosesOnboarding",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "OnboardingUITests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/OnboardingUITests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+            },
+            {
+              "children" : [
+                {
+                  "duration" : "22s",
+                  "durationInSeconds" : 22.556736946105957,
+                  "name" : "test01_hubOffersEveryMode()",
+                  "nodeIdentifier" : "PantryInputUITests/test01_hubOffersEveryMode()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/PantryInputUITests/test01_hubOffersEveryMode",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "35s",
+                  "durationInSeconds" : 35.66195499897003,
+                  "name" : "test02_scannedBarcodeLandsInTrayAndPantry()",
+                  "nodeIdentifier" : "PantryInputUITests/test02_scannedBarcodeLandsInTrayAndPantry()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/PantryInputUITests/test02_scannedBarcodeLandsInTrayAndPantry",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "43s",
+                  "durationInSeconds" : 43.74550402164459,
+                  "name" : "test03_unknownBarcodeIsNamedOnce()",
+                  "nodeIdentifier" : "PantryInputUITests/test03_unknownBarcodeIsNamedOnce()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/PantryInputUITests/test03_unknownBarcodeIsNamedOnce",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "37s",
+                  "durationInSeconds" : 37.03823697566986,
+                  "name" : "test04_spokenListIsParsedIntoTray()",
+                  "nodeIdentifier" : "PantryInputUITests/test04_spokenListIsParsedIntoTray()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/PantryInputUITests/test04_spokenListIsParsedIntoTray",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "31s",
+                  "durationInSeconds" : 31.643886923789978,
+                  "name" : "test05_typedSentenceAlsoWorks()",
+                  "nodeIdentifier" : "PantryInputUITests/test05_typedSentenceAlsoWorks()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/PantryInputUITests/test05_typedSentenceAlsoWorks",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "36s",
+                  "durationInSeconds" : 36.85800492763519,
+                  "name" : "test06_receiptOpensReview()",
+                  "nodeIdentifier" : "PantryInputUITests/test06_receiptOpensReview()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/PantryInputUITests/test06_receiptOpensReview",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "PantryInputUITests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/PantryInputUITests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+            },
+            {
+              "children" : [
+                {
+                  "duration" : "28s",
+                  "durationInSeconds" : 28.119765043258667,
+                  "name" : "test01_expiringItemsComeFirstWithBadge()",
+                  "nodeIdentifier" : "PantryUITests/test01_expiringItemsComeFirstWithBadge()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/PantryUITests/test01_expiringItemsComeFirstWithBadge",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "children" : [
+                    {
+                      "name" : "[Internal] Thread running at User-interactive quality-of-service class waiting on a lower QoS thread running at Default quality-of-service class. Investigate ways to avoid priority inversions",
+                      "nodeType" : "Runtime Warning"
+                    }
+                  ],
+                  "duration" : "1m 23s",
+                  "durationInSeconds" : 83.02679204940796,
+                  "name" : "test02_cookingDeductsFromPantryAndLogsHistory()",
+                  "nodeIdentifier" : "PantryUITests/test02_cookingDeductsFromPantryAndLogsHistory()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/PantryUITests/test02_cookingDeductsFromPantryAndLogsHistory",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "34s",
+                  "durationInSeconds" : 34.19605207443237,
+                  "name" : "test03_shelfLayoutShowsStoragePlaces()",
+                  "nodeIdentifier" : "PantryUITests/test03_shelfLayoutShowsStoragePlaces()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/PantryUITests/test03_shelfLayoutShowsStoragePlaces",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "PantryUITests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/PantryUITests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+            },
+            {
+              "children" : [
+                {
+                  "duration" : "30s",
+                  "durationInSeconds" : 30.140055060386658,
+                  "name" : "test01_variantAShowsCalmLayout()",
+                  "nodeIdentifier" : "PaywallUITests/test01_variantAShowsCalmLayout()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/PaywallUITests/test01_variantAShowsCalmLayout",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "57s",
+                  "durationInSeconds" : 57.67017102241516,
+                  "name" : "test02_variantBShowsIllustratedLayoutWithAllFeatures()",
+                  "nodeIdentifier" : "PaywallUITests/test02_variantBShowsIllustratedLayoutWithAllFeatures()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/PaywallUITests/test02_variantBShowsIllustratedLayoutWithAllFeatures",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "PaywallUITests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/PaywallUITests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+            },
+            {
+              "children" : [
+                {
+                  "duration" : "1m 31s",
+                  "durationInSeconds" : 91.24412000179291,
+                  "name" : "test01_recipeListScrolling()",
+                  "nodeIdentifier" : "PerformanceUITests/test01_recipeListScrolling()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/PerformanceUITests/test01_recipeListScrolling",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "PerformanceUITests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/PerformanceUITests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+            },
+            {
+              "children" : [
+                {
+                  "duration" : "1m 19s",
+                  "durationInSeconds" : 79.95078802108765,
+                  "name" : "test70_plannerGeneratesSwapsLocksAndShops()",
+                  "nodeIdentifier" : "PlannerUITests/test70_plannerGeneratesSwapsLocksAndShops()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/PlannerUITests/test70_plannerGeneratesSwapsLocksAndShops",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "54s",
+                  "durationInSeconds" : 54.78977394104004,
+                  "name" : "test71_plannerRemembersPlanWhenReopened()",
+                  "nodeIdentifier" : "PlannerUITests/test71_plannerRemembersPlanWhenReopened()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/PlannerUITests/test71_plannerRemembersPlanWhenReopened",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "PlannerUITests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/PlannerUITests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+            },
+            {
+              "children" : [
+                {
+                  "duration" : "35s",
+                  "durationInSeconds" : 35.99356508255005,
+                  "name" : "test01_scanReviewAndConfirmAddsToPantry()",
+                  "nodeIdentifier" : "ScanUITests/test01_scanReviewAndConfirmAddsToPantry()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/ScanUITests/test01_scanReviewAndConfirmAddsToPantry",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "ScanUITests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/ScanUITests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+            },
+            {
+              "children" : [
+                {
+                  "duration" : "48s",
+                  "durationInSeconds" : 48.182587027549744,
+                  "name" : "test50_itemsAreGroupedByAisle()",
+                  "nodeIdentifier" : "ShoppingUITests/test50_itemsAreGroupedByAisle()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/ShoppingUITests/test50_itemsAreGroupedByAisle",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "30s",
+                  "durationInSeconds" : 30.392822980880737,
+                  "name" : "test51_swipeDeletesAnItem()",
+                  "nodeIdentifier" : "ShoppingUITests/test51_swipeDeletesAnItem()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/ShoppingUITests/test51_swipeDeletesAnItem",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "ShoppingUITests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/ShoppingUITests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+            },
+            {
+              "children" : [
+                {
+                  "duration" : "1m 15s",
+                  "durationInSeconds" : 75.60449397563934,
+                  "name" : "test60_techniqueGuideShowsArtwork()",
+                  "nodeIdentifier" : "TechniqueGuideUITests/test60_techniqueGuideShowsArtwork()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/TechniqueGuideUITests/test60_techniqueGuideShowsArtwork",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "TechniqueGuideUITests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/TechniqueGuideUITests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+            }
+          ],
+          "name" : "NeYesemUITests",
+          "nodeIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests",
+          "nodeType" : "UI test bundle",
+          "result" : "Passed"
+        }
+      ],
+      "name" : "NeYesem",
+      "nodeType" : "Test Plan",
+      "result" : "Passed"
+    }
+  ],
+  "testPlanConfigurations" : [
+    {
+      "configurationId" : "1",
+      "configurationName" : "Test Scheme Action"
+    }
+  ]
+}

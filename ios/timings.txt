@@ -1,0 +1,10 @@
+tooling: 8s
+resolve packages: 210s
+build-for-testing: 485s
+ui tests (light): 2156s
+ui tests (dark): 2131s
+ui tests (store 6.9in): 2628s
+app preview: 227s
+ui tests (store iPad 13in): 1443s
+framed screenshots: 31s
+ios job total: 9580s

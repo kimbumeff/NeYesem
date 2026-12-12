@@ -1,0 +1,49 @@
+passed   AccessibilitySizeUITests/test01_homeAtLargestSize()   40s
+failed   AccessibilitySizeUITests/test02_recipesAtLargestSize()   1m 38s
+passed   AccessibilitySizeUITests/test03_pantryAtLargestSize()   23s
+passed   AccessibilitySizeUITests/test04_shoppingAtLargestSize()   18s
+failed   AllergySearchUITests/test62_searchShowsAllergenRecipesWithWarning()   1m 2s
+skipped  AppPreviewUITests/test01_appPreviewTour()   0.31s
+passed   ChefChatUITests/test40_chefChatAnswersSuggestionAndTypedQuestion()   41s
+passed   ChefChatUITests/test41_chefChatFromRecipeSuggestsDishQuestions()   44s
+passed   ChefUITests/test30_chefGeneratesAndSavesRecipe()   47s
+passed   ChefUITests/test32_chefModesShapeTheRequest()   1m 12s
+passed   CoreLoopUITests/test01_homeShowsCookableRecipes()   13s
+passed   CoreLoopUITests/test02_recipeDiscoveryAndDetail()   1m 14s
+passed   CoreLoopUITests/test03_missingIngredientsGoToShoppingList()   39s
+passed   CoreLoopUITests/test04_manualAddParsesQuantity()   40s
+passed   CoreLoopUITests/test05_purchasedItemMovesToPantry()   37s
+passed   CoreLoopUITests/test06_profileWorksWithoutAccount()   22s
+passed   CoreLoopUITests/test07_quickAddAddsSeveralProductsAtOnce()   52s
+passed   CoreLoopUITests/test08_pantryRowAdjustsAmountInline()   30s
+passed   DiscoveryUITests/test01_searchFindsRecipesIgnoringTurkishLetters()   27s
+failed   DiscoveryUITests/test02_filterSheetNarrowsAndClears()   55s
+passed   EnglishTourUITests/test01_homeAndRecipes()   34s
+passed   EnglishTourUITests/test02_pantryShoppingAdd()   28s
+passed   EnglishTourUITests/test03_profile()   19s
+passed   HomeShelfUITests/test63_shelfItemOpensItsRecipes()   21s
+passed   ImportUITests/test01_importPastedTextSavesToMyRecipes()   1m 2s
+passed   ImportUITests/test02_dishAnalysisShowsNutritionAndSimilarRecipes()   52s
+passed   LibraryUITests/test01_favoriteAppearsInLibrary()   52s
+passed   LibraryUITests/test02_noteIsSavedOnRecipe()   57s
+passed   OnboardingUITests/test40_onboardingFillsPantryAndFinishes()   46s
+passed   OnboardingUITests/test41_skipClosesOnboarding()   13s
+passed   PantryInputUITests/test01_hubOffersEveryMode()   21s
+passed   PantryInputUITests/test02_scannedBarcodeLandsInTrayAndPantry()   39s
+passed   PantryInputUITests/test03_unknownBarcodeIsNamedOnce()   50s
+passed   PantryInputUITests/test04_spokenListIsParsedIntoTray()   40s
+passed   PantryInputUITests/test05_typedSentenceAlsoWorks()   32s
+passed   PantryInputUITests/test06_receiptOpensReview()   55s
+passed   PantryUITests/test01_expiringItemsComeFirstWithBadge()   33s
+passed   PantryUITests/test02_cookingDeductsFromPantryAndLogsHistory()   1m 26s
+passed   PantryUITests/test03_shelfLayoutShowsStoragePlaces()   37s
+passed   PaywallUITests/test01_variantAShowsCalmLayout()   30s
+passed   PaywallUITests/test02_variantBShowsIllustratedLayoutWithAllFeatures()   1m 1s
+passed   PerformanceUITests/test01_recipeListScrolling()   1m 31s
+passed   PlannerUITests/test70_plannerGeneratesSwapsLocksAndShops()   1m 58s
+passed   PlannerUITests/test71_plannerRemembersPlanWhenReopened()   52s
+passed   ScanUITests/test01_scanReviewAndConfirmAddsToPantry()   47s
+passed   ShoppingUITests/test50_itemsAreGroupedByAisle()   50s
+passed   ShoppingUITests/test51_swipeDeletesAnItem()   33s
+passed   TechniqueGuideUITests/test60_techniqueGuideShowsArtwork()   1m 21s
+# total 48, passed 44, failed 3, skipped 1, other 0

@@ -1,0 +1,64 @@
+{
+  "devicesAndConfigurations" : [
+    {
+      "device" : {
+        "architecture" : "arm64",
+        "deviceId" : "D549B314-B6F9-409C-96DA-7AB35CD691EC",
+        "deviceName" : "iPhone 17e",
+        "modelName" : "iPhone 17e",
+        "osBuildNumber" : "23F77",
+        "osVersion" : "26.5",
+        "platform" : "iOS Simulator"
+      },
+      "expectedFailures" : 0,
+      "failedTests" : 2,
+      "passedTests" : 45,
+      "skippedTests" : 1,
+      "testPlanConfiguration" : {
+        "configurationId" : "1",
+        "configurationName" : "Test Scheme Action"
+      }
+    }
+  ],
+  "environmentDescription" : "NeYesem · Built with macOS 26.7.2",
+  "expectedFailures" : 0,
+  "failedTests" : 2,
+  "finishTime" : 1797044841.511,
+  "passedTests" : 45,
+  "result" : "Failed",
+  "skippedTests" : 1,
+  "startTime" : 1797042781.098,
+  "statistics" : [
+    {
+      "subtitle" : "1 test run",
+      "title" : "1 test collected performance metrics"
+    }
+  ],
+  "testFailures" : [
+    {
+      "failureText" : "XCTAssertTrue failed - Liked recipes should be listed on Home",
+      "targetName" : "NeYesemUITests",
+      "testIdentifier" : 38,
+      "testIdentifierString" : "PantryUITests/test02_cookingDeductsFromPantryAndLogsHistory()",
+      "testIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/PantryUITests/test02_cookingDeductsFromPantryAndLogsHistory",
+      "testName" : "test02_cookingDeductsFromPantryAndLogsHistory()"
+    },
+    {
+      "failureText" : "XCTAssertTrue failed - Swiping a row should reveal Sil",
+      "targetName" : "NeYesemUITests",
+      "testIdentifier" : 47,
+      "testIdentifierString" : "ShoppingUITests/test51_swipeDeletesAnItem()",
+      "testIdentifierURL" : "test://com.apple.xcode/NeYesem/NeYesemUITests/ShoppingUITests/test51_swipeDeletesAnItem",
+      "testName" : "test51_swipeDeletesAnItem()"
+    }
+  ],
+  "title" : "Test - NeYesem",
+  "topInsights" : [
+    {
+      "category" : "Longest Test Runs",
+      "impact" : "5% of duration",
+      "text" : "1 longest test run with outlier durations exceeding 104.07s (three standard deviations)"
+    }
+  ],
+  "totalTestCount" : 48
+}

@@ -1,0 +1,2361 @@
+[0/1] Planning build
+Building for debugging...
+[0/12] Copying curated_collections.json
+[1/12] Write sources
+[2/15] Copying techniques.json
+[2/15] Copying ingredient_guides.json
+[5/15] Copying recipes.json
+[6/15] Write swift-version-24593BA9C3E375BF.txt
+[8/55] Emitting module NeYesemCore
+[9/68] Compiling NeYesemCore Household.swift
+[10/68] Compiling NeYesemCore ISODurationParser.swift
+[11/68] Compiling NeYesemCore ImportedRecipe.swift
+[12/68] Compiling NeYesemCore IngredientGuide.swift
+[13/68] Compiling NeYesemCore IngredientLineParser.swift
+[14/68] Compiling NeYesemCore KitchenConverter.swift
+[15/68] Compiling NeYesemCore KitchenUnits.swift
+[16/68] Compiling NeYesemCore KnowledgeResources.swift
+[17/68] Compiling NeYesemCore LowStock.swift
+[18/68] Compiling NeYesemCore MarketNameMapper.swift
+[19/68] Compiling NeYesemCore MealPlan.swift
+[20/68] Compiling NeYesemCore MealPlanRefinement.swift
+[21/68] Compiling NeYesemCore MealPlanShopping.swift
+[22/68] Compiling NeYesemCore MealPlanner.swift
+[23/68] Compiling NeYesemCore Models.swift
+[24/68] Compiling NeYesemCore Normalization.swift
+[25/68] Compiling NeYesemCore PackageQuantityParser.swift
+[26/68] Compiling NeYesemCore PantryHabits.swift
+[27/68] Compiling NeYesemCore RecipeCatalog.swift
+[28/68] Compiling NeYesemCore RecipeEngine.swift
+[29/68] Compiling NeYesemCore RecipeJSONLDParser.swift
+[30/68] Compiling NeYesemCore RecipeLibraryModel.swift
+[31/68] Compiling NeYesemCore RecipeMetadata.swift
+[32/68] Compiling NeYesemCore RecipeMicrodataParser.swift
+[33/68] Compiling NeYesemCore RecipeRating.swift
+[34/68] Compiling NeYesemCore RecipeSearchFilter.swift
+[35/68] Compiling NeYesemCore AIModels.swift
+[36/68] Compiling NeYesemCore AIResponseParsing.swift
+[37/68] Compiling NeYesemCore AisleOrder.swift
+[38/68] Compiling NeYesemCore BarcodeProductMapper.swift
+[39/68] Compiling NeYesemCore ChefRecipeQualityCheck.swift
+[40/68] Compiling NeYesemCore CookAction.swift
+[41/68] Compiling NeYesemCore CookLog.swift
+[42/68] Compiling NeYesemCore CookingVoiceCommand.swift
+[43/68] Compiling NeYesemCore CuratedCollection.swift
+[44/68] Compiling NeYesemCore DefaultPortions.swift
+[45/68] Compiling NeYesemCore DishAnalysis.swift
+[46/68] Compiling NeYesemCore EngagementNotificationPlanner.swift
+[47/68] Compiling NeYesemCore HTMLText.swift
+[48/68] Compiling NeYesemCore ReminderPlanner.swift
+[49/68] Compiling NeYesemCore ReviewPromptPolicy.swift
+[50/68] Compiling NeYesemCore SeasonalProduce.swift
+[51/68] Compiling NeYesemCore ServingScaler.swift
+[52/68] Compiling NeYesemCore ShelfLife.swift
+[53/68] Compiling NeYesemCore SpokenPantryParser.swift
+[54/68] Compiling NeYesemCore StarterPack.swift
+[55/68] Compiling NeYesemCore Substitutions.swift
+[56/68] Compiling NeYesemCore SuggestionRotation.swift
+[57/68] Compiling NeYesemCore Sync.swift
+[58/68] Compiling NeYesemCore TasteProfile.swift
+[59/68] Compiling NeYesemCore TechniqueGuide.swift
+[60/68] Compiling NeYesemCore UsageQuota.swift
+[61/69] Wrapping AST for NeYesemCore for debugging
+[63/116] Emitting module NeYesemCoreTests
+[64/131] Compiling NeYesemCoreTests AIResponseParsingTests.swift
+[65/131] Compiling NeYesemCoreTests AisleOrderTests.swift
+[66/131] Compiling NeYesemCoreTests AllergenCacheTests.swift
+[67/131] Compiling NeYesemCoreTests AllergenCoverageTests.swift
+[68/131] Compiling NeYesemCoreTests AllergyGuardExtraTests.swift
+[69/131] Compiling NeYesemCoreTests BarcodeProductMapperTests.swift
+[70/131] Compiling NeYesemCoreTests CategoryKeywordTests.swift
+[71/131] Compiling NeYesemCoreTests ChefEvalTests.swift
+[72/131] Compiling NeYesemCoreTests ChefRecipeQualityCheckTests.swift
+[73/131] Compiling NeYesemCoreTests CookLogTests.swift
+[74/131] Compiling NeYesemCoreTests CookTimeHabitTests.swift
+[75/131] Compiling NeYesemCoreTests CookingVoiceCommandTests.swift
+[76/131] Compiling NeYesemCoreTests DailyAIBudgetTests.swift
+[77/131] Compiling NeYesemCoreTests DefaultPortionsTests.swift
+[78/131] Compiling NeYesemCoreTests DishAnalysisTests.swift
+[79/131] Compiling NeYesemCoreTests EngagementNotificationPlannerTests.swift
+[80/131] Compiling NeYesemCoreTests PantryHabitsTests.swift
+[81/131] Compiling NeYesemCoreTests QAFixTests.swift
+[82/131] Compiling NeYesemCoreTests RecipeCatalogContentTests.swift
+[83/131] Compiling NeYesemCoreTests RecipeCatalogTests.swift
+[84/131] Compiling NeYesemCoreTests RecipeEngineExtraTests.swift
+[85/131] Compiling NeYesemCoreTests RecipeEngineTests.swift
+[86/131] Compiling NeYesemCoreTests RecipeJSONLDParserTests.swift
+[87/131] Compiling NeYesemCoreTests RecipeLibraryModelTests.swift
+[88/131] Compiling NeYesemCoreTests RecipeMatcherPerformanceTests.swift
+[89/131] Compiling NeYesemCoreTests RecipeMetadataTests.swift
+[90/131] Compiling NeYesemCoreTests RecipeMicrodataParserTests.swift
+[91/131] Compiling NeYesemCoreTests RecipeRatingTests.swift
+[92/131] Compiling NeYesemCoreTests RecipeSearchFilterTests.swift
+[93/131] Compiling NeYesemCoreTests RecipeSimilarityTests.swift
+[94/131] Compiling NeYesemCoreTests ReminderPlannerTests.swift
+[95/131] Compiling NeYesemCoreTests HouseholdTests.swift
+[96/131] Compiling NeYesemCoreTests ISODurationParserTests.swift
+[97/131] Compiling NeYesemCoreTests IngredientLineParserTests.swift
+[98/131] Compiling NeYesemCoreTests KitchenKnowledgeTests.swift
+[99/131] Compiling NeYesemCoreTests KitchenUnitsTests.swift
+[100/131] Compiling NeYesemCoreTests LowStockTests.swift
+[101/131] Compiling NeYesemCoreTests MarketNameMapperTests.swift
+[102/131] Compiling NeYesemCoreTests MealPlanShoppingTests.swift
+[103/131] Compiling NeYesemCoreTests MealPlannerTests.swift
+[104/131] Compiling NeYesemCoreTests NoExpiryTests.swift
+[105/131] Compiling NeYesemCoreTests NormalizationExtraTests.swift
+[106/131] Compiling NeYesemCoreTests NormalizationTests.swift
+[107/131] Compiling NeYesemCoreTests OpenFreezeTests.swift
+[108/131] Compiling NeYesemCoreTests PackageQuantityParserTests.swift
+[109/131] Compiling NeYesemCoreTests PantryFreshnessTests.swift
+[110/131] Compiling NeYesemCoreTests ReviewPromptPolicyTests.swift
+[111/131] Compiling NeYesemCoreTests SeasonalProduceTests.swift
+[112/131] Compiling NeYesemCoreTests ServingScalerTests.swift
+[113/131] Compiling NeYesemCoreTests ShelfLifeTests.swift
+[114/131] Compiling NeYesemCoreTests SpokenPantryParserTests.swift
+[115/131] Compiling NeYesemCoreTests StarterPackTests.swift
+[116/131] Compiling NeYesemCoreTests StepVisualParserTests.swift
+[117/131] Compiling NeYesemCoreTests SubstitutionsTests.swift
+[118/131] Compiling NeYesemCoreTests SuggestionRotationTests.swift
+[119/131] Compiling NeYesemCoreTests SyncExtraTests.swift
+[120/131] Compiling NeYesemCoreTests SyncTests.swift
+[121/131] Compiling NeYesemCoreTests TasteProfileTests.swift
+[122/131] Compiling NeYesemCoreTests TombstoneTests.swift
+[123/131] Compiling NeYesemCoreTests UsageQuotaExtraTests.swift
+[124/131] Compiling NeYesemCoreTests UsageQuotaTests.swift
+[125/132] /__w/NeYesem/NeYesem/Packages/NeYesemCore/.build/x86_64-unknown-linux-gnu/debug/NeYesemCorePackageDiscoveredTests.derived/all-discovered-tests.swift
+[126/133] Write sources
+[127/133] Wrapping AST for NeYesemCoreTests for debugging
+[129/136] Emitting module NeYesemCorePackageDiscoveredTests
+[130/136] Compiling NeYesemCorePackageDiscoveredTests NeYesemCoreTests.swift
+[131/136] Compiling NeYesemCorePackageDiscoveredTests all-discovered-tests.swift
+[133/136] Emitting module NeYesemCorePackageTests
+[134/136] Write Objects.LinkFileList
+[135/136] Linking NeYesemCorePackageTests.xctest
+Build complete! (25.93s)
+Test Suite 'All tests' started at 2026-12-12 01:43:37.351
+Test Suite 'debug.xctest' started at 2026-12-12 01:43:37.352
+Test Suite 'debug.xctest' passed at 2026-12-12 01:43:37.352
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'All tests' passed at 2026-12-12 01:43:37.352
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.0.3 (18c42c19cac3faf)
+◇ Suite "AllergyGuard – tricky names" started.
+◇ Suite MealPlannerEditingTests started.
+◇ Suite "DishAnalysisParser" started.
+◇ Suite "AllergyGuard" started.
+◇ Suite "QA: TimeFilter buckets" started.
+◇ Suite "QA: AllergyGuard alternatives and optional ingredients" started.
+◇ Suite "RecipeCatalog content depth" started.
+◇ Suite "Ingredient encyclopedia" started.
+◇ Suite "SyncDiff" started.
+◇ Suite "ServingScaler" started.
+◇ Suite "QuantityFormatter" started.
+◇ Suite "Expiry reminders" started.
+◇ Suite "ChefRecipeQualityCheck" started.
+◇ Suite "AisleOrder" started.
+◇ Suite "Sync: deletes vs updates" started.
+◇ Suite "CookLog" started.
+◇ Suite "TurkishCollation – ordering" started.
+◇ Suite "Pantry freshness helpers" started.
+◇ Suite "DefaultPortions" started.
+◇ Suite "AIResponseParser – chef" started.
+◇ Suite "AI Chef evaluation set" started.
+◇ Suite "Sync: clock skew" started.
+◇ Suite "Cook deduction with freshness" started.
+◇ Suite "RecipeLibrary persistence" started.
+◇ Suite "Daily AI budget" started.
+◇ Suite "IngredientMatcher – families" started.
+◇ Suite "RecipeSearchFilter" started.
+◇ Suite "UsageQuota – extra cases" started.
+◇ Suite MealPlanRefinementTests started.
+◇ Suite "QA: Turkish ordering and search" started.
+◇ Suite "Sync: idempotency" started.
+◇ Suite "InventoryMerger – extra cases" started.
+◇ Suite "RecipeCatalog dataset" started.
+◇ Suite "PackageQuantityParser" started.
+◇ Suite "Allergen scan cache" started.
+◇ Suite "ShoppingItem compatibility" started.
+◇ Suite "RecipeFilter" started.
+◇ Suite "IngredientLineParser" started.
+◇ Suite "Recipe ratings" started.
+◇ Suite "SeasonalProduce" started.
+◇ Suite "QA: AllergyGuard keyword matching" started.
+◇ Suite "TimeFilter and RecipeFilter – extra cases" started.
+◇ Suite "RecipeMatcher – extra cases" started.
+◇ Suite "Technique guides" started.
+◇ Suite "QA: recipe dataset timing" started.
+◇ Suite "Opening and freezing" started.
+◇ Suite "RecipeJSONLDParser" started.
+◇ Suite "SnapshotMerger" started.
+◇ Suite "Recipe similarity" started.
+◇ Suite "TasteProfile" started.
+◇ Suite "Curated collections" started.
+◇ Suite "QA: RecipeMatcher staples and families" started.
+◇ Suite MealPlannerPreferenceTests started.
+◇ Suite "Allergen persistence" started.
+◇ Suite "RecipeImportInput" started.
+◇ Suite "RecipeMatcher performance" started.
+◇ Suite MealPlannerGenerationTests started.
+◇ Suite "Kitchen converter" started.
+◇ Suite "Substitutions" started.
+◇ Suite "KitchenUnits" started.
+◇ Suite "ReminderSettings" started.
+◇ Suite "AllergyGuard – recipe rules" started.
+◇ Suite "QuantityFormatter – rounding" started.
+◇ Suite "Recipe microdata" started.
+◇ Suite "Market receipt names" started.
+◇ Suite "RecipeImportCategory" started.
+◇ Suite "RecipeLibrary custom recipes" started.
+◇ Suite "Custom recipe drafts" started.
+◇ Suite "TextSearch – folding" started.
+◇ Suite "QA: QuantityParser thousands and punctuation" started.
+◇ Suite "RecipeMatcher" started.
+◇ Suite MealPlanOptionsTests started.
+◇ Suite "ReminderDiff" started.
+◇ Suite "ShoppingListBuilder – extra cases" started.
+◇ Suite "AIResponseParser – vision" started.
+◇ Suite "ISODurationParser" started.
+◇ Suite "QuantityParser – extra edge cases" started.
+◇ Suite "ShoppingListBuilder" started.
+◇ Suite "TextNormalizer" started.
+◇ Suite "EngagementNotificationPlanner" started.
+◇ Suite UsagePeriodTests started.
+◇ Suite UsageLimitsTests started.
+◇ Suite "ReminderPlanner" started.
+◇ Suite "InviteCode" started.
+◇ Suite "ReviewPromptPolicy" started.
+◇ Suite "BarcodeProductMapper" started.
+◇ Suite "TextNormalizer – extra edge cases" started.
+◇ Suite "CategoryGuesser" started.
+◇ Suite "Low stock" started.
+◇ Suite "Cooking voice commands" started.
+◇ Suite "InventoryMerger" started.
+◇ Suite "HTMLText" started.
+◇ Suite "RecipeLibrary notes" started.
+◇ Suite "Pantry habits" started.
+◇ Suite "v0.2 → v1 compatibility" started.
+◇ Suite "Recipe metadata" started.
+◇ Suite "QA: TextNormalizer brands and punctuation" started.
+◇ Suite "Cooking time habit" started.
+◇ Suite "Sync: expiresAt and storage" started.
+◇ Suite "AllergyGuard: 14 major allergens" started.
+◇ Suite "SpokenPantryParser" started.
+◇ Suite MealPlanShoppingTests started.
+◇ Suite "Tombstones (offline deletions)" started.
+◇ Suite "TextNormalizer – pantry spellings of staples" started.
+◇ Suite "QA: InventoryMerger keeps known quantities" started.
+◇ Suite "Sync: concurrent edits" started.
+◇ Suite "StarterPack" started.
+◇ Suite "RecipeLibrary collections" started.
+◇ Suite "CategoryGuesser keywords" started.
+◇ Suite "Tarih yok (no expiry by choice)" started.
+◇ Suite MealPlanBundledCatalogTests started.
+◇ Suite "QuantityParser" started.
+◇ Suite "Pantry item freshness fields" started.
+◇ Suite "ShelfLife" started.
+◇ Suite "StepVisualParser" started.
+◇ Suite "SuggestionRotation" started.
+◇ Suite "DishRecipeMatcher" started.
+◇ Suite UsageQuotaTests started.
+◇ Test "Exact keywords do not over-match as prefixes" started.
+◇ Test "Gluten-free flours are exempt, wheat flours are not" started.
+◇ Test "Case, suffixes and punctuation are tolerated" started.
+◇ Test "Free-from markers win over the keyword" started.
+◇ Test "Pistachio is a tree nut, bare fıstık may also be peanut" started.
+◇ Test "Compound foods carry every allergen" started.
+◇ Test "Sulphites: vinegar, dried apricots, E-numbers; sun-dried apricots are fine" started.
+◇ Test "Plant milks are not dairy" started.
+◇ Test breaksRunLooksAtBothNeighbours() started.
+◇ Test lockedSlotsCannotBeSwapped() started.
+◇ Test unsafeLockIsDroppedAfterAllergyChange() started.
+◇ Test "A brand that looks like crayfish is not shellfish" started.
+◇ Test swapPicksAnUnusedSuitableRecipe() started.
+◇ Test lockedSlotsSurviveRegeneration() started.
+◇ Test dayCaloriesSumKnownValues() started.
+◇ Test "Does not flag unrelated words that merely contain a keyword" started.
+◇ Test "Substitutes are checked too — an allergen in an alternative still counts" started.
+◇ Test swapSkipsRejectedRecipesAndStopsWhenNoneLeft() started.
+◇ Test "Detects allergens through ingredient keywords" started.
+◇ Test "Codable round trip" started.
+◇ Test "No dish or broken JSON throws" started.
+◇ Test "Full answer is parsed and rounded" started.
+◇ Test "Every duration from 1 to 300 minutes fits at least one bucket" started.
+◇ Test "Missing calories are derived from macros; bad numbers are clamped" started.
+◇ Test "Energy shares add up to one" started.
+◇ Test "RecipeFilter uses the lenient rule: menemen stays for milk allergy, muhallebi goes" started.
+◇ Test "Strict detection still reports allergens in alternatives and optional ingredients" started.
+◇ Test "Required allergen with a safe alternative keeps the recipe visible" started.
+◇ Test "Disliked ingredients are detected by whole word" started.
+◇ Test "Optional allergen ingredient does not hide the recipe" started.
+◇ Test "No allergies means everything is safe and nothing needs substitution" started.
+◇ Test "Lookup works in any spelling" started.
+◇ Test "Substitutions list the swap for required and the skip for optional ingredients" started.
+◇ Test "Required allergen without a safe alternative hides the recipe" started.
+◇ Test "Search is accent-insensitive and alphabetical" started.
+◇ Test "31–44 minute recipes now fall into the longest bucket" started.
+◇ Test "Snapshot changes only include preferences when they changed" started.
+◇ Test "Identical collections need no writes" started.
+◇ Test "New, changed and removed records are detected" started.
+◇ Test "Bundled entries load, are unique and mostly have notes" started.
+◇ Test "A positive amount never rounds down to zero" started.
+◇ Test "Per-serving nutrition and other fields are kept" started.
+◇ Test "Recipes using an ingredient exclude distinct foods" started.
+◇ Test "Recipe ids and titles are unique" started.
+◇ Test "Every recipe has at least three ingredients" started.
+◇ Test "Grams and millilitres round to kitchen steps" started.
+◇ Test "Every category has recipes" started.
+◇ Test "Eggs round to whole pieces, other pieces to halves" started.
+◇ Test "Catalog loads with a rich number of recipes" started.
+◇ Test "Same or invalid servings return the recipe unchanged" started.
+◇ Test "Formats with Turkish decimal comma and unit" started.
+◇ Test "Factor is target over original; invalid servings give 1" started.
+◇ Test "Cooking time covers the timed steps" started.
+◇ Test "Doubling doubles every known quantity and keeps nil quantities nil" started.
+◇ Test "One notification per day at 09:00 the day before, naming every item" started.
+◇ Test "Every recipe has at least five non-empty steps" started.
+◇ Test "Unflagged non-pantry ingredients are unexpected; flagged ones are allowed" started.
+◇ Test "Ingredients never used in the steps are reported; staples and optional ones are not" started.
+◇ Test "Past fire dates are skipped and the count is capped" started.
+◇ Test "Timers far beyond the stated time are implausible" started.
+◇ Test "Many items on one day are summarised" started.
+◇ Test "Timers within tolerance are fine" started.
+◇ Test "Flagged missing names are read from the model JSON" started.
+◇ Test "Too few ingredients and too few steps are reported" started.
+◇ Test "A sensible recipe passes" started.
+◇ Test "Aisles sort in walking order and all have titles" started.
+◇ Test "Trivial steps are counted" started.
+◇ Test "Too many steps are reported" started.
+◇ Test "An explicit category wins over guessing, keyword overrides win over both" started.
+◇ Test "Empty list gives no sections" started.
+◇ Test "Pieces are estimated against a weighed pantry row (shown for confirmation)" started.
+◇ Test "Correction prompt lists every issue" started.
+◇ Test "Loose mention matching handles suffixes and Turkish letters" started.
+◇ Test "Shopping items are grouped in walking order, keeping list order inside a section" started.
+◇ Test "Products land in their supermarket aisle" started.
+◇ Test "The merge never asks the cloud to delete anything" started.
+◇ Test "Entry takes the recipe's servings by default and clamps invalid servings" started.
+◇ Test "Entry survives a JSON round trip" started.
+◇ Test "Free and optional ingredients are skipped unless asked" started.
+◇ Test "Items that run out are listed for removal" started.
+◇ Test "Incompatible units and unknown amounts become manual checks" started.
+◇ Test "Unknown piece weights still ask for a manual check" started.
+◇ Test "A duplicated device record is kept and uploaded once" started.
+◇ Test "A cloud record this device lacks is restored, never deleted by the merge" started.
+◇ Test "One pantry item feeding two ingredients is deducted cumulatively" started.
+◇ Test "A record edited here after the last sync survives a deletion elsewhere (edit wins)" started.
+◇ Test "Pieces: missing units count as adet" started.
+◇ Test "Household measures are converted into the pantry unit" started.
+◇ Test "A record changed exactly at the last-sync moment counts as already synced" started.
+◇ Test "A recipe ingredient without an amount is a manual check" started.
+◇ Test "Cooking more servings deducts more" started.
+◇ Test "Alternatives are used when the main ingredient is missing" started.
+◇ Test "Applying a plan updates quantities and removes used-up items without touching the input" started.
+◇ Test "A deletion on this device becomes a delete write for the cloud" started.
+◇ Test "Case-insensitive keys, deterministic ties" started.
+◇ Test "Deleted on another device and untouched here: stays deleted in every collection" started.
+◇ Test "Stamping fills the usual storage and the estimated expiry, keeps known values" started.
+◇ Test "An item's own expiry wins over the estimate" started.
+◇ Test "Turkish letters sort after their Latin partners" started.
+◇ Test "With duplicates, the first copy that is still eligible is the one kept" started.
+◇ Test "Incompatible pantry unit gets a natural step of its own" started.
+◇ Test "Expiring soon: within two days, passed included, soonest first" started.
+◇ Test "Meat is added half a kilo at a time, including varieties" started.
+◇ Test "A restock keeps the earlier expiry and the existing storage" started.
+◇ Test "Prefixes, spaces and digits come first" started.
+◇ Test "A restock replaces an expiry that already passed" started.
+◇ Test "Adding a new product estimates its expiry" started.
+◇ Test "Every unit used is one a user can pick for the pantry" started.
+◇ Test "Eggs are pieces, yoghurt half a kilo" started.
+◇ Test "Unknown products fall back to their category, then to one piece" started.
+◇ Test "Dry goods by the kilo, pasta by 500 g, spices by the pack" started.
+◇ Test "Badge copy by days left" started.
+◇ Test "Existing pantry unit is kept: compatible steps are converted" started.
+◇ Test "Everyday vegetables and fruit are counted in pieces" started.
+◇ Test "Milk and oil are litres, brand words do not matter" started.
+◇ Test "Herbs and greens come in bunches" started.
+◇ Test "Applying a step never goes below zero and drops float noise" started.
+◇ Test "Cheese and butter use 250 g steps" started.
+◇ Test "Potatoes and onions are bought by the kilo" started.
+◇ Test "Step text reads naturally" started.
+◇ Test "Servings and time are clamped; missing values get defaults" started.
+◇ Test "A valid recipe is parsed with safe defaults" started.
+◇ Test "Missing title gets a fallback" started.
+◇ Test "Pantry assumptions are only allowed for basic staples" started.
+◇ Test "The most specific name wins over a shorter one inside it" started.
+◇ Test "An 'inventory' claim is rejected when the pantry does not have it" started.
+◇ Test "Fenced chef JSON is accepted" started.
+◇ Test "Parsed recipe passes through the deterministic allergy guard" started.
+◇ Test "Unsafe ingredient quantities are dropped" started.
+◇ Test "No ingredients throws noIngredients" started.
+◇ Test "Junk chef answers throw invalidJSON" started.
+◇ Test "Duplicate and empty ingredients are removed" started.
+◇ Test "Steps are ordered and invalid timers dropped" started.
+◇ Test "Staples are never counted as missing" started.
+◇ Test "Only-what-I-have mode flags an ingredient the pantry lacks" started.
+◇ Test "Egg allergy: the egg dish is caught" started.
+◇ Test "Timers far beyond the stated time are implausible" started.
+◇ Test "Trivial steps are reported" started.
+◇ Test "An over-long title is cut to the display limit" started.
+◇ Test "English and Turkish enum spellings are mapped" started.
+◇ Test "A recipe without the allergen passes the guard" started.
+◇ Test "Milk allergy: yoghurt in the recipe is caught" started.
+◇ Test "A missing ingredient the model flagged is allowed outside strict mode" started.
+◇ Test "Unknown enums fall back safely" started.
+◇ Test "No usable steps throws noSteps" started.
+◇ Test "Too few steps are reported" started.
+◇ Test "A refusal with warnings and no ingredients is a refusal, not a crash" started.
+◇ Test "Ingredients without a source count as missing unless they are staples" started.
+◇ Test "Duplicate ingredients are listed once" started.
+◇ Test "Too few ingredients are reported" started.
+◇ Test "An ingredient never used in a step is reported" started.
+◇ Test "Gluten allergy: flour in the recipe is caught after the model" started.
+◇ Test "Out-of-range time and servings are clamped" started.
+◇ Test "Broken JSON is rejected" started.
+◇ Test "JSON wrapped in a markdown fence still parses" started.
+◇ Test "A model claiming 'inventory' for something the pantry lacks is corrected" started.
+◇ Test "A refusal with only warnings throws refused" started.
+◇ Test "A slow clock can make an offline addition look already synced, so it is dropped" started.
+◇ Test "Each parse gets a unique ai- id" started.
+◇ Test "A cloud copy with sub-second precision beats the second-truncated device copy of the same edit" started.
+◇ Test "A sound menemen passes every check" started.
+◇ Test "Manual amounts apply only to manual checks; zero removes the item" started.
+◇ Test "Snapshot survives a JSON round trip" started.
+◇ Test "Deducting keeps expiry and storage" started.
+◇ Test "A device clock running behind loses to the cloud even for a later real edit" started.
+◇ Test "An empty object decodes to an empty library" started.
+◇ Test "Broken entries are dropped instead of failing the library" started.
+◇ Test "No cap (0) always allows" started.
+◇ Test "The cap stops requests for the rest of the day, a new day starts over" started.
+◇ Test "A device clock running ahead makes its edit win (last-writer-wins by timestamp)" started.
+◇ Test "Day keys are zero-padded calendar days" started.
+◇ Test "Only cookable keeps recipes the pantry covers" started.
+◇ Test "An empty filter keeps everything" started.
+◇ Test "Distinct foods and sibling varieties never match" started.
+◇ Test "Excluded ingredients drop recipes that cannot do without them" started.
+◇ Test "Generic and specific names match both ways" started.
+◇ Test "Included ingredients must all be used; varieties count" started.
+◇ Test "Occasions match any; regions match any and skip recipes without a region" started.
+◇ Test "Ingredient names are canonicalized and active constraints counted" started.
+◇ Test "Time, category, difficulty and tags" started.
+◇ Test "Results are ranked like RecipeMatcher" started.
+◇ Test "The counter saturates instead of overflowing" started.
+◇ Test "Features are counted independently" started.
+◇ Test "Every AI feature can be used on both tiers, premium allows more" started.
+◇ Test "Counts from an older month read as zero and are dropped on the next use" started.
+◇ Test "Search ignores case and Turkish diacritics" started.
+◇ Test requestCarriesThePlanAndUniqueCandidates() started.
+◇ Test rejectsInventedOrUnlistedRecipes() started.
+◇ Test rejectsRecipesUnsafeForTheUser() started.
+◇ Test reasonsAreOneShortLine() started.
+◇ Test "RecipeFilter search is diacritic-insensitive on titles and ingredients" started.
+◇ Test parsesFencedAnswers() started.
+◇ Test rejectsUnsuitableDuplicateLockedAndOutOfRangeAnswers() started.
+◇ Test "TurkishCollation puts ç after c, ğ after g, ö after o, ş after s, ü after u" started.
+◇ Test appliesAValidSwapWithReasons() started.
+◇ Test "Applying a diff to the old state reproduces the new state" started.
+◇ Test "After the merge's writes reach the cloud, the next connect has nothing to send" started.
+◇ Test "Merging a snapshot with itself returns it unchanged" started.
+◇ Test "Preference merge is stable and keeps every allergy and favorite" started.
+◇ Test "Merging again with the same cloud copy changes nothing" started.
+◇ Test "Ranking ties are ordered by the Turkish alphabet" started.
+◇ Test "Litres and millilitres are summed in the existing unit; identity is kept" started.
+◇ Test "Empty preferences on one side never replace the other side's" started.
+◇ Test "Floating-point noise is cleaned" started.
+◇ Test "A new product is appended" started.
+◇ Test "Incompatible units stay separate rows" started.
+◇ Test "An unknown amount takes the known one; the brand is filled in" started.
+◇ Test "Catalog decodes and has a useful number of recipes" started.
+◇ Test "The input array is not changed" started.
+◇ Test "convert only links metric siblings" started.
+◇ Test "Ingredient names are already canonical (normalized + aliased)" started.
+◇ Test "Every recipe has steps, time and servings" started.
+◇ Test "Recipe ids are unique" started.
+◇ Test "Vegetarian recipes contain no meat or fish" started.
+◇ Test "Vegan recipes contain no dairy, egg, meat or fish" started.
+◇ Test "Steps never claim AI authorship for curated recipes" started.
+◇ Test "Split keeps the name words" started.
+◇ Test "Multipacks multiply" started.
+◇ Test "Every ingredient gets a real pantry category" started.
+◇ Test "Reads printed package sizes" started.
+◇ Test "Counts written as 10'lu become pieces" started.
+◇ Test "Bottles with a count add up, weights stay as printed" started.
+◇ Test "Cached result equals the uncached scan for every catalog ingredient name" started.
+◇ Test "No size, no quantity" started.
+◇ Test "Repeated lookups of a free-from name stay correct" started.
+◇ Test "Cache starts over instead of growing past its limit" started.
+◇ Test "Concurrent lookups agree with the scan" started.
+◇ Test "Toggling records the change time" started.
+◇ Test "Toggling allergies on a prewarmed catalog is fast" started.
+◇ Test "Search matches title and ingredients, Turkish-insensitive case" started.
+◇ Test "v0.1 data without updatedAt still decodes; updatedAt falls back to createdAt" started.
+◇ Test "Tier filters: canCookNow and oneMissing" started.
+◇ Test "Time, category and tag filters combine" started.
+◇ Test "No amount means no quantity and no unit" started.
+◇ Test "Allergy filter removes unsafe recipes" started.
+◇ Test "Headers and empty lines are skipped" started.
+◇ Test "Parentheses and comma notes are dropped; optional markers are kept as a flag" started.
+◇ Test "Turkish kitchen units" started.
+◇ Test "Fractions, ranges and Turkish number words" started.
+◇ Test "Number helper" started.
+◇ Test "A bare count becomes 'adet'" started.
+◇ Test "Bullets and list numbers are ignored" started.
+◇ Test "Descriptive words stay in note, the head noun is the name" started.
+◇ Test "Amount written after the name" started.
+◇ Test "Ties go to the most recently cooked" started.
+◇ Test "Limit and duplicate ids are respected" started.
+◇ Test "Storage round-trips and drops unknown values" started.
+◇ Test "Invalid months are rejected" started.
+◇ Test "Month of a date follows the calendar" started.
+◇ Test "Only liked recipes are listed, most cooked first" started.
+◇ Test "parseLines keeps order and skips headers" started.
+◇ Test "Every month has something in season" started.
+◇ Test "Distinct foods and unknown names are never in season" started.
+◇ Test "Produce out of season" started.
+◇ Test "Produce in season" started.
+◇ Test "Every duration fits at least one bucket" started.
+◇ Test "Category, time and tag filters combine" started.
+◇ Test "Search folds Turkish letters and also looks at ingredients" started.
+◇ Test "Picks for July are summer produce in Turkish order" started.
+◇ Test "Disliked ingredients only hide recipes when asked" started.
+◇ Test "Bucket edges" started.
+◇ Test "Prefix matching does not create false positives" started.
+◇ Test "Allergies hide recipes unless the filter is turned off" started.
+◇ Test "A recipe of free ingredients is always cookable" started.
+◇ Test "Nut flour is gluten-free but still a nut" started.
+◇ Test "Bundled sütlaç (with pirinç unu) is not flagged as gluten" started.
+◇ Test "Custom always-available set replaces water and salt" started.
+◇ Test "Nothing owned" started.
+◇ Test "Same number missing: the higher share owned wins over the title" started.
+◇ Test "Turkish suffixed forms and new keywords are detected" started.
+◇ Test "Water, salt and optional ingredients never count" started.
+◇ Test "Pilaf recipes link to the pilaf guide" started.
+◇ Test "Pirinç pilavı cooking time covers its timed steps" started.
+◇ Test "Search finds guides by title or ingredient" started.
+◇ Test "A single passing mention in the steps is not enough" started.
+◇ Test "Alternatives, pantry aliases and generic varieties satisfy ingredients" started.
+◇ Test "Guides know their related ingredients" started.
+◇ Test "Every group has at least one guide" started.
+◇ Test "Every guide is complete" started.
+◇ Test "Ranking: fewer missing, then higher score, then Turkish title order" started.
+◇ Test "Opening a product whose date does not change returns nil" started.
+◇ Test "Bundled guides load with unique, slug-like ids" started.
+◇ Test "Opened milk keeps three days from today, never longer than its date" started.
+◇ Test "Freezing starts the freezer's shelf life from today" started.
+◇ Test "@graph with HowToStep and HowToSection instructions; prep + cook time" started.
+◇ Test "Bundled recipes mostly get a technique suggestion" started.
+◇ Test "Keywords match at word starts only, ignoring accents" started.
+◇ Test "Top-level array, other script blocks and a non-recipe block are skipped" started.
+◇ Test "Step numbering is stripped only when it is numbering" started.
+◇ Test "Plain Recipe object with string instructions" started.
+◇ Test "Pages without JSON-LD or with broken JSON give nil" started.
+◇ Test "A record deleted on another device does not come back after the next sync" started.
+◇ Test "makeRecipe parses ingredients, clamps values and guesses the category" started.
+◇ Test "Records from both devices are kept" started.
+◇ Test "When both sides changed a record, the newest edit wins" started.
+◇ Test "Recipe nested in mainEntity and raw line breaks inside strings" started.
+◇ Test "Without a previous sync every local record is kept" started.
+◇ Test "Allergies from either device are never dropped" started.
+◇ Test "A recipe is never similar to itself and the limit holds" started.
+◇ Test "Unknown recipe ids are ignored" started.
+◇ Test "First sign-in with an empty cloud uploads everything local" started.
+◇ Test "Only staples: nothing to compare" started.
+◇ Test "Staples and disliked ingredients are never liked" started.
+◇ Test "No signals give an empty profile and an empty summary" started.
+◇ Test "Repeated cooks and favorites rank ingredients, categories and regions" started.
+◇ Test "Old cooks weigh less than recent ones" started.
+◇ Test "Missing, empty or broken remote JSON falls back to bundled" started.
+◇ Test "Shared main ingredients make recipes similar; staples do not count" started.
+◇ Test "Empty rules and missing titles are invalid" started.
+◇ Test "Bundled collections are valid and non-empty against the catalog" started.
+◇ Test "Remote JSON overrides bundled content, skipping bad entries and unknown values" started.
+◇ Test "Pinned recipes come first, then rule matches, without duplicates" started.
+◇ Test "Different foods that share a word do not match" started.
+◇ Test "Generic and specific names of the same food match" started.
+◇ Test "Salt and water are always available by default" started.
+◇ Test "Rules combine like the search filter and respect the limit" started.
+◇ Test lightLowersTheCalorieTarget() started.
+◇ Test "Pantry product names map to recipe names" started.
+◇ Test lightPrefersLightRecipes() started.
+◇ Test budgetFriendlyPrefersBudgetRecipes() started.
+◇ Test "Generic pantry items cook recipes that need a specific variety" started.
+◇ Test dislikesAreLeftOutWhenAsked() started.
+◇ Test caloriesStayCloseToTheMealTarget() started.
+◇ Test allergiesAreNeverPlanned() started.
+◇ Test pantryPreferenceMinimizesMissingIngredients() started.
+◇ Test "New allergens round-trip through Codable" started.
+◇ Test "Unknown allergen from a newer app version does not drop the preferences" started.
+◇ Test "Existing raw values never change" started.
+◇ Test "Links are detected and upgraded to https" started.
+◇ Test "There are 14 allergens with distinct display names" started.
+◇ Test "Memoized ranking equals the reference rule for many pantries" started.
+◇ Test "Varieties, generics and staples match exactly as before" started.
+◇ Test runRuleIsRelaxedWhenNothingElseFits() started.
+◇ Test "Reordered filter checks give the same results" started.
+◇ Test "Ranking the whole catalog against 80 pantry items stays well under the budget" started.
+◇ Test emptyPoolGivesEmptyPlan() started.
+◇ Test "Everything else is text; empty input is nil" started.
+◇ Test breakfastFallsBackOnlyWhenNoBreakfastIsLeft() started.
+◇ Test sameSeedGivesSamePlan() started.
+◇ Test runsOutGracefullyWithEmptySlots() started.
+◇ Test differentSeedsVaryThePlan() started.
+◇ Test neverMoreThanTwoOfACategoryInARow() started.
+◇ Test mealsGetSuitableCategories() started.
+◇ Test "Volume and weight convert with known densities" started.
+◇ Test "Every picker ingredient has a density" started.
+◇ Test "Oven table is ordered and fan ovens run 20 °C lower" started.
+◇ Test fillsEverySlotWithoutRepeats() started.
+◇ Test "Unknown densities, missing ingredients and bad values give nil" started.
+◇ Test "Household measures convert by volume" started.
+◇ Test "Compound swaps need every part in the pantry" started.
+◇ Test "Varieties find their generic swaps" started.
+◇ Test "Unknown or empty names have no swaps" started.
+◇ Test "Rice and bulgur swap both ways" started.
+◇ Test "Lookup accepts any spelling" started.
+◇ Test "A swap never needs the ingredient being replaced" started.
+◇ Test "Tomato paste can be replaced by grated tomatoes at 1:3" started.
+◇ Test "Density lookup accepts varieties and rejects distinct foods" started.
+◇ Test "Butter can be swapped for oil at 1:0,8" started.
+◇ Test "Weight ↔ volume uses ingredient density" started.
+◇ Test "Incompatible units or unknown density give nil" started.
+◇ Test "Metric weights convert" started.
+◇ Test "Household measures convert through millilitres" started.
+◇ Test "Formats household measures with metric equivalents" started.
+◇ Test "Coffee cup has no MeasureUnit but converts by itself" started.
+◇ Test "ReminderTime converts to and from a date on a given day" started.
+◇ Test "Values are clamped and updates leave other fields alone" started.
+◇ Test "Codable round trip and tolerant decoding of older payloads" started.
+◇ Test "Optional allergens can be skipped" started.
+◇ Test "Turkish list joining and padding" started.
+◇ Test "Whole numbers and kitchen units" started.
+◇ Test "A safe alternative keeps the recipe visible and is suggested" started.
+◇ Test "Disliked names match canonical whole words" started.
+◇ Test "Defaults: all off, 18:00 / 17:30 / Cumartesi 10:00" started.
+◇ Test "A required allergen without a safe alternative is unsafe" started.
+◇ Test "Floating-point noise rounds to a whole number" started.
+◇ Test "Two decimals with a Turkish decimal comma" started.
+◇ Test "Pages without a recipe type or without ingredients give nil" started.
+◇ Test "The page parser falls back to microdata when there is no JSON-LD" started.
+◇ Test "No allergies means everything is safe and nothing needs swapping" started.
+◇ Test "Unknown products stay unmapped instead of guessing" started.
+◇ Test "Hints win over the title; title keywords with suffixes match" started.
+◇ Test "Upsert inserts once and replaces in place; non-custom ids are ignored" started.
+◇ Test "Generated ids carry the custom prefix" started.
+◇ Test "Removing a custom recipe also removes its note and collection memberships" started.
+◇ Test "A non-prefixed id is given the custom prefix" started.
+◇ Test "A valid draft becomes a custom recipe; blank rows are skipped" started.
+◇ Test "Editing round-trips through a draft and keeps the id" started.
+◇ Test "Blank queries match everything; others are substring matches" started.
+◇ Test "Turkish letters fold to ASCII after Turkish lowercasing" started.
+◇ Test "Amounts accept comma or dot decimals and reject non-positive values" started.
+◇ Test "Missing title, ingredients, steps and bad numbers are reported" started.
+◇ Test "Dot followed by three digits is a thousands separator for g and ml" started.
+◇ Test "Formatting re-checks for whole numbers after rounding" started.
+◇ Test togglingMealTimes() started.
+◇ Test seededRandomIsReproducible() started.
+◇ Test "Inventory names are matched after normalization and aliases" started.
+◇ Test clampsAndSortsOnInit() started.
+◇ Test lenientMealTimeParsing() started.
+◇ Test "Exactly one missing ingredient type → oneMissing tier" started.
+◇ Test "All required ingredients owned → no missing, optional ignored" started.
+◇ Test roundTripsThroughJSONAndToleratesUnknownValues() started.
+◇ Test planRoundTripsThroughJSON() started.
+◇ Test "Water is always assumed available" started.
+◇ Test "Ranking: fewer missing first, then higher score, then title" started.
+◇ Test "User-facing summary uses natural language, not compatible/incompatible" started.
+◇ Test "Everything removed when nothing is planned; nothing to do when in sync" started.
+◇ Test "Fingerprint changes with the trigger" started.
+◇ Test "Unchanged requests are kept, changed ones replaced, stale ones removed, foreign ones untouched" started.
+◇ Test "A bought item becomes a pantry item with a guessed category" started.
+◇ Test "Manual text is parsed and de-duplicated" started.
+◇ Test "Checked items do not block re-adding; AI recipes are marked" started.
+◇ Test "A pantry unit (or none) keeps its amount" started.
+◇ Test "A recipe measure is not carried into the pantry, so the item merges with the existing row" started.
+◇ Test "Missing ingredients are added once, with the recipe as the source" started.
+◇ Test "Contradictory package units stay separate" started.
+◇ Test "'Yoğurt' without a visible quantity stays nil" started.
+◇ Test "Whole number without unit is a count; fraction without unit is dropped" started.
+◇ Test "Aliases are applied to names" started.
+◇ Test "Confidence is clamped and percentage values are scaled" started.
+◇ Test "Unknown unit text means no quantity" started.
+◇ Test "Unit given but quantity missing keeps both nil" started.
+◇ Test "Different brands merge but drop the brand" started.
+◇ Test "Unknown or empty unit text maps to nil" started.
+◇ Test "Units map from Turkish, English and abbreviations" started.
+◇ Test "A bare top-level array is accepted" started.
+◇ Test "Duplicate without quantity keeps the one with quantity" started.
+◇ Test "'2L Pınar Süt' becomes süt, 2 L, brand Pınar" started.
+◇ Test "Empty item list returns no items" started.
+◇ Test "Empty answer throws emptyResponse" started.
+◇ Test "Large metric amounts are canonicalized" started.
+◇ Test "Valid model category wins; invalid or 'diger' falls back to the guesser" started.
+◇ Test "Duplicates in compatible metric units are converted and summed" started.
+◇ Test "Empty, null-like and letterless names are dropped" started.
+◇ Test "Unsafe quantities are dropped" started.
+◇ Test "Duplicates with the same unit are summed" started.
+◇ Test "JSON wrapped in ```json fences and prose is accepted" started.
+◇ Test "Malformed elements are skipped, valid ones kept" started.
+◇ Test "Junk answers throw typed errors" started.
+◇ Test "Quantity written only in the name is read, brand words are removed" started.
+◇ Test "Garbage is rejected" started.
+◇ Test "ISO-8601 durations" started.
+◇ Test "Absurdly long durations are rejected" started.
+◇ Test "Human-written durations" started.
+◇ Test "Packs and bunches" started.
+◇ Test "Text without a name is rejected" started.
+◇ Test "Decimal comma with a separate unit word" started.
+◇ Test "Inline unit suffix" started.
+◇ Test "Large metric amounts move to the bigger unit, small ones stay" started.
+◇ Test "A bare number means pieces" started.
+◇ Test "thousandsValue accepts only 3-digit groups" started.
+◇ Test "Unknown unit suffixes are never turned into a quantity" started.
+◇ Test "Thousands grouping only applies to grams and millilitres" started.
+◇ Test "Purchased item converts to an inventory item from the shopping list" started.
+◇ Test "Manual entries are parsed and deduplicated against unchecked items" started.
+◇ Test "Adds missing ingredients once, tagged with recipe source" started.
+◇ Test "Whitespace is trimmed and collapsed" started.
+◇ Test "Turkish capitalization uses dotted capital İ" started.
+◇ Test "Whole-word containment does not match inside other words" started.
+◇ Test "Turkish dotted/dotless I is lowercased correctly" started.
+◇ Test "Known aliases map to canonical ingredient names" started.
+◇ Test "Quiet hours move a late re-engagement to 08:00 the next morning" started.
+◇ Test "A weekday visit plans dinner idea, re-engagement and Sunday menu on separate days" started.
+◇ Test "No cookable recipe: no dinner idea, generic re-engagement text" started.
+◇ Test "At most one notification per day: Sunday menu beats the dinner idea" started.
+◇ Test "The user's own dinner reminder suppresses the dinner idea" started.
+◇ Test "Early-morning times move to 08:00 the same day" started.
+◇ Test "An old visit only plans what is still in the future and within the horizon" started.
+◇ Test monthFromDate() started.
+◇ Test "Nothing fires on the day of the last visit" started.
+◇ Test timeZoneDecidesBoundary() started.
+◇ Test standardLimits() started.
+◇ Test negativeLimitClampsToZero() started.
+◇ Test missingFeatureFailsClosed() started.
+◇ Test "Single waiting item: today's reminder with day count and recipe count" started.
+◇ Test "Dinner copy adapts to an empty pantry and to zero cookable recipes" started.
+◇ Test "Size tokens are recognised" started.
+◇ Test "Receipt lines map to pantry ingredients" started.
+◇ Test "Shopping reminder: weekly trigger, only pending items, names listed" started.
+◇ Test "Shopping reminder short lists and empty lists" started.
+◇ Test "A microdata recipe is read: title, amounts, steps, time, servings" started.
+◇ Test "Dinner reminder repeats daily at the chosen time with the cookable count" started.
+◇ Test "When today's time has passed, the first reminder is tomorrow" started.
+◇ Test "Fresh items only appear on the day they reach the threshold; staples never" started.
+◇ Test "Two items are both named without a remainder" started.
+◇ Test "Recipes that accept the item as a substitute are counted" started.
+◇ Test "Plans one reminder per day for the horizon, with growing day counts and unique ids" started.
+◇ Test "Several items: oldest first, at most two named, the rest counted" started.
+◇ Test "Generator extremes stay inside the alphabet" started.
+◇ Test "Nothing is planned while every reminder is off" started.
+◇ Test "Round trip: formatted code parses back" started.
+◇ Test "System generator produces valid codes" started.
+◇ Test "Formatting groups a valid code and leaves anything else alone" started.
+◇ Test "Parse reads typed codes and whole share messages" started.
+◇ Test "Alphabet has 32 unambiguous symbols" started.
+◇ Test "All three together have unique identifiers with our prefix" started.
+◇ Test "Parse returns nil when there is no valid code" started.
+◇ Test "Invites expire after seven days, exactly at the boundary" started.
+◇ Test "Normalization uppercases and strips spaces and dashes" started.
+◇ Test "Validation rejects wrong length and ambiguous symbols" started.
+◇ Test "Validation accepts a normalized code" started.
+◇ Test "Generated codes are valid and reproducible with a seeded generator" started.
+◇ Test "Recording returns new values and leaves the original untouched" started.
+◇ Test "Five sessions also qualify; four do not" started.
+◇ Test "Three cooked recipes are enough, but only after three days" started.
+◇ Test "State survives a JSON round trip" started.
+◇ Test "Never more than once per 120 days" started.
+◇ Test "Sessions closer than 30 minutes count once" started.
+◇ Test "A fresh install is never asked" started.
+◇ Test "Never right after an error" started.
+◇ Test "Codes are normalized to EAN-8 / EAN-13" started.
+◇ Test "Turkish product names map to pantry ingredients" started.
+◇ Test "A whole product maps to name, size, category and brand" started.
+◇ Test "Unknown products keep their cleaned name without the brand" started.
+◇ Test "Multipack quantity field is summed" started.
+◇ Test "Open Food Facts answers decode; unknown products are nil" started.
+◇ Test "Category falls back to Open Food Facts tags" started.
+◇ Test "containsWord needs a non-empty phrase on word boundaries" started.
+◇ Test "Turkish name wins; size comes from the name when the quantity field is empty" started.
+◇ Test "Apostrophes are dropped, other punctuation becomes a space" started.
+◇ Test "Brand, punctuation and case are handled together" started.
+◇ Test "Blank input normalizes to an empty string" started.
+◇ Test "normalizeIngredient is idempotent" started.
+◇ Test "Unknown descriptors before a known head are dropped (longest known suffix wins)" started.
+◇ Test "Common items get sensible categories" started.
+◇ Test "Leading brands are removed, longest brand first, but never down to nothing" started.
+◇ Test "Staples under their threshold are suggested, lowest share first" started.
+◇ Test "Unknown or incomparable amounts and listed items are left alone" started.
+◇ Test "A single item reads as running low only under its staple threshold" started.
+◇ Test "The latest command wins; old words outside the window are ignored" started.
+◇ Test "Ordinary speech is not a command" started.
+◇ Test "Unknown quantities are not invented when merging" started.
+◇ Test "Incompatible units are kept as separate entries" started.
+◇ Test "Original array is not mutated" started.
+◇ Test "Tags become text with line breaks" started.
+◇ Test "Recognised words map to commands" started.
+◇ Test "Same product and compatible units are summed, converting units" started.
+◇ Test "Attributes with either quote style" started.
+◇ Test "Entities" started.
+◇ Test "Page text puts meta descriptions first and drops scripts" started.
+◇ Test "Preference edits keep unrelated fields" started.
+◇ Test "Favorites from both devices are kept on first sign-in" started.
+◇ Test "Notes are trimmed, capped and rated 1–5" started.
+◇ Test "Saved AI recipes sync like other records" started.
+◇ Test "Frequent purchases: at least twice, most often first, minus what is excluded" started.
+◇ Test "Used-up and wasted counts are kept per month" started.
+◇ Test "A v0.2 snapshot without savedRecipes or favorites still decodes" started.
+◇ Test "An empty note without rating deletes the note" started.
+◇ Test "Habits survive a save and load" started.
+◇ Test "Undoing a wasted removal takes the count back, never below zero" started.
+◇ Test "Unknown region becomes nil instead of failing the recipe" started.
+◇ Test "Encoding without metadata writes no new keys" started.
+◇ Test "Every occasion and region has a Turkish name and an emoji" started.
+◇ Test "Malformed metadata never fails the recipe" started.
+◇ Test "Nutrition tolerates decimal kcal and a missing fiber" started.
+◇ Test "Known metadata decodes; unknown occasions are dropped and duplicates removed" started.
+◇ Test "Negative nutrition values are clamped to zero" started.
+◇ Test "Recipes written before the metadata existed still decode with empty defaults" started.
+◇ Test "Metadata survives an encode/decode round trip" started.
+◇ Test "normalizeIngredient is idempotent" started.
+◇ Test "Punctuation is stripped" started.
+◇ Test "Leading brand names are removed" started.
+◇ Test "Too few dinners: no habit yet" started.
+◇ Test "The median dinner time, and a reminder an hour before on a quarter hour" started.
+◇ Test "Unknown leading words fall back to the longest known ingredient at the end" started.
+◇ Test "Unset freshness is not written, so older app versions read the same keys" started.
+◇ Test "Freshness survives encoding with both date strategies" started.
+◇ Test "Setting freshness is a change that syncs" started.
+◇ Test "A whole snapshot keeps freshness through a save/load cycle" started.
+◇ Test "The newer copy's freshness wins a merge and amount edits keep it" started.
+◇ Test "Clearing freshness on the newer copy clears it after the merge" started.
+◇ Test "Every allergen has at least one keyword" started.
+◇ Test "New allergens are detected in Turkish ingredient names" started.
+◇ Test "A recipe with mustard is hidden for a mustard allergy and shown otherwise" started.
+◇ Test "A storage place from a newer version, or a bad expiry, decodes as unknown" started.
+◇ Test "Pistachio stays a tree nut and is not a peanut" started.
+◇ Test "Kerevitaş brand is not crayfish" started.
+◇ Test "Exemptions and free-from markers prevent false positives" started.
+◇ Test "Peanut is flagged as peanut and, for existing users, still as tree nut" started.
+◇ Test "Units" started.
+◇ Test "Fractions and buçuk" started.
+◇ Test "Molluscs are flagged as molluscs and, for existing users, still as shellfish" started.
+◇ Test "Crustaceans are not molluscs" started.
+◇ Test "Multi-word products and normalization" started.
+◇ Test "Lupin flour is gluten-free but lupin" started.
+◇ Test "Number words" started.
+◇ Test "Amount after the product" started.
+◇ Test "A number word cannot follow a smaller one" started.
+◇ Test "The headline sentence" started.
+◇ Test "Separators: ve, ile, commas, a new amount, bir de" started.
+◇ Test "Digits as the recognizer writes them" started.
+◇ Test "Fillers and empty input" started.
+◇ Test "Same product twice is summed" started.
+◇ Test allergicIngredientsUseTheirSafeAlternative() started.
+◇ Test skipsPantryStaplesAndOptionalIngredients() started.
+◇ Test mergesVolumeAndWeightWithDensity() started.
+◇ Test unknownAmountsStillListTheIngredient() started.
+◇ Test incompatibleUnitsStaySeparateAndTextKeepsOnlyTheName() started.
+◇ Test emptyAndUnknownRecipesGiveNothing() started.
+◇ Test scalesToPlanServingsAndRoundsCountsUp() started.
+◇ Test "Records that disappear get a tombstone; ones that come back lose it" started.
+◇ Test bigVolumesBecomeLitres() started.
+◇ Test "An item deleted offline does not come back from the cloud copy" started.
+◇ Test "A cloud edit made after the deletion wins" started.
+◇ Test "Old tombstones are pruned" started.
+◇ Test "Tombstones survive a save, and older files without them still load" started.
+◇ Test "A bare oil name is cooking oil" started.
+◇ Test "Brand is kept from whichever side knows it" started.
+◇ Test "Black pepper spellings map to karabiber, not to biber" started.
+◇ Test "Black pepper in the pantry satisfies karabiber in a recipe" started.
+◇ Test "Unknown existing quantity takes the new known quantity" started.
+◇ Test "Unknown new quantity keeps the existing known quantity" started.
+◇ Test "A merge refreshes createdAt and updatedAt to the merge time and keeps the id" started.
+◇ Test "Edits to different records on two devices are both kept" started.
+◇ Test "0,7 L + 300 ml is exactly 1 L and formats as '1 L'" started.
+◇ Test "The newest edit of the same record wins, whichever side made it" started.
+◇ Test "Cloud order comes first, then records only this device has" started.
+◇ Test "Amounts follow default portions, with realistic overrides" started.
+◇ Test "Display text is Turkish-capitalized with a formatted amount" started.
+◇ Test "Saved recipes follow the same newest-wins rule" started.
+◇ Test "Suggested staples are part of the pack" started.
+◇ Test "Picked items come back in display order, unknown names ignored" started.
+◇ Test "Categories are guessed from the name" started.
+◇ Test "Every staple has a unique name and a positive amount" started.
+◇ Test "Removing a collection drops only that collection" started.
+◇ Test "Adding a collection trims the name and keeps the first emoji" started.
+◇ Test "An exact timestamp tie goes to the cloud copy" started.
+◇ Test "Empty, duplicate and reserved names are rejected" started.
+◇ Test "Rename keeps recipes; invalid or taken names leave it unchanged" started.
+◇ Test "Blank emoji falls back to the default and long names are capped" started.
+◇ Test "Recipes are added once, in order, and can be toggled out" started.
+◇ Test "Longer keywords still win over the produce they contain" started.
+◇ Test "Coding: written only when set, read back, absent means false" started.
+◇ Test "Two devices: the newer copy's Tarih yok wins the merge, and an older one loses" started.
+◇ Test "Spices, baking and pantry staples are categorized" started.
+◇ Test "The same product without the choice still gets an estimate" started.
+◇ Test "Restocking with a dated portion clears it; two undated portions keep it" started.
+◇ Test "A real date always wins over Tarih yok" started.
+◇ Test "Other edits keep the choice" started.
+◇ Test "Stamping fills the storage place but no date" started.
+◇ Test fullWeekFromTheBundledCatalog() started.
+◇ Test "Bare number means pieces" started.
+◇ Test "Trailing quantity is parsed" started.
+◇ Test "Empty input yields nil" started.
+◇ Test "Spec rule: no visible quantity means nil quantity and unit — never invent" started.
+◇ Test "Freshness survives a round trip and is omitted when unknown" started.
+◇ Test "Spec example: '2000 ml süt' becomes süt, 2 litre" started.
+◇ Test "Grams over a kilo convert to kilograms" started.
+◇ Test "A product marked Tarih yok is never given an estimated date" started.
+◇ Test "Items saved before freshness existed still decode" started.
+◇ Test "Editing name or amount keeps the expiry and storage" started.
+◇ Test "Freshness by calendar days left" started.
+◇ Test "Expiry is the added date plus the shelf life" started.
+◇ Test "An unknown storage place from a newer version is dropped, not fatal" started.
+◇ Test "Fresh pulses and corn keep for months once frozen" started.
+◇ Test "Pantry items count from when they were stocked" started.
+◇ Test "Common groceries get their table estimate" started.
+◇ Test "A pantry item named Kuru Nane keeps like a dried herb, not fresh mint" started.
+◇ Test "Usual storage: perishables in the fridge, staples in the cupboard" started.
+◇ Test "Unknown products fall back to their category, or nil" started.
+◇ Test "Storage changes the estimate" started.
+◇ Test "Every action except still is used by the bundled recipes" started.
+◇ Test "Dried spices are shelf-stable, not fresh peppers or fresh mint" started.
+◇ Test "Every bundled step parses and almost all get an action" started.
+◇ Test "Short ingredient names do not match longer words" started.
+◇ Test "Sentences split only at sentence punctuation followed by space" started.
+◇ Test "Another day or another pantry size changes the pick" started.
+◇ Test "It does not just keep the first six" started.
+◇ Test "The same seed gives the same pick, without duplicates" started.
+◇ Test "Short lists are returned as they are" started.
+◇ Test "Recipe staples added to the table" started.
+◇ Test "Real recipe steps map to the expected action and subject" started.
+◇ Test "Spec example: '2L süt' becomes süt, 2 litre" started.
+◇ Test "Negative imperatives are not actions" started.
+◇ Test "Exact title comes first, then related titles and ingredients" started.
+◇ Test "Suffixes and accents are tolerated" started.
+◇ Test "Nothing similar gives an empty list; limit is respected" started.
+◇ Passing 1 argument minutes → 31 to "31–44 minute recipes now fall into the longest bucket"
+◇ Passing 1 argument minutes → 40 to "31–44 minute recipes now fall into the longest bucket"
+◇ Passing 1 argument minutes → 44 to "31–44 minute recipes now fall into the longest bucket"
+◇ Passing 1 argument minutes → 45 to "31–44 minute recipes now fall into the longest bucket"
+◇ Passing 1 argument minutes → 90 to "31–44 minute recipes now fall into the longest bucket"
+◇ Passing 2 arguments name → "domates", aisle → .manav to "Products land in their supermarket aisle"
+◇ Passing 2 arguments name → "kıyma", aisle → .kasapSarkuteri to "Products land in their supermarket aisle"
+◇ Passing 2 arguments name → "süt", aisle → .sutKahvaltilik to "Products land in their supermarket aisle"
+◇ Passing 2 arguments name → "yumurta", aisle → .sutKahvaltilik to "Products land in their supermarket aisle"
+◇ Passing 2 arguments name → "ekmek", aisle → .firin to "Products land in their supermarket aisle"
+◇ Passing 2 arguments name → "mercimek", aisle → .kuruGidaBakliyat to "Products land in their supermarket aisle"
+◇ Passing 2 arguments name → "un", aisle → .kuruGidaBakliyat to "Products land in their supermarket aisle"
+◇ Passing 2 arguments name → "şeker", aisle → .kuruGidaBakliyat to "Products land in their supermarket aisle"
+◇ Passing 2 arguments name → "karabiber", aisle → .baharatSos to "Products land in their supermarket aisle"
+◇ Passing 2 arguments name → "tarçın", aisle → .baharatSos to "Products land in their supermarket aisle"
+◇ Passing 2 arguments name → "dondurulmuş bezelye", aisle → .dondurulmus to "Products land in their supermarket aisle"
+◇ Passing 2 arguments name → "Bulaşık deterjanı", aisle → .temizlikDiger to "Products land in their supermarket aisle"
+◇ Passing 2 arguments name → "maden suyu", aisle → .icecek to "Products land in their supermarket aisle"
+◇ Passing 2 arguments name → "zzz bilinmeyen", aisle → .temizlikDiger to "Products land in their supermarket aisle"
+◇ Passing 1 argument name → "kıyma" to "Meat is added half a kilo at a time, including varieties"
+◇ Passing 1 argument name → "dana kıyma" to "Meat is added half a kilo at a time, including varieties"
+◇ Passing 1 argument name → "kuşbaşı" to "Meat is added half a kilo at a time, including varieties"
+◇ Passing 1 argument name → "tavuk göğsü" to "Meat is added half a kilo at a time, including varieties"
+◇ Passing 1 argument name → "somon" to "Meat is added half a kilo at a time, including varieties"
+◇ Passing 1 argument name → "domates" to "Everyday vegetables and fruit are counted in pieces"
+◇ Passing 1 argument name → "Salatalık" to "Everyday vegetables and fruit are counted in pieces"
+◇ Passing 1 argument name → "sivri biber" to "Everyday vegetables and fruit are counted in pieces"
+◇ Passing 1 argument name → "limon" to "Everyday vegetables and fruit are counted in pieces"
+◇ Passing 1 argument name → "elma" to "Everyday vegetables and fruit are counted in pieces"
+◇ Passing 1 argument name → "kırmızı lahana" to "Everyday vegetables and fruit are counted in pieces"
+◇ Passing 1 argument name → "maydanoz" to "Herbs and greens come in bunches"
+◇ Passing 1 argument name → "Dereotu" to "Herbs and greens come in bunches"
+◇ Passing 1 argument name → "nane" to "Herbs and greens come in bunches"
+◇ Passing 1 argument name → "roka" to "Herbs and greens come in bunches"
+◇ Passing 1 argument name → "taze soğan" to "Herbs and greens come in bunches"
+◇ Passing 1 argument name → "yeşil soğan" to "Herbs and greens come in bunches"
+◇ Passing 1 argument name → "taze nane" to "Herbs and greens come in bunches"
+◇ Passing 2 arguments pantry → "yeşil mercimek", recipe → "kırmızı mercimek" to "Distinct foods and sibling varieties never match"
+◇ Passing 2 arguments pantry → "pul biber", recipe → "biber" to "Distinct foods and sibling varieties never match"
+◇ Passing 2 arguments pantry → "pirinç unu", recipe → "un" to "Distinct foods and sibling varieties never match"
+◇ Passing 2 arguments pantry → "taze soğan", recipe → "soğan" to "Distinct foods and sibling varieties never match"
+◇ Passing 2 arguments pantry → "tavuk suyu", recipe → "tavuk" to "Distinct foods and sibling varieties never match"
+◇ Passing 2 arguments pantry → "domates", recipe → "patates" to "Distinct foods and sibling varieties never match"
+◇ Passing 2 arguments pantry → "", recipe → "süt" to "Distinct foods and sibling varieties never match"
+◇ Passing 2 arguments pantry → "mercimek", recipe → "kırmızı mercimek" to "Generic and specific names match both ways"
+◇ Passing 2 arguments pantry → "kırmızı mercimek", recipe → "mercimek" to "Generic and specific names match both ways"
+◇ Passing 2 arguments pantry → "sivri biber", recipe → "biber" to "Generic and specific names match both ways"
+◇ Passing 2 arguments pantry → "tavuk göğsü", recipe → "tavuk" to "Generic and specific names match both ways"
+◇ Passing 2 arguments pantry → "tavuk but", recipe → "tavuk" to "Generic and specific names match both ways"
+◇ Passing 2 arguments pantry → "elma sirkesi", recipe → "sirke" to "Generic and specific names match both ways"
+◇ Passing 2 arguments pantry → "kuzu eti", recipe → "et" to "Generic and specific names match both ways"
+◇ Passing 2 arguments pantry → "Süt", recipe → "süt" to "Generic and specific names match both ways"
+◇ Passing 2 arguments pantry → "tam yağlı süt", recipe → "süt" to "Generic and specific names match both ways"
+◇ Passing 1 argument feature → .photoScan to "Every AI feature can be used on both tiers, premium allows more"
+◇ Passing 1 argument feature → .chef to "Every AI feature can be used on both tiers, premium allows more"
+◇ Passing 1 argument feature → .receiptScan to "Every AI feature can be used on both tiers, premium allows more"
+◇ Passing 1 argument feature → .recipeImport to "Every AI feature can be used on both tiers, premium allows more"
+◇ Passing 1 argument feature → .mealPlan to "Every AI feature can be used on both tiers, premium allows more"
+◇ Passing 1 argument feature → .chefChat to "Every AI feature can be used on both tiers, premium allows more"
+◇ Passing 1 argument feature → .dishAnalysis to "Every AI feature can be used on both tiers, premium allows more"
+◇ Passing 3 arguments text → "Çiğ Köfte", query → "cig kofte", expected → true to "Search ignores case and Turkish diacritics"
+◇ Passing 3 arguments text → "Işık", query → "isik", expected → true to "Search ignores case and Turkish diacritics"
+◇ Passing 3 arguments text → "İrmik Helvası", query → "IRMIK helvasi", expected → true to "Search ignores case and Turkish diacritics"
+◇ Passing 3 arguments text → "Sütlaç", query → "sutlac", expected → true to "Search ignores case and Turkish diacritics"
+◇ Passing 3 arguments text → "Menemen", query → "", expected → true to "Search ignores case and Turkish diacritics"
+◇ Passing 3 arguments text → "Menemen", query → "pilav", expected → false to "Search ignores case and Turkish diacritics"
+◇ Passing 3 arguments text → "1 L", quantity → 1.0, unit → .litre to "Reads printed package sizes"
+◇ Passing 3 arguments text → "1L", quantity → 1.0, unit → .litre to "Reads printed package sizes"
+◇ Passing 3 arguments text → "1 lt", quantity → 1.0, unit → .litre to "Reads printed package sizes"
+◇ Passing 3 arguments text → "1,5 l", quantity → 1.5, unit → .litre to "Reads printed package sizes"
+◇ Passing 3 arguments text → "500 g", quantity → 500.0, unit → .gram to "Reads printed package sizes"
+◇ Passing 2 arguments text → "10'lu", count → 10.0 to "Counts written as 10'lu become pieces"
+◇ Passing 2 arguments text → "30 lu yumurta", count → 30.0 to "Counts written as 10'lu become pieces"
+◇ Passing 3 arguments text → "500gr", quantity → 500.0, unit → .gram to "Reads printed package sizes"
+◇ Passing 2 arguments text → "6’lı", count → 6.0 to "Counts written as 10'lu become pieces"
+◇ Passing 2 arguments text → "15'li", count → 15.0 to "Counts written as 10'lu become pieces"
+◇ Passing 3 arguments text → "500 gr.", quantity → 500.0, unit → .gram to "Reads printed package sizes"
+◇ Passing 2 arguments text → "4lü", count → 4.0 to "Counts written as 10'lu become pieces"
+◇ Passing 3 arguments text → "1 kg", quantity → 1.0, unit → .kilogram to "Reads printed package sizes"
+◇ Passing 3 arguments text → "1.000 g", quantity → 1.0, unit → .kilogram to "Reads printed package sizes"
+◇ Passing 3 arguments text → "1000 ml", quantity → 1.0, unit → .litre to "Reads printed package sizes"
+◇ Passing 3 arguments text → "200 ml", quantity → 200.0, unit → .mililitre to "Reads printed package sizes"
+◇ Passing 3 arguments text → "33 cl", quantity → 330.0, unit → .mililitre to "Reads printed package sizes"
+◇ Passing 3 arguments text → "0,856 KG", quantity → 0.856, unit → .kilogram to "Reads printed package sizes"
+◇ Passing 3 arguments text → "2 paket", quantity → 2.0, unit → .paket to "Reads printed package sizes"
+◇ Passing 3 arguments text → "12 adet", quantity → 12.0, unit → .adet to "Reads printed package sizes"
+◇ Passing 3 arguments text → "1 demet", quantity → 1.0, unit → .demet to "Reads printed package sizes"
+◇ Passing 3 arguments text → "750 g ℮", quantity → 750.0, unit → .gram to "Reads printed package sizes"
+◇ Passing 1 argument line → "" to "Headers and empty lines are skipped"
+◇ Passing 1 argument line → "   " to "Headers and empty lines are skipped"
+◇ Passing 1 argument line → "Malzemeler:" to "Headers and empty lines are skipped"
+◇ Passing 1 argument line → "Hamuru için:" to "Headers and empty lines are skipped"
+◇ Passing 1 argument line → "MALZEMELER" to "Headers and empty lines are skipped"
+◇ Passing 1 argument line → "-" to "Headers and empty lines are skipped"
+◇ Passing 4 arguments line → "2 su bardağı un", name → "un", quantity → 2.0, unit → .suBardagi to "Turkish kitchen units"
+◇ Passing 4 arguments line → "1 tatlı kaşığı tuz", name → "tuz", quantity → 1.0, unit → .tatliKasigi to "Turkish kitchen units"
+◇ Passing 4 arguments line → "200 g tereyağı", name → "tereyağı", quantity → 200.0, unit → .gram to "Turkish kitchen units"
+◇ Passing 4 arguments line → "200g tereyağı", name → "tereyağı", quantity → 200.0, unit → .gram to "Turkish kitchen units"
+◇ Passing 4 arguments line → "200 gr. tereyağı", name → "tereyağı", quantity → 200.0, unit → .gram to "Turkish kitchen units"
+◇ Passing 4 arguments line → "1,5 kg kıyma", name → "kıyma", quantity → 1.5, unit → .kilogram to "Turkish kitchen units"
+◇ Passing 4 arguments line → "2 yemek kaşığı domates salçası", name → "domates salçası", quantity → 2.0, unit → .yemekKasigi to "Turkish kitchen units"
+◇ Passing 4 arguments line → "1 çay kaşığı karabiber", name → "karabiber", quantity → 1.0, unit → .cayKasigi to "Turkish kitchen units"
+◇ Passing 4 arguments line → "3 diş sarımsak", name → "sarımsak", quantity → 3.0, unit → .dis to "Turkish kitchen units"
+◇ Passing 4 arguments line → "1 paket kabartma tozu", name → "kabartma tozu", quantity → 1.0, unit → .paket to "Turkish kitchen units"
+◇ Passing 4 arguments line → "500 ml süt", name → "süt", quantity → 500.0, unit → .mililitre to "Turkish kitchen units"
+◇ Passing 4 arguments line → "1 tepeleme yemek kaşığı un", name → "un", quantity → 1.0, unit → .yemekKasigi to "Turkish kitchen units"
+◇ Passing 4 arguments line → "1 demet maydanoz", name → "maydanoz", quantity → 1.0, unit → .demet to "Turkish kitchen units"
+◇ Passing 2 arguments name → "domates", month → 1 to "Produce out of season"
+◇ Passing 2 arguments name → "karpuz", month → 12 to "Produce out of season"
+◇ Passing 2 arguments name → "mandalina", month → 6 to "Produce out of season"
+◇ Passing 2 arguments name → "çilek", month → 11 to "Produce out of season"
+◇ Passing 2 arguments name → "domates", month → 7 to "Produce in season"
+◇ Passing 2 arguments name → "karpuz", month → 8 to "Produce in season"
+◇ Passing 2 arguments name → "mandalina", month → 1 to "Produce in season"
+◇ Passing 2 arguments name → "mandalina", month → 12 to "Produce in season"
+◇ Passing 2 arguments name → "ıspanak", month → 2 to "Produce in season"
+◇ Passing 2 arguments name → "çilek", month → 5 to "Produce in season"
+◇ Passing 2 arguments name → "Sivri Biber", month → 8 to "Produce in season"
+◇ Passing 2 arguments name → "kırmızı biber", month → 8 to "Produce in season"
+◇ Passing 2 arguments name → "uskumru", allergen → .gluten to "Prefix matching does not create false positives"
+◇ Passing 2 arguments name → "kekik", allergen → .gluten to "Prefix matching does not create false positives"
+◇ Passing 2 arguments name → "arpacık soğan", allergen → .gluten to "Prefix matching does not create false positives"
+◇ Passing 2 arguments name → "biraz tuz", allergen → .gluten to "Prefix matching does not create false positives"
+◇ Passing 2 arguments name → "karabuğday", allergen → .gluten to "Prefix matching does not create false positives"
+◇ Passing 2 arguments name → "tuzsuz tereyağı", allergen → .gluten to "Prefix matching does not create false positives"
+◇ Passing 2 arguments name → "pirinç unu", allergen → .gluten to "Prefix matching does not create false positives"
+◇ Passing 2 arguments name → "mısır unu", allergen → .gluten to "Prefix matching does not create false positives"
+◇ Passing 2 arguments name → "badem unu", allergen → .gluten to "Prefix matching does not create false positives"
+◇ Passing 2 arguments name → "glutensiz makarna", allergen → .gluten to "Prefix matching does not create false positives"
+◇ Passing 2 arguments name → "badem sütü", allergen → .sut to "Prefix matching does not create false positives"
+◇ Passing 2 arguments name → "hindistan cevizi sütü", allergen → .sut to "Prefix matching does not create false positives"
+◇ Passing 2 arguments name → "sütsüz çikolata", allergen → .sut to "Prefix matching does not create false positives"
+◇ Passing 2 arguments name → "mantar", allergen → .gluten to "Prefix matching does not create false positives"
+◇ Passing 2 arguments name → "barbunya", allergen → .balik to "Prefix matching does not create false positives"
+◇ Passing 2 arguments name → "domates", allergen → .gluten to "Prefix matching does not create false positives"
+◇ Passing 2 arguments name → "sütlü çikolata", allergen → .sut to "Turkish suffixed forms and new keywords are detected"
+◇ Passing 2 arguments name → "sütlaç", allergen → .sut to "Turkish suffixed forms and new keywords are detected"
+◇ Passing 2 arguments name → "Pınar Süt.", allergen → .sut to "Turkish suffixed forms and new keywords are detected"
+◇ Passing 2 arguments name → "kefir", allergen → .sut to "Turkish suffixed forms and new keywords are detected"
+◇ Passing 2 arguments name → "mozzarella peyniri", allergen → .sut to "Turkish suffixed forms and new keywords are detected"
+◇ Passing 2 arguments name → "parmesan", allergen → .sut to "Turkish suffixed forms and new keywords are detected"
+◇ Passing 2 arguments name → "krem şanti", allergen → .sut to "Turkish suffixed forms and new keywords are detected"
+◇ Passing 2 arguments name → "lor", allergen → .sut to "Turkish suffixed forms and new keywords are detected"
+◇ Passing 2 arguments name → "köy yoğurdu", allergen → .sut to "Turkish suffixed forms and new keywords are detected"
+◇ Passing 2 arguments name → "fındıklı gofret", allergen → .kuruyemis to "Turkish suffixed forms and new keywords are detected"
+◇ Passing 2 arguments name → "fındıklı gofret", allergen → .gluten to "Turkish suffixed forms and new keywords are detected"
+◇ Passing 2 arguments name → "yer fıstığı", allergen → .kuruyemis to "Turkish suffixed forms and new keywords are detected"
+◇ Passing 2 arguments name → "antep fıstıklı baklava", allergen → .kuruyemis to "Turkish suffixed forms and new keywords are detected"
+◇ Passing 2 arguments name → "kuruyemiş karışımı", allergen → .kuruyemis to "Turkish suffixed forms and new keywords are detected"
+◇ Passing 2 arguments name → "pekan cevizi", allergen → .kuruyemis to "Turkish suffixed forms and new keywords are detected"
+◇ Passing 2 arguments name → "alabalık", allergen → .balik to "Turkish suffixed forms and new keywords are detected"
+◇ Passing 2 arguments name → "alabalığı", allergen → .balik to "Turkish suffixed forms and new keywords are detected"
+◇ Passing 2 arguments name → "ton balığı", allergen → .balik to "Turkish suffixed forms and new keywords are detected"
+◇ Passing 2 arguments name → "palamut", allergen → .balik to "Turkish suffixed forms and new keywords are detected"
+◇ Passing 2 arguments name → "lüfer", allergen → .balik to "Turkish suffixed forms and new keywords are detected"
+◇ Passing 2 arguments name → "sardalye", allergen → .balik to "Turkish suffixed forms and new keywords are detected"
+◇ Passing 2 arguments name → "ançüez", allergen → .balik to "Turkish suffixed forms and new keywords are detected"
+◇ Passing 2 arguments name → "mezgit", allergen → .balik to "Turkish suffixed forms and new keywords are detected"
+◇ Passing 2 arguments name → "ahtapot", allergen → .kabuklu to "Turkish suffixed forms and new keywords are detected"
+◇ Passing 2 arguments name → "istiridye", allergen → .kabuklu to "Turkish suffixed forms and new keywords are detected"
+◇ Passing 2 arguments name → "kerevit", allergen → .kabuklu to "Turkish suffixed forms and new keywords are detected"
+◇ Passing 2 arguments name → "buğday unu", allergen → .gluten to "Turkish suffixed forms and new keywords are detected"
+◇ Passing 2 arguments name → "tam buğday unu", allergen → .gluten to "Turkish suffixed forms and new keywords are detected"
+◇ Passing 2 arguments name → "unlu mamul", allergen → .gluten to "Turkish suffixed forms and new keywords are detected"
+◇ Passing 2 arguments name → "un", allergen → .gluten to "Turkish suffixed forms and new keywords are detected"
+◇ Passing 2 arguments name → "kraker", allergen → .gluten to "Turkish suffixed forms and new keywords are detected"
+◇ Passing 2 arguments name → "yulaf ezmesi", allergen → .gluten to "Turkish suffixed forms and new keywords are detected"
+◇ Passing 2 arguments name → "galeta", allergen → .gluten to "Turkish suffixed forms and new keywords are detected"
+◇ Passing 2 arguments name → "börek", allergen → .gluten to "Turkish suffixed forms and new keywords are detected"
+◇ Passing 2 arguments name → "milföy hamuru", allergen → .gluten to "Turkish suffixed forms and new keywords are detected"
+◇ Passing 2 arguments name → "köy ekmeği", allergen → .gluten to "Turkish suffixed forms and new keywords are detected"
+◇ Passing 2 arguments name → "kek", allergen → .gluten to "Turkish suffixed forms and new keywords are detected"
+◇ Passing 2 arguments name → "bira", allergen → .gluten to "Turkish suffixed forms and new keywords are detected"
+◇ Passing 2 arguments name → "simit", allergen → .gluten to "Turkish suffixed forms and new keywords are detected"
+◇ Passing 2 arguments name → "simit", allergen → .susam to "Turkish suffixed forms and new keywords are detected"
+◇ Passing 2 arguments name → "tahinli helva", allergen → .susam to "Turkish suffixed forms and new keywords are detected"
+◇ Passing 2 arguments name → "yumurtalı", allergen → .yumurta to "Turkish suffixed forms and new keywords are detected"
+◇ Passing 2 arguments name → "soya sosu", allergen → .soya to "Turkish suffixed forms and new keywords are detected"
+◇ Passing 2 arguments pantry → "biber", recipeName → "pul biber" to "Different foods that share a word do not match"
+◇ Passing 2 arguments pantry → "soğan", recipeName → "taze soğan" to "Different foods that share a word do not match"
+◇ Passing 2 arguments pantry → "un", recipeName → "pirinç unu" to "Different foods that share a word do not match"
+◇ Passing 2 arguments pantry → "domates", recipeName → "domates salçası" to "Different foods that share a word do not match"
+◇ Passing 2 arguments pantry → "biber", recipeName → "biber salçası" to "Different foods that share a word do not match"
+◇ Passing 2 arguments pantry → "yeşil mercimek", recipeName → "kırmızı mercimek" to "Different foods that share a word do not match"
+◇ Passing 2 arguments pantry → "balık", recipeName → "ton balığı" to "Different foods that share a word do not match"
+◇ Passing 2 arguments pantry → "tavuk", recipeName → "tavuk suyu" to "Different foods that share a word do not match"
+◇ Passing 2 arguments pantry → "taze fasulye", recipeName → "kuru fasulye" to "Different foods that share a word do not match"
+◇ Passing 2 arguments pantry → "tavuk", recipeName → "tavuk göğsü" to "Generic and specific names of the same food match"
+◇ Passing 2 arguments pantry → "tavuk", recipeName → "tavuk but" to "Generic and specific names of the same food match"
+◇ Passing 2 arguments pantry → "tavuk göğsü", recipeName → "tavuk" to "Generic and specific names of the same food match"
+◇ Passing 2 arguments pantry → "mercimek", recipeName → "kırmızı mercimek" to "Generic and specific names of the same food match"
+◇ Passing 2 arguments pantry → "peynir", recipeName → "beyaz peynir" to "Generic and specific names of the same food match"
+◇ Passing 2 arguments pantry → "biber", recipeName → "sivri biber" to "Generic and specific names of the same food match"
+◇ Passing 2 arguments pantry → "salça", recipeName → "domates salçası" to "Generic and specific names of the same food match"
+◇ Passing 2 arguments pantry → "elma sirkesi", recipeName → "sirke" to "Generic and specific names of the same food match"
+◇ Passing 2 arguments pantry → "tam yağlı süt", recipeName → "süt" to "Generic and specific names of the same food match"
+◇ Passing 2 arguments pantry → "yeşil soğan", recipeName → "taze soğan" to "Generic and specific names of the same food match"
+◇ Passing 2 arguments pantry → "süzme yoğurt", recipeName → "yoğurt" to "Generic and specific names of the same food match"
+◇ Passing 2 arguments input → "Tam Yağlı Süt", expected → "süt" to "Pantry product names map to recipe names"
+◇ Passing 2 arguments input → "Yarım yağlı süt", expected → "süt" to "Pantry product names map to recipe names"
+◇ Passing 2 arguments input → "Laktozsuz Süt", expected → "süt" to "Pantry product names map to recipe names"
+◇ Passing 2 arguments input → "Yulaf Ezmesi", expected → "yulaf" to "Pantry product names map to recipe names"
+◇ Passing 2 arguments input → "Yeşil Soğan", expected → "taze soğan" to "Pantry product names map to recipe names"
+◇ Passing 2 arguments input → "Ton Balığı Konservesi", expected → "ton balığı" to "Pantry product names map to recipe names"
+◇ Passing 2 arguments allergen → .gluten, raw → "gluten" to "Existing raw values never change"
+◇ Passing 2 arguments allergen → .sut, raw → "sut" to "Existing raw values never change"
+◇ Passing 2 arguments allergen → .yumurta, raw → "yumurta" to "Existing raw values never change"
+◇ Passing 2 arguments allergen → .kuruyemis, raw → "kuruyemis" to "Existing raw values never change"
+◇ Passing 2 arguments allergen → .balik, raw → "balik" to "Existing raw values never change"
+◇ Passing 2 arguments allergen → .kabuklu, raw → "kabuklu" to "Existing raw values never change"
+◇ Passing 2 arguments allergen → .soya, raw → "soya" to "Existing raw values never change"
+◇ Passing 2 arguments allergen → .susam, raw → "susam" to "Existing raw values never change"
+◇ Passing 2 arguments allergen → .yerfistigi, raw → "yerfistigi" to "Existing raw values never change"
+◇ Passing 2 arguments allergen → .kereviz, raw → "kereviz" to "Existing raw values never change"
+◇ Passing 2 arguments allergen → .hardal, raw → "hardal" to "Existing raw values never change"
+◇ Passing 2 arguments allergen → .sulfit, raw → "sulfit" to "Existing raw values never change"
+◇ Passing 2 arguments allergen → .acibakla, raw → "acibakla" to "Existing raw values never change"
+◇ Passing 2 arguments allergen → .yumusakca, raw → "yumusakca" to "Existing raw values never change"
+◇ Passing 1 argument pantrySize → 0 to "Memoized ranking equals the reference rule for many pantries"
+◇ Passing 1 argument pantrySize → 1 to "Memoized ranking equals the reference rule for many pantries"
+◇ Passing 1 argument pantrySize → 10 to "Memoized ranking equals the reference rule for many pantries"
+◇ Passing 1 argument pantrySize → 40 to "Memoized ranking equals the reference rule for many pantries"
+◇ Passing 1 argument pantrySize → 80 to "Memoized ranking equals the reference rule for many pantries"
+◇ Passing 1 argument pantrySize → 200 to "Memoized ranking equals the reference rule for many pantries"
+◇ Passing 1 argument line → "PATATES CIPSI 150G" to "Unknown products stay unmapped instead of guessing"
+◇ Passing 1 argument line → "DETERJAN 5KG" to "Unknown products stay unmapped instead of guessing"
+◇ Passing 1 argument line → "KG" to "Unknown products stay unmapped instead of guessing"
+◇ Passing 1 argument line → "" to "Unknown products stay unmapped instead of guessing"
+◇ Passing 3 arguments title → "Mercimek Çorbası", hints → [], expected → .corba to "Hints win over the title; title keywords with suffixes match"
+◇ Passing 3 arguments title → "Makarna Salatası", hints → [], expected → .salata to "Hints win over the title; title keywords with suffixes match"
+◇ Passing 3 arguments title → "Kahveli Kek", hints → [], expected → .tatli to "Hints win over the title; title keywords with suffixes match"
+◇ Passing 3 arguments title → "Sigara Böreği", hints → [], expected → .atistirmalik to "Hints win over the title; title keywords with suffixes match"
+◇ Passing 3 arguments title → "Menemen", hints → [], expected → .kahvalti to "Hints win over the title; title keywords with suffixes match"
+◇ Passing 3 arguments title → "Fırında Tavuk", hints → [], expected → .anaYemek to "Hints win over the title; title keywords with suffixes match"
+◇ Passing 3 arguments title → "Tavuk", hints → ["Dessert"], expected → .tatli to "Hints win over the title; title keywords with suffixes match"
+◇ Passing 3 arguments title → "Ev Yapımı Limonata", hints → [], expected → .icecek to "Hints win over the title; title keywords with suffixes match"
+◇ Passing 2 arguments input → "1.000 g un", expected → ParsedItem(name: "un", quantity: Optional(1.0), unit: Optional(NeYesemCore.MeasureUnit.kilogram)) to "Dot followed by three digits is a thousands separator for g and ml"
+◇ Passing 2 arguments input → "2.000g un", expected → ParsedItem(name: "un", quantity: Optional(2.0), unit: Optional(NeYesemCore.MeasureUnit.kilogram)) to "Dot followed by three digits is a thousands separator for g and ml"
+◇ Passing 2 arguments input → "1.500 ml süt", expected → ParsedItem(name: "süt", quantity: Optional(1.5), unit: Optional(NeYesemCore.MeasureUnit.litre)) to "Dot followed by three digits is a thousands separator for g and ml"
+◇ Passing 2 arguments input → "1.5 kg domates", expected → ParsedItem(name: "domates", quantity: Optional(1.5), unit: Optional(NeYesemCore.MeasureUnit.kilogram)) to "Dot followed by three digits is a thousands separator for g and ml"
+◇ Passing 2 arguments input → "500 g peynir", expected → ParsedItem(name: "peynir", quantity: Optional(500.0), unit: Optional(NeYesemCore.MeasureUnit.gram)) to "Dot followed by three digits is a thousands separator for g and ml"
+◇ Passing 2 arguments input → "Süt, 2L", expected → ParsedItem(name: "süt", quantity: Optional(2.0), unit: Optional(NeYesemCore.MeasureUnit.litre)) to "Dot followed by three digits is a thousands separator for g and ml"
+◇ Passing 1 argument text → "" to "Unknown or empty unit text maps to nil"
+◇ Passing 1 argument text → "  " to "Unknown or empty unit text maps to nil"
+◇ Passing 1 argument text → "parsec" to "Unknown or empty unit text maps to nil"
+◇ Passing 1 argument text → "kavanoz" to "Unknown or empty unit text maps to nil"
+◇ Passing 2 arguments text → "L", expected → .litre to "Units map from Turkish, English and abbreviations"
+◇ Passing 2 arguments text → "lt", expected → .litre to "Units map from Turkish, English and abbreviations"
+◇ Passing 2 arguments text → "ml", expected → .mililitre to "Units map from Turkish, English and abbreviations"
+◇ Passing 2 arguments text → "gr", expected → .gram to "Units map from Turkish, English and abbreviations"
+◇ Passing 2 arguments text → "grams", expected → .gram to "Units map from Turkish, English and abbreviations"
+◇ Passing 2 arguments text → "KG", expected → .kilogram to "Units map from Turkish, English and abbreviations"
+◇ Passing 2 arguments text → "tane", expected → .adet to "Units map from Turkish, English and abbreviations"
+◇ Passing 2 arguments text → "pcs", expected → .adet to "Units map from Turkish, English and abbreviations"
+◇ Passing 2 arguments text → "Paket", expected → .paket to "Units map from Turkish, English and abbreviations"
+◇ Passing 2 arguments text → "demet", expected → .demet to "Units map from Turkish, English and abbreviations"
+◇ Passing 2 arguments text → "Yemek Kaşığı", expected → .yemekKasigi to "Units map from Turkish, English and abbreviations"
+◇ Passing 2 arguments text → "tbsp", expected → .yemekKasigi to "Units map from Turkish, English and abbreviations"
+◇ Passing 2 arguments text → "yemek_kasigi", expected → .yemekKasigi to "Units map from Turkish, English and abbreviations"
+◇ Passing 2 arguments text → "tatlı kaşığı", expected → .tatliKasigi to "Units map from Turkish, English and abbreviations"
+◇ Passing 2 arguments text → "çay kaşığı", expected → .cayKasigi to "Units map from Turkish, English and abbreviations"
+◇ Passing 2 arguments text → "tsp", expected → .cayKasigi to "Units map from Turkish, English and abbreviations"
+◇ Passing 2 arguments text → "su bardağı", expected → .suBardagi to "Units map from Turkish, English and abbreviations"
+◇ Passing 2 arguments text → "cups", expected → .suBardagi to "Units map from Turkish, English and abbreviations"
+◇ Passing 2 arguments text → "çay bardağı", expected → .cayBardagi to "Units map from Turkish, English and abbreviations"
+◇ Passing 2 arguments text → "tutam", expected → .tutam to "Units map from Turkish, English and abbreviations"
+◇ Passing 2 arguments text → "diş", expected → .dis to "Units map from Turkish, English and abbreviations"
+◇ Passing 2 arguments text → "cloves", expected → .dis to "Units map from Turkish, English and abbreviations"
+◇ Passing 1 argument value → 0.0 to "Unsafe quantities are dropped"
+◇ Passing 1 argument value → -2.0 to "Unsafe quantities are dropped"
+◇ Passing 1 argument value → 250000.0 to "Unsafe quantities are dropped"
+◇ Passing 1 argument text → "not json at all" to "Junk answers throw typed errors"
+◇ Passing 1 argument text → "{"items": [" to "Junk answers throw typed errors"
+◇ Passing 1 argument text → "```json
+```" to "Junk answers throw typed errors"
+◇ Passing 1 argument text → "" to "Garbage is rejected"
+◇ Passing 1 argument text → "P" to "Garbage is rejected"
+◇ Passing 1 argument text → "PT" to "Garbage is rejected"
+◇ Passing 1 argument text → "PTXM" to "Garbage is rejected"
+◇ Passing 1 argument text → "abc" to "Garbage is rejected"
+◇ Passing 1 argument text → "15" to "Garbage is rejected"
+◇ Passing 2 arguments text → "PT1H15M", minutes → 75 to "ISO-8601 durations"
+◇ Passing 2 arguments text → "PT45M", minutes → 45 to "ISO-8601 durations"
+◇ Passing 2 arguments text → "pt30m", minutes → 30 to "ISO-8601 durations"
+◇ Passing 2 arguments text → "P0DT1H", minutes → 60 to "ISO-8601 durations"
+◇ Passing 2 arguments text → "P1DT2H", minutes → 1560 to "ISO-8601 durations"
+◇ Passing 2 arguments text → "PT90S", minutes → 2 to "ISO-8601 durations"
+◇ Passing 2 arguments text → "PT0.5H", minutes → 30 to "ISO-8601 durations"
+◇ Passing 2 arguments text → "PT0M", minutes → 0 to "ISO-8601 durations"
+◇ Passing 2 arguments text → "PT1H30M0S", minutes → 90 to "ISO-8601 durations"
+◇ Passing 2 arguments text → "1 saat 15 dakika", minutes → 75 to "Human-written durations"
+◇ Passing 2 arguments text → "45 dk", minutes → 45 to "Human-written durations"
+◇ Passing 2 arguments text → "90min", minutes → 90 to "Human-written durations"
+◇ Passing 2 arguments text → "1,5 saat", minutes → 90 to "Human-written durations"
+◇ Passing 2 arguments text → "2 hours", minutes → 120 to "Human-written durations"
+◇ Passing 2 arguments input → "Kuru Soğan", expected → "soğan" to "Known aliases map to canonical ingredient names"
+◇ Passing 2 arguments input → "Yumurtalar", expected → "yumurta" to "Known aliases map to canonical ingredient names"
+◇ Passing 2 arguments input → "Zeytin Yağı", expected → "zeytinyağı" to "Known aliases map to canonical ingredient names"
+◇ Passing 2 arguments input → "Tere yağı", expected → "tereyağı" to "Known aliases map to canonical ingredient names"
+◇ Passing 2 arguments input → "Salça", expected → "domates salçası" to "Known aliases map to canonical ingredient names"
+◇ Passing 2 arguments input → "Ayçiçek Yağı", expected → "sıvı yağ" to "Known aliases map to canonical ingredient names"
+◇ Passing 2 arguments line → "SUT TAM YAGLI 1L", expected → "süt" to "Receipt lines map to pantry ingredients"
+◇ Passing 2 arguments line → "DOM.SALKIM KG", expected → "domates" to "Receipt lines map to pantry ingredients"
+◇ Passing 2 arguments line → "SALCA DOMATES 830G", expected → "domates salçası" to "Receipt lines map to pantry ingredients"
+◇ Passing 2 arguments line → "YUMURTA 10LU", expected → "yumurta" to "Receipt lines map to pantry ingredients"
+◇ Passing 2 arguments line → "TAVUK GOGUS FILETO", expected → "tavuk göğsü" to "Receipt lines map to pantry ingredients"
+◇ Passing 2 arguments line → "KIYMA DANA", expected → "kıyma" to "Receipt lines map to pantry ingredients"
+◇ Passing 2 arguments line → "AYCICEK YAGI 5L", expected → "sıvı yağ" to "Receipt lines map to pantry ingredients"
+◇ Passing 2 arguments line → "PEYNIR BEYAZ 500GR", expected → "beyaz peynir" to "Receipt lines map to pantry ingredients"
+◇ Passing 2 arguments line → "KASAR PEYNIR 400 G", expected → "kaşar peyniri" to "Receipt lines map to pantry ingredients"
+◇ Passing 2 arguments line → "KURU FASULYE 1KG", expected → "kuru fasulye" to "Receipt lines map to pantry ingredients"
+◇ Passing 2 arguments line → "YOG. SUZME 1,5 KG", expected → "süzme yoğurt" to "Receipt lines map to pantry ingredients"
+◇ Passing 2 arguments line → "ZEYTINYAGI SIZMA 1 LT", expected → "zeytinyağı" to "Receipt lines map to pantry ingredients"
+◇ Passing 2 arguments line → "SOGAN KURU KG", expected → "soğan" to "Receipt lines map to pantry ingredients"
+◇ Passing 2 arguments line → "PIRINC BALDO 2,5KG", expected → "pirinç" to "Receipt lines map to pantry ingredients"
+◇ Passing 2 arguments line → "MERCIMEK KIRMIZI 1KG", expected → "kırmızı mercimek" to "Receipt lines map to pantry ingredients"
+◇ Passing 2 arguments line → "BEYAZ PEYNIR TAM YAGLI 600G", expected → "beyaz peynir" to "Receipt lines map to pantry ingredients"
+◇ Passing 2 arguments line → "ELMA STARKING KG", expected → "elma" to "Receipt lines map to pantry ingredients"
+◇ Passing 2 arguments line → "PATLICAN KEMER KG", expected → "patlıcan" to "Receipt lines map to pantry ingredients"
+◇ Passing 2 arguments line → "BIBER CARLISTON KG", expected → "biber" to "Receipt lines map to pantry ingredients"
+◇ Passing 2 arguments line → "BULGUR PILAVLIK 1KG", expected → "bulgur" to "Receipt lines map to pantry ingredients"
+◇ Passing 2 arguments line → "TAVUK BAGET KG", expected → "tavuk" to "Receipt lines map to pantry ingredients"
+◇ Passing 2 arguments line → "MANTAR KULTUR 400G", expected → "mantar" to "Receipt lines map to pantry ingredients"
+◇ Passing 2 arguments line → "MAYDANZ ADET", expected → "maydanoz" to "Receipt lines map to pantry ingredients"
+◇ Passing 2 arguments line → "BIBER SIVRI KG", expected → "sivri biber" to "Receipt lines map to pantry ingredients"
+◇ Passing 2 arguments line → "ISPANAK KG", expected → "ıspanak" to "Receipt lines map to pantry ingredients"
+◇ Passing 2 arguments input → "abcd-efgh", expected → "ABCDEFGH" to "Parse reads typed codes and whole share messages"
+◇ Passing 2 arguments input → "Ne Yesem? evime katıl: ABCD-EFGH", expected → "ABCDEFGH" to "Parse reads typed codes and whole share messages"
+◇ Passing 2 arguments input → "Ne Yesem? evime katıl: ABCD-EFGH
+", expected → "ABCDEFGH" to "Parse reads typed codes and whole share messages"
+◇ Passing 2 arguments input → "kod: abcd efgh", expected → "ABCDEFGH" to "Parse reads typed codes and whole share messages"
+◇ Passing 1 argument input → "" to "Parse returns nil when there is no valid code"
+◇ Passing 1 argument input → "merhaba" to "Parse returns nil when there is no valid code"
+◇ Passing 1 argument input → "Ne Yesem? evime katıl" to "Parse returns nil when there is no valid code"
+◇ Passing 1 argument input → "ABCD-EFG0" to "Parse returns nil when there is no valid code"
+◇ Passing 1 argument input → "ıııı-ıııı" to "Parse returns nil when there is no valid code"
+◇ Passing 2 arguments input → "abcd-efgh", expected → "ABCDEFGH" to "Normalization uppercases and strips spaces and dashes"
+◇ Passing 2 arguments input → "ABCD EFGH", expected → "ABCDEFGH" to "Normalization uppercases and strips spaces and dashes"
+◇ Passing 2 arguments input → "  ab cd–ef gh 
+", expected → "ABCDEFGH" to "Normalization uppercases and strips spaces and dashes"
+◇ Passing 2 arguments input → "ABCD_EFGH", expected → "ABCDEFGH" to "Normalization uppercases and strips spaces and dashes"
+◇ Passing 1 argument code → "ABCDEFG" to "Validation rejects wrong length and ambiguous symbols"
+◇ Passing 1 argument code → "ABCDEFGHJ" to "Validation rejects wrong length and ambiguous symbols"
+◇ Passing 1 argument code → "ABCDEFG0" to "Validation rejects wrong length and ambiguous symbols"
+◇ Passing 1 argument code → "ABCDEFGO" to "Validation rejects wrong length and ambiguous symbols"
+◇ Passing 1 argument code → "ABCDEFG1" to "Validation rejects wrong length and ambiguous symbols"
+◇ Passing 1 argument code → "ABCDEFGI" to "Validation rejects wrong length and ambiguous symbols"
+◇ Passing 1 argument code → "abcdefgh" to "Validation rejects wrong length and ambiguous symbols"
+◇ Passing 1 argument code → "ABCD-EFG" to "Validation rejects wrong length and ambiguous symbols"
+◇ Passing 1 argument code → "" to "Validation rejects wrong length and ambiguous symbols"
+◇ Passing 3 arguments name → "Pınar Süt 1L", brands → "Pınar", expected → "süt" to "Turkish product names map to pantry ingredients"
+◇ Passing 3 arguments name → "Pınar Tam Yağlı Süt", brands → "Pınar", expected → "süt" to "Turkish product names map to pantry ingredients"
+◇ Passing 3 arguments name → "Tat Domates Salçası", brands → "Tat", expected → "domates salçası" to "Turkish product names map to pantry ingredients"
+◇ Passing 3 arguments name → "Yudum Ayçiçek Yağı 5 L", brands → "Yudum", expected → "sıvı yağ" to "Turkish product names map to pantry ingredients"
+◇ Passing 3 arguments name → "Komili Natürel Sızma Zeytinyağı", brands → "Komili", expected → "zeytinyağı" to "Turkish product names map to pantry ingredients"
+◇ Passing 3 arguments name → "Filiz Burgu Makarna", brands → "Filiz", expected → "makarna" to "Turkish product names map to pantry ingredients"
+◇ Passing 3 arguments name → "Köy Yumurtası 10'lu", brands → nil, expected → "yumurta" to "Turkish product names map to pantry ingredients"
+◇ Passing 3 arguments name → "Erikli Doğal Kaynak Suyu", brands → "Erikli", expected → "su" to "Turkish product names map to pantry ingredients"
+◇ Passing 3 arguments name → "Beypazarı Doğal Maden Suyu", brands → "Beypazarı", expected → "maden suyu" to "Turkish product names map to pantry ingredients"
+◇ Passing 3 arguments name → "Sütaş Ayran", brands → "Sütaş", expected → "ayran" to "Turkish product names map to pantry ingredients"
+◇ Passing 3 arguments name → "Sek Kaşar Peyniri", brands → "Sek", expected → "kaşar peyniri" to "Turkish product names map to pantry ingredients"
+◇ Passing 3 arguments name → "Baldo Pirinç", brands → nil, expected → "pirinç" to "Turkish product names map to pantry ingredients"
+◇ Passing 3 arguments name → "Söke Buğday Unu", brands → "Söke", expected → "un" to "Turkish product names map to pantry ingredients"
+◇ Passing 3 arguments name → "Elma Sirkesi", brands → nil, expected → "sirke" to "Turkish product names map to pantry ingredients"
+◇ Passing 3 arguments name → "Çaykur Rize Turist Çayı", brands → "Çaykur", expected → "çay" to "Turkish product names map to pantry ingredients"
+◇ Passing 3 arguments name → "Pınar Süt Tozu", brands → "Pınar", expected → "süt tozu" to "Turkish product names map to pantry ingredients"
+◇ Passing 3 arguments name → "Semi-skimmed milk", brands → nil, expected → "süt" to "Turkish product names map to pantry ingredients"
+◇ Passing 1 argument input → "Kuru Soğan" to "normalizeIngredient is idempotent"
+◇ Passing 1 argument input → "Pınar Süt." to "normalizeIngredient is idempotent"
+◇ Passing 1 argument input → "köy usulü tereyağı" to "normalizeIngredient is idempotent"
+◇ Passing 1 argument input → "SIZMA ZEYTİNYAĞI" to "normalizeIngredient is idempotent"
+◇ Passing 1 argument input → "ejder meyvesi" to "normalizeIngredient is idempotent"
+◇ Passing 1 argument input → "Nuh'un Ankara Spagetti" to "normalizeIngredient is idempotent"
+◇ Passing 1 argument input → "Yeşil Soğan" to "normalizeIngredient is idempotent"
+◇ Passing 1 argument input → "tam yağlı süt" to "normalizeIngredient is idempotent"
+◇ Passing 2 arguments name → "tavuk göğsü", expected → .etTavuk to "Common items get sensible categories"
+◇ Passing 2 arguments name → "kıyma", expected → .etTavuk to "Common items get sensible categories"
+◇ Passing 2 arguments name → "domates", expected → .sebzeMeyve to "Common items get sensible categories"
+◇ Passing 2 arguments name → "beyaz peynir", expected → .sutUrunleri to "Common items get sensible categories"
+◇ Passing 2 arguments name → "kırmızı mercimek", expected → .bakliyat to "Common items get sensible categories"
+◇ Passing 2 arguments name → "makarna", expected → .kuruGida to "Common items get sensible categories"
+◇ Passing 2 arguments name → "ton balığı", expected → .balikDeniz to "Common items get sensible categories"
+◇ Passing 2 arguments name → "tuz", expected → .temelMalzemeler to "Common items get sensible categories"
+◇ Passing 2 arguments name → "kayısı", expected → .sebzeMeyve to "Common items get sensible categories"
+◇ Passing 2 arguments name → "bal kabağı", expected → .sebzeMeyve to "Common items get sensible categories"
+◇ Passing 2 arguments name → "karnabahar", expected → .sebzeMeyve to "Common items get sensible categories"
+◇ Passing 2 arguments name → "bal", expected → .kahvaltilik to "Common items get sensible categories"
+◇ Passing 2 arguments name → "tereyağı", expected → .sutUrunleri to "Common items get sensible categories"
+◇ Passing 2 arguments name → "zzz bilinmeyen", expected → .diger to "Common items get sensible categories"
+◇ Passing 2 arguments text → "ileri", command → .next to "Recognised words map to commands"
+◇ Passing 2 arguments text → "Sonrakine geç", command → .next to "Recognised words map to commands"
+◇ Passing 2 arguments text → "devam", command → .next to "Recognised words map to commands"
+◇ Passing 2 arguments text → "Geri", command → .previous to "Recognised words map to commands"
+◇ Passing 2 arguments text → "öncekine dön", command → .previous to "Recognised words map to commands"
+◇ Passing 2 arguments text → "tekrar", command → .repeatStep to "Recognised words map to commands"
+◇ Passing 2 arguments text → "bir daha tekrarla", command → .repeatStep to "Recognised words map to commands"
+◇ Passing 1 argument input → "Pınar Süt" to "normalizeIngredient is idempotent"
+◇ Passing 1 argument input → "Nuh'un Ankara Makarna" to "normalizeIngredient is idempotent"
+◇ Passing 1 argument input → "Tam Yağlı Süt" to "normalizeIngredient is idempotent"
+◇ Passing 1 argument input → "acı sivri biber" to "normalizeIngredient is idempotent"
+◇ Passing 1 argument input → "eti" to "normalizeIngredient is idempotent"
+◇ Passing 1 argument input → "zzz bilinmeyen" to "normalizeIngredient is idempotent"
+◇ Passing 1 argument input → "Süt." to "normalizeIngredient is idempotent"
+◇ Passing 2 arguments input → "Süt.", expected → "süt" to "Punctuation is stripped"
+◇ Passing 2 arguments input → "süt,", expected → "süt" to "Punctuation is stripped"
+◇ Passing 2 arguments input → "(Yoğurt)", expected → "yoğurt" to "Punctuation is stripped"
+◇ Passing 2 arguments input → "domates!", expected → "domates" to "Punctuation is stripped"
+◇ Passing 2 arguments input → "Pınar Süt", expected → "süt" to "Leading brand names are removed"
+◇ Passing 2 arguments input → "Sütaş Ayran", expected → "ayran" to "Leading brand names are removed"
+◇ Passing 2 arguments input → "Nuh'un Ankara Makarna", expected → "makarna" to "Leading brand names are removed"
+◇ Passing 2 arguments input → "Torku Tereyağı", expected → "tereyağı" to "Leading brand names are removed"
+◇ Passing 2 arguments input → "Tat Salça", expected → "domates salçası" to "Leading brand names are removed"
+◇ Passing 2 arguments input → "Pınar Sek Süt", expected → "süt" to "Leading brand names are removed"
+◇ Passing 2 arguments input → "Barilla Spagetti", expected → "makarna" to "Leading brand names are removed"
+◇ Passing 2 arguments input → "Eti", expected → "eti" to "Leading brand names are removed"
+◇ Passing 2 arguments input → "dana eti", expected → "dana eti" to "Leading brand names are removed"
+◇ Passing 2 arguments input → "Marketim süt", expected → "süt" to "Unknown leading words fall back to the longest known ingredient at the end"
+◇ Passing 2 arguments input → "organik domates", expected → "domates" to "Unknown leading words fall back to the longest known ingredient at the end"
+◇ Passing 2 arguments input → "acı sivri biber", expected → "sivri biber" to "Unknown leading words fall back to the longest known ingredient at the end"
+◇ Passing 2 arguments input → "keçi peyniri", expected → "keçi peyniri" to "Unknown leading words fall back to the longest known ingredient at the end"
+◇ Passing 1 argument iso8601 → true to "Freshness survives encoding with both date strategies"
+◇ Passing 1 argument iso8601 → false to "Freshness survives encoding with both date strategies"
+◇ Passing 2 arguments name → "yer fıstığı", allergen → .yerfistigi to "New allergens are detected in Turkish ingredient names"
+◇ Passing 2 arguments name → "kavrulmuş yer fıstığı", allergen → .yerfistigi to "New allergens are detected in Turkish ingredient names"
+◇ Passing 2 arguments name → "yerfıstığı", allergen → .yerfistigi to "New allergens are detected in Turkish ingredient names"
+◇ Passing 2 arguments name → "yer fıstıklı kurabiye", allergen → .yerfistigi to "New allergens are detected in Turkish ingredient names"
+◇ Passing 2 arguments name → "fıstık ezmesi", allergen → .yerfistigi to "New allergens are detected in Turkish ingredient names"
+◇ Passing 2 arguments name → "fıstık yağı", allergen → .yerfistigi to "New allergens are detected in Turkish ingredient names"
+◇ Passing 2 arguments name → "fıstık", allergen → .yerfistigi to "New allergens are detected in Turkish ingredient names"
+◇ Passing 2 arguments name → "kereviz", allergen → .kereviz to "New allergens are detected in Turkish ingredient names"
+◇ Passing 2 arguments name → "kereviz sapı", allergen → .kereviz to "New allergens are detected in Turkish ingredient names"
+◇ Passing 2 arguments name → "kereviz kökü", allergen → .kereviz to "New allergens are detected in Turkish ingredient names"
+◇ Passing 2 arguments name → "kerevizli salata", allergen → .kereviz to "New allergens are detected in Turkish ingredient names"
+◇ Passing 2 arguments name → "tavuk bulyon", allergen → .kereviz to "New allergens are detected in Turkish ingredient names"
+◇ Passing 2 arguments name → "hardal", allergen → .hardal to "New allergens are detected in Turkish ingredient names"
+◇ Passing 2 arguments name → "hardal tohumu", allergen → .hardal to "New allergens are detected in Turkish ingredient names"
+◇ Passing 2 arguments name → "dijon hardalı", allergen → .hardal to "New allergens are detected in Turkish ingredient names"
+◇ Passing 2 arguments name → "bal hardal sos", allergen → .hardal to "New allergens are detected in Turkish ingredient names"
+◇ Passing 2 arguments name → "mayonez", allergen → .hardal to "New allergens are detected in Turkish ingredient names"
+◇ Passing 2 arguments name → "üzüm sirkesi", allergen → .sulfit to "New allergens are detected in Turkish ingredient names"
+◇ Passing 2 arguments name → "elma sirkesi", allergen → .sulfit to "New allergens are detected in Turkish ingredient names"
+◇ Passing 2 arguments name → "kırmızı şarap", allergen → .sulfit to "New allergens are detected in Turkish ingredient names"
+◇ Passing 2 arguments name → "şarabı", allergen → .sulfit to "New allergens are detected in Turkish ingredient names"
+◇ Passing 2 arguments name → "kuru kayısı", allergen → .sulfit to "New allergens are detected in Turkish ingredient names"
+◇ Passing 2 arguments name → "balzamik sirke", allergen → .sulfit to "New allergens are detected in Turkish ingredient names"
+◇ Passing 2 arguments name → "limon sosu", allergen → .sulfit to "New allergens are detected in Turkish ingredient names"
+◇ Passing 2 arguments name → "sülfürlü kayısı", allergen → .sulfit to "New allergens are detected in Turkish ingredient names"
+◇ Passing 2 arguments name → "acı bakla", allergen → .acibakla to "New allergens are detected in Turkish ingredient names"
+◇ Passing 2 arguments name → "acı baklası", allergen → .acibakla to "New allergens are detected in Turkish ingredient names"
+◇ Passing 2 arguments name → "lupin unu", allergen → .acibakla to "New allergens are detected in Turkish ingredient names"
+◇ Passing 2 arguments name → "termiye", allergen → .acibakla to "New allergens are detected in Turkish ingredient names"
+◇ Passing 2 arguments name → "midye", allergen → .yumusakca to "New allergens are detected in Turkish ingredient names"
+◇ Passing 2 arguments name → "midye dolma", allergen → .yumusakca to "New allergens are detected in Turkish ingredient names"
+◇ Passing 2 arguments name → "kalamar tava", allergen → .yumusakca to "New allergens are detected in Turkish ingredient names"
+◇ Passing 2 arguments name → "ahtapot", allergen → .yumusakca to "New allergens are detected in Turkish ingredient names"
+◇ Passing 2 arguments name → "istiridye", allergen → .yumusakca to "New allergens are detected in Turkish ingredient names"
+◇ Passing 2 arguments name → "salyangoz", allergen → .yumusakca to "New allergens are detected in Turkish ingredient names"
+◇ Passing 2 arguments name → "mürekkep balığı", allergen → .yumusakca to "New allergens are detected in Turkish ingredient names"
+◇ Passing 2 arguments name → "deniz tarağı", allergen → .yumusakca to "New allergens are detected in Turkish ingredient names"
+◇ Passing 2 arguments name → "antep fıstığı", allergen → .yerfistigi to "Exemptions and free-from markers prevent false positives"
+◇ Passing 2 arguments name → "antep fıstıklı baklava", allergen → .yerfistigi to "Exemptions and free-from markers prevent false positives"
+◇ Passing 2 arguments name → "antep fıstık ezmesi", allergen → .yerfistigi to "Exemptions and free-from markers prevent false positives"
+◇ Passing 2 arguments name → "çam fıstığı", allergen → .yerfistigi to "Exemptions and free-from markers prevent false positives"
+◇ Passing 2 arguments name → "fındık", allergen → .yerfistigi to "Exemptions and free-from markers prevent false positives"
+◇ Passing 2 arguments name → "kerevit", allergen → .kereviz to "Exemptions and free-from markers prevent false positives"
+◇ Passing 2 arguments name → "maydanoz", allergen → .kereviz to "Exemptions and free-from markers prevent false positives"
+◇ Passing 2 arguments name → "kerevizsiz çorba", allergen → .kereviz to "Exemptions and free-from markers prevent false positives"
+◇ Passing 2 arguments name → "hardalsız mayonez", allergen → .hardal to "Exemptions and free-from markers prevent false positives"
+◇ Passing 2 arguments name → "harnup", allergen → .hardal to "Exemptions and free-from markers prevent false positives"
+◇ Passing 2 arguments name → "gün kurusu kayısı", allergen → .sulfit to "Exemptions and free-from markers prevent false positives"
+◇ Passing 2 arguments name → "kayısı", allergen → .sulfit to "Exemptions and free-from markers prevent false positives"
+◇ Passing 2 arguments name → "sülfitsiz kuru kayısı", allergen → .sulfit to "Exemptions and free-from markers prevent false positives"
+◇ Passing 2 arguments name → "üzüm", allergen → .sulfit to "Exemptions and free-from markers prevent false positives"
+◇ Passing 2 arguments name → "bakla", allergen → .acibakla to "Exemptions and free-from markers prevent false positives"
+◇ Passing 2 arguments name → "baklava", allergen → .acibakla to "Exemptions and free-from markers prevent false positives"
+◇ Passing 2 arguments name → "karides", allergen → .yumusakca to "Exemptions and free-from markers prevent false positives"
+◇ Passing 2 arguments name → "yengeç", allergen → .yumusakca to "Exemptions and free-from markers prevent false positives"
+◇ Passing 2 arguments name → "somon", allergen → .yumusakca to "Exemptions and free-from markers prevent false positives"
+◇ Passing 2 arguments text → "bir buçuk kilo patates", expected → SpokenPantryItem(name: "patates", quantity: Optional(1.5), unit: Optional(NeYesemCore.MeasureUnit.kilogram), category: NeYesemCore.FoodCategory.sebzeMeyve) to "Fractions and buçuk"
+◇ Passing 2 arguments text → "yarım kilo peynir", expected → SpokenPantryItem(name: "peynir", quantity: Optional(0.5), unit: Optional(NeYesemCore.MeasureUnit.kilogram), category: NeYesemCore.FoodCategory.sutUrunleri) to "Fractions and buçuk"
+◇ Passing 2 arguments text → "iki kilo buçuk domates", expected → SpokenPantryItem(name: "domates", quantity: Optional(2.5), unit: Optional(NeYesemCore.MeasureUnit.kilogram), category: NeYesemCore.FoodCategory.sebzeMeyve) to "Fractions and buçuk"
+◇ Passing 2 arguments text → "çeyrek kilo kıyma", expected → SpokenPantryItem(name: "kıyma", quantity: Optional(0.25), unit: Optional(NeYesemCore.MeasureUnit.kilogram), category: NeYesemCore.FoodCategory.etTavuk) to "Fractions and buçuk"
+◇ Passing 2 arguments text → "yarım ekmek", expected → SpokenPantryItem(name: "ekmek", quantity: Optional(0.5), unit: Optional(NeYesemCore.MeasureUnit.adet), category: NeYesemCore.FoodCategory.firin) to "Fractions and buçuk"
+◇ Passing 2 arguments text → "bir", value → 1 to "Number words"
+◇ Passing 2 arguments text → "dokuz", value → 9 to "Number words"
+◇ Passing 2 arguments text → "on", value → 10 to "Number words"
+◇ Passing 2 arguments text → "on iki", value → 12 to "Number words"
+◇ Passing 2 arguments text → "yirmi beş", value → 25 to "Number words"
+◇ Passing 2 arguments text → "doksan dokuz", value → 99 to "Number words"
+◇ Passing 2 arguments text → "yüz", value → 100 to "Number words"
+◇ Passing 2 arguments text → "yüz elli", value → 150 to "Number words"
+◇ Passing 2 arguments text → "iki yüz elli", value → 250 to "Number words"
+◇ Passing 2 arguments text → "beş yüz", value → 500 to "Number words"
+◇ Passing 2 arguments text → "bin", value → 1000 to "Number words"
+◇ Passing 2 arguments text → "bin beş yüz", value → 1500 to "Number words"
+◇ Passing 2 arguments text → "iki bin", value → 2000 to "Number words"
+◇ Passing 1 argument name → "yağ" to "A bare oil name is cooking oil"
+◇ Passing 1 argument name → "ayçiçek yağı" to "A bare oil name is cooking oil"
+◇ Passing 1 argument name → "kara biber" to "Black pepper spellings map to karabiber, not to biber"
+◇ Passing 1 argument name → "Bitkisel yağ" to "A bare oil name is cooking oil"
+◇ Passing 1 argument name → "Siyah biber" to "Black pepper spellings map to karabiber, not to biber"
+◇ Passing 1 argument name → "toz karabiber" to "Black pepper spellings map to karabiber, not to biber"
+◇ Passing 1 argument name → "Çekilmiş karabiber" to "Black pepper spellings map to karabiber, not to biber"
+◇ Passing 3 arguments name → "süt", quantity → 1.0, unit → .litre to "Amounts follow default portions, with realistic overrides"
+◇ Passing 3 arguments name → "sıvı yağ", quantity → 1.0, unit → .litre to "Amounts follow default portions, with realistic overrides"
+◇ Passing 3 arguments name → "makarna", quantity → 500.0, unit → .gram to "Amounts follow default portions, with realistic overrides"
+◇ Passing 3 arguments name → "pirinç", quantity → 1.0, unit → .kilogram to "Amounts follow default portions, with realistic overrides"
+◇ Passing 3 arguments name → "soğan", quantity → 1.0, unit → .kilogram to "Amounts follow default portions, with realistic overrides"
+◇ Passing 3 arguments name → "tuz", quantity → 1.0, unit → .paket to "Amounts follow default portions, with realistic overrides"
+◇ Passing 3 arguments name → "yumurta", quantity → 10.0, unit → .adet to "Amounts follow default portions, with realistic overrides"
+◇ Passing 3 arguments name → "domates", quantity → 4.0, unit → .adet to "Amounts follow default portions, with realistic overrides"
+◇ Passing 2 arguments name → "tarçın", expected → .temelMalzemeler to "Spices, baking and pantry staples are categorized"
+◇ Passing 2 arguments name → "sumak", expected → .temelMalzemeler to "Spices, baking and pantry staples are categorized"
+◇ Passing 2 arguments name → "kimyon", expected → .temelMalzemeler to "Spices, baking and pantry staples are categorized"
+◇ Passing 2 arguments name → "karanfil", expected → .temelMalzemeler to "Spices, baking and pantry staples are categorized"
+◇ Passing 2 arguments name → "yenibahar", expected → .temelMalzemeler to "Spices, baking and pantry staples are categorized"
+◇ Passing 2 arguments name → "zerdeçal", expected → .temelMalzemeler to "Spices, baking and pantry staples are categorized"
+◇ Passing 2 arguments name → "köri", expected → .temelMalzemeler to "Spices, baking and pantry staples are categorized"
+◇ Passing 2 arguments name → "susam", expected → .temelMalzemeler to "Spices, baking and pantry staples are categorized"
+◇ Passing 2 arguments name → "haşhaş", expected → .temelMalzemeler to "Spices, baking and pantry staples are categorized"
+◇ Passing 2 arguments name → "çörek otu", expected → .temelMalzemeler to "Spices, baking and pantry staples are categorized"
+◇ Passing 2 arguments name → "nar ekşisi", expected → .temelMalzemeler to "Spices, baking and pantry staples are categorized"
+◇ Passing 2 arguments name → "sirke", expected → .temelMalzemeler to "Spices, baking and pantry staples are categorized"
+◇ Passing 2 arguments name → "limon tuzu", expected → .temelMalzemeler to "Spices, baking and pantry staples are categorized"
+◇ Passing 2 arguments name → "isot", expected → .temelMalzemeler to "Spices, baking and pantry staples are categorized"
+◇ Passing 2 arguments name → "kekik", expected → .temelMalzemeler to "Spices, baking and pantry staples are categorized"
+◇ Passing 2 arguments name → "maya", expected → .temelMalzemeler to "Spices, baking and pantry staples are categorized"
+◇ Passing 2 arguments name → "vanilya", expected → .tatliMalzemeleri to "Spices, baking and pantry staples are categorized"
+◇ Passing 2 arguments name → "kakao", expected → .tatliMalzemeleri to "Spices, baking and pantry staples are categorized"
+◇ Passing 2 arguments name → "hindistan cevizi", expected → .tatliMalzemeleri to "Spices, baking and pantry staples are categorized"
+◇ Passing 2 arguments name → "nişasta", expected → .tatliMalzemeleri to "Spices, baking and pantry staples are categorized"
+◇ Passing 2 arguments name → "mısır nişastası", expected → .tatliMalzemeleri to "Spices, baking and pantry staples are categorized"
+◇ Passing 2 arguments name → "kabartma tozu", expected → .tatliMalzemeleri to "Spices, baking and pantry staples are categorized"
+◇ Passing 2 arguments name → "karbonat", expected → .tatliMalzemeleri to "Spices, baking and pantry staples are categorized"
+◇ Passing 2 arguments name → "çam fıstığı", expected → .atistirmalik to "Spices, baking and pantry staples are categorized"
+◇ Passing 2 arguments name → "tarhana", expected → .kuruGida to "Spices, baking and pantry staples are categorized"
+◇ Passing 2 arguments name → "salep", expected → .icecek to "Spices, baking and pantry staples are categorized"
+◇ Passing 2 arguments name → "pekmez", expected → .kahvaltilik to "Spices, baking and pantry staples are categorized"
+◇ Passing 2 arguments name → "tahin", expected → .kahvaltilik to "Spices, baking and pantry staples are categorized"
+◇ Test explicitInitClampsNegativeCounts() started.
+◇ Test codableRoundTrip() started.
+◇ Test emptyQuotaHasFullAllowance() started.
+◇ Test decodesEmptyQuota() started.
+◇ Test recordingIsImmutable() started.
+◇ Test remainingNeverNegative() started.
+◇ Test freeLimitBlocksAfterFiveUses() started.
+◇ Test newMonthResetsAllowance() started.
+◇ Test premiumHasFairUseCap() started.
+◇ Test sameMonthNextYearIsANewPeriod() started.
+◇ Test rolloverFollowsInjectedTimeZone() started.
+◇ Test recordingCountsPerFeature() started.
+◇ Passing 2 arguments name → "süt", days → 6 to "Common groceries get their table estimate"
+◇ Passing 2 arguments name → "Pınar Süt", days → 6 to "Common groceries get their table estimate"
+◇ Passing 2 arguments name → "yoğurt", days → 10 to "Common groceries get their table estimate"
+◇ Passing 2 arguments name → "kıyma", days → 2 to "Common groceries get their table estimate"
+◇ Passing 2 arguments name → "tavuk", days → 2 to "Common groceries get their table estimate"
+◇ Passing 2 arguments name → "tavuk göğsü", days → 2 to "Common groceries get their table estimate"
+◇ Passing 2 arguments name → "balık", days → 1 to "Common groceries get their table estimate"
+◇ Passing 2 arguments name → "ekmek", days → 3 to "Common groceries get their table estimate"
+◇ Passing 2 arguments name → "domates", days → 7 to "Common groceries get their table estimate"
+◇ Passing 2 arguments name → "marul", days → 5 to "Common groceries get their table estimate"
+◇ Passing 2 arguments name → "maydanoz", days → 5 to "Common groceries get their table estimate"
+◇ Passing 2 arguments name → "muz", days → 5 to "Common groceries get their table estimate"
+◇ Passing 2 arguments name → "elma", days → 30 to "Common groceries get their table estimate"
+◇ Passing 2 arguments name → "patates", days → 30 to "Common groceries get their table estimate"
+◇ Passing 2 arguments name → "soğan", days → 30 to "Common groceries get their table estimate"
+◇ Passing 2 arguments name → "beyaz peynir", days → 21 to "Common groceries get their table estimate"
+◇ Passing 2 arguments name → "yumurta", days → 28 to "Common groceries get their table estimate"
+◇ Passing 2 arguments name → "kaşar", days → 30 to "Common groceries get their table estimate"
+◇ Passing 1 argument name → "pul biber" to "Dried spices are shelf-stable, not fresh peppers or fresh mint"
+◇ Passing 1 argument name → "toz biber" to "Dried spices are shelf-stable, not fresh peppers or fresh mint"
+◇ Passing 1 argument name → "kuru nane" to "Dried spices are shelf-stable, not fresh peppers or fresh mint"
+◇ Passing 1 argument name → "karabiber" to "Dried spices are shelf-stable, not fresh peppers or fresh mint"
+◇ Passing 1 argument name → "kimyon" to "Dried spices are shelf-stable, not fresh peppers or fresh mint"
+◇ Passing 1 argument name → "kekik" to "Dried spices are shelf-stable, not fresh peppers or fresh mint"
+◇ Passing 1 argument name → "sumak" to "Dried spices are shelf-stable, not fresh peppers or fresh mint"
+◇ Passing 1 argument name → "tarçın" to "Dried spices are shelf-stable, not fresh peppers or fresh mint"
+◇ Passing 2 arguments name → "ceviz", days → 180 to "Recipe staples added to the table"
+◇ Passing 2 arguments name → "maya", days → 365 to "Recipe staples added to the table"
+◇ Passing 2 arguments name → "kabartma tozu", days → 365 to "Recipe staples added to the table"
+◇ Passing 2 arguments name → "erişte", days → 365 to "Recipe staples added to the table"
+◇ Passing 2 arguments name → "bezelye", days → 3 to "Recipe staples added to the table"
+◇ Passing 2 arguments name → "mısır", days → 3 to "Recipe staples added to the table"
+◇ Passing 2 arguments name → "pancar", days → 21 to "Recipe staples added to the table"
+◇ Passing 2 arguments name → "zencefil", days → 21 to "Recipe staples added to the table"
+◇ Passing 2 arguments name → "kereviz", days → 14 to "Recipe staples added to the table"
+◇ Passing 2 arguments name → "nar", days → 30 to "Recipe staples added to the table"
+◇ Passing 2 arguments name → "uskumru", days → 1 to "Recipe staples added to the table"
+◇ Passing 2 arguments name → "taze barbunya", days → 4 to "Recipe staples added to the table"
+◇ Passing 2 arguments name → "barbunya", days → 365 to "Recipe staples added to the table"
+◇ Passing 1 argument testCase → Mantarları ince ince dilimle. to "Real recipe steps map to the expected action and subject"
+◇ Passing 1 argument testCase → Geniş tavada yağı iyice ısıt, mantarları ekleyip suyunu salıp çekene kadar sotele. to "Real recipe steps map to the expected action and subject"
+◇ Passing 1 argument testCase → Sarımsağı ve tuzu ekle, baharatları serp. to "Real recipe steps map to the expected action and subject"
+◇ Passing 1 argument testCase → Soğanı ekleyip yumuşayana kadar kavur. to "Real recipe steps map to the expected action and subject"
+◇ Passing 1 argument testCase → Kapağı kapalı, kısık ateşte sebzeler yumuşayana kadar pişir. to "Real recipe steps map to the expected action and subject"
+◇ Passing 1 argument testCase → Önceden ısıtılmış 180°C fırında 25 dakika pişir. to "Real recipe steps map to the expected action and subject"
+◇ Passing 1 argument testCase → Mercimeği yıka, tencerede 3 su bardağı suyla haşlamaya koy. to "Real recipe steps map to the expected action and subject"
+◇ Passing 1 argument testCase → Kalan 5 su bardağı suyu kaynat, 2 yemek kaşığı çayın üzerine dök ve demlenmeye bırak. Fazla demlersen çay acılaşır. to "Real recipe steps map to the expected action and subject"
+◇ Passing 1 argument testCase → Yumurtaları bir kasede çırp. to "Real recipe steps map to the expected action and subject"
+◇ Passing 1 argument testCase → Makarnayı süzüp aynı tencereye geri al, tereyağını ekleyip eriyene kadar karıştır. to "Real recipe steps map to the expected action and subject"
+◇ Passing 1 argument testCase → Köfteleri tavada çevir. to "Real recipe steps map to the expected action and subject"
+◇ Passing 1 argument testCase → Havuç ve patatesi ekleyip 2-3 dakika çevir. to "Real recipe steps map to the expected action and subject"
+◇ Passing 1 argument testCase → Pilavı servis tabağına ters çevir. to "Real recipe steps map to the expected action and subject"
+◇ Passing 1 argument testCase → Reçeli sıcakken kavanozlara doldur. to "Real recipe steps map to the expected action and subject"
+◇ Passing 1 argument testCase → Patatesleri kağıt havluya al. to "Real recipe steps map to the expected action and subject"
+◇ Passing 1 argument testCase → Hamuru 4 bezeye böl ve her birini oval aç. to "Real recipe steps map to the expected action and subject"
+◇ Passing 1 argument testCase → Pilavı tabağa al ve sıcak servis et. to "Real recipe steps map to the expected action and subject"
+◇ Passing 1 argument testCase → Ocaktan alıp 10 dakika dinlendir. to "Real recipe steps map to the expected action and subject"
+◇ Passing 1 argument testCase → Havucu soyup ince rendele. to "Real recipe steps map to the expected action and subject"
+◇ Passing 1 argument testCase → Tereyağını küçük tavada erit. to "Real recipe steps map to the expected action and subject"
+◇ Passing 1 argument testCase → Biberleri aynı tavada köz. to "Real recipe steps map to the expected action and subject"
+◇ Passing 1 argument testCase → Domatesleri küp küp doğra; karıştırma. to "Real recipe steps map to the expected action and subject"
+◇ Passing 1 argument testCase → Ekmeği küp doğra. to "Real recipe steps map to the expected action and subject"
+◇ Passing 1 argument testCase → Tadına bak; ekşisi eksikse şimdi tamamla. to "Real recipe steps map to the expected action and subject"
+◇ Passing 1 argument testCase → Kurabiyeleri yağlı kağıt serili tepsiye diz. to "Real recipe steps map to the expected action and subject"
+◇ Passing 1 argument testCase → Unu ekle, unutmadan karıştır. to "Real recipe steps map to the expected action and subject"
+◇ Passing 1 argument testCase → Fırını 200 dereceye ısıt. to "Real recipe steps map to the expected action and subject"
+◇ Passing 1 argument testCase → Pideleri servis tabağına yay. to "Real recipe steps map to the expected action and subject"
+✔ Test "Exact keywords do not over-match as prefixes" passed after 3.986 seconds.
+✔ Test "Gluten-free flours are exempt, wheat flours are not" passed after 3.987 seconds.
+✔ Test "Pistachio is a tree nut, bare fıstık may also be peanut" passed after 3.987 seconds.
+✔ Test "Case, suffixes and punctuation are tolerated" passed after 3.988 seconds.
+✔ Test "Sulphites: vinegar, dried apricots, E-numbers; sun-dried apricots are fine" passed after 3.989 seconds.
+✔ Test breaksRunLooksAtBothNeighbours() passed after 3.990 seconds.
+✔ Test "Free-from markers win over the keyword" passed after 3.990 seconds.
+✔ Test "Compound foods carry every allergen" passed after 3.990 seconds.
+✔ Test "A brand that looks like crayfish is not shellfish" passed after 3.990 seconds.
+✔ Test "Plant milks are not dairy" passed after 3.990 seconds.
+✔ Test unsafeLockIsDroppedAfterAllergyChange() passed after 3.990 seconds.
+✔ Test dayCaloriesSumKnownValues() passed after 3.990 seconds.
+✔ Test "Does not flag unrelated words that merely contain a keyword" passed after 3.990 seconds.
+✔ Test lockedSlotsCannotBeSwapped() passed after 3.990 seconds.
+✔ Test swapSkipsRejectedRecipesAndStopsWhenNoneLeft() passed after 3.990 seconds.
+✔ Test "Detects allergens through ingredient keywords" passed after 3.990 seconds.
+✔ Test "Codable round trip" passed after 3.990 seconds.
+✔ Test "No dish or broken JSON throws" passed after 3.990 seconds.
+✔ Test "Full answer is parsed and rounded" passed after 3.990 seconds.
+✔ Test "Missing calories are derived from macros; bad numbers are clamped" passed after 3.990 seconds.
+✔ Test "Every duration from 1 to 300 minutes fits at least one bucket" passed after 3.990 seconds.
+✔ Test "Energy shares add up to one" passed after 3.990 seconds.
+✔ Test "RecipeFilter uses the lenient rule: menemen stays for milk allergy, muhallebi goes" passed after 3.990 seconds.
+✔ Test "Substitutes are checked too — an allergen in an alternative still counts" passed after 3.990 seconds.
+✔ Test "Required allergen with a safe alternative keeps the recipe visible" passed after 3.990 seconds.
+✔ Test "Strict detection still reports allergens in alternatives and optional ingredients" passed after 3.990 seconds.
+✔ Test "Optional allergen ingredient does not hide the recipe" passed after 3.990 seconds.
+✔ Test "No allergies means everything is safe and nothing needs substitution" passed after 3.990 seconds.
+✔ Test "Disliked ingredients are detected by whole word" passed after 3.990 seconds.
+✔ Test "Substitutions list the swap for required and the skip for optional ingredients" passed after 3.990 seconds.
+✔ Test swapPicksAnUnusedSuitableRecipe() passed after 3.990 seconds.
+✔ Test "Required allergen without a safe alternative hides the recipe" passed after 3.990 seconds.
+✔ Test "Lookup works in any spelling" passed after 3.990 seconds.
+✔ Test "31–44 minute recipes now fall into the longest bucket" passed after 3.990 seconds.
+✔ Test "Identical collections need no writes" passed after 3.990 seconds.
+✔ Test "New, changed and removed records are detected" passed after 3.990 seconds.
+✔ Test "Snapshot changes only include preferences when they changed" passed after 3.990 seconds.
+✔ Test "A positive amount never rounds down to zero" passed after 3.990 seconds.
+✔ Test "Per-serving nutrition and other fields are kept" passed after 3.990 seconds.
+✔ Test "Search is accent-insensitive and alphabetical" passed after 3.990 seconds.
+✔ Test "Recipes using an ingredient exclude distinct foods" passed after 3.990 seconds.
+✔ Test "Bundled entries load, are unique and mostly have notes" passed after 3.990 seconds.
+✔ Test "Grams and millilitres round to kitchen steps" passed after 3.990 seconds.
+✔ Test "Recipe ids and titles are unique" passed after 3.990 seconds.
+✔ Test "Eggs round to whole pieces, other pieces to halves" passed after 3.990 seconds.
+✔ Test "Every category has recipes" passed after 3.990 seconds.
+✔ Test "Same or invalid servings return the recipe unchanged" passed after 3.990 seconds.
+✔ Test "Formats with Turkish decimal comma and unit" passed after 3.990 seconds.
+✔ Test "Factor is target over original; invalid servings give 1" passed after 3.990 seconds.
+✔ Test "Every recipe has at least three ingredients" passed after 3.990 seconds.
+✔ Test "Doubling doubles every known quantity and keeps nil quantities nil" passed after 3.990 seconds.
+✔ Test "One notification per day at 09:00 the day before, naming every item" passed after 3.990 seconds.
+✔ Test lockedSlotsSurviveRegeneration() passed after 3.991 seconds.
+✔ Test "Unflagged non-pantry ingredients are unexpected; flagged ones are allowed" passed after 3.990 seconds.
+✔ Test "Ingredients never used in the steps are reported; staples and optional ones are not" passed after 3.990 seconds.
+✔ Test "Past fire dates are skipped and the count is capped" passed after 3.990 seconds.
+✔ Test "Timers far beyond the stated time are implausible" passed after 3.990 seconds.
+✔ Test "Many items on one day are summarised" passed after 3.990 seconds.
+✔ Test "Timers within tolerance are fine" passed after 3.990 seconds.
+✔ Test "Flagged missing names are read from the model JSON" passed after 3.990 seconds.
+✔ Test "Too few ingredients and too few steps are reported" passed after 3.990 seconds.
+✔ Test "A sensible recipe passes" passed after 3.990 seconds.
+✔ Test "Aisles sort in walking order and all have titles" passed after 3.990 seconds.
+✔ Test "Trivial steps are counted" passed after 3.990 seconds.
+✔ Test "Too many steps are reported" passed after 3.990 seconds.
+✔ Test "An explicit category wins over guessing, keyword overrides win over both" passed after 3.990 seconds.
+✔ Test "Empty list gives no sections" passed after 3.990 seconds.
+✔ Test "Pieces are estimated against a weighed pantry row (shown for confirmation)" passed after 3.990 seconds.
+✔ Test "Correction prompt lists every issue" passed after 3.991 seconds.
+✔ Test "Loose mention matching handles suffixes and Turkish letters" passed after 3.991 seconds.
+✔ Test "Shopping items are grouped in walking order, keeping list order inside a section" passed after 3.991 seconds.
+✔ Test "Products land in their supermarket aisle" passed after 3.991 seconds.
+✔ Test "The merge never asks the cloud to delete anything" passed after 3.991 seconds.
+✔ Test "Entry takes the recipe's servings by default and clamps invalid servings" passed after 3.991 seconds.
+✔ Test "Entry survives a JSON round trip" passed after 3.991 seconds.
+✔ Test "Free and optional ingredients are skipped unless asked" passed after 3.991 seconds.
+✔ Test "Items that run out are listed for removal" passed after 3.991 seconds.
+✔ Test "Incompatible units and unknown amounts become manual checks" passed after 3.992 seconds.
+✔ Test "Unknown piece weights still ask for a manual check" passed after 3.992 seconds.
+✔ Test "A duplicated device record is kept and uploaded once" passed after 3.992 seconds.
+✔ Test "A cloud record this device lacks is restored, never deleted by the merge" passed after 3.992 seconds.
+✔ Test "One pantry item feeding two ingredients is deducted cumulatively" passed after 3.992 seconds.
+✔ Test "A record edited here after the last sync survives a deletion elsewhere (edit wins)" passed after 3.992 seconds.
+✔ Test "Pieces: missing units count as adet" passed after 3.992 seconds.
+✔ Test "Household measures are converted into the pantry unit" passed after 3.992 seconds.
+✔ Test "A record changed exactly at the last-sync moment counts as already synced" passed after 3.992 seconds.
+✔ Test "A recipe ingredient without an amount is a manual check" passed after 3.992 seconds.
+✔ Test "Cooking more servings deducts more" passed after 3.992 seconds.
+✔ Test "Alternatives are used when the main ingredient is missing" passed after 3.993 seconds.
+✔ Test "Applying a plan updates quantities and removes used-up items without touching the input" passed after 3.993 seconds.
+✔ Test "A deletion on this device becomes a delete write for the cloud" passed after 3.993 seconds.
+✔ Test "Case-insensitive keys, deterministic ties" passed after 3.993 seconds.
+✔ Test "Deleted on another device and untouched here: stays deleted in every collection" passed after 3.993 seconds.
+✔ Test "Catalog loads with a rich number of recipes" passed after 3.994 seconds.
+✔ Test "An item's own expiry wins over the estimate" passed after 3.993 seconds.
+✔ Test "Turkish letters sort after their Latin partners" passed after 3.993 seconds.
+✔ Test "With duplicates, the first copy that is still eligible is the one kept" passed after 3.993 seconds.
+✔ Test "Incompatible pantry unit gets a natural step of its own" passed after 3.993 seconds.
+✔ Test "Stamping fills the usual storage and the estimated expiry, keeps known values" passed after 3.993 seconds.
+✔ Test "Meat is added half a kilo at a time, including varieties" passed after 3.993 seconds.
+✔ Test "A restock keeps the earlier expiry and the existing storage" passed after 3.994 seconds.
+✔ Test "Prefixes, spaces and digits come first" passed after 3.994 seconds.
+✔ Test "A restock replaces an expiry that already passed" passed after 3.994 seconds.
+✔ Test "Expiring soon: within two days, passed included, soonest first" passed after 3.994 seconds.
+✔ Test "Every unit used is one a user can pick for the pantry" passed after 3.994 seconds.
+✔ Test "Adding a new product estimates its expiry" passed after 3.994 seconds.
+✔ Test "Cooking time covers the timed steps" passed after 3.995 seconds.
+✔ Test "Eggs are pieces, yoghurt half a kilo" passed after 3.994 seconds.
+✔ Test "Badge copy by days left" passed after 3.994 seconds.
+✔ Test "Existing pantry unit is kept: compatible steps are converted" passed after 3.994 seconds.
+✔ Test "Dry goods by the kilo, pasta by 500 g, spices by the pack" passed after 3.994 seconds.
+✔ Test "Everyday vegetables and fruit are counted in pieces" passed after 3.994 seconds.
+✔ Test "Unknown products fall back to their category, then to one piece" passed after 3.995 seconds.
+✔ Test "Milk and oil are litres, brand words do not matter" passed after 3.995 seconds.
+✔ Test "Herbs and greens come in bunches" passed after 3.995 seconds.
+✔ Test "Potatoes and onions are bought by the kilo" passed after 3.995 seconds.
+✔ Test "Cheese and butter use 250 g steps" passed after 3.995 seconds.
+✔ Test "Applying a step never goes below zero and drops float noise" passed after 3.995 seconds.
+✔ Test "Step text reads naturally" passed after 3.995 seconds.
+✔ Test "Missing title gets a fallback" passed after 3.995 seconds.
+✔ Test "Servings and time are clamped; missing values get defaults" passed after 3.995 seconds.
+✔ Test "Pantry assumptions are only allowed for basic staples" passed after 3.996 seconds.
+✔ Test "The most specific name wins over a shorter one inside it" passed after 3.996 seconds.
+✔ Test "An 'inventory' claim is rejected when the pantry does not have it" passed after 3.996 seconds.
+✔ Test "A valid recipe is parsed with safe defaults" passed after 3.996 seconds.
+✔ Test "Unsafe ingredient quantities are dropped" passed after 3.996 seconds.
+✔ Test "Fenced chef JSON is accepted" passed after 3.996 seconds.
+✔ Test "No ingredients throws noIngredients" passed after 3.996 seconds.
+✔ Test "Parsed recipe passes through the deterministic allergy guard" passed after 3.996 seconds.
+✔ Test "Junk chef answers throw invalidJSON" passed after 3.996 seconds.
+✔ Test "Duplicate and empty ingredients are removed" passed after 3.996 seconds.
+✔ Test "Steps are ordered and invalid timers dropped" passed after 3.996 seconds.
+✔ Test "Staples are never counted as missing" passed after 3.997 seconds.
+✔ Test "Egg allergy: the egg dish is caught" passed after 3.997 seconds.
+✔ Test "Only-what-I-have mode flags an ingredient the pantry lacks" passed after 3.997 seconds.
+✔ Test "Timers far beyond the stated time are implausible" passed after 3.997 seconds.
+✔ Test "English and Turkish enum spellings are mapped" passed after 3.997 seconds.
+✔ Test "Trivial steps are reported" passed after 3.997 seconds.
+✔ Test "An over-long title is cut to the display limit" passed after 3.997 seconds.
+✔ Test "A recipe without the allergen passes the guard" passed after 3.997 seconds.
+✔ Test "Unknown enums fall back safely" passed after 3.997 seconds.
+✔ Test "No usable steps throws noSteps" passed after 3.997 seconds.
+✔ Test "Too few steps are reported" passed after 3.997 seconds.
+✔ Test "Milk allergy: yoghurt in the recipe is caught" passed after 3.997 seconds.
+✔ Test "Ingredients without a source count as missing unless they are staples" passed after 3.997 seconds.
+✔ Test "A missing ingredient the model flagged is allowed outside strict mode" passed after 3.998 seconds.
+✔ Test "A refusal with warnings and no ingredients is a refusal, not a crash" passed after 3.998 seconds.
+✔ Test "Too few ingredients are reported" passed after 3.998 seconds.
+✔ Test "Duplicate ingredients are listed once" passed after 3.998 seconds.
+✔ Test "An ingredient never used in a step is reported" passed after 3.998 seconds.
+✔ Test "Broken JSON is rejected" passed after 3.998 seconds.
+✔ Test "Out-of-range time and servings are clamped" passed after 3.998 seconds.
+✔ Test "Gluten allergy: flour in the recipe is caught after the model" passed after 3.998 seconds.
+✔ Test "A refusal with only warnings throws refused" passed after 3.998 seconds.
+✔ Test "A slow clock can make an offline addition look already synced, so it is dropped" passed after 3.998 seconds.
+✔ Test "JSON wrapped in a markdown fence still parses" passed after 3.999 seconds.
+✔ Test "A cloud copy with sub-second precision beats the second-truncated device copy of the same edit" passed after 3.999 seconds.
+✔ Test "Each parse gets a unique ai- id" passed after 3.999 seconds.
+✔ Test "A model claiming 'inventory' for something the pantry lacks is corrected" passed after 3.999 seconds.
+✔ Test "Manual amounts apply only to manual checks; zero removes the item" passed after 3.999 seconds.
+✔ Test "A sound menemen passes every check" passed after 3.999 seconds.
+✔ Test "A device clock running behind loses to the cloud even for a later real edit" passed after 3.999 seconds.
+✔ Test "Deducting keeps expiry and storage" passed after 3.999 seconds.
+✔ Test "An empty object decodes to an empty library" passed after 3.999 seconds.
+✔ Test "No cap (0) always allows" passed after 3.999 seconds.
+✔ Test "The cap stops requests for the rest of the day, a new day starts over" passed after 3.999 seconds.
+✔ Test "A device clock running ahead makes its edit win (last-writer-wins by timestamp)" passed after 3.999 seconds.
+✔ Test "Day keys are zero-padded calendar days" passed after 3.999 seconds.
+✔ Test "Broken entries are dropped instead of failing the library" passed after 4.000 seconds.
+✔ Test "Snapshot survives a JSON round trip" passed after 4.000 seconds.
+✔ Test "Distinct foods and sibling varieties never match" passed after 4.000 seconds.
+✔ Test "An empty filter keeps everything" passed after 4.000 seconds.
+✔ Test "Generic and specific names match both ways" passed after 4.000 seconds.
+✔ Test "Only cookable keeps recipes the pantry covers" passed after 4.000 seconds.
+✔ Test "Occasions match any; regions match any and skip recipes without a region" passed after 4.000 seconds.
+✔ Test "Time, category, difficulty and tags" passed after 4.000 seconds.
+✔ Test "Included ingredients must all be used; varieties count" passed after 4.000 seconds.
+✔ Test "Ingredient names are canonicalized and active constraints counted" passed after 4.000 seconds.
+✔ Test "The counter saturates instead of overflowing" passed after 4.001 seconds.
+✔ Test "Features are counted independently" passed after 4.001 seconds.
+✔ Test "Excluded ingredients drop recipes that cannot do without them" passed after 4.001 seconds.
+✔ Test "Every AI feature can be used on both tiers, premium allows more" passed after 4.001 seconds.
+✔ Test "Counts from an older month read as zero and are dropped on the next use" passed after 4.001 seconds.
+✔ Test "Search ignores case and Turkish diacritics" passed after 4.001 seconds.
+✔ Test "Results are ranked like RecipeMatcher" passed after 4.001 seconds.
+✔ Test rejectsInventedOrUnlistedRecipes() passed after 4.001 seconds.
+✔ Test reasonsAreOneShortLine() passed after 4.001 seconds.
+✔ Test rejectsRecipesUnsafeForTheUser() passed after 4.001 seconds.
+✔ Test parsesFencedAnswers() passed after 4.002 seconds.
+✔ Test "RecipeFilter search is diacritic-insensitive on titles and ingredients" passed after 4.002 seconds.
+✔ Test "TurkishCollation puts ç after c, ğ after g, ö after o, ş after s, ü after u" passed after 4.002 seconds.
+✔ Test requestCarriesThePlanAndUniqueCandidates() passed after 4.002 seconds.
+✔ Test "Applying a diff to the old state reproduces the new state" passed after 4.002 seconds.
+✔ Test "After the merge's writes reach the cloud, the next connect has nothing to send" passed after 4.002 seconds.
+✔ Test "Merging a snapshot with itself returns it unchanged" passed after 4.002 seconds.
+✔ Test "Preference merge is stable and keeps every allergy and favorite" passed after 4.002 seconds.
+✔ Test "Merging again with the same cloud copy changes nothing" passed after 4.002 seconds.
+✔ Test "Ranking ties are ordered by the Turkish alphabet" passed after 4.002 seconds.
+✔ Test rejectsUnsuitableDuplicateLockedAndOutOfRangeAnswers() passed after 4.002 seconds.
+✔ Test "Empty preferences on one side never replace the other side's" passed after 4.002 seconds.
+✔ Test appliesAValidSwapWithReasons() passed after 4.003 seconds.
+✔ Test "Litres and millilitres are summed in the existing unit; identity is kept" passed after 4.003 seconds.
+✔ Test "A new product is appended" passed after 4.003 seconds.
+✔ Test "Floating-point noise is cleaned" passed after 4.003 seconds.
+✔ Test "Incompatible units stay separate rows" passed after 4.003 seconds.
+✔ Test "An unknown amount takes the known one; the brand is filled in" passed after 4.003 seconds.
+✔ Test "convert only links metric siblings" passed after 4.003 seconds.
+✔ Test "The input array is not changed" passed after 4.003 seconds.
+✔ Test "Every recipe has at least five non-empty steps" passed after 4.007 seconds.
+✔ Test "Catalog decodes and has a useful number of recipes" passed after 4.003 seconds.
+✔ Test "Every recipe has steps, time and servings" passed after 4.003 seconds.
+✔ Test "Recipe ids are unique" passed after 4.003 seconds.
+✔ Test "Steps never claim AI authorship for curated recipes" passed after 4.003 seconds.
+✔ Test "Split keeps the name words" passed after 4.003 seconds.
+✔ Test "Multipacks multiply" passed after 4.003 seconds.
+✔ Test "Ingredient names are already canonical (normalized + aliased)" passed after 4.004 seconds.
+✔ Test "Reads printed package sizes" passed after 4.004 seconds.
+✔ Test "Counts written as 10'lu become pieces" passed after 4.004 seconds.
+✔ Test "Bottles with a count add up, weights stay as printed" passed after 4.004 seconds.
+✔ Test "Cached result equals the uncached scan for every catalog ingredient name" passed after 4.004 seconds.
+✔ Test "No size, no quantity" passed after 4.004 seconds.
+✔ Test "Repeated lookups of a free-from name stay correct" passed after 4.004 seconds.
+✔ Test "Cache starts over instead of growing past its limit" passed after 4.004 seconds.
+✔ Test "Vegan recipes contain no dairy, egg, meat or fish" passed after 4.005 seconds.
+✔ Test "Toggling records the change time" passed after 4.005 seconds.
+✔ Test "Search matches title and ingredients, Turkish-insensitive case" passed after 4.095 seconds.
+✔ Test "v0.1 data without updatedAt still decodes; updatedAt falls back to createdAt" passed after 4.095 seconds.
+✔ Test "Tier filters: canCookNow and oneMissing" passed after 4.095 seconds.
+✔ Test "Time, category and tag filters combine" passed after 4.095 seconds.
+✔ Test "No amount means no quantity and no unit" passed after 4.095 seconds.
+✔ Test "Allergy filter removes unsafe recipes" passed after 4.095 seconds.
+✔ Test "Parentheses and comma notes are dropped; optional markers are kept as a flag" passed after 4.095 seconds.
+✔ Test "Headers and empty lines are skipped" passed after 4.095 seconds.
+✔ Test "Fractions, ranges and Turkish number words" passed after 4.095 seconds.
+✔ Test "Turkish kitchen units" passed after 4.095 seconds.
+✔ Test "Number helper" passed after 4.095 seconds.
+✔ Test "A bare count becomes 'adet'" passed after 4.095 seconds.
+✔ Test "Bullets and list numbers are ignored" passed after 4.095 seconds.
+✔ Test "Descriptive words stay in note, the head noun is the name" passed after 4.095 seconds.
+✔ Test "Amount written after the name" passed after 4.095 seconds.
+✔ Test "Ties go to the most recently cooked" passed after 4.095 seconds.
+✔ Test "Limit and duplicate ids are respected" passed after 4.095 seconds.
+✔ Test "Storage round-trips and drops unknown values" passed after 4.095 seconds.
+✔ Test "Invalid months are rejected" passed after 4.095 seconds.
+✔ Test "Month of a date follows the calendar" passed after 4.095 seconds.
+✔ Test "Only liked recipes are listed, most cooked first" passed after 4.095 seconds.
+✔ Test "parseLines keeps order and skips headers" passed after 4.095 seconds.
+✔ Test "Every month has something in season" passed after 4.095 seconds.
+✔ Test "Distinct foods and unknown names are never in season" passed after 4.095 seconds.
+✔ Test "Produce out of season" passed after 4.095 seconds.
+✔ Test "Produce in season" passed after 4.095 seconds.
+✔ Test "Every duration fits at least one bucket" passed after 4.095 seconds.
+✔ Test "Category, time and tag filters combine" passed after 4.095 seconds.
+✔ Test "Search folds Turkish letters and also looks at ingredients" passed after 4.095 seconds.
+✔ Test "Picks for July are summer produce in Turkish order" passed after 4.095 seconds.
+✔ Test "Disliked ingredients only hide recipes when asked" passed after 4.095 seconds.
+✔ Test "Bucket edges" passed after 4.095 seconds.
+✔ Test "Prefix matching does not create false positives" passed after 4.095 seconds.
+✔ Test "Allergies hide recipes unless the filter is turned off" passed after 4.095 seconds.
+✔ Test "A recipe of free ingredients is always cookable" passed after 4.095 seconds.
+✔ Test "Nut flour is gluten-free but still a nut" passed after 4.095 seconds.
+✔ Test "Toggling allergies on a prewarmed catalog is fast" passed after 4.096 seconds.
+✔ Test "Custom always-available set replaces water and salt" passed after 4.095 seconds.
+✔ Test "Nothing owned" passed after 4.095 seconds.
+✔ Test "Same number missing: the higher share owned wins over the title" passed after 4.095 seconds.
+✔ Test "Turkish suffixed forms and new keywords are detected" passed after 4.095 seconds.
+✔ Test "Bundled sütlaç (with pirinç unu) is not flagged as gluten" passed after 4.095 seconds.
+✔ Test "Water, salt and optional ingredients never count" passed after 4.095 seconds.
+✔ Test "Pilaf recipes link to the pilaf guide" passed after 4.095 seconds.
+✔ Test "Search finds guides by title or ingredient" passed after 4.095 seconds.
+✔ Test "A single passing mention in the steps is not enough" passed after 4.095 seconds.
+✔ Test "Alternatives, pantry aliases and generic varieties satisfy ingredients" passed after 4.095 seconds.
+✔ Test "Guides know their related ingredients" passed after 4.095 seconds.
+✔ Test "Every group has at least one guide" passed after 4.095 seconds.
+✔ Test "Every guide is complete" passed after 4.095 seconds.
+✔ Test "Ranking: fewer missing, then higher score, then Turkish title order" passed after 4.095 seconds.
+✔ Test "Opening a product whose date does not change returns nil" passed after 4.095 seconds.
+✔ Test "Bundled guides load with unique, slug-like ids" passed after 4.095 seconds.
+✔ Test "Opened milk keeps three days from today, never longer than its date" passed after 4.095 seconds.
+✔ Test "Freezing starts the freezer's shelf life from today" passed after 4.095 seconds.
+✔ Test "@graph with HowToStep and HowToSection instructions; prep + cook time" passed after 4.095 seconds.
+✔ Test "Pirinç pilavı cooking time covers its timed steps" passed after 4.096 seconds.
+✔ Test "Keywords match at word starts only, ignoring accents" passed after 4.095 seconds.
+✔ Test "Top-level array, other script blocks and a non-recipe block are skipped" passed after 4.095 seconds.
+✔ Test "Step numbering is stripped only when it is numbering" passed after 4.095 seconds.
+✔ Test "Plain Recipe object with string instructions" passed after 4.095 seconds.
+✔ Test "Pages without JSON-LD or with broken JSON give nil" passed after 4.095 seconds.
+✔ Test "A record deleted on another device does not come back after the next sync" passed after 4.095 seconds.
+✔ Test "makeRecipe parses ingredients, clamps values and guesses the category" passed after 4.095 seconds.
+✔ Test "Records from both devices are kept" passed after 4.095 seconds.
+✔ Test "When both sides changed a record, the newest edit wins" passed after 4.095 seconds.
+✔ Test "Recipe nested in mainEntity and raw line breaks inside strings" passed after 4.095 seconds.
+✔ Test "Without a previous sync every local record is kept" passed after 4.095 seconds.
+✔ Test "Allergies from either device are never dropped" passed after 4.095 seconds.
+✔ Test "A recipe is never similar to itself and the limit holds" passed after 4.095 seconds.
+✔ Test "Unknown recipe ids are ignored" passed after 4.095 seconds.
+✔ Test "First sign-in with an empty cloud uploads everything local" passed after 4.095 seconds.
+✔ Test "Only staples: nothing to compare" passed after 4.095 seconds.
+✔ Test "Staples and disliked ingredients are never liked" passed after 4.095 seconds.
+✔ Test "No signals give an empty profile and an empty summary" passed after 4.095 seconds.
+✔ Test "Repeated cooks and favorites rank ingredients, categories and regions" passed after 4.095 seconds.
+✔ Test "Old cooks weigh less than recent ones" passed after 4.099 seconds.
+✔ Test "Missing, empty or broken remote JSON falls back to bundled" passed after 4.099 seconds.
+✔ Test "Shared main ingredients make recipes similar; staples do not count" passed after 4.099 seconds.
+✔ Test "Empty rules and missing titles are invalid" passed after 4.099 seconds.
+✔ Test "Bundled collections are valid and non-empty against the catalog" passed after 4.099 seconds.
+✔ Test "Remote JSON overrides bundled content, skipping bad entries and unknown values" passed after 4.099 seconds.
+✔ Test "Pinned recipes come first, then rule matches, without duplicates" passed after 4.099 seconds.
+✔ Test "Different foods that share a word do not match" passed after 4.099 seconds.
+✔ Test "Generic and specific names of the same food match" passed after 4.099 seconds.
+✔ Test "Salt and water are always available by default" passed after 4.099 seconds.
+✔ Test "Rules combine like the search filter and respect the limit" passed after 4.099 seconds.
+✔ Test lightLowersTheCalorieTarget() passed after 4.099 seconds.
+✔ Test "Pantry product names map to recipe names" passed after 4.099 seconds.
+✔ Test lightPrefersLightRecipes() passed after 4.099 seconds.
+✔ Test budgetFriendlyPrefersBudgetRecipes() passed after 4.099 seconds.
+✔ Test "Generic pantry items cook recipes that need a specific variety" passed after 4.099 seconds.
+✔ Test dislikesAreLeftOutWhenAsked() passed after 4.099 seconds.
+✔ Test caloriesStayCloseToTheMealTarget() passed after 4.099 seconds.
+✔ Test "Vegetarian recipes contain no meat or fish" passed after 4.102 seconds.
+✔ Test pantryPreferenceMinimizesMissingIngredients() passed after 4.099 seconds.
+✔ Test "New allergens round-trip through Codable" passed after 4.099 seconds.
+✔ Test "Unknown allergen from a newer app version does not drop the preferences" passed after 4.099 seconds.
+✔ Test "Existing raw values never change" passed after 4.099 seconds.
+✔ Test "Links are detected and upgraded to https" passed after 4.099 seconds.
+✔ Test "There are 14 allergens with distinct display names" passed after 4.100 seconds.
+✔ Test allergiesAreNeverPlanned() passed after 4.100 seconds.
+✔ Test "Every ingredient gets a real pantry category" passed after 4.103 seconds.
+✔ Test "Memoized ranking equals the reference rule for many pantries" passed after 4.101 seconds.
+✔ Test "Bundled recipes mostly get a technique suggestion" passed after 4.102 seconds.
+✔ Test runRuleIsRelaxedWhenNothingElseFits() passed after 4.101 seconds.
+✔ Test emptyPoolGivesEmptyPlan() passed after 4.101 seconds.
+✔ Test "Everything else is text; empty input is nil" passed after 4.101 seconds.
+✔ Test breakfastFallsBackOnlyWhenNoBreakfastIsLeft() passed after 4.101 seconds.
+✔ Test sameSeedGivesSamePlan() passed after 4.101 seconds.
+✔ Test runsOutGracefullyWithEmptySlots() passed after 4.101 seconds.
+✔ Test differentSeedsVaryThePlan() passed after 4.101 seconds.
+✔ Test "Ranking the whole catalog against 80 pantry items stays well under the budget" passed after 4.102 seconds.
+✔ Test mealsGetSuitableCategories() passed after 4.101 seconds.
+✔ Test "Volume and weight convert with known densities" passed after 4.102 seconds.
+✔ Test "Every picker ingredient has a density" passed after 4.102 seconds.
+✔ Test "Oven table is ordered and fan ovens run 20 °C lower" passed after 4.102 seconds.
+✔ Test fillsEverySlotWithoutRepeats() passed after 4.102 seconds.
+✔ Test "Unknown densities, missing ingredients and bad values give nil" passed after 4.102 seconds.
+✔ Test "Household measures convert by volume" passed after 4.102 seconds.
+✔ Test "Compound swaps need every part in the pantry" passed after 4.102 seconds.
+✔ Test "Varieties find their generic swaps" passed after 4.102 seconds.
+✔ Test "Unknown or empty names have no swaps" passed after 4.102 seconds.
+✔ Test "Rice and bulgur swap both ways" passed after 4.102 seconds.
+✔ Test "Lookup accepts any spelling" passed after 4.102 seconds.
+✔ Test "A swap never needs the ingredient being replaced" passed after 4.102 seconds.
+✔ Test "Tomato paste can be replaced by grated tomatoes at 1:3" passed after 4.103 seconds.
+✔ Test "Density lookup accepts varieties and rejects distinct foods" passed after 4.103 seconds.
+✔ Test "Butter can be swapped for oil at 1:0,8" passed after 4.103 seconds.
+✔ Test "Weight ↔ volume uses ingredient density" passed after 4.103 seconds.
+✔ Test "Incompatible units or unknown density give nil" passed after 4.103 seconds.
+✔ Test "Metric weights convert" passed after 4.103 seconds.
+✔ Test "Household measures convert through millilitres" passed after 4.103 seconds.
+✔ Test "Formats household measures with metric equivalents" passed after 4.103 seconds.
+✔ Test "Coffee cup has no MeasureUnit but converts by itself" passed after 4.103 seconds.
+✔ Test "ReminderTime converts to and from a date on a given day" passed after 4.103 seconds.
+✔ Test "Values are clamped and updates leave other fields alone" passed after 4.103 seconds.
+✔ Test "Codable round trip and tolerant decoding of older payloads" passed after 4.103 seconds.
+✔ Test "Optional allergens can be skipped" passed after 4.103 seconds.
+✔ Test "Turkish list joining and padding" passed after 4.103 seconds.
+✔ Test "Whole numbers and kitchen units" passed after 4.103 seconds.
+✔ Test "A safe alternative keeps the recipe visible and is suggested" passed after 4.103 seconds.
+✔ Test "Disliked names match canonical whole words" passed after 4.103 seconds.
+✔ Test "Defaults: all off, 18:00 / 17:30 / Cumartesi 10:00" passed after 4.103 seconds.
+✔ Test "A required allergen without a safe alternative is unsafe" passed after 4.103 seconds.
+✔ Test "Floating-point noise rounds to a whole number" passed after 4.103 seconds.
+✔ Test "Two decimals with a Turkish decimal comma" passed after 4.103 seconds.
+✔ Test "Pages without a recipe type or without ingredients give nil" passed after 4.103 seconds.
+✔ Test "The page parser falls back to microdata when there is no JSON-LD" passed after 4.103 seconds.
+✔ Test "No allergies means everything is safe and nothing needs swapping" passed after 4.103 seconds.
+✔ Test "Unknown products stay unmapped instead of guessing" passed after 4.103 seconds.
+✔ Test "Hints win over the title; title keywords with suffixes match" passed after 4.103 seconds.
+✔ Test "Upsert inserts once and replaces in place; non-custom ids are ignored" passed after 4.103 seconds.
+✔ Test "Generated ids carry the custom prefix" passed after 4.103 seconds.
+✔ Test "Removing a custom recipe also removes its note and collection memberships" passed after 4.103 seconds.
+✔ Test "A non-prefixed id is given the custom prefix" passed after 4.103 seconds.
+✔ Test "A valid draft becomes a custom recipe; blank rows are skipped" passed after 4.103 seconds.
+✔ Test "Editing round-trips through a draft and keeps the id" passed after 4.103 seconds.
+✔ Test "Blank queries match everything; others are substring matches" passed after 4.103 seconds.
+✔ Test "Turkish letters fold to ASCII after Turkish lowercasing" passed after 4.103 seconds.
+✔ Test "Amounts accept comma or dot decimals and reject non-positive values" passed after 4.103 seconds.
+✔ Test "Missing title, ingredients, steps and bad numbers are reported" passed after 4.103 seconds.
+✔ Test "Dot followed by three digits is a thousands separator for g and ml" passed after 4.103 seconds.
+✔ Test "Formatting re-checks for whole numbers after rounding" passed after 4.103 seconds.
+✔ Test togglingMealTimes() passed after 4.103 seconds.
+✔ Test seededRandomIsReproducible() passed after 4.103 seconds.
+✔ Test "Inventory names are matched after normalization and aliases" passed after 4.103 seconds.
+✔ Test clampsAndSortsOnInit() passed after 4.103 seconds.
+✔ Test lenientMealTimeParsing() passed after 4.103 seconds.
+✔ Test "Exactly one missing ingredient type → oneMissing tier" passed after 4.103 seconds.
+✔ Test "All required ingredients owned → no missing, optional ignored" passed after 4.103 seconds.
+✔ Test roundTripsThroughJSONAndToleratesUnknownValues() passed after 4.103 seconds.
+✔ Test planRoundTripsThroughJSON() passed after 4.103 seconds.
+✔ Test "Water is always assumed available" passed after 4.103 seconds.
+✔ Test "Ranking: fewer missing first, then higher score, then title" passed after 4.103 seconds.
+✔ Test "User-facing summary uses natural language, not compatible/incompatible" passed after 4.103 seconds.
+✔ Test "Everything removed when nothing is planned; nothing to do when in sync" passed after 4.103 seconds.
+✔ Test "Fingerprint changes with the trigger" passed after 4.103 seconds.
+✔ Test "Unchanged requests are kept, changed ones replaced, stale ones removed, foreign ones untouched" passed after 4.103 seconds.
+✔ Test "A bought item becomes a pantry item with a guessed category" passed after 4.103 seconds.
+✔ Test "Manual text is parsed and de-duplicated" passed after 4.103 seconds.
+✔ Test "Checked items do not block re-adding; AI recipes are marked" passed after 4.103 seconds.
+✔ Test "A pantry unit (or none) keeps its amount" passed after 4.103 seconds.
+✔ Test "A recipe measure is not carried into the pantry, so the item merges with the existing row" passed after 4.103 seconds.
+✔ Test "Missing ingredients are added once, with the recipe as the source" passed after 4.103 seconds.
+✔ Test "Contradictory package units stay separate" passed after 4.103 seconds.
+✔ Test "'Yoğurt' without a visible quantity stays nil" passed after 4.103 seconds.
+✔ Test "Whole number without unit is a count; fraction without unit is dropped" passed after 4.103 seconds.
+✔ Test "Aliases are applied to names" passed after 4.103 seconds.
+✔ Test "Confidence is clamped and percentage values are scaled" passed after 4.103 seconds.
+✔ Test "Unknown unit text means no quantity" passed after 4.103 seconds.
+✔ Test "Unit given but quantity missing keeps both nil" passed after 4.103 seconds.
+✔ Test "Different brands merge but drop the brand" passed after 4.103 seconds.
+✔ Test "Unknown or empty unit text maps to nil" passed after 4.103 seconds.
+✔ Test "Units map from Turkish, English and abbreviations" passed after 4.103 seconds.
+✔ Test "A bare top-level array is accepted" passed after 4.103 seconds.
+✔ Test "Duplicate without quantity keeps the one with quantity" passed after 4.103 seconds.
+✔ Test "'2L Pınar Süt' becomes süt, 2 L, brand Pınar" passed after 4.103 seconds.
+✔ Test "Empty item list returns no items" passed after 4.103 seconds.
+✔ Test "Empty answer throws emptyResponse" passed after 4.103 seconds.
+✔ Test "Large metric amounts are canonicalized" passed after 4.103 seconds.
+✔ Test "Valid model category wins; invalid or 'diger' falls back to the guesser" passed after 4.103 seconds.
+✔ Test "Duplicates in compatible metric units are converted and summed" passed after 4.103 seconds.
+✔ Test "Empty, null-like and letterless names are dropped" passed after 4.103 seconds.
+✔ Test "Unsafe quantities are dropped" passed after 4.103 seconds.
+✔ Test "Duplicates with the same unit are summed" passed after 4.103 seconds.
+✔ Test "JSON wrapped in ```json fences and prose is accepted" passed after 4.103 seconds.
+✔ Test "Malformed elements are skipped, valid ones kept" passed after 4.103 seconds.
+✔ Test "Junk answers throw typed errors" passed after 4.103 seconds.
+✔ Test "Quantity written only in the name is read, brand words are removed" passed after 4.103 seconds.
+✔ Test "Garbage is rejected" passed after 4.104 seconds.
+✔ Test "ISO-8601 durations" passed after 4.104 seconds.
+✔ Test "Absurdly long durations are rejected" passed after 4.104 seconds.
+✔ Test "Human-written durations" passed after 4.104 seconds.
+✔ Test "Packs and bunches" passed after 4.104 seconds.
+✔ Test "Text without a name is rejected" passed after 4.104 seconds.
+✔ Test "Decimal comma with a separate unit word" passed after 4.104 seconds.
+✔ Test "Inline unit suffix" passed after 4.104 seconds.
+✔ Test "Large metric amounts move to the bigger unit, small ones stay" passed after 4.104 seconds.
+✔ Test "A bare number means pieces" passed after 4.104 seconds.
+✔ Test "thousandsValue accepts only 3-digit groups" passed after 4.104 seconds.
+✔ Test "Unknown unit suffixes are never turned into a quantity" passed after 4.105 seconds.
+✔ Test "Thousands grouping only applies to grams and millilitres" passed after 4.105 seconds.
+✔ Test "Purchased item converts to an inventory item from the shopping list" passed after 4.105 seconds.
+✔ Test "Manual entries are parsed and deduplicated against unchecked items" passed after 4.105 seconds.
+✔ Test "Adds missing ingredients once, tagged with recipe source" passed after 4.105 seconds.
+✔ Test "Whitespace is trimmed and collapsed" passed after 4.105 seconds.
+✔ Test "Turkish capitalization uses dotted capital İ" passed after 4.105 seconds.
+✔ Test "Whole-word containment does not match inside other words" passed after 4.105 seconds.
+✔ Test "Turkish dotted/dotless I is lowercased correctly" passed after 4.105 seconds.
+✔ Test "Known aliases map to canonical ingredient names" passed after 4.105 seconds.
+✔ Test "Quiet hours move a late re-engagement to 08:00 the next morning" passed after 4.106 seconds.
+✔ Test "A weekday visit plans dinner idea, re-engagement and Sunday menu on separate days" passed after 4.106 seconds.
+✔ Test "No cookable recipe: no dinner idea, generic re-engagement text" passed after 4.106 seconds.
+✔ Test "At most one notification per day: Sunday menu beats the dinner idea" passed after 4.106 seconds.
+✔ Test "The user's own dinner reminder suppresses the dinner idea" passed after 4.106 seconds.
+✔ Test "Early-morning times move to 08:00 the same day" passed after 4.106 seconds.
+✔ Test "An old visit only plans what is still in the future and within the horizon" passed after 4.106 seconds.
+✔ Test monthFromDate() passed after 4.106 seconds.
+✔ Test "Nothing fires on the day of the last visit" passed after 4.106 seconds.
+✔ Test timeZoneDecidesBoundary() passed after 4.106 seconds.
+✔ Test standardLimits() passed after 4.106 seconds.
+✔ Test negativeLimitClampsToZero() passed after 4.106 seconds.
+✔ Test missingFeatureFailsClosed() passed after 4.107 seconds.
+✔ Test "Single waiting item: today's reminder with day count and recipe count" passed after 4.107 seconds.
+✔ Test "Dinner copy adapts to an empty pantry and to zero cookable recipes" passed after 4.107 seconds.
+✔ Test "Size tokens are recognised" passed after 4.107 seconds.
+✔ Test "Receipt lines map to pantry ingredients" passed after 4.107 seconds.
+✔ Test "Shopping reminder: weekly trigger, only pending items, names listed" passed after 4.107 seconds.
+✔ Test "Shopping reminder short lists and empty lists" passed after 4.107 seconds.
+✔ Test "A microdata recipe is read: title, amounts, steps, time, servings" passed after 4.111 seconds.
+✔ Test "Dinner reminder repeats daily at the chosen time with the cookable count" passed after 4.107 seconds.
+✔ Test "When today's time has passed, the first reminder is tomorrow" passed after 4.108 seconds.
+✔ Test "Fresh items only appear on the day they reach the threshold; staples never" passed after 4.108 seconds.
+✔ Test "Two items are both named without a remainder" passed after 4.108 seconds.
+✔ Test "Recipes that accept the item as a substitute are counted" passed after 4.108 seconds.
+✔ Test "Plans one reminder per day for the horizon, with growing day counts and unique ids" passed after 4.108 seconds.
+✔ Test "Several items: oldest first, at most two named, the rest counted" passed after 4.108 seconds.
+✔ Test "Generator extremes stay inside the alphabet" passed after 4.108 seconds.
+✔ Test "Nothing is planned while every reminder is off" passed after 4.108 seconds.
+✔ Test "Round trip: formatted code parses back" passed after 4.108 seconds.
+✔ Test "System generator produces valid codes" passed after 4.108 seconds.
+✔ Test "Formatting groups a valid code and leaves anything else alone" passed after 4.108 seconds.
+✔ Test "Parse reads typed codes and whole share messages" passed after 4.109 seconds.
+✔ Test "Alphabet has 32 unambiguous symbols" passed after 4.109 seconds.
+✔ Test "All three together have unique identifiers with our prefix" passed after 4.109 seconds.
+✔ Test "Parse returns nil when there is no valid code" passed after 4.109 seconds.
+✔ Test "Invites expire after seven days, exactly at the boundary" passed after 4.109 seconds.
+✔ Test "Normalization uppercases and strips spaces and dashes" passed after 4.109 seconds.
+✔ Test "Validation rejects wrong length and ambiguous symbols" passed after 4.109 seconds.
+✔ Test "Validation accepts a normalized code" passed after 4.109 seconds.
+✔ Test neverMoreThanTwoOfACategoryInARow() passed after 4.114 seconds.
+✔ Test "Recording returns new values and leaves the original untouched" passed after 4.109 seconds.
+✔ Test "Five sessions also qualify; four do not" passed after 4.109 seconds.
+✔ Test "Three cooked recipes are enough, but only after three days" passed after 4.110 seconds.
+✔ Test "State survives a JSON round trip" passed after 4.110 seconds.
+✔ Test "Never more than once per 120 days" passed after 4.110 seconds.
+✔ Test "Sessions closer than 30 minutes count once" passed after 4.110 seconds.
+✔ Test "A fresh install is never asked" passed after 4.110 seconds.
+✔ Test "Never right after an error" passed after 4.110 seconds.
+✔ Test "Codes are normalized to EAN-8 / EAN-13" passed after 4.110 seconds.
+✔ Test "Generated codes are valid and reproducible with a seeded generator" passed after 4.111 seconds.
+✔ Test "Turkish product names map to pantry ingredients" passed after 4.112 seconds.
+✔ Test "A whole product maps to name, size, category and brand" passed after 4.112 seconds.
+✔ Test "Unknown products keep their cleaned name without the brand" passed after 4.112 seconds.
+✔ Test "Open Food Facts answers decode; unknown products are nil" passed after 4.112 seconds.
+✔ Test "Multipack quantity field is summed" passed after 4.112 seconds.
+✔ Test "containsWord needs a non-empty phrase on word boundaries" passed after 4.112 seconds.
+✔ Test "Turkish name wins; size comes from the name when the quantity field is empty" passed after 4.112 seconds.
+✔ Test "Apostrophes are dropped, other punctuation becomes a space" passed after 4.112 seconds.
+✔ Test "Brand, punctuation and case are handled together" passed after 4.111 seconds.
+✔ Test "Blank input normalizes to an empty string" passed after 4.112 seconds.
+✔ Test "Category falls back to Open Food Facts tags" passed after 4.112 seconds.
+✔ Test "normalizeIngredient is idempotent" passed after 4.112 seconds.
+✔ Test "Unknown descriptors before a known head are dropped (longest known suffix wins)" passed after 4.111 seconds.
+✔ Test "Common items get sensible categories" passed after 4.111 seconds.
+✔ Test "Leading brands are removed, longest brand first, but never down to nothing" passed after 4.111 seconds.
+✔ Test "Unknown or incomparable amounts and listed items are left alone" passed after 4.111 seconds.
+✔ Test "Staples under their threshold are suggested, lowest share first" passed after 4.111 seconds.
+✔ Test "The latest command wins; old words outside the window are ignored" passed after 4.111 seconds.
+✔ Test "Ordinary speech is not a command" passed after 4.111 seconds.
+✔ Test "A single item reads as running low only under its staple threshold" passed after 4.111 seconds.
+✔ Test "Unknown quantities are not invented when merging" passed after 4.111 seconds.
+✔ Test "Incompatible units are kept as separate entries" passed after 4.111 seconds.
+✔ Test "Tags become text with line breaks" passed after 4.111 seconds.
+✔ Test "Original array is not mutated" passed after 4.111 seconds.
+✔ Test "Recognised words map to commands" passed after 4.111 seconds.
+✔ Test "Attributes with either quote style" passed after 4.111 seconds.
+✔ Test "Entities" passed after 4.111 seconds.
+✔ Test "Same product and compatible units are summed, converting units" passed after 4.112 seconds.
+✔ Test "Preference edits keep unrelated fields" passed after 4.111 seconds.
+✔ Test "Favorites from both devices are kept on first sign-in" passed after 4.111 seconds.
+✔ Test "Page text puts meta descriptions first and drops scripts" passed after 4.111 seconds.
+✔ Test "Saved AI recipes sync like other records" passed after 4.111 seconds.
+✔ Test "Notes are trimmed, capped and rated 1–5" passed after 4.111 seconds.
+✔ Test "Used-up and wasted counts are kept per month" passed after 4.111 seconds.
+✔ Test "Frequent purchases: at least twice, most often first, minus what is excluded" passed after 4.111 seconds.
+✔ Test "An empty note without rating deletes the note" passed after 4.111 seconds.
+✔ Test "A v0.2 snapshot without savedRecipes or favorites still decodes" passed after 4.111 seconds.
+✔ Test "Undoing a wasted removal takes the count back, never below zero" passed after 4.111 seconds.
+✔ Test "Unknown region becomes nil instead of failing the recipe" passed after 4.111 seconds.
+✔ Test "Encoding without metadata writes no new keys" passed after 4.111 seconds.
+✔ Test "Every occasion and region has a Turkish name and an emoji" passed after 4.111 seconds.
+✔ Test "Malformed metadata never fails the recipe" passed after 4.111 seconds.
+✔ Test "Nutrition tolerates decimal kcal and a missing fiber" passed after 4.111 seconds.
+✔ Test "Known metadata decodes; unknown occasions are dropped and duplicates removed" passed after 4.111 seconds.
+✔ Test "Negative nutrition values are clamped to zero" passed after 4.111 seconds.
+✔ Test "Recipes written before the metadata existed still decode with empty defaults" passed after 4.111 seconds.
+✔ Test "Habits survive a save and load" passed after 4.112 seconds.
+✔ Test "normalizeIngredient is idempotent" passed after 4.111 seconds.
+✔ Test "Metadata survives an encode/decode round trip" passed after 4.111 seconds.
+✔ Test "Punctuation is stripped" passed after 4.111 seconds.
+✔ Test "Leading brand names are removed" passed after 4.111 seconds.
+✔ Test "Too few dinners: no habit yet" passed after 4.111 seconds.
+✔ Test "The median dinner time, and a reminder an hour before on a quarter hour" passed after 4.111 seconds.
+✔ Test "Unknown leading words fall back to the longest known ingredient at the end" passed after 4.111 seconds.
+✔ Test "Unset freshness is not written, so older app versions read the same keys" passed after 4.111 seconds.
+✔ Test "Freshness survives encoding with both date strategies" passed after 4.111 seconds.
+✔ Test "Setting freshness is a change that syncs" passed after 4.111 seconds.
+✔ Test "The newer copy's freshness wins a merge and amount edits keep it" passed after 4.111 seconds.
+✔ Test "Clearing freshness on the newer copy clears it after the merge" passed after 4.111 seconds.
+✔ Test "Every allergen has at least one keyword" passed after 4.111 seconds.
+✔ Test "New allergens are detected in Turkish ingredient names" passed after 4.111 seconds.
+✔ Test "A whole snapshot keeps freshness through a save/load cycle" passed after 4.111 seconds.
+✔ Test "A recipe with mustard is hidden for a mustard allergy and shown otherwise" passed after 4.111 seconds.
+✔ Test "A storage place from a newer version, or a bad expiry, decodes as unknown" passed after 4.111 seconds.
+✔ Test "Kerevitaş brand is not crayfish" passed after 4.111 seconds.
+✔ Test "Pistachio stays a tree nut and is not a peanut" passed after 4.111 seconds.
+✔ Test "Exemptions and free-from markers prevent false positives" passed after 4.114 seconds.
+✔ Test "Peanut is flagged as peanut and, for existing users, still as tree nut" passed after 4.114 seconds.
+✔ Test "Fractions and buçuk" passed after 4.114 seconds.
+✔ Test "Molluscs are flagged as molluscs and, for existing users, still as shellfish" passed after 4.114 seconds.
+✔ Test "Crustaceans are not molluscs" passed after 4.114 seconds.
+✔ Test "Multi-word products and normalization" passed after 4.114 seconds.
+✔ Test "Lupin flour is gluten-free but lupin" passed after 4.114 seconds.
+✔ Test "Number words" passed after 4.114 seconds.
+✔ Test "Units" passed after 4.114 seconds.
+✔ Test "A number word cannot follow a smaller one" passed after 4.114 seconds.
+✔ Test "Amount after the product" passed after 4.114 seconds.
+✔ Test "The headline sentence" passed after 4.114 seconds.
+✔ Test "Digits as the recognizer writes them" passed after 4.114 seconds.
+✔ Test "Fillers and empty input" passed after 4.114 seconds.
+✔ Test "Separators: ve, ile, commas, a new amount, bir de" passed after 4.114 seconds.
+✔ Test "Same product twice is summed" passed after 4.114 seconds.
+✔ Test skipsPantryStaplesAndOptionalIngredients() passed after 4.114 seconds.
+✔ Test allergicIngredientsUseTheirSafeAlternative() passed after 4.114 seconds.
+✔ Test unknownAmountsStillListTheIngredient() passed after 4.114 seconds.
+✔ Test mergesVolumeAndWeightWithDensity() passed after 4.114 seconds.
+✔ Test emptyAndUnknownRecipesGiveNothing() passed after 4.114 seconds.
+✔ Test incompatibleUnitsStaySeparateAndTextKeepsOnlyTheName() passed after 4.114 seconds.
+✔ Test "Records that disappear get a tombstone; ones that come back lose it" passed after 4.114 seconds.
+✔ Test scalesToPlanServingsAndRoundsCountsUp() passed after 4.114 seconds.
+✔ Test "An item deleted offline does not come back from the cloud copy" passed after 4.114 seconds.
+✔ Test "A cloud edit made after the deletion wins" passed after 4.114 seconds.
+✔ Test "Old tombstones are pruned" passed after 4.114 seconds.
+✔ Test bigVolumesBecomeLitres() passed after 4.114 seconds.
+✔ Test "Tombstones survive a save, and older files without them still load" passed after 4.114 seconds.
+✔ Test "A bare oil name is cooking oil" passed after 4.114 seconds.
+✔ Test "Brand is kept from whichever side knows it" passed after 4.114 seconds.
+✔ Test "Black pepper spellings map to karabiber, not to biber" passed after 4.114 seconds.
+✔ Test "Black pepper in the pantry satisfies karabiber in a recipe" passed after 4.114 seconds.
+✔ Test "Unknown existing quantity takes the new known quantity" passed after 4.114 seconds.
+✔ Test "Unknown new quantity keeps the existing known quantity" passed after 4.114 seconds.
+✔ Test "Edits to different records on two devices are both kept" passed after 4.114 seconds.
+✔ Test "A merge refreshes createdAt and updatedAt to the merge time and keeps the id" passed after 4.114 seconds.
+✔ Test "The newest edit of the same record wins, whichever side made it" passed after 4.114 seconds.
+✔ Test "Cloud order comes first, then records only this device has" passed after 4.114 seconds.
+✔ Test "0,7 L + 300 ml is exactly 1 L and formats as '1 L'" passed after 4.114 seconds.
+✔ Test "Display text is Turkish-capitalized with a formatted amount" passed after 4.114 seconds.
+✔ Test "Amounts follow default portions, with realistic overrides" passed after 4.114 seconds.
+✔ Test "Saved recipes follow the same newest-wins rule" passed after 4.114 seconds.
+✔ Test "Suggested staples are part of the pack" passed after 4.114 seconds.
+✔ Test "Picked items come back in display order, unknown names ignored" passed after 4.114 seconds.
+✔ Test "Every staple has a unique name and a positive amount" passed after 4.114 seconds.
+✔ Test "Removing a collection drops only that collection" passed after 4.114 seconds.
+✔ Test "Adding a collection trims the name and keeps the first emoji" passed after 4.114 seconds.
+✔ Test "An exact timestamp tie goes to the cloud copy" passed after 4.114 seconds.
+✔ Test "Empty, duplicate and reserved names are rejected" passed after 4.114 seconds.
+✔ Test "Rename keeps recipes; invalid or taken names leave it unchanged" passed after 4.114 seconds.
+✔ Test "Blank emoji falls back to the default and long names are capped" passed after 4.114 seconds.
+✔ Test "Recipes are added once, in order, and can be toggled out" passed after 4.114 seconds.
+✔ Test "Categories are guessed from the name" passed after 4.115 seconds.
+✔ Test "Longer keywords still win over the produce they contain" passed after 4.114 seconds.
+✔ Test "Two devices: the newer copy's Tarih yok wins the merge, and an older one loses" passed after 4.114 seconds.
+✔ Test "Coding: written only when set, read back, absent means false" passed after 4.114 seconds.
+✔ Test "Spices, baking and pantry staples are categorized" passed after 4.114 seconds.
+✔ Test "The same product without the choice still gets an estimate" passed after 4.114 seconds.
+✔ Test "Restocking with a dated portion clears it; two undated portions keep it" passed after 4.114 seconds.
+✔ Test "Other edits keep the choice" passed after 4.114 seconds.
+✔ Test "A real date always wins over Tarih yok" passed after 4.114 seconds.
+✔ Test "Stamping fills the storage place but no date" passed after 4.114 seconds.
+✔ Test "Bare number means pieces" passed after 4.114 seconds.
+✔ Test "Trailing quantity is parsed" passed after 4.114 seconds.
+✔ Test "Empty input yields nil" passed after 4.114 seconds.
+✔ Test "Spec rule: no visible quantity means nil quantity and unit — never invent" passed after 4.114 seconds.
+✔ Test "Freshness survives a round trip and is omitted when unknown" passed after 4.114 seconds.
+✔ Test "Spec example: '2000 ml süt' becomes süt, 2 litre" passed after 4.114 seconds.
+✔ Test "Grams over a kilo convert to kilograms" passed after 4.114 seconds.
+✔ Test "A product marked Tarih yok is never given an estimated date" passed after 4.114 seconds.
+✔ Test "Items saved before freshness existed still decode" passed after 4.114 seconds.
+✔ Test "Editing name or amount keeps the expiry and storage" passed after 4.114 seconds.
+✔ Test "Freshness by calendar days left" passed after 4.114 seconds.
+✔ Test "Expiry is the added date plus the shelf life" passed after 4.116 seconds.
+✔ Test "An unknown storage place from a newer version is dropped, not fatal" passed after 4.117 seconds.
+✔ Test "Fresh pulses and corn keep for months once frozen" passed after 4.117 seconds.
+✔ Test "Pantry items count from when they were stocked" passed after 4.117 seconds.
+✔ Test "Common groceries get their table estimate" passed after 4.120 seconds.
+✔ Test "A pantry item named Kuru Nane keeps like a dried herb, not fresh mint" passed after 4.120 seconds.
+✔ Test "Usual storage: perishables in the fridge, staples in the cupboard" passed after 4.120 seconds.
+✔ Test "Unknown products fall back to their category, or nil" passed after 4.120 seconds.
+✔ Test "Storage changes the estimate" passed after 4.120 seconds.
+✔ Test "Reordered filter checks give the same results" passed after 4.129 seconds.
+✔ Test "Dried spices are shelf-stable, not fresh peppers or fresh mint" passed after 4.120 seconds.
+✔ Test "Varieties, generics and staples match exactly as before" passed after 4.129 seconds.
+✔ Test "Short ingredient names do not match longer words" passed after 4.120 seconds.
+✔ Test "Sentences split only at sentence punctuation followed by space" passed after 4.120 seconds.
+✔ Test "Another day or another pantry size changes the pick" passed after 4.120 seconds.
+✔ Test "It does not just keep the first six" passed after 4.120 seconds.
+✔ Test "The same seed gives the same pick, without duplicates" passed after 4.120 seconds.
+✔ Test "Short lists are returned as they are" passed after 4.120 seconds.
+✔ Test "Recipe staples added to the table" passed after 4.120 seconds.
+✔ Test "Real recipe steps map to the expected action and subject" passed after 4.117 seconds.
+✔ Test "Spec example: '2L süt' becomes süt, 2 litre" passed after 4.117 seconds.
+✔ Test "Negative imperatives are not actions" passed after 4.117 seconds.
+✔ Test "Exact title comes first, then related titles and ingredients" passed after 4.113 seconds.
+✔ Test "Suffixes and accents are tolerated" passed after 4.109 seconds.
+✔ Test "Nothing similar gives an empty list; limit is respected" passed after 4.108 seconds.
+✔ Test explicitInitClampsNegativeCounts() passed after 0.364 seconds.
+✔ Test codableRoundTrip() passed after 0.364 seconds.
+✔ Test emptyQuotaHasFullAllowance() passed after 0.363 seconds.
+✔ Test decodesEmptyQuota() passed after 0.363 seconds.
+✔ Test recordingIsImmutable() passed after 0.363 seconds.
+✔ Test remainingNeverNegative() passed after 0.363 seconds.
+✔ Test freeLimitBlocksAfterFiveUses() passed after 0.363 seconds.
+✔ Test newMonthResetsAllowance() passed after 0.363 seconds.
+✔ Test premiumHasFairUseCap() passed after 0.363 seconds.
+✔ Test sameMonthNextYearIsANewPeriod() passed after 0.363 seconds.
+✔ Test rolloverFollowsInjectedTimeZone() passed after 0.363 seconds.
+✔ Test recordingCountsPerFeature() passed after 0.363 seconds.
+✔ Suite "AllergyGuard – tricky names" passed after 4.156 seconds.
+✔ Suite MealPlannerEditingTests passed after 4.156 seconds.
+✔ Suite "AllergyGuard" passed after 4.156 seconds.
+✔ Suite "DishAnalysisParser" passed after 4.156 seconds.
+✔ Suite "QA: TimeFilter buckets" passed after 4.156 seconds.
+✔ Suite "QA: AllergyGuard alternatives and optional ingredients" passed after 4.156 seconds.
+✔ Suite "Ingredient encyclopedia" passed after 4.156 seconds.
+✔ Suite "SyncDiff" passed after 4.156 seconds.
+✔ Suite "ServingScaler" passed after 4.156 seconds.
+✔ Suite "RecipeCatalog content depth" passed after 4.156 seconds.
+✔ Suite "QuantityFormatter" passed after 4.156 seconds.
+✔ Suite "Expiry reminders" passed after 4.156 seconds.
+✔ Suite "ChefRecipeQualityCheck" passed after 4.156 seconds.
+✔ Suite "AisleOrder" passed after 4.156 seconds.
+✔ Suite "CookLog" passed after 4.156 seconds.
+✔ Suite "Sync: deletes vs updates" passed after 4.156 seconds.
+✔ Suite "TurkishCollation – ordering" passed after 4.156 seconds.
+✔ Suite "Pantry freshness helpers" passed after 4.156 seconds.
+✔ Suite "DefaultPortions" passed after 4.156 seconds.
+✔ Suite "AIResponseParser – chef" passed after 4.157 seconds.
+✔ Suite "AI Chef evaluation set" passed after 4.157 seconds.
+✔ Suite "Sync: clock skew" passed after 4.157 seconds.
+✔ Suite "Cook deduction with freshness" passed after 4.157 seconds.
+✔ Suite "RecipeLibrary persistence" passed after 4.157 seconds.
+✔ Suite "Daily AI budget" passed after 4.157 seconds.
+✔ Suite "IngredientMatcher – families" passed after 4.157 seconds.
+✔ Suite "RecipeSearchFilter" passed after 4.157 seconds.
+✔ Suite "UsageQuota – extra cases" passed after 4.157 seconds.
+✔ Suite "QA: Turkish ordering and search" passed after 4.157 seconds.
+✔ Suite MealPlanRefinementTests passed after 4.157 seconds.
+✔ Suite "Sync: idempotency" passed after 4.157 seconds.
+✔ Suite "InventoryMerger – extra cases" passed after 4.157 seconds.
+✔ Suite "RecipeCatalog dataset" passed after 4.157 seconds.
+✔ Suite "PackageQuantityParser" passed after 4.157 seconds.
+✔ Suite "ShoppingItem compatibility" passed after 4.157 seconds.
+✔ Test "Concurrent lookups agree with the scan" passed after 4.147 seconds.
+✔ Suite "RecipeFilter" passed after 4.157 seconds.
+✔ Suite "IngredientLineParser" passed after 4.157 seconds.
+✔ Suite "Recipe ratings" passed after 4.157 seconds.
+✔ Suite "SeasonalProduce" passed after 4.157 seconds.
+✔ Suite "TimeFilter and RecipeFilter – extra cases" passed after 4.157 seconds.
+✔ Suite "QA: AllergyGuard keyword matching" passed after 4.157 seconds.
+✔ Suite "RecipeMatcher – extra cases" passed after 4.157 seconds.
+✔ Suite "Technique guides" passed after 4.157 seconds.
+✔ Suite "Opening and freezing" passed after 4.157 seconds.
+✔ Suite "RecipeJSONLDParser" passed after 4.157 seconds.
+✔ Suite "QA: recipe dataset timing" passed after 4.157 seconds.
+✔ Suite "SnapshotMerger" passed after 4.157 seconds.
+✔ Suite "Recipe similarity" passed after 4.157 seconds.
+✔ Suite "TasteProfile" passed after 4.157 seconds.
+✔ Suite "Curated collections" passed after 4.157 seconds.
+✔ Suite "QA: RecipeMatcher staples and families" passed after 4.157 seconds.
+✔ Suite MealPlannerPreferenceTests passed after 4.157 seconds.
+✔ Suite "Allergen persistence" passed after 4.157 seconds.
+✔ Suite "RecipeImportInput" passed after 4.157 seconds.
+✔ Suite "RecipeMatcher performance" passed after 4.157 seconds.
+✔ Suite MealPlannerGenerationTests passed after 4.157 seconds.
+✔ Suite "Kitchen converter" passed after 4.157 seconds.
+✔ Suite "Substitutions" passed after 4.157 seconds.
+✔ Suite "KitchenUnits" passed after 4.157 seconds.
+✔ Suite "ReminderSettings" passed after 4.157 seconds.
+✔ Suite "AllergyGuard – recipe rules" passed after 4.157 seconds.
+✔ Suite "QuantityFormatter – rounding" passed after 4.157 seconds.
+✔ Suite "Recipe microdata" passed after 4.157 seconds.
+✔ Suite "Market receipt names" passed after 4.157 seconds.
+✔ Suite "RecipeImportCategory" passed after 4.157 seconds.
+✔ Suite "RecipeLibrary custom recipes" passed after 4.157 seconds.
+✔ Suite "Custom recipe drafts" passed after 4.157 seconds.
+✔ Suite "TextSearch – folding" passed after 4.157 seconds.
+✔ Suite "QA: QuantityParser thousands and punctuation" passed after 4.157 seconds.
+✔ Suite MealPlanOptionsTests passed after 4.157 seconds.
+✔ Suite "RecipeMatcher" passed after 4.157 seconds.
+✔ Suite "ReminderDiff" passed after 4.158 seconds.
+✔ Suite "ShoppingListBuilder – extra cases" passed after 4.158 seconds.
+✔ Suite "AIResponseParser – vision" passed after 4.158 seconds.
+✔ Suite "ISODurationParser" passed after 4.158 seconds.
+✔ Suite "QuantityParser – extra edge cases" passed after 4.158 seconds.
+✔ Suite "ShoppingListBuilder" passed after 4.158 seconds.
+✔ Suite "TextNormalizer" passed after 4.158 seconds.
+✔ Suite "EngagementNotificationPlanner" passed after 4.158 seconds.
+✔ Suite UsagePeriodTests passed after 4.158 seconds.
+✔ Suite UsageLimitsTests passed after 4.158 seconds.
+✔ Suite "ReminderPlanner" passed after 4.158 seconds.
+✔ Suite "InviteCode" passed after 4.158 seconds.
+✔ Suite "ReviewPromptPolicy" passed after 4.158 seconds.
+✔ Suite "BarcodeProductMapper" passed after 4.158 seconds.
+✔ Suite "TextNormalizer – extra edge cases" passed after 4.158 seconds.
+✔ Suite "CategoryGuesser" passed after 4.158 seconds.
+✔ Suite "Low stock" passed after 4.158 seconds.
+✔ Suite "Cooking voice commands" passed after 4.158 seconds.
+✔ Suite "InventoryMerger" passed after 4.158 seconds.
+✔ Suite "HTMLText" passed after 4.158 seconds.
+✔ Suite "v0.2 → v1 compatibility" passed after 4.158 seconds.
+✔ Suite "RecipeLibrary notes" passed after 4.158 seconds.
+✔ Suite "Pantry habits" passed after 4.158 seconds.
+✔ Suite "Recipe metadata" passed after 4.158 seconds.
+✔ Suite "QA: TextNormalizer brands and punctuation" passed after 4.158 seconds.
+✔ Suite "Cooking time habit" passed after 4.158 seconds.
+✔ Suite "Sync: expiresAt and storage" passed after 4.158 seconds.
+✔ Suite "AllergyGuard: 14 major allergens" passed after 4.158 seconds.
+✔ Suite "SpokenPantryParser" passed after 4.158 seconds.
+✔ Suite MealPlanShoppingTests passed after 4.158 seconds.
+✔ Suite "Tombstones (offline deletions)" passed after 4.158 seconds.
+✔ Suite "TextNormalizer – pantry spellings of staples" passed after 4.158 seconds.
+✔ Suite "QA: InventoryMerger keeps known quantities" passed after 4.158 seconds.
+✔ Suite "Sync: concurrent edits" passed after 4.158 seconds.
+✔ Suite "StarterPack" passed after 4.158 seconds.
+✔ Suite "RecipeLibrary collections" passed after 4.158 seconds.
+✔ Suite "CategoryGuesser keywords" passed after 4.158 seconds.
+✔ Suite "Tarih yok (no expiry by choice)" passed after 4.158 seconds.
+✔ Suite "QuantityParser" passed after 4.158 seconds.
+✔ Suite "Pantry item freshness fields" passed after 4.158 seconds.
+✔ Suite "ShelfLife" passed after 4.158 seconds.
+✔ Suite "SuggestionRotation" passed after 4.158 seconds.
+✔ Suite "DishRecipeMatcher" passed after 4.158 seconds.
+✔ Suite UsageQuotaTests passed after 4.156 seconds.
+✔ Suite "Allergen scan cache" passed after 4.160 seconds.
+✔ Test fullWeekFromTheBundledCatalog() passed after 4.274 seconds.
+✔ Suite MealPlanBundledCatalogTests passed after 4.294 seconds.
+✔ Test "Every action except still is used by the bundled recipes" passed after 5.055 seconds.
+✔ Test "Every bundled step parses and almost all get an action" passed after 5.087 seconds.
+✔ Suite "StepVisualParser" passed after 5.108 seconds.
+✔ Test run with 688 tests passed after 5.111 seconds.
