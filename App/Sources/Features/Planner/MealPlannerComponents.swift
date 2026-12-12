@@ -295,7 +295,7 @@ struct PlannerSlotRow: View {
             PlateImage(recipe: recipe, size: .xs)
             VStack(alignment: .leading, spacing: 2) {
                 Kicker(slot.key.time.displayName.localizedKey)
-                Text(verbatim: recipe.title)
+                Text(verbatim: recipe.displayTitle)
                     .typeStyle(.rowTitle)
                     .foregroundStyle(Color.ink)
                     .multilineTextAlignment(.leading)

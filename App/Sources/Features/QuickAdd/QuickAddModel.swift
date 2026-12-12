@@ -141,6 +141,6 @@ struct QuickAddCart: Equatable, Sendable {
 
     /// "Sivri biber 2 adet · Süt 1 L"
     var summary: String {
-        selections.map { "\($0.product.displayName) \($0.amountText)" }.joined(separator: " · ")
+        selections.map { "\(IngredientNames.displayStored($0.product.displayName)) \($0.amountText)" }.joined(separator: " · ")
     }
 }

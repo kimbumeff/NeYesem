@@ -182,7 +182,7 @@ private struct PantryTrayRow: View {
         HStack(alignment: .center, spacing: Space.s3) {
             PlateImage(ingredient: item.name, size: .xs)
             VStack(alignment: .leading, spacing: 2) {
-                Text(item.displayName)
+                Text(IngredientNames.displayStored(item.displayName))
                     .typeStyle(.body)
                     .foregroundStyle(Color.ink)
                     .fixedSize(horizontal: false, vertical: true)

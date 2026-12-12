@@ -30,6 +30,7 @@ struct ProfileView: View {
                         .profileRow()
                 }
 
+                languageSection
                 privacySection
                 aboutSection
             }
@@ -69,7 +70,7 @@ struct ProfileView: View {
     private var dislikedSection: some View {
         Section {
             ForEach(store.preferences.dislikedIngredients, id: \.self) { name in
-                Text(verbatim: TextNormalizer.capitalizedTurkish(name))
+                Text(verbatim: IngredientNames.display(name))
                     .typeStyle(.body)
                     .foregroundStyle(Color.ink)
                     .profileRow()
@@ -160,6 +161,17 @@ struct ProfileView: View {
                 .profileRow()
         } header: {
             ProfileSectionHead(title: String(localized: "Evim"))
+        }
+    }
+
+    // MARK: Language
+
+    private var languageSection: some View {
+        Section {
+            LanguagePicker()
+                .profileRow(separator: false)
+        } header: {
+            ProfileSectionHead(title: "Dil / Language")
         }
     }
 

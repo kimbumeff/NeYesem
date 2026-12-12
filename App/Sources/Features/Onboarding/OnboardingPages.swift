@@ -127,8 +127,10 @@ struct OnboardingWelcomePage: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s8) {
-                OnboardingTableScene(assets: Self.scene)
+                // First thing on first launch: the app's language, independent of the phone.
+                LanguagePicker()
                     .padding(.top, Space.s2)
+                OnboardingTableScene(assets: Self.scene)
                 OnboardingHeader(
                     eyebrow: String(localized: "Ne Yesem?'e hoş geldin"),
                     title: String(localized: "Dolabındakilerle ne pişireceğini bul"),
@@ -328,7 +330,7 @@ private struct OnboardingStarterTile: View {
                                 .offset(x: Space.s1, y: -Space.s1)
                         }
                     }
-                Text(item.displayName)
+                Text(IngredientNames.displayStored(item.displayName))
                     .typeStyle(.meta)
                     .foregroundStyle(Color.ink)
                     .lineLimit(2)
@@ -342,7 +344,7 @@ private struct OnboardingStarterTile: View {
         }
         .buttonStyle(PressableRowStyle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(item.displayName), \(item.amountText)")
+        .accessibilityLabel("\(IngredientNames.displayStored(item.displayName)), \(item.amountText)")
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
         .accessibilityIdentifier("starter_\(Illustration.slug(item.name))")
     }

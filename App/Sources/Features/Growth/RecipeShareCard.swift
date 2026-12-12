@@ -41,7 +41,7 @@ struct RecipeShareCard: View {
                 .textCase(.uppercase)
                 .foregroundStyle(Palette.accent)
                 .padding(.top, 44)
-            Text(verbatim: recipe.title)
+            Text(verbatim: recipe.displayTitle)
                 .font(Self.archivo(ArchivoFont.extraBold, 96))
                 .foregroundStyle(Palette.ink)
                 .lineLimit(2)
@@ -114,7 +114,7 @@ struct RecipeShareCard: View {
             String(localized: "\(servingCount) kişilik")
         ]
         if let kcal = recipe.nutrition?.kcal, kcal > 0 { parts.append("\(kcal) kcal") }
-        let line = parts.joined(separator: "  ·  ").uppercased(with: Locale(identifier: "tr_TR"))
+        let line = parts.joined(separator: "  ·  ").uppercased(with: AppLocale.locale)
         return VStack(alignment: .leading, spacing: 16) {
             hairline
             Text(verbatim: line)
@@ -171,7 +171,7 @@ enum RecipeShareRenderer {
     /// "Mercimek Çorbası — 30 dk, 4 kişilik." then the ingredients with amounts, so the
     /// message is a usable recipe on its own (no web link).
     static func message(for recipe: Recipe) -> String {
-        let recipeTitle: String = recipe.title
+        let recipeTitle: String = recipe.displayTitle
         let servingCount: Int = recipe.servings
         let minutes: Int = recipe.cookingTimeMinutes
         var lines = [String(localized: "\(recipeTitle) — \(minutes) dk, \(servingCount) kişilik.")]
@@ -180,7 +180,7 @@ enum RecipeShareRenderer {
             lines.append("")
             lines.append(String(localized: "Malzemeler:"))
             lines += ingredients.map { ingredient in
-                let name = TextNormalizer.capitalizedTurkish(ingredient.name)
+                let name = IngredientNames.display(ingredient.name)
                 guard let amount = LocalizedQuantity.format(ingredient.quantity, ingredient.unit) else { return "- \(name)" }
                 return "- \(amount) \(name)"
             }

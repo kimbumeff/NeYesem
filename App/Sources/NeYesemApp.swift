@@ -12,6 +12,8 @@ struct NeYesemApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+                // A language switch rebuilds every screen so all text is read again.
+                .id(services.language.language)
                 .onboardingGate()
                 .whatsNewOnUpdate()
                 .launchAnimation()
@@ -28,6 +30,8 @@ struct NeYesemApp: App {
                 .environment(services.mealPlans)
                 .environment(services.watchSync)
                 .environment(services.network)
+                .environment(services.language)
+                .environment(\.locale, AppLocale.locale)
                 .tint(Color.cobalt)
                 .task {
                     let analytics = services.analytics
@@ -48,6 +52,7 @@ struct NeYesemApp: App {
 /// Builds every long-lived service once, in the right order (Firebase before anything that uses it).
 @MainActor
 final class AppServices {
+    let language: LanguageSettings
     let store: KitchenStore
     let account: AccountService
     let subscriptions: SubscriptionStore
@@ -64,6 +69,8 @@ final class AppServices {
     let network: NetworkMonitor
 
     init() {
+        // First: the app language (interface strings and bundled content read it).
+        language = LanguageSettings()
         // Decode the recipe catalog while Firebase and the other services start.
         CatalogPrefetch.shared.start()
         let isUITesting = ProcessInfo.processInfo.arguments.contains("-uiTesting")
@@ -273,7 +280,7 @@ struct RootView: View {
                 ReviewPromptCoordinator.shared.recordSession()
                 Task { await EngagementNotifications.shared.appBecameActive() }
             case .background:
-                let title = store.cookableNow.first?.recipe.title
+                let title = store.cookableNow.first?.recipe.displayTitle
                 let dinnerOn = reminders.settings.dinnerEnabled
                 Task {
                     await EngagementNotifications.shared.appEnteredBackground(

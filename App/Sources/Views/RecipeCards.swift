@@ -74,7 +74,7 @@ struct RuledRecipeRow: View {
 
     private var texts: some View {
         VStack(alignment: .leading, spacing: Space.s1) {
-            Text(verbatim: match.recipe.title)
+            Text(verbatim: match.recipe.displayTitle)
                 .font(.system(.title3, design: .serif, weight: .semibold))
                 .foregroundStyle(Color.ink)
                 .multilineTextAlignment(.leading)
@@ -100,7 +100,7 @@ struct RuledRecipeRow: View {
             guard let first = match.missing.first else { return nil }
             let count: Int = match.missingCount
             let base: String = String(localized: "\(count) malzeme eksik")
-            return (text: "\(base): \(first.displayName)", isAccent: true)
+            return (text: "\(base): \(first.localizedName)", isAccent: true)
         case .missingCount:
             guard match.missingCount > 0 else { return nil }
             let count: Int = match.missingCount
@@ -186,7 +186,7 @@ struct RecipeCard: View {
             PlateImage(recipe: match.recipe, size: .l)
                 .padding(.bottom, Space.s1)
             CategoryTag(category: match.recipe.category)
-            Text(verbatim: match.recipe.title)
+            Text(verbatim: match.recipe.displayTitle)
                 .typeStyle(.rowTitle)
                 .foregroundStyle(Color.ink)
                 .multilineTextAlignment(.leading)
@@ -235,7 +235,7 @@ struct HomeHeroCard: View {
             VStack(alignment: .leading, spacing: Space.s2) {
                 Kicker(headline)
                 if let recipe {
-                    Text(verbatim: recipe.title)
+                    Text(verbatim: recipe.displayTitle)
                         .typeStyle(.display)
                         .foregroundStyle(Color.ink)
                         .fixedSize(horizontal: false, vertical: true)
@@ -301,7 +301,7 @@ struct WaitingItemRow: View {
         HStack(alignment: .center, spacing: Space.s3) {
             PlateImage(ingredient: item.normalizedName, size: .s)
             VStack(alignment: .leading, spacing: Space.s1) {
-                Text(verbatim: item.displayName)
+                Text(verbatim: IngredientNames.displayStored(item.displayName))
                     .typeStyle(.body)
                     .foregroundStyle(Color.ink)
                 Text(verbatim: note)
@@ -315,7 +315,7 @@ struct WaitingItemRow: View {
         }
         .padding(.vertical, Theme.rowPadding)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(item.displayName), \(days) gündür dolabında")
+        .accessibilityLabel("\(IngredientNames.displayStored(item.displayName)), \(days) gündür dolabında")
     }
 }
 

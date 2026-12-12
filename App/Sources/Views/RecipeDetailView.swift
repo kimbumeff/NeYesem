@@ -62,7 +62,7 @@ struct RecipeDetailView: View {
         .readableContentWidth(SpreadLayout.contentWidth(isSpread: isSpread))
         .readsWidth($screenWidth)
         .paperBackground()
-        .navigationTitle(recipe.title)
+        .navigationTitle(recipe.displayTitle)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { toolbarContent }
         .confirmationDialog("Bu tarif silinsin mi?", isPresented: $isConfirmingRemoval, titleVisibility: .visible) {
@@ -196,14 +196,14 @@ struct RecipeDetailView: View {
                     Kicker(String(localized: "AI tarifi"), color: .cobalt)
                 }
             }
-            Text(verbatim: recipe.title)
+            Text(verbatim: recipe.displayTitle)
                 .typeStyle(.display)
                 .foregroundStyle(Color.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilitySortPriority(1)
-            if !recipe.summary.isEmpty {
-                Text(verbatim: recipe.summary)
+            if !recipe.displaySummary.isEmpty {
+                Text(verbatim: recipe.displaySummary)
                     .typeStyle(.lede)
                     .foregroundStyle(Color.inkSoft)
                     .fixedSize(horizontal: false, vertical: true)
@@ -259,7 +259,7 @@ struct RecipeDetailView: View {
     }
 
     private func substitutionText(_ item: AllergenSubstitution) -> String {
-        let name: String = TextNormalizer.capitalizedTurkish(item.ingredient)
+        let name: String = IngredientNames.display(item.ingredient)
         if let alternative = item.alternative {
             return String(localized: "\(name) yerine \(alternative) kullanabilirsin.")
         }
@@ -378,7 +378,7 @@ struct RecipeDetailView: View {
                         cookingStartStep = index
                         isCooking = true
                     } label: {
-                        StepLedgerRow(number: index + 1, step: step)
+                        StepLedgerRow(number: index + 1, step: step, text: recipe.displayInstruction(at: index))
                     }
                     .buttonStyle(PressableRowStyle())
                     if index < recipe.steps.count - 1 {
@@ -479,6 +479,8 @@ private struct DetailSofraImage: View {
 private struct StepLedgerRow: View {
     let number: Int
     let step: RecipeStep
+    /// Step text in the app's language.
+    let text: String
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
@@ -510,7 +512,7 @@ private struct StepLedgerRow: View {
 
     private var texts: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
-            Text(StepTextHighlighter.attributed(step.instruction, color: .accent))
+            Text(StepTextHighlighter.attributed(text, color: .accent))
                 .typeStyle(.reading)
                 .foregroundStyle(Color.ink)
                 .multilineTextAlignment(.leading)
@@ -624,7 +626,7 @@ struct IngredientRow: View {
 
     private var nameColumn: some View {
         VStack(alignment: .leading, spacing: Space.s1 / 2) {
-            Text(verbatim: ingredient.displayName)
+            Text(verbatim: ingredient.localizedName)
                 .underline(state == .missing, color: Color.accent)
                 .typeStyle(.body)
                 .foregroundStyle(state == .optional ? Color.inkSoft : Color.ink)
@@ -664,9 +666,9 @@ struct IngredientRow: View {
     /// Recipe note ("olgun") and listed alternatives ("ya da Biber") under the name.
     private var details: String? {
         var parts: [String] = []
-        if let note = ingredient.note, !note.isEmpty { parts.append(note) }
+        if let note = ingredient.displayNote, !note.isEmpty { parts.append(note) }
         if !ingredient.alternatives.isEmpty {
-            let alternatives: String = ingredient.alternatives.map(TextNormalizer.capitalizedTurkish).joined(separator: ", ")
+            let alternatives: String = ingredient.alternatives.map { IngredientNames.display($0) }.joined(separator: ", ")
             parts.append(String(localized: "ya da \(alternatives)"))
         }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")

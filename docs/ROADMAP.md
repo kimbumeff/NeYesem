@@ -12,12 +12,12 @@ vardı, kontrol edildi) · **🔶 kısmen** · **⏳ kalan** · **👤 sahip** (
 | Blok | Durum |
 |---|---|
 | A 1–20 | ✅ (1–19) · ✅ 20 (critique + QA r2 → düzeltmeler → r3 doğrulandı: docs/design/qa/2026-12-10-r3.md) |
-| B 21–32 | ✅ 21–26, 28–31 · 🔶 27 (13 kâseden 9'u düzeldi; beyran, ıspanak, mısır, pırasa eski hâliyle) · ✅ 32 (sessiz hata + Swift inceleme r2: docs/design/qa/2026-12-10-*) |
+| B 21–32 | ✅ 21–26, 28–31 · ✅ 27 (13 kâsenin hepsi yeniden üretildi; son 4'ü koyu toprak kâseyle) · ✅ 32 (sessiz hata + Swift inceleme r2: docs/design/qa/2026-12-10-*) |
 | C 33–50 | 👤 36, 50 · ✅ 38 (iki cihazda hane paylaşımı ve Google girişi sahip tarafından denendi) · ✅ 33 (Paid Apps sözleşmesi aktif, banka aktif, W-8BEN ve yabancı statü sertifikası aktif, DSA tacir beyanı incelemede; kalan isteğe bağlı: hesap adresindeki Türkçe harfler) · ✅ 34 (App Store Connect: "Ne Yesem Premium" grubu; yıllık 399,99 ₺ + 7 gün ücretsiz deneme, aylık 49,99 ₺; TR/EN adlar, inceleme notları, paywall inceleme ekran görüntüleri, tüm ülkeler) · ✅ 37 (Remote Config yayında: ai_vision_model ve ai_fallback_chef_model gemini-3.8-flash, ai_chef_model gemini-3.5-flash-lite) · ✅ 43 (29 sn 886×1920 önizleme videosu CI kaydından kesildi, sürüm sayfasına yüklendi) · 🔶 48 (dış grup "Arkadaşlar", build 122 beta incelemede, herkese açık link 100 kişi sınırıyla açık) · ☑️ 39, 40, 41, 46, 47 (belgeler güncel, 46'ya maliyet freni notu eklendi; sürüm sayfasına açıklama, anahtar kelimeler, URL'ler, inceleme notları ve iPhone/iPad ekran görüntüleri girildi) · ✅ 42, 44, 45 · ☑️ 35 (NeYesem.storekit kimlikleri PremiumConfig ve App Store Connect ürünleriyle birebir) · ⏳ 49 (dış test geri bildirimine bağlı) |
 | D 51–65 | ✅ 51, 52, 53, 55, 59, 61, 62, 63, 64, 65 · ☑️ 54, 57, 58 · ✅ 56 (MarketNameMapper: fiş kısaltmaları + ASCII yazımlar + ters sözcük sırası, AI normalize edemezse devreye girer) · ✅ 60 (LowStock eşikleri; Alışveriş'te kalan miktarla "Bitiyor" satırı, dolap satırında "azalıyor") |
 | E 66–78 | ✅ 67, 70, 71, 75, 77, 78 · ☑️ 68, 69, 72, 73, 74, 76 · ✅ 66 (305 → 400 tarif: 47 vegan, 24 çocuk, 24 tek kişilik; "Tek kişilik" ve "Vegan sofra" koleksiyonları; yeni 95 tarifin fotoğrafı aynı ComfyUI Flux hattıyla üretildi ve dekupe edildi) |
 | F 79–86 | ☑️ 79, 80, 81, 83, 84 · ✅ 82, 85, 86 |
-| G 87–94 | ✅ 87, 88 · ☑️ 89, 90, 91, 92, 94 · 🔶 93 (en-01…en-08 kontrol edildi; tek arayüz hatası "+ 1 adet" düzeltildi. Tarif içerikleri Türkçe: çevirmek sahip kararı) |
+| G 87–94 | ✅ 87, 88 · ☑️ 89, 90, 91, 92, 94 · ✅ 93 (uygulama içi Türkçe/English seçimi: açılışın ilk sayfası + Profil; 400 tarif, teknik ve malzeme rehberleri, koleksiyonlar ve malzeme adları İngilizceye çevrildi, content_en.json; Şef ve tabak analizi seçilen dilde cevap verir) |
 | H 95–100 | ✅ 95, 96, 97 (AX5 testi), 98 (CI ölçüm testi) · ☑️ 99 · 👤 100 |
 
 ## A. v3 tasarım geçişini bitir (1–20)

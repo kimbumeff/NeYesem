@@ -418,7 +418,7 @@ struct ItemEditorView: View {
                 }
                 Button("Vazgeç", role: .cancel) {}
             } message: {
-                Text("\(item.displayName) dolabından çıkarılsın mı?")
+                Text("\(IngredientNames.displayStored(item.displayName)) dolabından çıkarılsın mı?")
             }
         }
         .listRowBackground(Color.paper)
@@ -543,7 +543,7 @@ struct PurchasedItemsView: View {
             ForEach(store.purchasedItems) { item in
                 HStack(spacing: Space.s3) {
                     PlateImage(ingredient: item.normalizedName, size: .xs)
-                    Text(item.displayName)
+                    Text(IngredientNames.displayStored(item.displayName))
                         .typeStyle(.body)
                         .foregroundStyle(Color.ink)
                         .fixedSize(horizontal: false, vertical: true)

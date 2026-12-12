@@ -83,7 +83,7 @@ struct IngredientTile: View {
     var body: some View {
         VStack(alignment: .center, spacing: Space.s2) {
             PlateImage(ingredient: guide.name, size: .m)
-            Text(verbatim: guide.displayName)
+            Text(verbatim: guide.localizedName)
                 .typeStyle(.meta)
                 .foregroundStyle(Color.ink)
                 .lineLimit(2)
@@ -96,7 +96,7 @@ struct IngredientTile: View {
         }
         .frame(maxWidth: .infinity, alignment: .top)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(guide.displayName)
+        .accessibilityLabel(guide.localizedName)
         .accessibilityValue(isInPantry ? "Dolabında var" : "")
         .accessibilityAddTraits(.isButton)
     }

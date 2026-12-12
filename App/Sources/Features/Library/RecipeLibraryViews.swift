@@ -226,7 +226,7 @@ private struct RecipeNoteEditorSheet: View {
             }
             .readableContentWidth()
             .paperBackground()
-            .navigationTitle(recipe.title)
+            .navigationTitle(recipe.displayTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

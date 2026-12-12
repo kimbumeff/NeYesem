@@ -77,7 +77,7 @@ struct FavoritesView: View {
             titleVisibility: .visible,
             presenting: pendingRecipeDeletion
         ) { recipe in
-            Button("\(recipe.title) tarifini sil", role: .destructive) {
+            Button("\(recipe.displayTitle) tarifini sil", role: .destructive) {
                 library.deleteCustomRecipe(recipe)
             }
             Button("Vazgeç", role: .cancel) {}

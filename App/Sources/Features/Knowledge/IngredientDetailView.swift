@@ -37,7 +37,7 @@ struct IngredientDetailView: View {
         }
         .readableContentWidth()
         .paperBackground()
-        .navigationTitle(guide.displayName)
+        .navigationTitle(guide.localizedName)
         .navigationBarTitleDisplayMode(.inline)
         .sensoryFeedback(.success, trigger: addedToShopping)
         .accessibilityIdentifier("ingredient.detail.\(Illustration.slug(guide.name))")
@@ -49,7 +49,7 @@ struct IngredientDetailView: View {
         HStack(alignment: .center, spacing: Space.s4) {
             VStack(alignment: .leading, spacing: Space.s2) {
                 Kicker(guide.category.displayName.localizedKey)
-                Text(verbatim: guide.displayName)
+                Text(verbatim: guide.localizedName)
                     .typeStyle(.display)
                     .foregroundStyle(Color.ink)
                     .fixedSize(horizontal: false, vertical: true)
@@ -115,7 +115,7 @@ struct IngredientDetailView: View {
         if let quantity = item.quantityText { parts.append(quantity) }
         if let left = store.daysLeft(item) { parts.append(Self.daysText(left)) }
         if items.count > 1 { parts.append(String(localized: "\(items.count) kayıt")) }
-        return parts.isEmpty ? item.displayName : parts.joined(separator: " · ")
+        return parts.isEmpty ? IngredientNames.displayStored(item.displayName) : parts.joined(separator: " · ")
     }
 
     private static func daysText(_ left: Int) -> String {
@@ -129,10 +129,10 @@ struct IngredientDetailView: View {
 
     private var notesSection: some View {
         VStack(alignment: .leading, spacing: Theme.sectionGap) {
-            if let choose = guide.choose {
+            if let choose = guide.displayChoose {
                 note(title: String(localized: "Nasıl seçilir?"), text: choose)
             }
-            if let storeText = guide.store {
+            if let storeText = guide.displayStore {
                 note(title: String(localized: "Nasıl saklanır?"), text: storeText)
             }
         }
@@ -241,7 +241,7 @@ struct IngredientDetailView: View {
                 ForEach(Array(swaps.enumerated()), id: \.offset) { _, swap in
                     VStack(alignment: .leading, spacing: Space.s1) {
                         HStack(alignment: .firstTextBaseline) {
-                            Text(verbatim: TextNormalizer.capitalizedTurkish(swap.substitute))
+                            Text(verbatim: IngredientNames.display(swap.substitute))
                                 .typeStyle(.rowTitle)
                                 .foregroundStyle(Color.ink)
                             Spacer()

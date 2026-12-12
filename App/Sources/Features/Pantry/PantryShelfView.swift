@@ -123,7 +123,7 @@ struct PantryShelfView: View {
         } label: {
             VStack(spacing: Space.s1) {
                 FreshnessRing(ingredient: item.normalizedName, daysLeft: left, diameter: tileWidth * 0.7)
-                Text(item.displayName)
+                Text(IngredientNames.displayStored(item.displayName))
                     .typeStyle(.footnote)
                     .fontWeight(.semibold)
                     .foregroundStyle(Color.ink)
@@ -161,7 +161,7 @@ struct PantryShelfView: View {
 
     /// "Yoğurt, 1 kase, Yarın" like the list rows.
     private func spokenLabel(_ item: InventoryItem, daysLeft: Int?) -> String {
-        var parts = [item.displayName]
+        var parts = [IngredientNames.displayStored(item.displayName)]
         if let quantity = item.quantityText { parts.append(quantity) }
         if let daysLeft {
             parts.append(ShelfLife.localizedBadgeText(daysLeft: daysLeft))

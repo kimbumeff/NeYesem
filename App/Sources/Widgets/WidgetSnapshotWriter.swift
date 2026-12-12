@@ -128,7 +128,7 @@ final class WidgetSnapshotWriter {
                 let recipe = match.recipe
                 return WidgetRecipe(
                     id: recipe.id,
-                    title: recipe.title,
+                    title: recipe.displayTitle,
                     minutes: recipe.cookingTimeMinutes,
                     categoryKey: recipe.category.rawValue,
                     categoryName: recipe.category.displayName.localizedKey,
@@ -148,7 +148,7 @@ final class WidgetSnapshotWriter {
             .map { entry in
                 WidgetPantryItem(
                     id: entry.item.id.uuidString,
-                    name: entry.item.displayName,
+                    name: IngredientNames.displayStored(entry.item.displayName),
                     symbolName: entry.item.category.symbolName,
                     expiresAt: entry.date
                 )
@@ -158,7 +158,7 @@ final class WidgetSnapshotWriter {
     private static func widgetItem(_ item: ShoppingItem) -> WidgetShoppingItem {
         WidgetShoppingItem(
             id: item.id.uuidString,
-            name: item.displayName,
+            name: IngredientNames.displayStored(item.displayName),
             detail: LocalizedQuantity.format(item.quantity, item.unit)
         )
     }

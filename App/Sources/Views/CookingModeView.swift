@@ -76,7 +76,7 @@ struct CookingModeView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .readableContentWidth()
                 .background(Color.paper.ignoresSafeArea())
-                .navigationTitle(recipe.title)
+                .navigationTitle(recipe.displayTitle)
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar { toolbarContent }
                 .toolbarBackground(Color.paper, for: .navigationBar)
@@ -150,18 +150,18 @@ struct CookingModeView: View {
             UIApplication.shared.isIdleTimerDisabled = false
             timers.stopAll()
             CookingLiveActivityController.shared.end()
-            watchSync.publishCookingTimers([], recipeTitle: recipe.title)
+            watchSync.publishCookingTimers([], recipeTitle: recipe.displayTitle)
         }
         .onChange(of: timers.timers) { _, all in
-            watchSync.publishCookingTimers(all, recipeTitle: recipe.title)
+            watchSync.publishCookingTimers(all, recipeTitle: recipe.displayTitle)
             CookingLiveActivityController.shared.sync(
-                recipeTitle: recipe.title,
+                recipeTitle: recipe.displayTitle,
                 recipeID: recipe.id,
                 totalSteps: recipe.steps.count,
                 timers: all.map { timer in
                     CookingLiveTimer(
                         stepIndex: timer.id,
-                        stepText: recipe.steps.indices.contains(timer.id) ? recipe.steps[timer.id].instruction : "",
+                        stepText: recipe.displayInstruction(at: timer.id),
                         endDate: timer.endDate,
                         pausedRemaining: timer.pausedRemaining,
                         isFinished: timer.isFinished
@@ -306,7 +306,7 @@ struct CookingModeView: View {
         let label: String = String(localized: "Adım \(index + 1) / \(recipe.steps.count)")
         isReading = true
         transcriber.cancel()
-        speaker.speak(label + ". " + step.instruction)
+        speaker.speak(label + ". " + recipe.displayInstruction(at: index))
     }
 
     // MARK: Steps
@@ -404,7 +404,7 @@ struct CookingModeView: View {
                     StepIngredientStrip(ingredients: used)
                 }
             }
-            Text(StepTextHighlighter.attributed(step.instruction, color: .accent))
+            Text(StepTextHighlighter.attributed(recipe.displayInstruction(at: index), color: .accent))
                 .typeStyle(.readingLarge)
                 .foregroundStyle(Color.ink)
                 .fixedSize(horizontal: false, vertical: true)
@@ -452,14 +452,14 @@ struct CookingModeView: View {
                 if isRunning {
                     timers.pause(step: step)
                 } else {
-                    timers.start(step: step, total: seconds, recipeTitle: recipe.title)
+                    timers.start(step: step, total: seconds, recipeTitle: recipe.displayTitle)
                 }
             },
             onReset: {
                 timers.reset(step: step)
             },
             onAddMinute: timer == nil ? nil : {
-                timers.addMinute(step: step, recipeTitle: recipe.title)
+                timers.addMinute(step: step, recipeTitle: recipe.displayTitle)
             }
         )
     }

@@ -22,7 +22,7 @@ extension GeminiAIService: DishAnalysisAI {
             content: [ModelContent(role: "user", parts: parts)],
             feature: .dishAnalysis,
             config: GenerationConfig(responseMIMEType: "application/json", responseSchema: DishAnalysisSchemas.dish),
-            instruction: DishAnalysisPrompts.instruction
+            instruction: DishAnalysisPrompts.instruction + AIOutputLanguage.dishRule
         )
         do {
             return try DishAnalysisParser.parse(answer)

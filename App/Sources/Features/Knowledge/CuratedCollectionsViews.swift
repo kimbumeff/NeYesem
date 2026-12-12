@@ -58,7 +58,7 @@ private struct CuratedCollectionsIndex: View {
                 NavigationLink {
                     CuratedCollectionView(collection: item.collection)
                 } label: {
-                    ContentsListRow(title: item.collection.title, count: item.matches.count)
+                    ContentsListRow(title: item.collection.displayTitle, count: item.matches.count)
                 }
                 .buttonStyle(PressableRowStyle())
                 .accessibilityIdentifier("collection.\(item.collection.id)")
@@ -111,7 +111,7 @@ struct CuratedCollectionView: View {
         }
         .readableContentWidth()
         .paperBackground()
-        .navigationTitle(collection.title)
+        .navigationTitle(collection.displayTitle)
         .navigationBarTitleDisplayMode(.inline)
         .accessibilityIdentifier("collection.detail.\(collection.id)")
     }
@@ -122,14 +122,14 @@ struct CuratedCollectionView: View {
         return VStack(alignment: .leading, spacing: Space.s2) {
             PlateCollage(recipes: matches.map(\.recipe))
                 .padding(.bottom, Space.s2)
-            Text(verbatim: collection.title)
+            Text(verbatim: collection.displayTitle)
                 .typeStyle(.display)
                 .foregroundStyle(Color.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, Space.s2)
                 .accessibilityAddTraits(.isHeader)
-            if !collection.subtitle.isEmpty {
-                Text(verbatim: collection.subtitle)
+            if !collection.displaySubtitle.isEmpty {
+                Text(verbatim: collection.displaySubtitle)
                     .typeStyle(.lede)
                     .foregroundStyle(Color.inkSoft)
                     .fixedSize(horizontal: false, vertical: true)

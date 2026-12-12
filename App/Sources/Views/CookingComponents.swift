@@ -32,7 +32,11 @@ enum StepTextHighlighter {
     private static let units = [
         "su bardağı", "çay bardağı", "yemek kaşığı", "tatlı kaşığı", "çay kaşığı", "kahve fincanı",
         "dakika", "saniye", "saat", "dk", "sn", "derece", "gram", "gr", "kg", "ml", "litre", "lt",
-        "adet", "diş", "tutam", "demet", "paket", "dilim"
+        "adet", "diş", "tutam", "demet", "paket", "dilim",
+        // English step text
+        "cups", "cup", "tbsp", "tsp", "tablespoons", "tablespoon", "teaspoons", "teaspoon",
+        "minutes", "minute", "min", "seconds", "second", "hours", "hour", "grams", "g",
+        "cloves", "clove", "pinch", "slices", "slice", "pieces", "piece"
     ]
 
     private static let expression: NSRegularExpression? = {
@@ -137,8 +141,8 @@ struct StepIngredientStrip: View {
     }
 
     private func label(for ingredient: RecipeIngredient) -> String {
-        guard let amount = ingredient.amountText else { return ingredient.displayName }
-        return "\(amount) \(ingredient.displayName.lowercased(with: AppLocale.locale))"
+        guard let amount = ingredient.amountText else { return ingredient.localizedName }
+        return "\(amount) \(ingredient.localizedName.lowercased(with: AppLocale.locale))"
     }
 }
 
@@ -175,7 +179,7 @@ struct CookingIngredientsSheet: View {
     private func row(_ ingredient: RecipeIngredient) -> some View {
         HStack(spacing: Space.s3) {
             PlateImage(ingredient: TextNormalizer.normalizeIngredient(ingredient.name), size: .xs)
-            Text(verbatim: ingredient.displayName)
+            Text(verbatim: ingredient.localizedName)
                 .typeStyle(.body)
                 .foregroundStyle(Color.ink)
             Spacer(minLength: Space.s2)

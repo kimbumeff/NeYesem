@@ -1,3 +1,4 @@
+import NeYesemCore
 import SwiftUI
 
 /// Shows the onboarding once, as a full-screen cover over the app, until the user finishes it.
@@ -8,6 +9,7 @@ struct OnboardingGate: ViewModifier {
     static let completedKey = "onboarding.completed"
 
     @AppStorage(OnboardingGate.completedKey) private var isCompleted = false
+    @Environment(LanguageSettings.self) private var language
     @State private var isPresented: Bool
 
     init(arguments: [String] = ProcessInfo.processInfo.arguments, defaults: UserDefaults = .standard) {
@@ -29,6 +31,9 @@ struct OnboardingGate: ViewModifier {
                     isCompleted = true
                     isPresented = false
                 })
+                // Picking a language on the first page redraws the onboarding in it.
+                .id(language.language)
+                .environment(\.locale, AppLocale.locale)
                 .interactiveDismissDisabled()
             }
     }

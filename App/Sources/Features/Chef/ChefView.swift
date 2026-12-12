@@ -656,8 +656,8 @@ private struct ChefIngredientShelf: View {
     }
 
     private func spokenLabel(_ item: InventoryItem) -> String {
-        guard let day = dayText(item) else { return item.displayName }
-        return "\(item.displayName), \(day)"
+        guard let day = dayText(item) else { return IngredientNames.displayStored(item.displayName) }
+        return "\(IngredientNames.displayStored(item.displayName)), \(day)"
     }
 }
 
@@ -680,7 +680,7 @@ private struct ChefShelfItem: View {
                         CheckCircle(isChecked: true)
                     }
                 }
-            Text(verbatim: item.displayName)
+            Text(verbatim: IngredientNames.displayStored(item.displayName))
                 .typeStyle(.meta)
                 .foregroundStyle(isSelected ? Color.ink : Color.inkSoft)
                 .lineLimit(1)
@@ -703,7 +703,7 @@ private struct ChefShelfListRow: View {
         HStack(alignment: .center, spacing: Space.s3) {
             CheckCircle(isChecked: isSelected)
             VStack(alignment: .leading, spacing: Space.s1) {
-                Text(verbatim: item.displayName)
+                Text(verbatim: IngredientNames.displayStored(item.displayName))
                     .typeStyle(.body)
                     .foregroundStyle(Color.ink)
                     .fixedSize(horizontal: false, vertical: true)

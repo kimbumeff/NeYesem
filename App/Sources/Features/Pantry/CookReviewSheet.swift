@@ -101,7 +101,7 @@ struct CookReviewSheet: View {
 
     private var servingsBlock: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
-            Text(verbatim: recipe.title)
+            Text(verbatim: recipe.displayTitle)
                 .typeStyle(.title2)
                 .foregroundStyle(Color.ink)
                 .fixedSize(horizontal: false, vertical: true)
@@ -197,7 +197,7 @@ struct CookReviewSheet: View {
             let left = manualRemaining[item.id] ?? quantity
             HStack(alignment: .center, spacing: Space.s3) {
                 VStack(alignment: .leading, spacing: Space.s1) {
-                    Text(verbatim: item.displayName)
+                    Text(verbatim: IngredientNames.displayStored(item.displayName))
                         .typeStyle(.body)
                         .foregroundStyle(Color.ink)
                     Text(left <= 0 ? String(localized: "Bitti")
@@ -241,7 +241,7 @@ struct CookReviewSheet: View {
                 set: { manualRemaining[item.id] = $0 ? 0 : nil }
             )) {
                 VStack(alignment: .leading, spacing: Space.s1) {
-                    Text("\(item.displayName) bitti")
+                    Text("\(IngredientNames.displayStored(item.displayName)) bitti")
                         .typeStyle(.body)
                         .foregroundStyle(Color.ink)
                     Text(verbatim: reason)

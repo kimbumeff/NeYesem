@@ -1,3 +1,4 @@
+import NeYesemCore
 import os
 import SwiftUI
 import UIKit
@@ -39,8 +40,9 @@ enum ArchivoFont {
 
 /// The app's language for case mapping and formatting ("tr" unless the app runs in English).
 enum AppLocale {
+    /// The app's chosen language (`LanguageSettings`), not necessarily the phone's.
     static var languageCode: String {
-        Bundle.main.preferredLocalizations.first ?? "tr"
+        ContentLocale.current.rawValue
     }
 
     static var isTurkish: Bool { languageCode.hasPrefix("tr") }

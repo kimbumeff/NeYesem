@@ -113,7 +113,7 @@ struct InventoryView: View {
             lines.append("")
             lines.append(category.displayName.localizedKey)
             for item in items.sorted(by: { TurkishCollation.areInIncreasingOrder($0.displayName, $1.displayName) }) {
-                lines.append("• " + [item.displayName, item.quantityText].compactMap { $0 }.joined(separator: ", "))
+                lines.append("• " + [IngredientNames.displayStored(item.displayName), item.quantityText].compactMap { $0 }.joined(separator: ", "))
             }
         }
         return lines.joined(separator: "\n")
@@ -738,7 +738,7 @@ private struct PantryRow: View {
     private static let ringDiameter: CGFloat = 52
 
     private var nameText: some View {
-        Text(item.displayName)
+        Text(IngredientNames.displayStored(item.displayName))
             .typeStyle(.rowTitle)
             .foregroundStyle(Color.ink)
             .multilineTextAlignment(.leading)
@@ -772,7 +772,7 @@ private struct PantryRow: View {
 
     /// "Yoğurt, 1 kase, Yarın": name, amount and freshness word (UI tests match on these).
     private var spokenLabel: String {
-        var parts = [item.displayName]
+        var parts = [IngredientNames.displayStored(item.displayName)]
         if let quantity = item.quantityText { parts.append(quantity) }
         if let daysLeft {
             parts.append(ShelfLife.localizedBadgeText(daysLeft: daysLeft))

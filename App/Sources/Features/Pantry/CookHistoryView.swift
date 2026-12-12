@@ -130,9 +130,7 @@ struct CookHistoryView: View {
         let calendar = Calendar.current
         if calendar.isDateInToday(day) { return String(localized: "Bugün") }
         if calendar.isDateInYesterday(day) { return String(localized: "Dün") }
-        let language = Bundle.main.preferredLocalizations.first ?? "tr"
-        let locale = Locale(identifier: language == "tr" ? "tr_TR" : language)
-        return day.formatted(.dateTime.day().month(.wide).weekday(.wide).locale(locale))
+        return day.formatted(.dateTime.day().month(.wide).weekday(.wide).locale(AppLocale.locale))
     }
 }
 

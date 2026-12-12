@@ -313,7 +313,7 @@ struct QuickAddTile: View {
                                     .accessibilityHidden(true)
                             }
                         }
-                    Text(product.displayName)
+                    Text(IngredientNames.displayStored(product.displayName))
                         .typeStyle(isPicked ? .rowTitle : .callout)
                         .foregroundStyle(Color.ink)
                         .lineLimit(2)
@@ -324,7 +324,7 @@ struct QuickAddTile: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(PressableRowStyle())
-            .accessibilityLabel(product.displayName)
+            .accessibilityLabel(IngredientNames.displayStored(product.displayName))
             .accessibilityValue(selection?.amountText ?? String(localized: "Eklenmedi"))
             .accessibilityHint("Dokununca \(portion.localizedStepText) ekler")
             .accessibilityIdentifier("quick_\(product.slug)")
@@ -339,7 +339,7 @@ struct QuickAddTile: View {
     private var stepper: some View {
         if let selection {
             HStack(spacing: 0) {
-                stepButton("minus", label: String(localized: "\(product.displayName) azalt"), id: "quick_minus_\(product.slug)", action: onMinus)
+                stepButton("minus", label: String(localized: "\(IngredientNames.displayStored(product.displayName)) azalt"), id: "quick_minus_\(product.slug)", action: onMinus)
                 Text(selection.amountText)
                     .typeStyle(.numeralS)
                     .foregroundStyle(Color.ink)
@@ -348,7 +348,7 @@ struct QuickAddTile: View {
                     .frame(maxWidth: .infinity)
                     .countTransition(value: selection.amountText)
                     .accessibilityHidden(true)
-                stepButton("plus", label: String(localized: "\(product.displayName) artır"), id: "quick_plus_\(product.slug)", action: onPlus)
+                stepButton("plus", label: String(localized: "\(IngredientNames.displayStored(product.displayName)) artır"), id: "quick_plus_\(product.slug)", action: onPlus)
             }
             .frame(height: Theme.minHit)
             .background(Capsule().fill(Color.raised))

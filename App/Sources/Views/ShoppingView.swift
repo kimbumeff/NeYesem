@@ -217,7 +217,7 @@ struct ShoppingView: View {
             Kicker(String(localized: "Bitiyor"))
             chipRail {
                     ForEach(store.runningLow) { item in
-                        let name: String = item.displayName
+                        let name: String = IngredientNames.displayStored(item.displayName)
                         // "+ Süt · 200 ml": how much is left is the reason it is suggested.
                         let left: String = item.quantityText.map { " · " + $0 } ?? ""
                         SelectableChip(title: "+ " + name + left, isSelected: false) {
@@ -347,7 +347,7 @@ struct ShoppingView: View {
 
     /// "Domates, 1 kg, Menemen için".
     private func spokenLabel(_ item: ShoppingItem) -> String {
-        var parts = [item.displayName]
+        var parts = [IngredientNames.displayStored(item.displayName)]
         if let amount = item.quantityText { parts.append(amount) }
         if let title = item.recipeTitle { parts.append(String(localized: "\(title) için")) }
         return parts.joined(separator: ", ")
@@ -381,7 +381,7 @@ struct ShoppingView: View {
 
     private func stripMessage(_ items: [ShoppingItem]) -> String {
         if items.count == 1, let item = items.first {
-            return String(localized: "\(item.displayName) alındı. Dolabına ekleyelim mi?")
+            return String(localized: "\(IngredientNames.displayStored(item.displayName)) alındı. Dolabına ekleyelim mi?")
         }
         return String(localized: "\(items.count) ürün alındı. Dolabına ekleyelim mi?")
     }
@@ -389,7 +389,7 @@ struct ShoppingView: View {
     /// "Mercimek dolabıma ekle" / "3 ürünü dolabıma ekle" (UI tests look the button up by this).
     private func stripActionLabel(_ items: [ShoppingItem]) -> String {
         if items.count == 1, let item = items.first {
-            return String(localized: "\(item.displayName) dolabıma ekle")
+            return String(localized: "\(IngredientNames.displayStored(item.displayName)) dolabıma ekle")
         }
         return String(localized: "\(items.count) ürünü dolabıma ekle")
     }
@@ -435,8 +435,8 @@ struct ShoppingView: View {
     static func movedMessage(items: [ShoppingItem], merged: Int) -> String {
         if items.count == 1, let item = items.first {
             return merged > 0
-                ? String(localized: "\(item.displayName) dolabındakiyle birleştirildi.")
-                : String(localized: "\(item.displayName) dolabına eklendi.")
+                ? String(localized: "\(IngredientNames.displayStored(item.displayName)) dolabındakiyle birleştirildi.")
+                : String(localized: "\(IngredientNames.displayStored(item.displayName)) dolabına eklendi.")
         }
         if merged > 0 {
             return String(localized: "\(items.count) ürün dolabına eklendi, \(merged) tanesi dolabındakiyle birleşti.")
@@ -587,7 +587,7 @@ private struct ShoppingRowLabel: View {
                     .opacity(item.isChecked ? 0.5 : 1)
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text(item.displayName)
+                Text(IngredientNames.displayStored(item.displayName))
                     .typeStyle(.rowTitle)
                     .foregroundStyle(item.isChecked ? Color.inkSoft : Color.ink)
                     .strikethrough(item.isChecked, color: Color.inkSoft)

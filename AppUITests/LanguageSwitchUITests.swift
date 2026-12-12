@@ -1,0 +1,33 @@
+import XCTest
+
+/// Türkçe / English choice on the first onboarding page switches the whole app at once:
+/// interface strings and the bundled recipe content.
+final class LanguageSwitchUITests: XCTestCase {
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+    }
+
+    func test64_choosingEnglishSwitchesInterfaceAndRecipes() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-uiTesting", "-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR", "-showOnboarding"]
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["Dolabındakilerle ne pişireceğini bul"].waitForExistence(timeout: 10))
+        let english = app.buttons["language_en"]
+        XCTAssertTrue(english.waitForExistence(timeout: 5), "The language choice should be on the first page")
+        english.tap()
+
+        XCTAssertTrue(app.staticTexts["Find what to cook with what you have"].waitForExistence(timeout: 5),
+                      "The onboarding should redraw in English right away")
+        nySnapshot("64-dil-secimi")
+
+        app.buttons["onboarding_skip"].nyTapWhenHittable()
+        let recipesTab = app.nyTab("Recipes")
+        XCTAssertTrue(recipesTab.waitForExistence(timeout: 10), "The tab bar should be in English")
+        recipesTab.nyTapWhenHittable()
+
+        let translated = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Turkish Scrambled Eggs'")).firstMatch
+        XCTAssertTrue(translated.waitForExistence(timeout: 10), "Bundled recipe titles should be in English")
+        nySnapshot("65-ingilizce-tarifler")
+    }
+}

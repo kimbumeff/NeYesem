@@ -54,7 +54,7 @@ struct KitchenConverterView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: Space.s2) {
                     ForEach(KitchenConverter.commonIngredients, id: \.self) { name in
-                        FolioWord(TextNormalizer.capitalizedTurkish(name), isSelected: name == ingredient) {
+                        FolioWord(IngredientNames.display(name), isSelected: name == ingredient) {
                             ingredient = name
                         }
                         .accessibilityIdentifier("converter.ingredient.\(Illustration.slug(name))")
@@ -134,11 +134,11 @@ struct KitchenConverterView: View {
 
     @ViewBuilder
     private var resultView: some View {
-        let name = TextNormalizer.capitalizedTurkish(ingredient)
+        let name = IngredientNames.display(ingredient)
         if let amount, let result = KitchenConverter.convert(amount, from: source, to: target, ingredient: ingredient) {
             VStack(alignment: .leading, spacing: Space.s1) {
                 Rule(.heavy)
-                Text("\(KnowledgeFormat.number(amount)) \(source.displayName.localizedKey) \(name.lowercased(with: Locale(identifier: "tr_TR")))")
+                Text("\(KnowledgeFormat.number(amount)) \(source.displayName.localizedKey) \(name.lowercased(with: AppLocale.locale))")
                     .typeStyle(.meta)
                     .foregroundStyle(Color.inkSoft)
                     .padding(.top, Space.s2)
@@ -171,7 +171,7 @@ struct KitchenConverterView: View {
 
     private var referenceTable: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
-            SectionHeader(String(localized: "Hızlı bakış"), variant: .headline, subtitle: TextNormalizer.capitalizedTurkish(ingredient))
+            SectionHeader(String(localized: "Hızlı bakış"), variant: .headline, subtitle: IngredientNames.display(ingredient))
             Grid(alignment: .leading, horizontalSpacing: Space.s3, verticalSpacing: Space.s3) {
                 GridRow {
                     headerCell(String(localized: "Ölçü"))

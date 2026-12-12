@@ -68,10 +68,9 @@ struct CategoryRecipesView: View {
 
 /// Shared sort orders for recipe lists.
 enum RecipeOrdering {
-    private static let turkish = Locale(identifier: "tr_TR")
 
     static func byTitle(_ lhs: RecipeMatch, _ rhs: RecipeMatch) -> Bool {
-        lhs.recipe.title.compare(rhs.recipe.title, locale: turkish) == .orderedAscending
+        lhs.recipe.displayTitle.compare(rhs.recipe.displayTitle, locale: AppLocale.locale) == .orderedAscending
     }
 
     /// Fewest missing first, then quickest, then alphabetical.

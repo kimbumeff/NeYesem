@@ -73,7 +73,7 @@ struct PremiumStatusView: View {
         if subscriptions.isPremium {
             let fairUse: String = String(localized: "Adil kullanım: her biri için ayda \(UsageLimits.standard.limit(for: .chef, tier: .premium)).")
             guard let end = subscriptions.currentPeriodEnd else { return fairUse }
-            let date: String = end.formatted(.dateTime.day().month(.wide).year().locale(Locale(identifier: "tr_TR")))
+            let date: String = end.formatted(.dateTime.day().month(.wide).year().locale(AppLocale.locale))
             return String(localized: "Mevcut dönem \(date) tarihinde biter; iptal etmediysen otomatik yenilenir. \(fairUse)")
         }
         return String(localized: "Ücretsiz AI hakların her ayın başında yenilenir. Premium'da sınırlar çok daha geniş.")

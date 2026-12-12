@@ -461,8 +461,14 @@ public struct RecipeFilter: Equatable, Sendable {
 
     /// Diacritic- and case-insensitive ("cig kofte" finds "Çiğ Köfte").
     static func matchesSearch(_ recipe: Recipe, query: String) -> Bool {
-        TextSearch.matches(recipe.title, query: query)
-            || recipe.ingredients.contains { TextSearch.matches($0.name, query: query) }
+        if TextSearch.matches(recipe.title, query: query)
+            || recipe.ingredients.contains(where: { TextSearch.matches($0.name, query: query) }) {
+            return true
+        }
+        // In English also match the translated title and ingredient names ("lentil", "egg").
+        guard ContentLocale.current == .en else { return false }
+        return TextSearch.matches(recipe.displayTitle, query: query)
+            || recipe.ingredients.contains { TextSearch.matches($0.localizedName, query: query) }
     }
 }
 

@@ -102,7 +102,7 @@ final class WatchSyncService {
             let aisle = AisleOrder.aisle(forName: item.displayName)
             return WatchShoppingItem(
                 id: item.id,
-                name: item.displayName,
+                name: IngredientNames.displayStored(item.displayName),
                 amount: item.quantityText,
                 aisleRank: aisle.rawValue,
                 aisleTitle: aisle.title.localizedKey,

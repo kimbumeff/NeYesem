@@ -158,7 +158,7 @@ struct HomeView: View {
                     .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.6), trigger: store.cookableNow.count)
                     .accessibilityElement(children: .combine)
                     .accessibilityLabel(spokenLabel)
-                    .accessibilityValue(Text("Öneri: \(featured.recipe.title)"))
+                    .accessibilityValue(Text("Öneri: \(featured.recipe.displayTitle)"))
                     .accessibilityIdentifier("home_cta")
                     .contextMenu { heroMenu(featured) }
                 heroActions(featured)
@@ -278,7 +278,7 @@ struct HomeView: View {
         }
         ShareLink(
             item: RecipeShareRenderer.message(for: match.recipe),
-            subject: Text(match.recipe.title)
+            subject: Text(verbatim: match.recipe.displayTitle)
         ) {
             Label("Tarifi paylaş", systemImage: "square.and.arrow.up")
         }
@@ -449,7 +449,7 @@ private struct HomeMastheadDish: View {
     }
 
     private var dishName: String {
-        AppLocale.isTurkish ? match.recipe.title.lowercased(with: AppLocale.locale) : match.recipe.title
+        AppLocale.isTurkish ? match.recipe.displayTitle.lowercased(with: AppLocale.locale) : match.recipe.displayTitle
     }
 
     private var headline: some View {
@@ -476,7 +476,7 @@ private struct HomeMastheadDish: View {
         let facts: String = HomeMastheadText.facts(for: match.recipe)
         guard let soonest = spoilingSoon.first,
               let word = FreshnessRing.word(daysLeft: soonest.days) else { return facts }
-        let name: String = soonest.item.displayName
+        let name: String = IngredientNames.displayStored(soonest.item.displayName)
         return String(localized: "\(facts). \(name): \(word).")
     }
 
@@ -654,7 +654,7 @@ private struct HomeShelfItem: View {
     var body: some View {
         VStack(spacing: Space.s1) {
             FreshnessRing(ingredient: item.normalizedName, daysLeft: daysLeft)
-            Text(verbatim: item.displayName)
+            Text(verbatim: IngredientNames.displayStored(item.displayName))
                 .typeStyle(.footnote)
                 .fontWeight(.semibold)
                 .foregroundStyle(Color.ink)
@@ -811,7 +811,7 @@ private struct HomeFeaturedCollection: View {
             VStack(alignment: .leading, spacing: Space.s1) {
                 Kicker(String(localized: "Koleksiyon"))
                 HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
-                    Text(verbatim: entry.collection.title)
+                    Text(verbatim: entry.collection.displayTitle)
                         .typeStyle(.rowTitle)
                         .foregroundStyle(Color.ink)
                         .fixedSize(horizontal: false, vertical: true)

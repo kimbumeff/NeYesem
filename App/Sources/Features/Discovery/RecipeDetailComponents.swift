@@ -94,9 +94,10 @@ struct SubstitutionHintButton: View {
 
     var body: some View {
         if let best {
+            let substitute: String = IngredientNames.display(best.substitute)
             Button(action: action) {
                 HStack(alignment: .firstTextBaseline, spacing: Space.s1) {
-                    Text("Yerine: \(TextNormalizer.capitalizedTurkish(best.substitute))")
+                    Text("Yerine: \(substitute)")
                     if isAvailable {
                         Text("· dolabında var")
                     }
@@ -114,7 +115,7 @@ struct SubstitutionHintButton: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(PressableRowStyle())
-            .accessibilityLabel("\(target.ingredient.displayName) yerine \(best.substitute) kullanabilirsin")
+            .accessibilityLabel("\(target.ingredient.localizedName) yerine \(best.substitute) kullanabilirsin")
             .accessibilityHint("Tüm alternatifleri gösterir")
             .accessibilityIdentifier("substitution_hint")
         }
@@ -146,7 +147,7 @@ struct SubstitutionsSheet: View {
             .readableContentWidth()
             .scrollContentBackground(.hidden)
             .background(Color.raised.ignoresSafeArea())
-            .navigationTitle("\(target.ingredient.displayName) yerine")
+            .navigationTitle("\(target.ingredient.localizedName) yerine")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -164,7 +165,7 @@ struct SubstitutionsSheet: View {
         let available = substitution.isAvailable(in: target.pantry)
         return VStack(alignment: .leading, spacing: Space.s2) {
             HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
-                Text(verbatim: TextNormalizer.capitalizedTurkish(substitution.substitute))
+                Text(verbatim: IngredientNames.display(substitution.substitute))
                     .typeStyle(.rowTitle)
                     .foregroundStyle(Color.ink)
                 Spacer(minLength: 0)

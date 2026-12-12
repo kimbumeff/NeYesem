@@ -48,7 +48,7 @@ struct PlateImage: View {
 
     init(recipe: Recipe, size: Plate) {
         self.source = .recipe(recipe)
-        self.title = recipe.title
+        self.title = recipe.displayTitle
         self.size = size
     }
 

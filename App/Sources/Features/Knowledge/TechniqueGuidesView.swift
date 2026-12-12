@@ -54,15 +54,15 @@ struct TechniqueGuideRow: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top, spacing: Space.s3) {
                 if let art = TechniqueArt.hero(for: guide.id) {
-                    PlateImage(assetName: art, title: guide.title, size: .m)
+                    PlateImage(assetName: art, title: guide.displayTitle, size: .m)
                 }
                 VStack(alignment: .leading, spacing: Space.s1) {
-                    Text(verbatim: guide.title)
+                    Text(verbatim: guide.displayTitle)
                         .typeStyle(.rowTitle)
                         .foregroundStyle(Color.ink)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text(verbatim: guide.summary)
+                    Text(verbatim: guide.displaySummary)
                         .typeStyle(.meta)
                         .foregroundStyle(Color.inkSoft)
                         .lineLimit(2)
@@ -96,7 +96,7 @@ struct TechniqueGuideDetailView: View {
             VStack(alignment: .leading, spacing: Theme.sectionGap) {
                 hero
                 stepsSection
-                if !guide.mistakes.isEmpty { mistakesSection }
+                if !guide.displayMistakes.isEmpty { mistakesSection }
                 if !guide.relatedIngredients.isEmpty { ingredientsSection }
             }
             .screenMargin()
@@ -105,22 +105,22 @@ struct TechniqueGuideDetailView: View {
         }
         .readableContentWidth()
         .paperBackground()
-        .navigationTitle(guide.title)
+        .navigationTitle(guide.displayTitle)
         .navigationBarTitleDisplayMode(.inline)
         .accessibilityIdentifier("technique.detail.\(guide.id)")
     }
 
     private var hero: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
-            TechniqueHeroArt(guideID: guide.id, title: guide.title)
+            TechniqueHeroArt(guideID: guide.id, title: guide.displayTitle)
                 .padding(.bottom, Space.s2)
             Kicker(guide.group.displayName.localizedKey)
-            Text(verbatim: guide.title)
+            Text(verbatim: guide.displayTitle)
                 .typeStyle(.display)
                 .foregroundStyle(Color.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-            Text(verbatim: guide.summary)
+            Text(verbatim: guide.displaySummary)
                 .typeStyle(.lede)
                 .foregroundStyle(Color.inkSoft)
                 .fixedSize(horizontal: false, vertical: true)
@@ -133,7 +133,7 @@ struct TechniqueGuideDetailView: View {
         VStack(alignment: .leading, spacing: 0) {
             SectionHeader(String(localized: "Adım adım"), variant: .headline,
                           subtitle: String(localized: "\(guide.steps.count) adım"))
-            ForEach(Array(guide.steps.enumerated()), id: \.offset) { index, step in
+            ForEach(Array(guide.displaySteps.enumerated()), id: \.offset) { index, step in
                 TechniqueStepCard(number: index + 1, step: step)
             }
         }
@@ -142,7 +142,7 @@ struct TechniqueGuideDetailView: View {
     private var mistakesSection: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
             SectionHeader(String(localized: "Sık yapılan hatalar"))
-            ForEach(guide.mistakes, id: \.self) { mistake in
+            ForEach(guide.displayMistakes, id: \.self) { mistake in
                 HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
                     Text(verbatim: "—")
                         .foregroundStyle(Color.accent)
@@ -234,14 +234,14 @@ struct IngredientChip: View {
     var body: some View {
         VStack(alignment: .center, spacing: Space.s1) {
             PlateImage(ingredient: TextNormalizer.normalizeIngredient(name), size: .s)
-            Text(verbatim: TextNormalizer.capitalizedTurkish(name))
+            Text(verbatim: IngredientNames.display(name))
                 .typeStyle(.meta)
                 .foregroundStyle(isLink ? Color.cobalt : Color.ink)
                 .lineLimit(1)
         }
         .frame(minWidth: Theme.minRowHeight)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(TextNormalizer.capitalizedTurkish(name))
+        .accessibilityLabel(IngredientNames.display(name))
         .accessibilityAddTraits(isLink ? .isLink : [])
     }
 }

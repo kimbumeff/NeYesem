@@ -33,16 +33,16 @@ struct RecipeShareButton: View {
             if let rendered, rendered.recipeID == recipe.id {
                 ShareLink(
                     item: rendered.payload,
-                    subject: Text(recipe.title),
+                    subject: Text(verbatim: recipe.displayTitle),
                     message: Text(RecipeShareRenderer.message(for: recipe)),
-                    preview: SharePreview(recipe.title, image: rendered.preview)
+                    preview: SharePreview(recipe.displayTitle, image: rendered.preview)
                 ) {
                     label
                 }
             } else {
                 ShareLink(
                     item: RecipeShareRenderer.message(for: recipe),
-                    subject: Text(recipe.title)
+                    subject: Text(verbatim: recipe.displayTitle)
                 ) {
                     label
                 }

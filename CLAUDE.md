@@ -68,6 +68,13 @@ Facts that bite:
   column, a no-op on compact width so iPhone is unchanged); recipe grids use
   `AdaptiveGridColumns`. New screens must apply both. Do not use `UIScreen.main` or fixed widths.
 - New Swift files under `App/Sources` are picked up automatically (folder source); no project edit.
+- Language: the app has its own Türkçe/English choice (`Store/LanguageSettings.swift`, onboarding page 1
+  and Profile). Interface strings come from `Localizable.xcstrings`; bundled content (recipes, techniques,
+  ingredient guides, collections, ingredient names) has English in
+  `Packages/NeYesemCore/Sources/NeYesemCore/Resources/content_en.json`. Data and matching stay Turkish:
+  show text through `recipe.displayTitle`, `displayInstruction(at:)`, `ingredient.localizedName`,
+  `IngredientNames.display(_:)` / `displayStored(_:)`, never the raw Turkish fields. New or edited
+  recipes need their entry in `content_en.json` (`ContentLanguageTests` fails otherwise).
 - Illustrations: `Assets.xcassets/Illustrations` has 400 `recipe-<id>` (one per recipe) and 114 `ing-<slug>` image
   sets (flat style, generated locally with ComfyUI Flux; samples in `docs/illustration-samples/`).
   Recipes without artwork fall back to the category symbol/tint (`Illustration` in Illustrations.swift).

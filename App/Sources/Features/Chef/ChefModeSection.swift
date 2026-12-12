@@ -232,12 +232,12 @@ private struct ChefLeftoversPanel: View {
                 .fixedSize(horizontal: false, vertical: true)
             ChefFlowLayout(spacing: Space.s2) {
                 ForEach(Self.suggestions, id: \.self) { name in
-                    FolioWord(TextNormalizer.capitalizedTurkish(name), isSelected: contains(name)) {
+                    FolioWord(IngredientNames.display(name), isSelected: contains(name)) {
                         toggle(name)
                     }
                 }
                 ForEach(customLeftovers, id: \.self) { name in
-                    FolioWord(TextNormalizer.capitalizedTurkish(name), isSelected: true) {
+                    FolioWord(IngredientNames.display(name), isSelected: true) {
                         toggle(name)
                     }
                 }

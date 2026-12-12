@@ -87,7 +87,7 @@ final class GeminiAIService: AIService {
             ai.generativeModel(
                 modelName: name,
                 generationConfig: GenerationConfig(responseMIMEType: "application/json", responseSchema: GeminiSchemas.chef),
-                systemInstruction: ModelContent(role: "system", parts: GeminiPrompts.chefInstruction),
+                systemInstruction: ModelContent(role: "system", parts: GeminiPrompts.chefInstruction + AIOutputLanguage.recipeRule),
                 requestOptions: RequestOptions(timeout: Self.requestTimeout)
             )
         }

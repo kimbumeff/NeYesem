@@ -112,9 +112,9 @@ struct RecipeBrowserView: View {
     private func searchSorted(_ results: [RecipeMatch]) -> [RecipeMatch] {
         let query = TextSearch.fold(trimmedSearch)
         func rank(_ match: RecipeMatch) -> Int {
-            let title = TextSearch.fold(match.recipe.title)
-            if title.hasPrefix(query) { return 0 }
-            if title.contains(query) { return 1 }
+            let titles = Set([match.recipe.title, match.recipe.displayTitle].map(TextSearch.fold))
+            if titles.contains(where: { $0.hasPrefix(query) }) { return 0 }
+            if titles.contains(where: { $0.contains(query) }) { return 1 }
             return 2
         }
         // Fold each title once, not inside the comparator.

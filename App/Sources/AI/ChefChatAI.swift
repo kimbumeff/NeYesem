@@ -86,7 +86,7 @@ enum ChefChatPrompts {
         Allergies: \(allergies.isEmpty ? "-" : allergies)
         Disliked: \(disliked.isEmpty ? "-" : disliked)
         Diet: \(diet.isEmpty ? "-" : diet)
-        """
+        """ + AIOutputLanguage.chatRule
     }
 
     /// The last `maxHistory` messages, starting with a user message (the API expects that),

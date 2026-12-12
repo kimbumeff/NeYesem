@@ -41608,7 +41608,7 @@
     ],
     "steps": [
       {
-        "instruction": "Yumurtaları küçük bir tencereye koy, üzerini geçecek kadar su ekleyip ocağa al. Su kaynamaya başlayınca kayısı kıvamı için bu süre kadar pişir.",
+        "instruction": "Yumurtaları küçük bir tencereye koy, üzerini geçecek kadar su ekleyip ocağa al. Su kaynamaya başlayınca kayısı kıvamı için 7 dakika pişir.",
         "timerSeconds": 420
       },
       {

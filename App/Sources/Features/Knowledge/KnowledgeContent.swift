@@ -66,7 +66,7 @@ enum KnowledgeContent {
 enum KnowledgeFormat {
     static func number(_ value: Double) -> String {
         let formatter = NumberFormatter()
-        formatter.locale = Locale(identifier: "tr_TR")
+        formatter.locale = AppLocale.locale
         formatter.numberStyle = .decimal
         formatter.minimumFractionDigits = 0
         let magnitude = abs(value)
