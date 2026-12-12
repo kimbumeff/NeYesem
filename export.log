@@ -1,0 +1,18 @@
+2026-12-12 04:35:56.724 xcodebuild[17278:49984] Progress 0%: Uploading to App Store Connect…
+2026-12-12 04:35:56.806 xcodebuild[17278:49984] Progress 8%: Uploading to App Store Connect…
+2026-12-12 04:35:56.807 xcodebuild[17278:49984] Progress 8%: Uploading to App Store Connect…
+2026-12-12 04:35:57.489 xcodebuild[17278:49984] Progress 46%: Uploading to App Store Connect…
+2026-12-12 04:35:57.489 xcodebuild[17278:49984] Progress 46%: Uploading to App Store Connect…
+2026-12-12 04:35:59.458 xcodebuild[17278:49984] Progress 46%: Uploaded package is processing.
+2026-12-12 04:35:59.467 xcodebuild[17278:49984] Progress 46%: Upload succeeded.
+warning: exportArchive Upload Symbols Failed. The archive did not include a dSYM for the FirebaseAnalytics.framework with the UUIDs [C7E00012-C635-3C63-8EB4-312AC46A3E10]. Ensure that the archive's dSYM folder includes a DWARF file for FirebaseAnalytics.framework with the expected UUIDs.
+warning: exportArchive Upload Symbols Failed. The archive did not include a dSYM for the FirebaseFirestoreInternal.framework with the UUIDs [847E2189-174E-3C12-9861-E55293CEB82D]. Ensure that the archive's dSYM folder includes a DWARF file for FirebaseFirestoreInternal.framework with the expected UUIDs.
+warning: exportArchive Upload Symbols Failed. The archive did not include a dSYM for the GoogleAdsOnDeviceConversion.framework with the UUIDs [A366D531-7FB0-3C71-B907-88D536EAF08B]. Ensure that the archive's dSYM folder includes a DWARF file for GoogleAdsOnDeviceConversion.framework with the expected UUIDs.
+warning: exportArchive Upload Symbols Failed. The archive did not include a dSYM for the GoogleAppMeasurement.framework with the UUIDs [C9471C8F-7A21-3E77-91CB-880BC1CEC64F]. Ensure that the archive's dSYM folder includes a DWARF file for GoogleAppMeasurement.framework with the expected UUIDs.
+warning: exportArchive Upload Symbols Failed. The archive did not include a dSYM for the GoogleAppMeasurementIdentitySupport.framework with the UUIDs [C885A0DC-4447-318F-8614-069F0D06046C]. Ensure that the archive's dSYM folder includes a DWARF file for GoogleAppMeasurementIdentitySupport.framework with the expected UUIDs.
+warning: exportArchive Upload Symbols Failed. The archive did not include a dSYM for the absl.framework with the UUIDs [0DBE635B-8764-3DF7-A50F-E5BB3E34F44B]. Ensure that the archive's dSYM folder includes a DWARF file for absl.framework with the expected UUIDs.
+warning: exportArchive Upload Symbols Failed. The archive did not include a dSYM for the grpc.framework with the UUIDs [5FE33112-09E2-3F2D-A83D-48AEAB335F6D]. Ensure that the archive's dSYM folder includes a DWARF file for grpc.framework with the expected UUIDs.
+warning: exportArchive Upload Symbols Failed. The archive did not include a dSYM for the grpcpp.framework with the UUIDs [99B7EB5B-701A-3EDE-B0B1-ED4491595B50]. Ensure that the archive's dSYM folder includes a DWARF file for grpcpp.framework with the expected UUIDs.
+warning: exportArchive Upload Symbols Failed. The archive did not include a dSYM for the openssl_grpc.framework with the UUIDs [368FEF0D-D228-33DD-B2FB-36C22272BF86]. Ensure that the archive's dSYM folder includes a DWARF file for openssl_grpc.framework with the expected UUIDs.
+Uploaded NeYesem
+** EXPORT SUCCEEDED **
