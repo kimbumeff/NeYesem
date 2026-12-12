@@ -21,5 +21,16 @@ final class HomeShelfUITests: XCTestCase {
             .matching(NSPredicate(format: "label CONTAINS 'Yoğurt ile yapılanlar'")).firstMatch
             .waitForExistence(timeout: 5))
         nySnapshot("63-malzeme-tarifleri")
+
+        // Tapping a recipe must actually show its detail (it used to open underneath the list).
+        let recipe = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Ayran'")).firstMatch
+        XCTAssertTrue(recipe.waitForExistence(timeout: 5))
+        recipe.nyTapWhenHittable()
+        XCTAssertTrue(app.descendants(matching: .any)["recipe_fact_line"].firstMatch.waitForExistence(timeout: 5),
+                      "Recipe detail should be on top after tapping a recipe")
+
+        // One Back returns to the ingredient list.
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.descendants(matching: .any)["ingredient_recipes"].firstMatch.waitForExistence(timeout: 5))
     }
 }

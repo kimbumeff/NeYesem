@@ -398,6 +398,40 @@ extension ShelfLife {
         return min(old, fresh)
     }
 
+    /// Raw meat, poultry, fish and fresh milk: people often freeze them, and a wrong guess
+    /// ("Tavuk · 2 gün") is a food-safety risk either way, so the app never estimates a date
+    /// for them. A date the user picked themselves is still shown.
+    public static let highRiskCategories: Set<FoodCategory> = [.etTavuk, .balikDeniz]
+    public static let highRiskProducts: Set<String> = ["süt", "ayran", "kefir", "krema"]
+
+    public static func isHighRisk(_ item: InventoryItem) -> Bool {
+        if highRiskCategories.contains(item.category) { return true }
+        let canonical = item.normalizedName.isEmpty
+            ? TextNormalizer.normalizeIngredient(item.displayName)
+            : item.normalizedName
+        return highRiskProducts.contains(canonical)
+    }
+
+    /// The expiry the app shows. High-risk products (see `isHighRisk`) only show a date the
+    /// user picked: new items are stamped with the estimate when added, so a stored date that
+    /// is exactly the estimate for its stock day and storage place counts as "no date".
+    public static func displayedExpiry(
+        for item: InventoryItem,
+        calendar: Calendar = Calendar(identifier: .gregorian)
+    ) -> Date? {
+        guard isHighRisk(item) else { return estimatedExpiry(for: item, calendar: calendar) }
+        guard !item.noExpiry, let known = item.expiresAt else { return nil }
+        let stampedEstimate = estimatedExpiry(
+            for: shelfName(of: item),
+            addedAt: item.createdAt,
+            storage: item.storage,
+            category: item.category,
+            calendar: calendar
+        )
+        if let stampedEstimate, calendar.isDate(known, inSameDayAs: stampedEstimate) { return nil }
+        return known
+    }
+
     /// Items that expire within `soonThresholdDays` (today and already passed included),
     /// soonest first. Items with an unknown shelf life are skipped.
     public static func expiringSoon(
@@ -407,7 +441,7 @@ extension ShelfLife {
     ) -> [InventoryItem] {
         items
             .compactMap { item -> (item: InventoryItem, expiry: Date)? in
-                guard let expiry = estimatedExpiry(for: item, calendar: calendar) else { return nil }
+                guard let expiry = displayedExpiry(for: item, calendar: calendar) else { return nil }
                 return (item, expiry)
             }
             .filter { daysLeft(until: $0.expiry, now: now, calendar: calendar) <= soonThresholdDays }
@@ -447,7 +481,7 @@ public struct ExpiryReminderPlanner: Sendable {
     ) -> [PlannedReminder] {
         var namesByDay: [Date: [String]] = [:]
         for item in inventory {
-            guard let expiry = ShelfLife.estimatedExpiry(for: item, calendar: calendar),
+            guard let expiry = ShelfLife.displayedExpiry(for: item, calendar: calendar),
                   let fireDate = fireDate(forExpiry: expiry, time: time),
                   fireDate > now else { continue }
             let names = namesByDay[fireDate] ?? []

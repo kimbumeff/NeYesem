@@ -359,7 +359,7 @@ final class KitchenStore {
 
     /// Expiry shown for an item: its own date, or an estimate for older data; nil when unknown.
     func expiry(of item: InventoryItem) -> Date? {
-        ShelfLife.estimatedExpiry(for: item, calendar: freshnessCalendar)
+        ShelfLife.displayedExpiry(for: item, calendar: freshnessCalendar)
     }
 
     /// Calendar days until the item expires (negative once passed); nil when unknown.

@@ -32,7 +32,12 @@ struct IngredientRecipesView: View {
                 } else {
                     LazyVStack(alignment: .leading, spacing: 0) {
                         ForEach(matches) { match in
-                            NavigationLink(value: match.recipe) {
+                            // This screen is itself pushed with a destination link, so a value
+                            // link here would land *under* it on the stack (SwiftUI pushes value
+                            // destinations below view destinations). Push the detail directly.
+                            NavigationLink {
+                                RecipeDetailView(recipe: match.recipe, source: "ingredient")
+                            } label: {
                                 RuledRecipeRow(match: match, detail: .missingCount)
                             }
                             .buttonStyle(PressableRowStyle())
