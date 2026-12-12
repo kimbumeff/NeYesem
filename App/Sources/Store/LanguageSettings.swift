@@ -72,6 +72,7 @@ final class LocalizedBundle: Bundle {
     static func use(_ code: String) {
         if !isInstalled {
             object_setClass(Bundle.main, LocalizedBundle.self)
+            installLocalizationListLookups()
             isInstalled = true
         }
         languageBundle = Bundle.main.path(forResource: code, ofType: "lproj").flatMap(Bundle.init(path:))
@@ -83,18 +84,30 @@ final class LocalizedBundle: Bundle {
             ?? super.localizedString(forKey: key, value: value, table: tableName)
     }
 
-    /// Newer Foundation and SwiftUI look strings up with an explicit localization list; answer
-    /// those lookups from the chosen language too.
-    @objc(localizedStringForKey:value:table:localizations:)
-    func neyesemLocalizedString(forKey key: String, value: String?, table tableName: String?, localizations: Any?) -> String {
-        LocalizedBundle.resolved(key: key, value: value, table: tableName)
-            ?? super.localizedString(forKey: key, value: value, table: tableName)
-    }
-
-    @objc(localizedStringForKey:value:table:localization:)
-    func neyesemLocalizedString(forKey key: String, value: String?, table tableName: String?, localization: Any?) -> String {
-        LocalizedBundle.resolved(key: key, value: value, table: tableName)
-            ?? super.localizedString(forKey: key, value: value, table: tableName)
+    /// Newer Foundation and SwiftUI look strings up with an explicit localization list
+    /// (`-localizedStringForKey:value:table:localizations:`, refined as `__localizedString` in Swift).
+    /// Those lookups are answered from the chosen language too. Added at runtime so the original
+    /// implementation stays reachable for anything this class does not resolve.
+    private static func installLocalizationListLookups() {
+        let selectors = [
+            "localizedStringForKey:value:table:localizations:",
+            "localizedStringForKey:value:table:localization:",
+        ]
+        for name in selectors {
+            let selector = NSSelectorFromString(name)
+            guard let original = class_getInstanceMethod(Bundle.self, selector),
+                  let types = method_getTypeEncoding(original) else { continue }
+            typealias Lookup = @convention(c) (AnyObject, Selector, NSString, NSString?, NSString?, AnyObject?) -> NSString
+            let originalIMP = unsafeBitCast(method_getImplementation(original), to: Lookup.self)
+            let block: @convention(block) (AnyObject, NSString, NSString?, NSString?, AnyObject?) -> NSString = {
+                object, key, value, table, localizations in
+                if let hit = resolved(key: key as String, value: value as String?, table: table as String?) {
+                    return hit as NSString
+                }
+                return originalIMP(object, selector, key, value, table, localizations)
+            }
+            class_addMethod(LocalizedBundle.self, selector, imp_implementationWithBlock(block), types)
+        }
     }
 
     private static func resolved(key: String, value: String?, table tableName: String?) -> String? {
