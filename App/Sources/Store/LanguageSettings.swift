@@ -79,12 +79,31 @@ final class LocalizedBundle: Bundle {
     }
 
     override func localizedString(forKey key: String, value: String?, table tableName: String?) -> String {
-        if let bundle = LocalizedBundle.languageBundle {
+        LocalizedBundle.resolved(key: key, value: value, table: tableName)
+            ?? super.localizedString(forKey: key, value: value, table: tableName)
+    }
+
+    /// Newer Foundation and SwiftUI look strings up with an explicit localization list; answer
+    /// those lookups from the chosen language too.
+    @objc(localizedStringForKey:value:table:localizations:)
+    func neyesemLocalizedString(forKey key: String, value: String?, table tableName: String?, localizations: Any?) -> String {
+        LocalizedBundle.resolved(key: key, value: value, table: tableName)
+            ?? super.localizedString(forKey: key, value: value, table: tableName)
+    }
+
+    @objc(localizedStringForKey:value:table:localization:)
+    func neyesemLocalizedString(forKey key: String, value: String?, table tableName: String?, localization: Any?) -> String {
+        LocalizedBundle.resolved(key: key, value: value, table: tableName)
+            ?? super.localizedString(forKey: key, value: value, table: tableName)
+    }
+
+    private static func resolved(key: String, value: String?, table tableName: String?) -> String? {
+        if let bundle = languageBundle {
             return bundle.localizedString(forKey: key, value: value, table: tableName)
         }
-        if LocalizedBundle.returnsKeys, tableName == nil || tableName == "Localizable" {
+        if returnsKeys, tableName == nil || tableName == "Localizable" {
             return key
         }
-        return super.localizedString(forKey: key, value: value, table: tableName)
+        return nil
     }
 }
