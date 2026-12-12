@@ -4,6 +4,7 @@ import NeYesemCore
 /// Decodes the bundled recipe catalog (≈1 MB JSON) on a background thread as early as possible,
 /// so the work overlaps Firebase setup instead of blocking the first frame on its own.
 /// `KitchenStore` takes the result; without `start()` it simply loads synchronously.
+/// `recipes()` is safe to call from any thread and returns the same decoded result every time.
 final class CatalogPrefetch: @unchecked Sendable {
     static let shared = CatalogPrefetch()
 
