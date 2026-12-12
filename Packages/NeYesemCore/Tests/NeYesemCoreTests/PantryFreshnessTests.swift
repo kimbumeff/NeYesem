@@ -182,13 +182,13 @@ struct PantryFreshnessTests {
         let calendar = try utc()
         let items = [
             pantryItem("domates", expiresAt: try day(2, calendar)),
-            pantryItem("süt", expiresAt: try day(-1, calendar)),
+            pantryItem("lor", expiresAt: try day(-1, calendar)),
             pantryItem("pirinç", expiresAt: try day(200, calendar)),
             pantryItem("yoğurt", expiresAt: try day(0, calendar)),
             pantryItem("zzz bilinmeyen")
         ]
         let soon = ShelfLife.expiringSoon(items, now: stockDate, calendar: calendar).map(\.normalizedName)
-        #expect(soon == ["süt", "yoğurt", "domates"])
+        #expect(soon == ["lor", "yoğurt", "domates"])
     }
 }
 
@@ -198,7 +198,7 @@ struct ExpiryReminderPlannerTests {
     func groupsByDay() throws {
         let calendar = try utc()
         let items = [
-            pantryItem("süt", expiresAt: try day(3, calendar)),
+            pantryItem("lor", expiresAt: try day(3, calendar)),
             pantryItem("yoğurt", expiresAt: try day(3, calendar).addingTimeInterval(5 * 3600)),
             pantryItem("domates", expiresAt: try day(5, calendar))
         ]
@@ -211,7 +211,7 @@ struct ExpiryReminderPlannerTests {
         #expect(first.trigger.minute == 0)
         #expect(first.repeats == false)
         #expect(first.title == "Yarın son günleri")
-        #expect(first.body.hasPrefix("Süt ve Yoğurt için son gün yarın."))
+        #expect(first.body.hasPrefix("Lor ve Yoğurt için son gün yarın."))
         #expect(plan.last?.title == "Yarın son günü")
         #expect(plan.allSatisfy { $0.id.hasPrefix(ReminderPlanner.identifierPrefix) })
     }
@@ -219,7 +219,7 @@ struct ExpiryReminderPlannerTests {
     @Test("Past fire dates are skipped and the count is capped")
     func skipsPastAndCaps() throws {
         let calendar = try utc()
-        let tomorrowExpiry = pantryItem("süt", expiresAt: try day(1, calendar)) // fire 2027-01-15 09:00 > 08:00
+        let tomorrowExpiry = pantryItem("lor", expiresAt: try day(1, calendar)) // fire 2027-01-15 09:00 > 08:00
         let todayExpiry = pantryItem("yoğurt", expiresAt: try day(0, calendar)) // fire yesterday
         let planner = ExpiryReminderPlanner(calendar: calendar)
         let plan = planner.plan(inventory: [tomorrowExpiry, todayExpiry], now: stockDate)
@@ -234,7 +234,7 @@ struct ExpiryReminderPlannerTests {
     func summarises() throws {
         let calendar = try utc()
         let expiry = try day(4, calendar)
-        let items = ["süt", "yoğurt", "ayran", "kefir", "lor"].map { pantryItem($0, expiresAt: expiry) }
+        let items = ["labne", "yoğurt", "peynir", "tereyağı", "lor"].map { pantryItem($0, expiresAt: expiry) }
         let reminder = try #require(ExpiryReminderPlanner(calendar: calendar).plan(inventory: items, now: stockDate).first)
         #expect(reminder.body.contains("ve 2 ürün daha"))
     }

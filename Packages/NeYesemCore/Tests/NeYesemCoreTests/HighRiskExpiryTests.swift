@@ -46,12 +46,12 @@ struct HighRiskExpiryTests {
         #expect(ShelfLife.displayedExpiry(for: tomato, calendar: calendar) == tomato.expiresAt)
     }
 
-    @Test("A date the user picked on milk is still shown")
-    func userDateShown() throws {
+    @Test("Milk shows no date even with one stored (restock, open and freeze stamp estimates)")
+    func storedDateHidden() throws {
         let calendar = try utc()
         let picked = try #require(calendar.date(byAdding: .day, value: 2, to: stockDate))
         let milk = item("süt", expiresAt: picked)
-        #expect(ShelfLife.displayedExpiry(for: milk, calendar: calendar) == picked)
+        #expect(ShelfLife.displayedExpiry(for: milk, calendar: calendar) == nil)
     }
 
     @Test("Expiring-soon and reminders skip guessed dates on chicken")

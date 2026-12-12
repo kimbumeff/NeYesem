@@ -324,8 +324,8 @@ struct ChefChatView: View {
         let now = Date()
         let pantry = store.inventory
             .sorted {
-                (ShelfLife.estimatedExpiry(for: $0, calendar: .current) ?? .distantFuture)
-                    < (ShelfLife.estimatedExpiry(for: $1, calendar: .current) ?? .distantFuture)
+                (ShelfLife.displayedExpiry(for: $0, calendar: .current) ?? .distantFuture)
+                    < (ShelfLife.displayedExpiry(for: $1, calendar: .current) ?? .distantFuture)
             }
             .filter { ShelfLife.freshness(of: $0, now: now, calendar: .current) != .gecti }
             .map(\.displayName)

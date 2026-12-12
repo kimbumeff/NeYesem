@@ -399,8 +399,7 @@ extension ShelfLife {
     }
 
     /// Raw meat, poultry, fish and fresh milk: people often freeze them, and a wrong guess
-    /// ("Tavuk · 2 gün") is a food-safety risk either way, so the app never estimates a date
-    /// for them. A date the user picked themselves is still shown.
+    /// ("Tavuk · 2 gün") is a food-safety risk either way, so the app shows no date for them.
     public static let highRiskCategories: Set<FoodCategory> = [.etTavuk, .balikDeniz]
     public static let highRiskProducts: Set<String> = ["süt", "ayran", "kefir", "krema"]
 
@@ -412,24 +411,15 @@ extension ShelfLife {
         return highRiskProducts.contains(canonical)
     }
 
-    /// The expiry the app shows. High-risk products (see `isHighRisk`) only show a date the
-    /// user picked: new items are stamped with the estimate when added, so a stored date that
-    /// is exactly the estimate for its stock day and storage place counts as "no date".
+    /// The expiry the app shows: the item's own or estimated date, but never any date for
+    /// high-risk products (see `isHighRisk`). Their stored dates are mostly estimates stamped on
+    /// add, restock, freeze or open, which cannot be told apart from a picked date, so none is shown.
     public static func displayedExpiry(
         for item: InventoryItem,
         calendar: Calendar = Calendar(identifier: .gregorian)
     ) -> Date? {
-        guard isHighRisk(item) else { return estimatedExpiry(for: item, calendar: calendar) }
-        guard !item.noExpiry, let known = item.expiresAt else { return nil }
-        let stampedEstimate = estimatedExpiry(
-            for: shelfName(of: item),
-            addedAt: item.createdAt,
-            storage: item.storage,
-            category: item.category,
-            calendar: calendar
-        )
-        if let stampedEstimate, calendar.isDate(known, inSameDayAs: stampedEstimate) { return nil }
-        return known
+        if isHighRisk(item) { return nil }
+        return estimatedExpiry(for: item, calendar: calendar)
     }
 
     /// Items that expire within `soonThresholdDays` (today and already passed included),

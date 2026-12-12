@@ -792,6 +792,11 @@ extension KitchenStore {
             ), calendar: .current)
         }
         let snapshot = KitchenSnapshot(inventory: items, shopping: [], preferences: .empty)
-        return KitchenStore(persistence: InMemoryKitchenPersistence(snapshot))
+        // Fresh defaults per launch: ratings and habits from an earlier test run on the same
+        // simulator must not leak in (a leftover "Beğendim" would flip to unliked on tap).
+        let suite = "neyesem.uitests.kitchen"
+        let defaults = UserDefaults(suiteName: suite) ?? .standard
+        defaults.removePersistentDomain(forName: suite)
+        return KitchenStore(persistence: InMemoryKitchenPersistence(snapshot), defaults: defaults)
     }
 }

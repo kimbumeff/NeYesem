@@ -380,8 +380,8 @@ struct ChefView: View {
                 return freshness == .yakinda || freshness == .bugun
             }
             .sorted {
-                (ShelfLife.estimatedExpiry(for: $0, calendar: .current) ?? .distantFuture)
-                    < (ShelfLife.estimatedExpiry(for: $1, calendar: .current) ?? .distantFuture)
+                (ShelfLife.displayedExpiry(for: $0, calendar: .current) ?? .distantFuture)
+                    < (ShelfLife.displayedExpiry(for: $1, calendar: .current) ?? .distantFuture)
             }
     }
 

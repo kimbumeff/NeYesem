@@ -26,7 +26,10 @@ struct CategoryRecipesView: View {
                 } else {
                     LazyVStack(alignment: .leading, spacing: 0) {
                         ForEach(matches) { match in
-                            NavigationLink(value: match.recipe) {
+                            // Closure link: works however this screen was pushed (see IngredientRecipesView).
+                            NavigationLink {
+                                RecipeDetailView(recipe: match.recipe, source: "category")
+                            } label: {
                                 RuledRecipeRow(match: match, detail: .missingCount)
                             }
                             .buttonStyle(PressableRowStyle())
