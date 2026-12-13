@@ -106,7 +106,7 @@ jobs:
 
   ios:
     name: iOS build + UI tests (macOS)
-    runs-on: macos-26
+    runs-on: xcode-27
     # Light + dark + 6.9-inch store + iPad 13-inch store passes; the job alone was ~57 min before
     # the iPad pass was added.
     timeout-minutes: 180
@@ -142,6 +142,10 @@ jobs:
         -default-test-execution-time-allowance 300
     steps:
       - uses: actions/checkout@v4
+      - name: Select Xcode 27
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.2.app
+          xcodebuild -version
       - name: Decide screenshot passes
         env:
           HEAD_MESSAGE: ${{ github.event.head_commit.message }}
@@ -188,7 +192,8 @@ jobs:
                   if big:
                       print(sorted(big, key=lambda d: d["name"])[-1]["udid"]); break
               else:
-                  regular = [d for d in phones if "Pro" not in d["name"]] or phones
+                  # A plain iPhone ("iPhone 17"): no Pro, and none of the special form factors.
+                  regular = [d for d in phones if not any(w in d["name"] for w in ("Pro", "Duo", "Air", "Fold"))]
                   if regular:
                       print(regular[0]["udid"]); break
           ' "$1"

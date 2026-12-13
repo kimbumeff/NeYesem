@@ -18,7 +18,7 @@ vardı, kontrol edildi) · **🔶 kısmen** · **⏳ kalan** · **👤 sahip** (
 | E 66–78 | ✅ 67, 70, 71, 75, 77, 78 · ☑️ 68, 69, 72, 73, 74, 76 · ✅ 66 (305 → 400 tarif: 47 vegan, 24 çocuk, 24 tek kişilik; "Tek kişilik" ve "Vegan sofra" koleksiyonları; yeni 95 tarifin fotoğrafı aynı ComfyUI Flux hattıyla üretildi ve dekupe edildi) |
 | F 79–86 | ☑️ 79, 80, 81, 83, 84 · ✅ 82, 85, 86 |
 | G 87–94 | ✅ 87, 88 · ☑️ 89, 90, 91, 92, 94 · ✅ 93 (uygulama içi Türkçe/English seçimi: açılışın ilk sayfası + Profil; 400 tarif, teknik ve malzeme rehberleri, koleksiyonlar ve malzeme adları İngilizceye çevrildi, content_en.json; Şef ve tabak analizi seçilen dilde cevap verir) |
-| H 95–100 | ✅ 95, 96, 97 (AX5 testi), 98 (CI ölçüm testi) · ☑️ 99 · 👤 100 |
+| H 95–100 | ✅ 95, 96, 97 (AX5 testi), 98 (CI ölçüm testi) · ☑️ 99 · ✅ 100 (CI ve TestFlight Xcode 27.2 ile, runs-on: xcode-27; iOS 27 simülatörleri) |
 
 ## A. v3 tasarım geçişini bitir (1–20)
 

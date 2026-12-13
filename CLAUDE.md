@@ -59,7 +59,7 @@ project.yml            XcodeGen spec (NeYesem.xcodeproj is generated in CI, neve
 
 Facts that bite:
 - App target compiles in **Swift 5 mode**; NeYesemCore in **Swift 6** (strict concurrency).
-- Deployment target **iOS 17.0**. CI builds with Xcode 26, so iOS 26 APIs (Liquid Glass etc.)
+- Deployment target **iOS 17.0**. CI builds with Xcode 27.2 (`runs-on: xcode-27`), so iOS 26+ APIs (Liquid Glass etc.)
   need `if #available(iOS 26, *)` with an iOS 17 fallback.
 - The app is **universal** (`TARGETED_DEVICE_FAMILY: "1,2"` for the app, widgets and UI tests).
   iPhone is portrait only; iPad supports all four orientations and multitasking (no
