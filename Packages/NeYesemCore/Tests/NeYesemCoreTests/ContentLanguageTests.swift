@@ -70,4 +70,14 @@ struct ContentLanguageTests {
             #expect(table.collections[collection.id] != nil, "missing English for collection \(collection.id)")
         }
     }
+
+    @Test("Every substitution note and substitute has English")
+    func substitutionsTranslated() {
+        let table = EnglishContent.shared
+        for swap in Substitutions.table {
+            #expect(table.swaps[swap.note] != nil, "missing English note for \(swap.original) → \(swap.substitute)")
+            #expect(IngredientNames.display(swap.substitute, in: .en) != TextNormalizer.capitalizedTurkish(swap.substitute),
+                    "missing English name for \(swap.substitute)")
+        }
+    }
 }

@@ -18,7 +18,7 @@ extension GeminiAIService: MealPlanAI {
         let model = ai.generativeModel(
             modelName: config.chefModel,
             generationConfig: GenerationConfig(responseMIMEType: "application/json", responseSchema: MealPlanGemini.schema),
-            systemInstruction: ModelContent(role: "system", parts: MealPlanGemini.instruction),
+            systemInstruction: ModelContent(role: "system", parts: MealPlanGemini.instruction + AIOutputLanguage.mealPlanRule),
             requestOptions: RequestOptions(timeout: Self.requestTimeout)
         )
         let parts: [any Part] = [TextPart(MealPlanGemini.prompt(request))]

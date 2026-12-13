@@ -64,10 +64,12 @@ struct EnglishContent: Decodable, Sendable {
     let names: [String: String]
     /// Turkish ingredient note → English ("olgun" → "ripe").
     let notes: [String: String]
+    /// Turkish substitution note → English.
+    let swaps: [String: String]
 
     static let resourceName = "content_en"
 
-    static let empty = EnglishContent(recipes: [:], techniques: [:], guides: [:], collections: [:], names: [:], notes: [:])
+    static let empty = EnglishContent(recipes: [:], techniques: [:], guides: [:], collections: [:], names: [:], notes: [:], swaps: [:])
 
     /// Loaded once on first use; a missing or broken file leaves everything in Turkish.
     static let shared: EnglishContent = {
@@ -201,6 +203,12 @@ extension TechniqueGuide {
         guard let text = englishText, text.mistakes.count == mistakes.count else { return mistakes }
         return text.mistakes
     }
+}
+
+extension IngredientSubstitution {
+    /// Substitute in the current language ("Süt + limon suyu" / "Milk + lemon juice").
+    public var displaySubstitute: String { IngredientNames.display(substitute) }
+    public var displayNote: String { EnglishContent.active?.swaps[note] ?? note }
 }
 
 extension CuratedCollection {

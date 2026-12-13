@@ -115,7 +115,7 @@ struct SubstitutionHintButton: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(PressableRowStyle())
-            .accessibilityLabel("\(target.ingredient.localizedName) yerine \(best.substitute) kullanabilirsin")
+            .accessibilityLabel("\(target.ingredient.localizedName) yerine \(best.displaySubstitute) kullanabilirsin")
             .accessibilityHint("Tüm alternatifleri gösterir")
             .accessibilityIdentifier("substitution_hint")
         }
@@ -177,7 +177,7 @@ struct SubstitutionsSheet: View {
                 .typeStyle(.callout)
                 .foregroundStyle(Color.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(verbatim: substitution.note)
+            Text(verbatim: substitution.displayNote)
                 .typeStyle(.reading)
                 .foregroundStyle(Color.inkSoft)
                 .fixedSize(horizontal: false, vertical: true)

@@ -19,7 +19,7 @@ extension GeminiAIService: RecipeImportAI {
         let model = ai.generativeModel(
             modelName: config.chefModel,
             generationConfig: GenerationConfig(responseMIMEType: "application/json", responseSchema: GeminiSchemas.chef),
-            systemInstruction: ModelContent(role: "system", parts: RecipeImportPrompts.instruction),
+            systemInstruction: ModelContent(role: "system", parts: RecipeImportPrompts.instruction + AIOutputLanguage.importRule),
             requestOptions: RequestOptions(timeout: Self.requestTimeout)
         )
         let parts: [any Part] = [TextPart(RecipeImportPrompts.request(text: text, sourceURL: sourceURL))]

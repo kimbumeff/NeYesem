@@ -251,7 +251,7 @@ struct IngredientDetailView: View {
                                     .foregroundStyle(Color.inkSoft)
                             }
                         }
-                        Text(verbatim: swap.note)
+                        Text(verbatim: swap.displayNote)
                             .typeStyle(.meta)
                             .foregroundStyle(Color.inkSoft)
                             .fixedSize(horizontal: false, vertical: true)
