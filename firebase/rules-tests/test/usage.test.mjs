@@ -116,7 +116,7 @@ describe('usage counter: increments', () => {
   it('allows exactly +1 on one feature with the server timestamp', async () => {
     const ref = doc(as('alice'), usagePath('alice'));
     await assertSucceeds(updateDoc(ref, { chef: 3, updatedAt: serverTimestamp() }));
-    await assertSucceeds(updateDoc(ref, { chef: increment(1), updatedAt: serverTimestamp() }));
+    await assertSucceeds(updateDoc(ref, { chefChat: increment(1), updatedAt: serverTimestamp() }));
     await assertSucceeds(updateDoc(ref, { receiptScan: 1, updatedAt: serverTimestamp() }));
   });
 
