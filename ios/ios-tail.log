@@ -1,0 +1,400 @@
+    t =    31.56s Waiting 5.0s for "shopping_order" Button to exist
+    t =    32.61s     Checking `Expect predicate `existsNoRetry == 1` for object "shopping_order" Button`
+    t =    32.62s         Checking existence of `"shopping_order" Button`
+    t =    32.82s Tap "shopping_order" Button
+    t =    32.82s     Wait for com.neyesem.app to idle
+    t =    32.83s     Find the "shopping_order" Button
+    t =    33.04s     Check for interrupting elements affecting "shopping_order" Button
+    t =    33.27s     Synthesize event
+    t =    33.66s     Wait for com.neyesem.app to idle
+    t =    35.73s Waiting 5.0s for "Eklenme sırası" Button to exist
+    t =    36.77s     Checking `Expect predicate `existsNoRetry == 1` for object "Eklenme sırası" Button`
+    t =    36.78s         Checking existence of `"Eklenme sırası" Button`
+    t =    36.98s Tap "Eklenme sırası" Button
+    t =    36.98s     Wait for com.neyesem.app to idle
+    t =    36.98s     Find the "Eklenme sırası" Button
+    t =    37.16s     Check for interrupting elements affecting "Eklenme sırası" Button
+    t =    37.32s     Synthesize event
+    t =    37.65s     Wait for com.neyesem.app to idle
+    t =    39.26s Waiting 5.0s for Any (First Match) to exist
+    t =    40.28s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    40.29s         Checking existence of `Any (First Match)`
+    t =    41.03s Checking existence of `"aisle_manav" Any`
+    t =    41.23s Waiting 5.0s for "shopping_order" Button to exist
+    t =    42.26s     Checking `Expect predicate `existsNoRetry == 1` for object "shopping_order" Button`
+    t =    42.26s         Checking existence of `"shopping_order" Button`
+    t =    42.45s Tap "shopping_order" Button
+    t =    42.45s     Wait for com.neyesem.app to idle
+    t =    42.46s     Find the "shopping_order" Button
+    t =    42.63s     Check for interrupting elements affecting "shopping_order" Button
+    t =    42.82s     Synthesize event
+    t =    43.18s     Wait for com.neyesem.app to idle
+    t =    44.89s Waiting 5.0s for "Reyona göre" Button to exist
+    t =    45.93s     Checking `Expect predicate `existsNoRetry == 1` for object "Reyona göre" Button`
+    t =    45.93s         Checking existence of `"Reyona göre" Button`
+    t =    46.10s Tap "Reyona göre" Button
+    t =    46.10s     Wait for com.neyesem.app to idle
+    t =    46.11s     Find the "Reyona göre" Button
+    t =    46.26s     Check for interrupting elements affecting "Reyona göre" Button
+    t =    46.38s     Synthesize event
+    t =    46.71s     Wait for com.neyesem.app to idle
+    t =    48.19s Waiting 5.0s for "aisle_manav" Any to exist
+    t =    49.22s     Checking `Expect predicate `existsNoRetry == 1` for object "aisle_manav" Any`
+    t =    49.23s         Checking existence of `"aisle_manav" Any`
+    t =    49.46s Tear Down
+Test Case '-[NeYesemUITests.ShoppingUITests test50_itemsAreGroupedByAisle]' passed (49.782 seconds).
+Test Case '-[NeYesemUITests.ShoppingUITests test51_swipeDeletesAnItem]' started.
+    t =     0.00s Start Test at 2026-12-13 17:29:52.688
+    t =     0.06s Set Up
+    t =     0.07s     Open com.neyesem.app
+    t =     0.07s         Launch com.neyesem.app
+    t =     0.07s             Terminate com.neyesem.app:9065
+2026-12-13 17:29:53.776 xcodebuild[30640:87139] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-13 17:29:53.776 xcodebuild[30640:87139] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     1.82s             Setting up automation session
+    t =    10.28s             Wait for com.neyesem.app to idle
+    t =    14.33s Tap "Alışveriş" Button
+    t =    14.33s     Wait for com.neyesem.app to idle
+    t =    14.34s     Find the "Alışveriş" Button
+    t =    15.74s     Check for interrupting elements affecting "Alışveriş" Button
+    t =    15.96s     Synthesize event
+    t =    16.32s     Wait for com.neyesem.app to idle
+    t =    19.10s Waiting 10.0s for "Alışveriş" NavigationBar to exist
+    t =    20.16s     Checking `Expect predicate `existsNoRetry == 1` for object "Alışveriş" NavigationBar`
+    t =    20.16s         Checking existence of `"Alışveriş" NavigationBar`
+    t =    20.62s Waiting 5.0s for "shopping_order" Button to exist
+    t =    21.63s     Checking `Expect predicate `existsNoRetry == 1` for object "shopping_order" Button`
+    t =    21.64s         Checking existence of `"shopping_order" Button`
+    t =    21.93s Tap "shopping_order" Button
+    t =    21.93s     Wait for com.neyesem.app to idle
+    t =    21.93s     Find the "shopping_order" Button
+    t =    22.40s     Check for interrupting elements affecting "shopping_order" Button
+    t =    22.66s     Synthesize event
+    t =    23.07s     Wait for com.neyesem.app to idle
+    t =    24.99s Waiting 5.0s for "Eklenme sırası" Button to exist
+    t =    26.07s     Checking `Expect predicate `existsNoRetry == 1` for object "Eklenme sırası" Button`
+    t =    26.07s         Checking existence of `"Eklenme sırası" Button`
+    t =    27.67s Tap "Eklenme sırası" Button
+    t =    27.67s     Wait for com.neyesem.app to idle
+    t =    27.68s     Find the "Eklenme sırası" Button
+    t =    28.23s     Check for interrupting elements affecting "Eklenme sırası" Button
+    t =    28.45s     Synthesize event
+    t =    28.92s     Wait for com.neyesem.app to idle
+    t =    30.10s Waiting 5.0s for "shopping_input" TextField to exist
+    t =    31.16s     Checking `Expect predicate `existsNoRetry == 1` for object "shopping_input" TextField`
+    t =    31.16s         Checking existence of `"shopping_input" TextField`
+    t =    31.31s Tap "shopping_input" TextField
+    t =    31.31s     Wait for com.neyesem.app to idle
+    t =    31.32s     Find the "shopping_input" TextField
+    t =    31.50s     Check for interrupting elements affecting "shopping_input" TextField
+    t =    31.71s     Synthesize event
+    t =    32.14s     Wait for com.neyesem.app to idle
+    t =    33.80s Type 'Maydanoz
+' into "shopping_input" TextField
+    t =    33.80s     Wait for com.neyesem.app to idle
+    t =    34.06s     Find the "shopping_input" TextField
+    t =    34.60s     Check for interrupting elements affecting "shopping_input" TextField
+    t =    34.87s     Synthesize event
+    t =    35.28s     Wait for com.neyesem.app to idle
+    t =    36.13s Waiting 5.0s for "shopping_row" Button to exist
+    t =    37.23s     Checking `Expect predicate `existsNoRetry == 1` for object "shopping_row" Button`
+    t =    37.23s         Checking existence of `"shopping_row" Button`
+    t =    39.05s Get number of matches for: Elements matching predicate '"shopping_row" IN identifiers'
+    t =    39.28s Swipe left "shopping_row" Button
+    t =    39.28s     Wait for com.neyesem.app to idle
+    t =    39.29s     Find the "shopping_row" Button
+    t =    40.46s     Check for interrupting elements affecting "shopping_row" Button
+    t =    40.64s     Synthesize event
+    t =    41.38s     Wait for com.neyesem.app to idle
+    t =    41.94s Waiting 5.0s for "shopping_row_delete" Button to exist
+    t =    42.97s     Checking `Expect predicate `existsNoRetry == 1` for object "shopping_row_delete" Button`
+    t =    42.97s         Checking existence of `"shopping_row_delete" Button`
+    t =    43.18s Tap "shopping_row_delete" Button
+    t =    43.18s     Wait for com.neyesem.app to idle
+    t =    43.18s     Find the "shopping_row_delete" Button
+    t =    43.34s     Check for interrupting elements affecting "shopping_row_delete" Button
+    t =    43.42s     Synthesize event
+    t =    43.73s     Wait for com.neyesem.app to idle
+    t =    45.10s Get number of matches for: Elements matching predicate '"shopping_row" IN identifiers'
+    t =    45.27s Tear Down
+Test Case '-[NeYesemUITests.ShoppingUITests test51_swipeDeletesAnItem]' passed (45.565 seconds).
+Test Suite 'ShoppingUITests' passed at 2026-12-13 17:30:38.253.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 95.347 (95.351) seconds
+Test Suite 'TechniqueGuideUITests' started at 2026-12-13 17:30:38.253.
+Test Case '-[NeYesemUITests.TechniqueGuideUITests test60_techniqueGuideShowsArtwork]' started.
+    t =     0.00s Start Test at 2026-12-13 17:30:38.254
+    t =     0.06s Set Up
+    t =     0.06s Open com.neyesem.app
+    t =     0.06s     Launch com.neyesem.app
+    t =     0.06s         Terminate com.neyesem.app:11003
+2026-12-13 17:30:39.338 xcodebuild[30640:87139] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-13 17:30:39.338 xcodebuild[30640:87139] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     2.09s         Setting up automation session
+    t =     8.95s         Wait for com.neyesem.app to idle
+    t =    12.71s Wait for com.neyesem.app to become Running Foreground
+    t =    12.72s Waiting 10.0s for "Ne Yesem?" NavigationBar to exist
+    t =    13.73s     Checking `Expect predicate `existsNoRetry == 1` for object "Ne Yesem?" NavigationBar`
+    t =    13.74s         Checking existence of `"Ne Yesem?" NavigationBar`
+    t =    14.66s Checking existence of `"home_kitchen_guide" Button`
+    t =    14.85s Find the "home_kitchen_guide" Button
+    t =    15.07s Swipe up Target Application 'com.neyesem.app'
+    t =    15.07s     Wait for com.neyesem.app to idle
+    t =    15.08s     Find the Target Application 'com.neyesem.app'
+    t =    15.20s     Check for interrupting elements affecting "Ne Yesem?" Application
+    t =    15.33s     Synthesize event
+    t =    15.76s     Wait for com.neyesem.app to idle
+    t =    17.91s Checking existence of `"home_kitchen_guide" Button`
+    t =    18.24s Find the "home_kitchen_guide" Button
+    t =    18.53s Swipe up Target Application 'com.neyesem.app'
+    t =    18.53s     Wait for com.neyesem.app to idle
+    t =    18.53s     Find the Target Application 'com.neyesem.app'
+    t =    18.65s     Check for interrupting elements affecting "Ne Yesem?" Application
+    t =    18.78s     Synthesize event
+    t =    19.25s     Wait for com.neyesem.app to idle
+    t =    21.40s Checking existence of `"home_kitchen_guide" Button`
+    t =    21.59s Find the "home_kitchen_guide" Button
+    t =    21.86s Swipe up Target Application 'com.neyesem.app'
+    t =    21.86s     Wait for com.neyesem.app to idle
+    t =    21.86s     Find the Target Application 'com.neyesem.app'
+    t =    21.97s     Check for interrupting elements affecting "Ne Yesem?" Application
+    t =    22.09s     Synthesize event
+    t =    22.53s     Wait for com.neyesem.app to idle
+    t =    24.77s Checking existence of `"home_kitchen_guide" Button`
+    t =    24.93s Find the "home_kitchen_guide" Button
+    t =    25.09s Checking existence of `"home_kitchen_guide" Button`
+    t =    25.20s Find the "home_kitchen_guide" Button
+    t =    25.34s Find the Target Application 'com.neyesem.app'
+    t =    25.43s Checking existence of `"home_kitchen_guide" Button`
+    t =    25.53s Find the "home_kitchen_guide" Button
+    t =    25.68s Find the "home_kitchen_guide" Button
+    t =    25.80s Checking existence of `"home_kitchen_guide" Button`
+    t =    25.94s Find the "home_kitchen_guide" Button
+    t =    26.05s Press Target Application 'com.neyesem.app'[0.50, 0.60] for 0.1 seconds, then drag to Target Application 'com.neyesem.app'[0.50, 0.35] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    26.05s     Wait for com.neyesem.app to idle
+    t =    26.06s     Find the Target Application 'com.neyesem.app'
+    t =    26.16s     Check for interrupting elements affecting "Ne Yesem?" Application
+    t =    26.33s     Synthesize event
+    t =    26.34s         Find the Target Application 'com.neyesem.app'
+    t =    26.45s         Find the Target Application 'com.neyesem.app'
+    t =    26.53s         Find the Target Application 'com.neyesem.app'
+    t =    26.63s         Find the Target Application 'com.neyesem.app'
+    t =    26.72s         Find the Target Application 'com.neyesem.app'
+    t =    27.61s     Wait for com.neyesem.app to idle
+    t =    28.06s Checking existence of `"home_kitchen_guide" Button`
+    t =    28.26s Find the "home_kitchen_guide" Button
+    t =    28.47s Find the "home_kitchen_guide" Button
+    t =    28.63s Checking existence of `"home_kitchen_guide" Button`
+    t =    28.81s Find the "home_kitchen_guide" Button
+    t =    28.96s Press Target Application 'com.neyesem.app'[0.50, 0.60] for 0.1 seconds, then drag to Target Application 'com.neyesem.app'[0.50, 0.35] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    28.96s     Wait for com.neyesem.app to idle
+    t =    28.97s     Find the Target Application 'com.neyesem.app'
+    t =    29.10s     Check for interrupting elements affecting "Ne Yesem?" Application
+    t =    29.28s     Synthesize event
+    t =    29.29s         Find the Target Application 'com.neyesem.app'
+    t =    29.38s         Find the Target Application 'com.neyesem.app'
+    t =    29.48s         Find the Target Application 'com.neyesem.app'
+    t =    29.58s         Find the Target Application 'com.neyesem.app'
+    t =    29.70s         Find the Target Application 'com.neyesem.app'
+    t =    30.59s     Wait for com.neyesem.app to idle
+    t =    31.03s Checking existence of `"home_kitchen_guide" Button`
+    t =    31.23s Find the "home_kitchen_guide" Button
+    t =    31.41s Find the "home_kitchen_guide" Button
+    t =    31.57s Checking existence of `"home_kitchen_guide" Button`
+    t =    31.68s Find the "home_kitchen_guide" Button
+    t =    31.82s Press Target Application 'com.neyesem.app'[0.50, 0.60] for 0.1 seconds, then drag to Target Application 'com.neyesem.app'[0.50, 0.35] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    31.82s     Wait for com.neyesem.app to idle
+    t =    31.84s     Find the Target Application 'com.neyesem.app'
+    t =    31.96s     Check for interrupting elements affecting "Ne Yesem?" Application
+    t =    32.11s     Synthesize event
+    t =    32.11s         Find the Target Application 'com.neyesem.app'
+    t =    32.25s         Find the Target Application 'com.neyesem.app'
+    t =    32.38s         Find the Target Application 'com.neyesem.app'
+    t =    32.47s         Find the Target Application 'com.neyesem.app'
+    t =    32.61s         Find the Target Application 'com.neyesem.app'
+    t =    33.50s     Wait for com.neyesem.app to idle
+    t =    33.97s Checking existence of `"home_kitchen_guide" Button`
+    t =    34.17s Find the "home_kitchen_guide" Button
+    t =    34.34s Find the "home_kitchen_guide" Button
+    t =    34.48s Checking existence of `"home_kitchen_guide" Button`
+    t =    34.63s Find the "home_kitchen_guide" Button
+    t =    34.79s Press Target Application 'com.neyesem.app'[0.50, 0.60] for 0.1 seconds, then drag to Target Application 'com.neyesem.app'[0.50, 0.35] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    34.79s     Wait for com.neyesem.app to idle
+    t =    34.79s     Find the Target Application 'com.neyesem.app'
+    t =    34.93s     Check for interrupting elements affecting "Ne Yesem?" Application
+    t =    35.02s     Synthesize event
+    t =    35.03s         Find the Target Application 'com.neyesem.app'
+    t =    35.12s         Find the Target Application 'com.neyesem.app'
+    t =    35.22s         Find the Target Application 'com.neyesem.app'
+    t =    35.28s         Find the Target Application 'com.neyesem.app'
+    t =    35.39s         Find the Target Application 'com.neyesem.app'
+    t =    36.26s     Wait for com.neyesem.app to idle
+    t =    36.71s Checking existence of `"home_kitchen_guide" Button`
+    t =    36.88s Find the "home_kitchen_guide" Button
+    t =    37.11s Find the "home_kitchen_guide" Button
+    t =    37.29s Checking existence of `"home_kitchen_guide" Button`
+    t =    37.45s Find the "home_kitchen_guide" Button
+    t =    37.59s Press Target Application 'com.neyesem.app'[0.50, 0.60] for 0.1 seconds, then drag to Target Application 'com.neyesem.app'[0.50, 0.35] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    37.59s     Wait for com.neyesem.app to idle
+    t =    37.59s     Find the Target Application 'com.neyesem.app'
+    t =    37.69s     Check for interrupting elements affecting "Ne Yesem?" Application
+    t =    37.79s     Synthesize event
+    t =    37.79s         Find the Target Application 'com.neyesem.app'
+    t =    37.89s         Find the Target Application 'com.neyesem.app'
+    t =    38.02s         Find the Target Application 'com.neyesem.app'
+    t =    38.11s         Find the Target Application 'com.neyesem.app'
+    t =    38.26s         Find the Target Application 'com.neyesem.app'
+    t =    39.16s     Wait for com.neyesem.app to idle
+    t =    39.62s Checking existence of `"home_kitchen_guide" Button`
+    t =    39.75s Find the "home_kitchen_guide" Button
+    t =    39.91s Find the "home_kitchen_guide" Button
+    t =    40.06s Checking existence of `"home_kitchen_guide" Button`
+    t =    40.17s Find the "home_kitchen_guide" Button
+    t =    40.30s Press Target Application 'com.neyesem.app'[0.50, 0.60] for 0.1 seconds, then drag to Target Application 'com.neyesem.app'[0.50, 0.35] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    40.30s     Wait for com.neyesem.app to idle
+    t =    40.30s     Find the Target Application 'com.neyesem.app'
+    t =    40.41s     Check for interrupting elements affecting "Ne Yesem?" Application
+    t =    40.50s     Synthesize event
+    t =    40.50s         Find the Target Application 'com.neyesem.app'
+    t =    40.60s         Find the Target Application 'com.neyesem.app'
+    t =    40.68s         Find the Target Application 'com.neyesem.app'
+    t =    40.77s         Find the Target Application 'com.neyesem.app'
+    t =    40.87s         Find the Target Application 'com.neyesem.app'
+    t =    41.75s     Wait for com.neyesem.app to idle
+    t =    42.22s Checking existence of `"home_kitchen_guide" Button`
+    t =    42.48s Find the "home_kitchen_guide" Button
+    t =    42.75s Find the "home_kitchen_guide" Button
+    t =    42.97s Checking existence of `"home_kitchen_guide" Button`
+    t =    43.14s Find the "home_kitchen_guide" Button
+    t =    43.35s Press Target Application 'com.neyesem.app'[0.50, 0.60] for 0.1 seconds, then drag to Target Application 'com.neyesem.app'[0.50, 0.35] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    43.35s     Wait for com.neyesem.app to idle
+    t =    43.54s     Find the Target Application 'com.neyesem.app'
+    t =    43.70s     Check for interrupting elements affecting "Ne Yesem?" Application
+    t =    43.86s     Synthesize event
+    t =    43.87s         Find the Target Application 'com.neyesem.app'
+    t =    44.07s         Find the Target Application 'com.neyesem.app'
+    t =    44.19s         Find the Target Application 'com.neyesem.app'
+    t =    44.33s         Find the Target Application 'com.neyesem.app'
+    t =    44.51s         Find the Target Application 'com.neyesem.app'
+    t =    45.42s     Wait for com.neyesem.app to idle
+    t =    45.96s Checking existence of `"home_kitchen_guide" Button`
+    t =    46.09s Find the "home_kitchen_guide" Button
+    t =    46.27s Find the "home_kitchen_guide" Button
+    t =    46.45s Checking existence of `"home_kitchen_guide" Button`
+    t =    46.67s Find the "home_kitchen_guide" Button
+    t =    46.80s Press Target Application 'com.neyesem.app'[0.50, 0.60] for 0.1 seconds, then drag to Target Application 'com.neyesem.app'[0.50, 0.35] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    46.80s     Wait for com.neyesem.app to idle
+    t =    46.80s     Find the Target Application 'com.neyesem.app'
+    t =    46.90s     Check for interrupting elements affecting "Ne Yesem?" Application
+    t =    47.07s     Synthesize event
+    t =    47.08s         Find the Target Application 'com.neyesem.app'
+    t =    47.18s         Find the Target Application 'com.neyesem.app'
+    t =    47.27s         Find the Target Application 'com.neyesem.app'
+    t =    47.35s         Find the Target Application 'com.neyesem.app'
+    t =    47.45s         Find the Target Application 'com.neyesem.app'
+    t =    48.31s     Wait for com.neyesem.app to idle
+    t =    48.76s Checking existence of `"home_kitchen_guide" Button`
+    t =    48.95s Find the "home_kitchen_guide" Button
+    t =    49.19s Find the "home_kitchen_guide" Button
+    t =    49.36s Checking existence of `"home_kitchen_guide" Button`
+    t =    49.48s Find the "home_kitchen_guide" Button
+    t =    49.66s Press Target Application 'com.neyesem.app'[0.50, 0.60] for 0.1 seconds, then drag to Target Application 'com.neyesem.app'[0.50, 0.35] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    49.66s     Wait for com.neyesem.app to idle
+    t =    49.67s     Find the Target Application 'com.neyesem.app'
+    t =    49.78s     Check for interrupting elements affecting "Ne Yesem?" Application
+    t =    49.94s     Synthesize event
+    t =    49.95s         Find the Target Application 'com.neyesem.app'
+    t =    50.06s         Find the Target Application 'com.neyesem.app'
+    t =    50.18s         Find the Target Application 'com.neyesem.app'
+    t =    50.29s         Find the Target Application 'com.neyesem.app'
+    t =    50.40s         Find the Target Application 'com.neyesem.app'
+    t =    51.28s     Wait for com.neyesem.app to idle
+    t =    51.76s Checking existence of `"home_kitchen_guide" Button`
+    t =    51.92s Find the "home_kitchen_guide" Button
+    t =    52.07s Find the "home_kitchen_guide" Button
+    t =    52.18s Checking existence of `"home_kitchen_guide" Button`
+    t =    52.30s Find the "home_kitchen_guide" Button
+    t =    52.42s Press Target Application 'com.neyesem.app'[0.50, 0.60] for 0.1 seconds, then drag to Target Application 'com.neyesem.app'[0.50, 0.35] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    52.42s     Wait for com.neyesem.app to idle
+    t =    52.44s     Find the Target Application 'com.neyesem.app'
+    t =    52.53s     Check for interrupting elements affecting "Ne Yesem?" Application
+    t =    52.64s     Synthesize event
+    t =    52.65s         Find the Target Application 'com.neyesem.app'
+    t =    52.74s         Find the Target Application 'com.neyesem.app'
+    t =    52.83s         Find the Target Application 'com.neyesem.app'
+    t =    52.91s         Find the Target Application 'com.neyesem.app'
+    t =    53.08s         Find the Target Application 'com.neyesem.app'
+    t =    53.98s     Wait for com.neyesem.app to idle
+    t =    54.42s Checking existence of `"home_kitchen_guide" Button`
+    t =    54.60s Find the "home_kitchen_guide" Button
+    t =    54.79s Find the "home_kitchen_guide" Button
+    t =    54.92s Checking existence of `"home_kitchen_guide" Button`
+    t =    55.04s Find the "home_kitchen_guide" Button
+    t =    55.21s Find the "home_kitchen_guide" Button
+    t =    56.39s Checking `Expect predicate `exists == 1 AND hittable == 1` for object "home_kitchen_guide" Button`
+    t =    56.39s     Checking existence of `"home_kitchen_guide" Button`
+    t =    56.51s     Find the "home_kitchen_guide" Button
+    t =    56.67s Tap "home_kitchen_guide" Button
+    t =    56.67s     Wait for com.neyesem.app to idle
+    t =    56.67s     Find the "home_kitchen_guide" Button
+    t =    56.79s     Check for interrupting elements affecting "home_kitchen_guide" Button
+    t =    56.88s     Synthesize event
+    t =    57.20s     Wait for com.neyesem.app to idle
+    t =    57.40s Waiting 5.0s for "hub.techniques" Button to exist
+    t =    58.44s     Checking `Expect predicate `existsNoRetry == 1` for object "hub.techniques" Button`
+    t =    58.44s         Checking existence of `"hub.techniques" Button`
+    t =    59.59s Checking `Expect predicate `exists == 1 AND hittable == 1` for object "hub.techniques" Button`
+    t =    59.59s     Checking existence of `"hub.techniques" Button`
+    t =    59.71s     Find the "hub.techniques" Button
+    t =    59.82s Tap "hub.techniques" Button
+    t =    59.82s     Wait for com.neyesem.app to idle
+    t =    59.83s     Find the "hub.techniques" Button
+    t =    59.92s     Check for interrupting elements affecting "hub.techniques" Button
+    t =    60.02s     Synthesize event
+    t =    60.33s     Wait for com.neyesem.app to idle
+    t =    60.57s Waiting 5.0s for "Teknik Rehberleri" NavigationBar to exist
+    t =    61.61s     Checking `Expect predicate `existsNoRetry == 1` for object "Teknik Rehberleri" NavigationBar`
+    t =    61.61s         Checking existence of `"Teknik Rehberleri" NavigationBar`
+    t =    62.10s Added attachment named '60-teknik-rehberleri'
+    t =    62.11s Checking existence of `"technique.dograma-teknikleri" Button`
+    t =    62.28s Waiting 3.0s for "technique.dograma-teknikleri" Button to exist
+    t =    63.31s     Checking `Expect predicate `existsNoRetry == 1` for object "technique.dograma-teknikleri" Button`
+    t =    63.31s         Checking existence of `"technique.dograma-teknikleri" Button`
+    t =    63.48s Find the Target Application 'com.neyesem.app'
+    t =    63.61s Checking existence of `"technique.dograma-teknikleri" Button`
+    t =    63.81s Find the "technique.dograma-teknikleri" Button
+    t =    64.04s Find the "technique.dograma-teknikleri" Button
+    t =    64.22s Checking existence of `"technique.dograma-teknikleri" Button`
+    t =    64.39s Find the "technique.dograma-teknikleri" Button
+    t =    64.58s Find the "technique.dograma-teknikleri" Button
+    t =    65.80s Checking `Expect predicate `exists == 1 AND hittable == 1` for object "technique.dograma-teknikleri" Button`
+    t =    65.80s     Checking existence of `"technique.dograma-teknikleri" Button`
+    t =    66.01s     Find the "technique.dograma-teknikleri" Button
+    t =    66.25s Tap "technique.dograma-teknikleri" Button
+    t =    66.25s     Wait for com.neyesem.app to idle
+    t =    66.25s     Find the "technique.dograma-teknikleri" Button
+    t =    66.43s     Check for interrupting elements affecting "technique.dograma-teknikleri" Button
+    t =    66.56s     Synthesize event
+    t =    66.91s     Wait for com.neyesem.app to idle
+    t =    67.49s Waiting 5.0s for "technique.detail.dograma-teknikleri" Any to exist
+    t =    68.51s     Checking `Expect predicate `existsNoRetry == 1` for object "technique.detail.dograma-teknikleri" Any`
+    t =    68.51s         Checking existence of `"technique.detail.dograma-teknikleri" Any`
+    t =    68.94s Added attachment named '61-teknik-detay'
+    t =    68.96s Tear Down
+Test Case '-[NeYesemUITests.TechniqueGuideUITests test60_techniqueGuideShowsArtwork]' passed (69.305 seconds).
+Test Suite 'TechniqueGuideUITests' passed at 2026-12-13 17:31:47.560.
+	 Executed 1 test, with 0 failures (0 unexpected) in 69.305 (69.306) seconds
+Test Suite 'NeYesemUITests.xctest' passed at 2026-12-13 17:31:47.561.
+	 Executed 49 tests, with 1 test skipped and 0 failures (0 unexpected) in 1919.076 (1919.172) seconds
+Test Suite 'All tests' passed at 2026-12-13 17:31:47.562.
+	 Executed 49 tests, with 1 test skipped and 0 failures (0 unexpected) in 1919.076 (1919.182) seconds
+2026-12-13 17:32:41.604 xcodebuild[30640:87139] [MT] IDETestOperationsObserverDebug: 2008.585 elapsed -- Testing started completed.
+2026-12-13 17:32:41.604 xcodebuild[30640:87139] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-13 17:32:41.604 xcodebuild[30640:87139] [MT] IDETestOperationsObserverDebug: 2008.586 sec, +2008.586 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/NeYesem/NeYesem/build/Results.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
+** TEST SUCCEEDED **

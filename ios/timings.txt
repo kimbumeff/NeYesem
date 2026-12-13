@@ -1,0 +1,5 @@
+tooling: 11s
+resolve packages: 401s
+build-for-testing: 832s
+ui tests (light): 2034s
+ios job total: 3448s

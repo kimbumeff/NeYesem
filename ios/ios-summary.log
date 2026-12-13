@@ -1,0 +1,54 @@
+** TEST BUILD SUCCEEDED **
+Test Case '-[NeYesemUITests.AccessibilitySizeUITests test01_homeAtLargestSize]' passed (20.980 seconds).
+Test Case '-[NeYesemUITests.AccessibilitySizeUITests test02_recipesAtLargestSize]' passed (18.313 seconds).
+Test Case '-[NeYesemUITests.AccessibilitySizeUITests test03_pantryAtLargestSize]' passed (18.550 seconds).
+Test Case '-[NeYesemUITests.AccessibilitySizeUITests test04_shoppingAtLargestSize]' passed (16.420 seconds).
+Test Case '-[NeYesemUITests.AllergySearchUITests test62_searchShowsAllergenRecipesWithWarning]' passed (40.703 seconds).
+Test Case '-[NeYesemUITests.ChefChatUITests test40_chefChatAnswersSuggestionAndTypedQuestion]' passed (38.821 seconds).
+Test Case '-[NeYesemUITests.ChefChatUITests test41_chefChatFromRecipeSuggestsDishQuestions]' passed (35.722 seconds).
+Test Case '-[NeYesemUITests.ChefUITests test30_chefGeneratesAndSavesRecipe]' passed (41.732 seconds).
+Test Case '-[NeYesemUITests.ChefUITests test32_chefModesShapeTheRequest]' passed (58.944 seconds).
+Test Case '-[NeYesemUITests.CoreLoopUITests test01_homeShowsCookableRecipes]' passed (12.919 seconds).
+<unknown>:0: warning: -[NeYesemUITests.CoreLoopUITests test02_recipeDiscoveryAndDetail] : This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+Test Case '-[NeYesemUITests.CoreLoopUITests test02_recipeDiscoveryAndDetail]' passed (59.934 seconds).
+Test Case '-[NeYesemUITests.CoreLoopUITests test03_missingIngredientsGoToShoppingList]' passed (39.950 seconds).
+Test Case '-[NeYesemUITests.CoreLoopUITests test04_manualAddParsesQuantity]' passed (34.312 seconds).
+Test Case '-[NeYesemUITests.CoreLoopUITests test05_purchasedItemMovesToPantry]' passed (38.359 seconds).
+Test Case '-[NeYesemUITests.CoreLoopUITests test06_profileWorksWithoutAccount]' passed (22.313 seconds).
+Test Case '-[NeYesemUITests.CoreLoopUITests test07_quickAddAddsSeveralProductsAtOnce]' passed (51.126 seconds).
+Test Case '-[NeYesemUITests.CoreLoopUITests test08_pantryRowAdjustsAmountInline]' passed (27.510 seconds).
+Test Case '-[NeYesemUITests.DiscoveryUITests test01_searchFindsRecipesIgnoringTurkishLetters]' passed (27.243 seconds).
+Test Case '-[NeYesemUITests.DiscoveryUITests test02_filterSheetNarrowsAndClears]' passed (52.737 seconds).
+Test Case '-[NeYesemUITests.EnglishTourUITests test01_homeAndRecipes]' passed (28.150 seconds).
+Test Case '-[NeYesemUITests.EnglishTourUITests test02_pantryShoppingAdd]' passed (29.088 seconds).
+Test Case '-[NeYesemUITests.EnglishTourUITests test03_profile]' passed (21.277 seconds).
+Test Case '-[NeYesemUITests.HomeShelfUITests test63_shelfItemOpensItsRecipes]' passed (46.907 seconds).
+Test Case '-[NeYesemUITests.ImportUITests test01_importPastedTextSavesToMyRecipes]' passed (63.707 seconds).
+Test Case '-[NeYesemUITests.ImportUITests test02_dishAnalysisShowsNutritionAndSimilarRecipes]' passed (55.340 seconds).
+Test Case '-[NeYesemUITests.LanguageSwitchUITests test64_choosingEnglishSwitchesInterfaceAndRecipes]' passed (27.647 seconds).
+Test Case '-[NeYesemUITests.LibraryUITests test01_favoriteAppearsInLibrary]' passed (43.256 seconds).
+Test Case '-[NeYesemUITests.LibraryUITests test02_noteIsSavedOnRecipe]' passed (57.983 seconds).
+Test Case '-[NeYesemUITests.OnboardingUITests test40_onboardingFillsPantryAndFinishes]' passed (47.061 seconds).
+Test Case '-[NeYesemUITests.OnboardingUITests test41_skipClosesOnboarding]' passed (16.287 seconds).
+Test Case '-[NeYesemUITests.PantryInputUITests test01_hubOffersEveryMode]' passed (23.016 seconds).
+Test Case '-[NeYesemUITests.PantryInputUITests test02_scannedBarcodeLandsInTrayAndPantry]' passed (43.969 seconds).
+Test Case '-[NeYesemUITests.PantryInputUITests test03_unknownBarcodeIsNamedOnce]' passed (39.805 seconds).
+<unknown>:0: warning: -[NeYesemUITests.PantryInputUITests test04_spokenListIsParsedIntoTray] : This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+Test Case '-[NeYesemUITests.PantryInputUITests test04_spokenListIsParsedIntoTray]' passed (40.311 seconds).
+Test Case '-[NeYesemUITests.PantryInputUITests test05_typedSentenceAlsoWorks]' passed (28.714 seconds).
+Test Case '-[NeYesemUITests.PantryInputUITests test06_receiptOpensReview]' passed (39.748 seconds).
+Test Case '-[NeYesemUITests.PantryUITests test01_expiringItemsComeFirstWithBadge]' passed (27.072 seconds).
+<unknown>:0: warning: -[NeYesemUITests.PantryUITests test02_cookingDeductsFromPantryAndLogsHistory] : This method can lead to UI unresponsiveness if called on the main thread. Consider using the asynchronous activate/deactivate API instead for calls from the main thread.
+Test Case '-[NeYesemUITests.PantryUITests test02_cookingDeductsFromPantryAndLogsHistory]' passed (71.966 seconds).
+Test Case '-[NeYesemUITests.PantryUITests test03_shelfLayoutShowsStoragePlaces]' passed (31.579 seconds).
+Test Case '-[NeYesemUITests.PaywallUITests test01_variantAShowsCalmLayout]' passed (32.930 seconds).
+Test Case '-[NeYesemUITests.PaywallUITests test02_variantBShowsIllustratedLayoutWithAllFeatures]' passed (48.426 seconds).
+Test Case '-[NeYesemUITests.PerformanceUITests test01_recipeListScrolling]' passed (79.184 seconds).
+Test Case '-[NeYesemUITests.PlannerUITests test70_plannerGeneratesSwapsLocksAndShops]' passed (69.850 seconds).
+Test Case '-[NeYesemUITests.PlannerUITests test71_plannerRemembersPlanWhenReopened]' passed (42.150 seconds).
+Test Case '-[NeYesemUITests.ScanUITests test01_scanReviewAndConfirmAddsToPantry]' passed (37.622 seconds).
+Test Case '-[NeYesemUITests.ShoppingUITests test50_itemsAreGroupedByAisle]' passed (49.782 seconds).
+Test Case '-[NeYesemUITests.ShoppingUITests test51_swipeDeletesAnItem]' passed (45.565 seconds).
+Test Case '-[NeYesemUITests.TechniqueGuideUITests test60_techniqueGuideShowsArtwork]' passed (69.305 seconds).
+** TEST EXECUTE SUCCEEDED **
+** TEST SUCCEEDED **
