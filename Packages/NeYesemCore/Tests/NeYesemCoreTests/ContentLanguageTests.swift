@@ -76,7 +76,7 @@ struct ContentLanguageTests {
         let table = EnglishContent.shared
         for swap in Substitutions.table {
             #expect(table.swaps[swap.note] != nil, "missing English note for \(swap.original) → \(swap.substitute)")
-            #expect(IngredientNames.display(swap.substitute, in: .en) != TextNormalizer.capitalizedTurkish(swap.substitute),
+            #expect(table.names[TextNormalizer.normalize(swap.substitute)] != nil,
                     "missing English name for \(swap.substitute)")
         }
     }

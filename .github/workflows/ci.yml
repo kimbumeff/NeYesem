@@ -174,10 +174,14 @@ jobs:
         run: |
           pick() {
             xcrun simctl list devices available -j | python3 -c '
-          import json, sys
+          import json, re, sys
           want = sys.argv[1]
           data = json.load(sys.stdin)["devices"]
-          ios = sorted((k for k in data if "iOS" in k), key=lambda k: [int(x) for x in k.split("iOS-")[-1].split("-")])
+          # Runtime keys look like "...SimRuntime.iOS-27-2"; some carry extra words, so only the
+          # numbers count for ordering.
+          def version(key):
+              return [int(x) for x in re.findall(r"\d+", key.split("iOS-")[-1])]
+          ios = sorted((k for k in data if "iOS" in k), key=version)
           for runtime in reversed(ios):
               phones = [d for d in data[runtime] if d["name"].startswith("iPhone")]
               if want == "ipad":
@@ -198,7 +202,11 @@ jobs:
                       print(regular[0]["udid"]); break
           ' "$1"
           }
+          xcrun simctl list runtimes | tee ci-out/sim-runtimes.txt || true
           SIM_ID=$(pick regular)
+          if [ -z "$SIM_ID" ]; then
+            echo "No plain iPhone simulator found"; xcrun simctl list devices available | tee ci-out/sim-devices.txt; exit 1
+          fi
           echo "SIM_ID=$SIM_ID" >> "$GITHUB_ENV"
           xcrun simctl list devices available | grep "$SIM_ID" || true
           # Boot now so the simulator is ready by the time the build finishes.
