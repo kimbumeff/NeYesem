@@ -50,6 +50,7 @@ struct PremiumStatusView: View {
             } else {
                 PremiumUpgradeCard(isComingSoon: isComingSoon) { isPaywallPresented = true }
                     .accessibilityIdentifier("premium_upgrade")
+                RedeemCodeButton()
             }
         } header: {
             ProfileSectionHead(title: String(appLocalized: "Premium"))

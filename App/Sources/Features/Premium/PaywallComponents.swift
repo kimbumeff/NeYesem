@@ -380,6 +380,9 @@ struct PaywallLegalFooter: View {
                 .disabled(subscriptions.isRestoring || subscriptions.isPurchasing)
                 .accessibilityIdentifier("paywall_restore")
             }
+            if !subscriptions.isPremium {
+                RedeemCodeButton()
+            }
 
             Text("Premium, otomatik yenilenen bir aboneliktir. Ödeme, satın almayı onayladığında Apple hesabından alınır. Abonelik, dönem bitiminden en az 24 saat önce iptal edilmezse aynı süre ve fiyatla otomatik olarak yenilenir; yenileme ücreti dönem bitmeden önceki 24 saat içinde tahsil edilir. Aboneliğini App Store'daki hesap ayarlarından yönetebilir veya iptal edebilirsin.")
                 .typeStyle(.footnote)

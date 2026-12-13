@@ -7503,6 +7503,16 @@
         }
       }
     },
+    "Kod kullan": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redeem code"
+          }
+        }
+      }
+    },
     "Kod: %@": {
       "localizations": {
         "en": {
@@ -9009,6 +9019,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "With Premium"
+          }
+        }
+      }
+    },
+    "Premium kodunu App Store'da kullanır": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redeems your Premium code with the App Store"
           }
         }
       }

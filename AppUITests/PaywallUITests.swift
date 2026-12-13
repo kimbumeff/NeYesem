@@ -43,6 +43,7 @@ final class PaywallUITests: XCTestCase {
         app.nyScrollTo(terms)
         XCTAssertTrue(terms.exists, "Terms of Use link must be on the paywall")
         XCTAssertTrue(app.nyElement(labelContaining: "Gizlilik Politikası").exists, "Privacy Policy link must be on the paywall")
+        XCTAssertTrue(app.buttons["premium_redeem_code"].exists, "Offer codes can be redeemed from the paywall")
         app.nyScrollTo(app.nyElement(labelContaining: Self.titleB), towardsBottom: false)
         closePaywall(in: app, title: Self.titleB)
     }
