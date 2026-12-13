@@ -129,7 +129,7 @@ service cloud.firestore {
     }
 
     function premiumUsageLimits() {
-      return {'vision': 40, 'chef': 100, 'recipeImport': 30, 'mealPlan': 8, 'chefChat': 120};
+      return {'vision': 35, 'chef': 100, 'recipeImport': 30, 'mealPlan': 8, 'chefChat': 120};
     }
 
     function isVisionFeature(feature) {

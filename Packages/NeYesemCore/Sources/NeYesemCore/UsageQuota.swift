@@ -39,7 +39,7 @@ public struct UsageLimits: Equatable, Sendable {
     /// Free: enough to try every AI feature. Remote Config can only lower these (`lowered(byJSON:)`).
     public static let standard = UsageLimits(
         free: [.photoScan: 5, .receiptScan: 5, .dishAnalysis: 5, .chef: 3, .recipeImport: 3, .mealPlan: 1, .chefChat: 10],
-        premium: [.photoScan: 40, .receiptScan: 40, .dishAnalysis: 40, .chef: 100, .recipeImport: 30, .mealPlan: 8, .chefChat: 120]
+        premium: [.photoScan: 35, .receiptScan: 35, .dishAnalysis: 35, .chef: 100, .recipeImport: 30, .mealPlan: 8, .chefChat: 120]
     )
 
     /// Remote Config keys for `lowered(byJSON:)`; "vision" sets the shared vision pool.
@@ -108,8 +108,10 @@ public enum UsageEconomics {
         .chef: 0.004, .recipeImport: 0.004, .mealPlan: 0.005, .chefChat: 0.001,
     ]
 
-    /// Monthly proceeds of the yearly plan (₺1.199,99 after VAT and Apple's commission, ≈ 45 ₺/$).
-    public static let yearlyPlanMonthlyProceeds = 1.5
+    /// Monthly proceeds of the yearly plan in its cheapest market: $19,99 a year in the US is
+    /// $16,99 after Apple's 15% = $1,42 a month (₺1.199,99 in Türkiye and €22,99 in the EU bring
+    /// in a little more).
+    public static let yearlyPlanMonthlyProceeds = 1.42
 
     /// Cost if every allowance of `tier` is used up in one month (pooled features counted once).
     public static func worstCaseMonthlyCost(_ limits: UsageLimits, tier: UsageTier) -> Double {

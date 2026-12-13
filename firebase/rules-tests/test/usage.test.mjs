@@ -218,10 +218,10 @@ describe('usage counter: shared vision allowance', () => {
   it('caps the pool at the premium limit for subscribers', async () => {
     await seed({
       [entitlementPath('alice')]: { premiumUntil: inDays(10), updatedAt: fixed },
-      [usagePath('alice')]: { photoScan: 20, receiptScan: 10, dishAnalysis: 9, updatedAt: fixed },
+      [usagePath('alice')]: { photoScan: 20, receiptScan: 10, dishAnalysis: 4, updatedAt: fixed },
     });
     const ref = doc(as('alice'), usagePath('alice'));
-    await assertSucceeds(updateDoc(ref, { dishAnalysis: 10, updatedAt: serverTimestamp() }));
+    await assertSucceeds(updateDoc(ref, { dishAnalysis: 5, updatedAt: serverTimestamp() }));
     await assertFails(updateDoc(ref, { photoScan: 21, updatedAt: serverTimestamp() }));
   });
 });

@@ -19,7 +19,7 @@ struct UsageLimitsTests {
         let limits = UsageLimits.standard
         #expect(limits.limit(for: .photoScan, tier: .free) == 5)
         #expect(limits.limit(for: .chef, tier: .free) == 3)
-        #expect(limits.limit(for: .photoScan, tier: .premium) == 40)
+        #expect(limits.limit(for: .photoScan, tier: .premium) == 35)
         #expect(limits.limit(for: .chef, tier: .premium) == 100)
     }
 
