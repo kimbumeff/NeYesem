@@ -32,7 +32,7 @@ extension ShoppingItem {
 extension RecipeIngredient {
     var amountText: String? {
         let amount = LocalizedQuantity.format(quantity, unit)
-        switch (amount, note) {
+        switch (amount, displayNote) {
         case let (amount?, note?): return "\(amount) (\(note))"
         case let (amount?, nil): return amount
         case let (nil, note?): return note
