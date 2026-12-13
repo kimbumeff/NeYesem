@@ -71,7 +71,7 @@ struct PremiumStatusView: View {
 
     private var footerText: String {
         if subscriptions.isPremium {
-            let fairUse: String = String(appLocalized: "Adil kullanım: her biri için ayda \(UsageLimits.standard.limit(for: .chef, tier: .premium)).")
+            let fairUse: String = PremiumFairUse.footerText
             guard let end = subscriptions.currentPeriodEnd else { return fairUse }
             let date: String = end.formatted(.dateTime.day().month(.wide).year().locale(AppLocale.locale))
             return String(appLocalized: "Mevcut dönem \(date) tarihinde biter; iptal etmediysen otomatik yenilenir. \(fairUse)")

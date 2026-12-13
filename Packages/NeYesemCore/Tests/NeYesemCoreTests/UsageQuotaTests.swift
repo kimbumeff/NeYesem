@@ -18,9 +18,9 @@ struct UsageLimitsTests {
     @Test func standardLimits() {
         let limits = UsageLimits.standard
         #expect(limits.limit(for: .photoScan, tier: .free) == 5)
-        #expect(limits.limit(for: .chef, tier: .free) == 5)
-        #expect(limits.limit(for: .photoScan, tier: .premium) == 200)
-        #expect(limits.limit(for: .chef, tier: .premium) == 200)
+        #expect(limits.limit(for: .chef, tier: .free) == 3)
+        #expect(limits.limit(for: .photoScan, tier: .premium) == 40)
+        #expect(limits.limit(for: .chef, tier: .premium) == 100)
     }
 
     @Test func missingFeatureFailsClosed() {
@@ -65,7 +65,7 @@ struct UsageQuotaTests {
         #expect(quota.used(.photoScan, at: now, calendar: utc) == 2)
         #expect(quota.used(.chef, at: now, calendar: utc) == 1)
         #expect(quota.remaining(.photoScan, tier: .free, limits: limits, at: now, calendar: utc) == 3)
-        #expect(quota.remaining(.chef, tier: .free, limits: limits, at: now, calendar: utc) == 4)
+        #expect(quota.remaining(.chef, tier: .free, limits: limits, at: now, calendar: utc) == 2)
         #expect(quota.period == UsagePeriod(year: 2026, month: 12))
     }
 
@@ -88,7 +88,7 @@ struct UsageQuotaTests {
     }
 
     @Test func premiumHasFairUseCap() {
-        let used = record(.chef, times: 199, at: now)
+        let used = record(.chef, times: 99, at: now)
         #expect(used.canUse(.chef, tier: .premium, limits: limits, at: now, calendar: utc))
         #expect(!used.canUse(.chef, tier: .free, limits: limits, at: now, calendar: utc))
         let capped = used.recording(.chef, at: now, calendar: utc)

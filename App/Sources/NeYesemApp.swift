@@ -95,7 +95,7 @@ final class AppServices {
         subscriptions = SubscriptionStore(isEnabled: !isUITesting)
         usage = isUITesting
             ? UsageTracker.makeForUITesting(subscriptions: subscriptions)
-            : UsageTracker(subscriptions: subscriptions)
+            : UsageTracker(subscriptions: subscriptions, limits: { [flags] in flags.usageLimits })
         reminders = ReminderScheduler.makeDefault()
         household = HouseholdService(isAvailable: firebaseReady)
 

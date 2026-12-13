@@ -10,7 +10,8 @@ public enum UsageTier: String, Codable, CaseIterable, Sendable {
 }
 
 /// Monthly limits per feature and tier. A feature missing from a table has a limit of 0
-/// (fail closed).
+/// (fail closed). Photo scan, receipt scan and dish analysis share one monthly allowance
+/// (`visionPool`): each of them stores the pool's limit, and their uses are added up.
 public struct UsageLimits: Equatable, Sendable {
     private let free: [AIFeature: Int]
     private let premium: [AIFeature: Int]
@@ -20,18 +21,108 @@ public struct UsageLimits: Equatable, Sendable {
         self.premium = premium
     }
 
+    /// Features that use the vision model (the most expensive requests) and share one allowance.
+    public static let visionPool: Set<AIFeature> = [.photoScan, .receiptScan, .dishAnalysis]
+
+    /// The features whose uses count against `feature`'s limit (itself, or the whole vision pool).
+    public func pool(of feature: AIFeature) -> Set<AIFeature> {
+        Self.visionPool.contains(feature) ? Self.visionPool : [feature]
+    }
+
     public func limit(for feature: AIFeature, tier: UsageTier) -> Int {
         let table = tier == .premium ? premium : free
         return max(0, table[feature] ?? 0)
     }
 
-    /// Free: 5 photo scans + 5 AI Chef recipes per calendar month, so everyone can try AI.
-    /// Premium: "unlimited" in the UI, with a fair-use cap of 200 each to protect the
-    /// shared Gemini quota.
+    /// Sized so that even a subscriber who uses every allowance to the end never costs more in
+    /// AI calls than a yearly subscription brings in (see `UsageEconomics`, guarded by tests).
+    /// Free: enough to try every AI feature. Remote Config can only lower these (`lowered(byJSON:)`).
     public static let standard = UsageLimits(
-        free: [.photoScan: 5, .chef: 5, .receiptScan: 5, .recipeImport: 10, .mealPlan: 2, .chefChat: 20, .dishAnalysis: 5],
-        premium: [.photoScan: 200, .chef: 200, .receiptScan: 200, .recipeImport: 300, .mealPlan: 60, .chefChat: 1000, .dishAnalysis: 200]
+        free: [.photoScan: 5, .receiptScan: 5, .dishAnalysis: 5, .chef: 3, .recipeImport: 3, .mealPlan: 1, .chefChat: 10],
+        premium: [.photoScan: 40, .receiptScan: 40, .dishAnalysis: 40, .chef: 100, .recipeImport: 30, .mealPlan: 8, .chefChat: 120]
     )
+
+    /// Remote Config keys for `lowered(byJSON:)`; "vision" sets the shared vision pool.
+    static let remoteKeys: [String: [AIFeature]] = [
+        "vision": [.photoScan, .receiptScan, .dishAnalysis],
+        "chef": [.chef],
+        "recipeImport": [.recipeImport],
+        "mealPlan": [.mealPlan],
+        "chefChat": [.chefChat],
+    ]
+
+    /// These limits with values from Remote Config (`ai_quotas_json`), e.g.
+    /// `{"free": {"vision": 3, "chef": 2}, "premium": {"vision": 30}}`. A value can only lower a
+    /// limit (clamped to 0...current), so a console typo can never make subscribers cost money.
+    /// Unknown keys, non-numbers and broken JSON are ignored (the current limit stays).
+    public func lowered(byJSON json: String) -> UsageLimits {
+        let trimmed = json.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty,
+              let data = trimmed.data(using: .utf8),
+              let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return self }
+        return UsageLimits(
+            free: Self.apply(object["free"], to: free),
+            premium: Self.apply(object["premium"], to: premium)
+        )
+    }
+
+    /// `table` with each known key lowered to its remote value; the result keeps every feature.
+    private static func apply(_ section: Any?, to table: [AIFeature: Int]) -> [AIFeature: Int] {
+        var result = Dictionary(uniqueKeysWithValues: AIFeature.allCases.map { ($0, max(0, table[$0] ?? 0)) })
+        guard let values = section as? [String: Any] else { return result }
+        for (key, features) in remoteKeys {
+            guard let requested = wholeNumber(values[key]).map({ max(0, $0) }) else { continue }
+            for feature in features {
+                result[feature] = min(result[feature] ?? 0, requested)
+            }
+        }
+        return result
+    }
+
+    /// An integer from a JSON value (Int, or a Double with no fraction); text is ignored. Even a
+    /// stray boolean can only lower a limit (to 0 or 1), never raise it.
+    private static func wholeNumber(_ value: Any?) -> Int? {
+        if let int = value as? Int { return int }
+        if let double = value as? Double, double.rounded() == double, abs(double) < 1_000_000 { return Int(double) }
+        return nil
+    }
+
+    /// Lowers one free limit (legacy `free_chef_per_month` / `free_scan_per_month` keys).
+    public func loweringFree(_ feature: AIFeature, to value: Int) -> UsageLimits {
+        var table = Dictionary(uniqueKeysWithValues: AIFeature.allCases.map { ($0, limit(for: $0, tier: .free)) })
+        for member in pool(of: feature) {
+            table[member] = min(table[member] ?? 0, max(0, value))
+        }
+        let premiumTable = Dictionary(uniqueKeysWithValues: AIFeature.allCases.map { ($0, limit(for: $0, tier: .premium)) })
+        return UsageLimits(free: table, premium: premiumTable)
+    }
+}
+
+/// Worst-case AI cost per subscriber, in US dollars, against what a subscription brings in.
+/// Estimates from the Gemini price list (vision model at its 2027 price, plus thinking tokens);
+/// tests keep `standard` premium limits within the yearly plan's monthly proceeds.
+public enum UsageEconomics {
+    /// Estimated cost of one request per feature.
+    public static let costPerUse: [AIFeature: Double] = [
+        .photoScan: 0.02, .receiptScan: 0.02, .dishAnalysis: 0.02,
+        .chef: 0.004, .recipeImport: 0.004, .mealPlan: 0.005, .chefChat: 0.001,
+    ]
+
+    /// Monthly proceeds of the yearly plan (₺1.199,99 after VAT and Apple's commission, ≈ 45 ₺/$).
+    public static let yearlyPlanMonthlyProceeds = 1.5
+
+    /// Cost if every allowance of `tier` is used up in one month (pooled features counted once).
+    public static func worstCaseMonthlyCost(_ limits: UsageLimits, tier: UsageTier) -> Double {
+        var cost = 0.0
+        var counted: Set<AIFeature> = []
+        for feature in AIFeature.allCases where !counted.contains(feature) {
+            let pool = limits.pool(of: feature)
+            counted.formUnion(pool)
+            let mostExpensive = pool.map { costPerUse[$0] ?? 0 }.max() ?? 0
+            cost += Double(limits.limit(for: feature, tier: tier)) * mostExpensive
+        }
+        return cost
+    }
 }
 
 /// A calendar month, e.g. 2026-12.
@@ -82,6 +173,11 @@ public struct UsageQuota: Codable, Equatable, Sendable {
         return max(0, counts[feature.rawValue] ?? 0)
     }
 
+    /// Uses counted against `feature`'s limit: its own, or the whole vision pool's.
+    public func usedInPool(_ feature: AIFeature, limits: UsageLimits, at date: Date, calendar: Calendar) -> Int {
+        limits.pool(of: feature).reduce(0) { $0 + used($1, at: date, calendar: calendar) }
+    }
+
     public func remaining(
         _ feature: AIFeature,
         tier: UsageTier,
@@ -89,7 +185,7 @@ public struct UsageQuota: Codable, Equatable, Sendable {
         at date: Date,
         calendar: Calendar
     ) -> Int {
-        max(0, limits.limit(for: feature, tier: tier) - used(feature, at: date, calendar: calendar))
+        max(0, limits.limit(for: feature, tier: tier) - usedInPool(feature, limits: limits, at: date, calendar: calendar))
     }
 
     public func canUse(

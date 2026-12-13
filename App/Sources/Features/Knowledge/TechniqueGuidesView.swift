@@ -221,7 +221,10 @@ struct TechniqueStepCard: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Adım \(number)")
-        .accessibilityValue(step.tip.map { (tip: String) in String(appLocalized: "\(step.text). İpucu: \(tip)") } ?? step.text)
+        .accessibilityValue(step.tip.map { (tip: String) -> String in
+            let text: String = step.text
+            return String(appLocalized: "\(text). İpucu: \(tip)")
+        } ?? step.text)
     }
 }
 

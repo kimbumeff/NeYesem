@@ -20,6 +20,9 @@ enum RemoteFlagKey: String, CaseIterable, Sendable {
     case curatedCollectionsJSON = "curated_collections_json"
     /// Emergency cost brake: AI requests per device per day; 0 = no cap.
     case aiDailyCap = "ai_daily_cap"
+    /// Lowers monthly AI allowances, e.g. {"free": {"vision": 3}, "premium": {"vision": 30}}.
+    /// Values above the in-code limits are ignored (`UsageLimits.lowered(byJSON:)`).
+    case aiQuotasJSON = "ai_quotas_json"
 }
 
 /// Paywall layout under test. Unknown remote values fall back to `.a`.
@@ -122,17 +125,14 @@ final class RemoteFlags {
         return min(max(value, 0), 500)
     }
 
-    /// `UsageLimits.standard` with the free-tier numbers from Remote Config. Premium fair-use
-    /// caps stay in code.
+    /// `UsageLimits.standard`, lowered by Remote Config (`ai_quotas_json` and the two legacy free
+    /// keys). Remote values can only lower a limit, so the console can never make a subscriber
+    /// cost more than they pay (`UsageEconomics`).
     var usageLimits: UsageLimits {
-        let standard = UsageLimits.standard
-        // Every feature keeps its standard limit (a missing entry would fail closed at 0);
-        // only the two remotely tunable free quotas are overridden.
-        var free = Dictionary(uniqueKeysWithValues: AIFeature.allCases.map { ($0, standard.limit(for: $0, tier: .free)) })
-        free[.chef] = freeChefPerMonth
-        free[.photoScan] = freeScanPerMonth
-        let premium = Dictionary(uniqueKeysWithValues: AIFeature.allCases.map { ($0, standard.limit(for: $0, tier: .premium)) })
-        return UsageLimits(free: free, premium: premium)
+        UsageLimits.standard
+            .lowered(byJSON: string(.aiQuotasJSON))
+            .loweringFree(.chef, to: freeChefPerMonth)
+            .loweringFree(.photoScan, to: freeScanPerMonth)
     }
 
     // MARK: Defaults
@@ -151,7 +151,7 @@ final class RemoteFlags {
         case .paywallVariant: return PaywallVariant.a.rawValue as NSString
         case .featureMealPlanner, .featureChefChat, .featureBarcode, .featureReceiptMode:
             return NSNumber(value: true)
-        case .whatsNewVersion, .curatedCollectionsJSON: return "" as NSString
+        case .whatsNewVersion, .curatedCollectionsJSON, .aiQuotasJSON: return "" as NSString
         case .aiDailyCap: return NSNumber(value: 0)
         }
     }

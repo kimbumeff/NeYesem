@@ -180,7 +180,7 @@ describe('usage counter: ownership', () => {
 });
 
 describe('usage counter: free limits (UsageLimits.standard)', () => {
-  const free = { photoScan: 5, chef: 5, receiptScan: 5, recipeImport: 10, mealPlan: 2, chefChat: 20, dishAnalysis: 5 };
+  const free = { photoScan: 5, chef: 3, receiptScan: 5, recipeImport: 3, mealPlan: 1, chefChat: 10, dishAnalysis: 5 };
 
   for (const [feature, limit] of Object.entries(free)) {
     it(`allows ${feature} up to ${limit} and blocks use ${limit + 1}`, async () => {
@@ -192,7 +192,7 @@ describe('usage counter: free limits (UsageLimits.standard)', () => {
   }
 
   it('blocks a free user at the limit even after a reinstall (the count lives on the server)', async () => {
-    await seed({ [usagePath('alice')]: { mealPlan: 2, updatedAt: fixed } });
+    await seed({ [usagePath('alice')]: { mealPlan: 1, updatedAt: fixed } });
     const db = as('alice');
     const ref = doc(db, usagePath('alice'));
     await assertFails(
@@ -204,48 +204,70 @@ describe('usage counter: free limits (UsageLimits.standard)', () => {
   });
 });
 
+describe('usage counter: shared vision allowance', () => {
+  it('caps photo scan, receipt scan and dish analysis together for free users', async () => {
+    await seed({ [usagePath('alice')]: { photoScan: 2, receiptScan: 1, dishAnalysis: 1, updatedAt: fixed } });
+    const ref = doc(as('alice'), usagePath('alice'));
+    await assertSucceeds(updateDoc(ref, { receiptScan: 2, updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(ref, { photoScan: 3, updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(ref, { dishAnalysis: 2, updatedAt: serverTimestamp() }));
+    // Text features keep their own allowance.
+    await assertSucceeds(updateDoc(ref, { chef: 1, updatedAt: serverTimestamp() }));
+  });
+
+  it('caps the pool at the premium limit for subscribers', async () => {
+    await seed({
+      [entitlementPath('alice')]: { premiumUntil: inDays(10), updatedAt: fixed },
+      [usagePath('alice')]: { photoScan: 20, receiptScan: 10, dishAnalysis: 9, updatedAt: fixed },
+    });
+    const ref = doc(as('alice'), usagePath('alice'));
+    await assertSucceeds(updateDoc(ref, { dishAnalysis: 10, updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(ref, { photoScan: 21, updatedAt: serverTimestamp() }));
+  });
+});
+
 describe('usage counter: premium fair-use cap', () => {
   it('lifts the cap while the premium marker is active', async () => {
     await seed({
       [entitlementPath('alice')]: { premiumUntil: inDays(10), updatedAt: fixed },
-      [usagePath('alice')]: { chef: 5, updatedAt: fixed },
+      [usagePath('alice')]: { chef: 3, updatedAt: fixed },
     });
-    await assertSucceeds(updateDoc(doc(as('alice'), usagePath('alice')), { chef: 6, updatedAt: serverTimestamp() }));
+    await assertSucceeds(updateDoc(doc(as('alice'), usagePath('alice')), { chef: 4, updatedAt: serverTimestamp() }));
   });
 
   it('still blocks premium users at the premium cap', async () => {
     await seed({
       [entitlementPath('alice')]: { premiumUntil: inDays(10), updatedAt: fixed },
-      [usagePath('alice')]: { chef: 199, mealPlan: 60, updatedAt: fixed },
+      [usagePath('alice')]: { chef: 99, mealPlan: 8, updatedAt: fixed },
     });
     const ref = doc(as('alice'), usagePath('alice'));
-    await assertSucceeds(updateDoc(ref, { chef: 200, updatedAt: serverTimestamp() }));
-    await assertFails(updateDoc(ref, { chef: 201, updatedAt: serverTimestamp() }));
-    await assertFails(updateDoc(ref, { mealPlan: 61, updatedAt: serverTimestamp() }));
+    await assertSucceeds(updateDoc(ref, { chef: 100, updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(ref, { chef: 101, updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(ref, { mealPlan: 9, updatedAt: serverTimestamp() }));
   });
 
   it('falls back to the free limit once the marker has expired', async () => {
     await seed({
       [entitlementPath('alice')]: { premiumUntil: inDays(-1), updatedAt: fixed },
-      [usagePath('alice')]: { chef: 5, updatedAt: fixed },
+      [usagePath('alice')]: { chef: 3, updatedAt: fixed },
     });
-    await assertFails(updateDoc(doc(as('alice'), usagePath('alice')), { chef: 6, updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(as('alice'), usagePath('alice')), { chef: 4, updatedAt: serverTimestamp() }));
   });
 
   it("ignores someone else's premium marker", async () => {
     await seed({
       [entitlementPath('bob')]: { premiumUntil: inDays(10), updatedAt: fixed },
-      [usagePath('alice')]: { chef: 5, updatedAt: fixed },
+      [usagePath('alice')]: { chef: 3, updatedAt: fixed },
     });
-    await assertFails(updateDoc(doc(as('alice'), usagePath('alice')), { chef: 6, updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(as('alice'), usagePath('alice')), { chef: 4, updatedAt: serverTimestamp() }));
   });
 
   it('accepts the marker and the bump in the same atomic write', async () => {
-    await seed({ [usagePath('alice')]: { chef: 5, updatedAt: fixed } });
+    await seed({ [usagePath('alice')]: { chef: 3, updatedAt: fixed } });
     const db = as('alice');
     const batch = writeBatch(db);
     batch.set(doc(db, entitlementPath('alice')), { premiumUntil: inDays(30), productId: 'premium.monthly', updatedAt: serverTimestamp() });
-    batch.set(doc(db, usagePath('alice')), { chef: 6, updatedAt: serverTimestamp() }, { merge: true });
+    batch.set(doc(db, usagePath('alice')), { chef: 4, updatedAt: serverTimestamp() }, { merge: true });
     await assertSucceeds(batch.commit());
   });
 });

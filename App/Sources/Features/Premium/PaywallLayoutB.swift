@@ -89,7 +89,7 @@ struct PaywallBenefitList: View {
                     )
                 }
             }
-            Text("Premium'da da adil kullanım için aylık bir üst sınır var; tüm haklar her ayın başında yenilenir.")
+            Text("Fotoğraf tarama, fiş okuma ve tabak analizi aynı aylık hakkı paylaşır. Premium'da da adil kullanım için aylık bir üst sınır var; tüm haklar her ayın başında yenilenir.")
                 .typeStyle(.footnote)
                 .foregroundStyle(Color.inkSoft)
                 .fixedSize(horizontal: false, vertical: true)

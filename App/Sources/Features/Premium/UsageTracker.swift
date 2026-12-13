@@ -21,7 +21,9 @@ final class UsageTracker: AIUsageGate {
 
     @ObservationIgnored private let subscriptions: SubscriptionStore
     @ObservationIgnored private let defaults: UserDefaults
-    @ObservationIgnored let limits: UsageLimits
+    /// Read on every check, so Remote Config lowering applies as soon as it is fetched.
+    @ObservationIgnored private let limitsProvider: @MainActor () -> UsageLimits
+    var limits: UsageLimits { limitsProvider() }
     @ObservationIgnored private let calendar: Calendar
     @ObservationIgnored private let now: () -> Date
     @ObservationIgnored private let logger = Logger(subsystem: "com.neyesem.app", category: "Usage")
@@ -31,14 +33,14 @@ final class UsageTracker: AIUsageGate {
     init(
         subscriptions: SubscriptionStore,
         defaults: UserDefaults = .standard,
-        limits: UsageLimits = .standard,
+        limits: @escaping @MainActor () -> UsageLimits = { .standard },
         calendar: Calendar = UsageQuota.calendar(timeZone: .autoupdatingCurrent),
         now: @escaping () -> Date = { Date() },
         usesCloud: Bool = true
     ) {
         self.subscriptions = subscriptions
         self.defaults = defaults
-        self.limits = limits
+        self.limitsProvider = limits
         self.calendar = calendar
         self.now = now
         self.quota = Self.load(from: defaults)

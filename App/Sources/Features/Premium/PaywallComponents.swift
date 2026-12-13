@@ -66,7 +66,7 @@ struct PaywallFeatureList: View {
                 PaywallRuledRow(
                     symbol: "calendar",
                     title: String(appLocalized: "Ay sonunu bekleme"),
-                    text: String(appLocalized: "Aylık ücretsiz haklar yerine her gün rahatça kullan (adil kullanım: çoğu özellik için ayda \(UsageLimits.standard.limit(for: .photoScan, tier: .premium)))."),
+                    text: PremiumFairUse.paywallText,
                     showsRule: false
                 )
             }
@@ -350,7 +350,7 @@ struct PremiumActiveCard: View {
                 .typeStyle(.title2)
                 .foregroundStyle(Color.olive)
                 .accessibilityAddTraits(.isHeader)
-            Text("Tarama, AI Şef, fiş okuma, haftalık menü ve diğer AI özelliklerini rahatça kullanabilirsin. Adil kullanım için her biri ayda \(UsageLimits.standard.limit(for: .chef, tier: .premium)) kullanımla sınırlı; bu sınıra ulaştıysan ay başında yenilenir.")
+            Text(verbatim: PremiumFairUse.activeText)
                 .typeStyle(.reading)
                 .foregroundStyle(Color.inkSoft)
                 .fixedSize(horizontal: false, vertical: true)

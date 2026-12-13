@@ -123,12 +123,28 @@ service cloud.firestore {
       return ['photoScan', 'chef', 'receiptScan', 'recipeImport', 'mealPlan', 'chefChat', 'dishAnalysis', 'updatedAt'];
     }
 
+    // photoScan, receiptScan and dishAnalysis share one allowance ('vision'): their sum is capped.
     function freeUsageLimits() {
-      return {'photoScan': 5, 'chef': 5, 'receiptScan': 5, 'recipeImport': 10, 'mealPlan': 2, 'chefChat': 20, 'dishAnalysis': 5};
+      return {'vision': 5, 'chef': 3, 'recipeImport': 3, 'mealPlan': 1, 'chefChat': 10};
     }
 
     function premiumUsageLimits() {
-      return {'photoScan': 200, 'chef': 200, 'receiptScan': 200, 'recipeImport': 300, 'mealPlan': 60, 'chefChat': 1000, 'dishAnalysis': 200};
+      return {'vision': 40, 'chef': 100, 'recipeImport': 30, 'mealPlan': 8, 'chefChat': 120};
+    }
+
+    function isVisionFeature(feature) {
+      return feature in ['photoScan', 'receiptScan', 'dishAnalysis'];
+    }
+
+    // Uses counted against `feature`'s limit: its own count, or the whole vision pool's.
+    function usedAgainstLimit(after, feature) {
+      return isVisionFeature(feature)
+        ? after.get('photoScan', 0) + after.get('receiptScan', 0) + after.get('dishAnalysis', 0)
+        : after[feature];
+    }
+
+    function limitKey(feature) {
+      return isVisionFeature(feature) ? 'vision' : feature;
     }
 
     function entitlementPath(uid) {
@@ -153,8 +169,8 @@ service cloud.firestore {
     function usageBumpOk(uid, before, after, feature) {
       return after[feature] is int
         && after[feature] == before.get(feature, 0) + 1
-        && (after[feature] <= freeUsageLimits()[feature]
-            || (after[feature] <= premiumUsageLimits()[feature] && premiumActive(uid)));
+        && (usedAgainstLimit(after, feature) <= freeUsageLimits()[limitKey(feature)]
+            || (usedAgainstLimit(after, feature) <= premiumUsageLimits()[limitKey(feature)] && premiumActive(uid)));
     }
 
     function eachChangedFeatureOk(uid, before, after, changed) {
