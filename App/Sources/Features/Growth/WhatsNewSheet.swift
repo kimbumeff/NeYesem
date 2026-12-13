@@ -13,22 +13,22 @@ struct WhatsNewSheet: View {
     }
 
     static let highlights: [Highlight] = [
-        Highlight(title: String(localized: "Hızlı ekleme"),
-                  text: String(localized: "Sık kullandıklarını tek dokunuşla dolabına ekle.")),
-        Highlight(title: String(localized: "Son kullanma takibi"),
-                  text: String(localized: "Bozulmak üzere olanları zamanında hatırlatırız, israf azalır.")),
-        Highlight(title: String(localized: "Barkod, fiş ve sesle ekleme"),
-                  text: String(localized: "Barkodu okut, market fişini çek ya da söylemen yeter.")),
-        Highlight(title: String(localized: "AI Şef'e sor"),
-                  text: String(localized: "Mutfakta aklına takılanı sor; dolabına göre cevap versin.")),
-        Highlight(title: String(localized: "Haftalık menü"),
-                  text: String(localized: "Haftanın yemeklerini birkaç dokunuşla planla.")),
-        Highlight(title: String(localized: "Favoriler ve koleksiyonlar"),
-                  text: String(localized: "Sevdiğin tarifleri kaydet, kendi koleksiyonlarını oluştur.")),
-        Highlight(title: String(localized: "Widget'lar"),
-                  text: String(localized: "Ana ekrandan bugün ne pişirebileceğini gör.")),
-        Highlight(title: String(localized: "Tarif paylaşma"),
-                  text: String(localized: "Tarifleri şık bir kartla arkadaşlarına gönder.")),
+        Highlight(title: String(appLocalized: "Hızlı ekleme"),
+                  text: String(appLocalized: "Sık kullandıklarını tek dokunuşla dolabına ekle.")),
+        Highlight(title: String(appLocalized: "Son kullanma takibi"),
+                  text: String(appLocalized: "Bozulmak üzere olanları zamanında hatırlatırız, israf azalır.")),
+        Highlight(title: String(appLocalized: "Barkod, fiş ve sesle ekleme"),
+                  text: String(appLocalized: "Barkodu okut, market fişini çek ya da söylemen yeter.")),
+        Highlight(title: String(appLocalized: "AI Şef'e sor"),
+                  text: String(appLocalized: "Mutfakta aklına takılanı sor; dolabına göre cevap versin.")),
+        Highlight(title: String(appLocalized: "Haftalık menü"),
+                  text: String(appLocalized: "Haftanın yemeklerini birkaç dokunuşla planla.")),
+        Highlight(title: String(appLocalized: "Favoriler ve koleksiyonlar"),
+                  text: String(appLocalized: "Sevdiğin tarifleri kaydet, kendi koleksiyonlarını oluştur.")),
+        Highlight(title: String(appLocalized: "Widget'lar"),
+                  text: String(appLocalized: "Ana ekrandan bugün ne pişirebileceğini gör.")),
+        Highlight(title: String(appLocalized: "Tarif paylaşma"),
+                  text: String(appLocalized: "Tarifleri şık bir kartla arkadaşlarına gönder.")),
     ]
 
     var body: some View {
@@ -73,7 +73,7 @@ struct WhatsNewSheet: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
-            Kicker(String(localized: "Ne Yesem? \(WhatsNewOnUpdate.currentVersion ?? "") ile gelenler"))
+            Kicker(String(appLocalized: "Ne Yesem? \(WhatsNewOnUpdate.currentVersion ?? "") ile gelenler"))
             Text("Mutfağında neler yeni?")
                 .typeStyle(.display)
                 .foregroundStyle(Color.ink)

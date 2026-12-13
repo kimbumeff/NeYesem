@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Section headings (docs/design/SYSTEM.md §5.7). The same variant may not appear twice in a row on
-/// a screen. Pass already-localized strings (`String(localized: "Elindekiyle")`). No SF Symbols.
+/// a screen. Pass already-localized strings (`String(appLocalized: "Elindekiyle")`). No SF Symbols.
 struct SectionHeader: View {
     enum Variant {
         /// `Rule.section` → kicker (`inkSoft`), optional trailing count or text button. Default.

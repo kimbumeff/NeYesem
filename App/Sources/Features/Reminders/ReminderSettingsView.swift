@@ -64,7 +64,7 @@ struct ReminderSettingsView: View {
     private var permissionSection: some View {
         Section {
             VStack(alignment: .leading, spacing: Space.s3) {
-                Kicker(String(localized: "Bildirim izni kapalı"), color: .accent)
+                Kicker(String(appLocalized: "Bildirim izni kapalı"), color: .accent)
                 Text("Hatırlatmaların gelebilmesi için Ayarlar'dan Ne Yesem? bildirimlerine izin vermen gerekiyor.")
                     .typeStyle(.callout)
                     .foregroundStyle(Color.ink)
@@ -82,29 +82,29 @@ struct ReminderSettingsView: View {
         Section {
             reminderToggle(
                 .finishUp,
-                title: String(localized: "Bunları bitirelim"),
-                subtitle: String(localized: "Birkaç gündür bekleyen taze ürünler")
+                title: String(appLocalized: "Bunları bitirelim"),
+                subtitle: String(appLocalized: "Birkaç gündür bekleyen taze ürünler")
             )
             if scheduler.settings.finishUpEnabled {
                 timePicker(.finishUp)
             }
         } header: {
-            ProfileSectionHead(title: String(localized: "Gıda israfı"))
+            ProfileSectionHead(title: String(appLocalized: "Gıda israfı"))
         } footer: {
-            ProfileFootnote(text: String(localized: "En az \(ReminderPlanner.waitingThresholdDays) gündür dolabında duran taze ürünler için günde en fazla bir kez haber veririz. Bekleyen ürün yoksa bildirim gelmez."))
+            ProfileFootnote(text: String(appLocalized: "En az \(ReminderPlanner.waitingThresholdDays) gündür dolabında duran taze ürünler için günde en fazla bir kez haber veririz. Bekleyen ürün yoksa bildirim gelmez."))
         }
     }
 
     private var expirySection: some View {
         Section {
             FolioToggleRow(
-                String(localized: "Son kullanma hatırlatmaları"),
-                detail: String(localized: "Bozulmadan bir gün önce, sabah 09:00'da"),
+                String(appLocalized: "Son kullanma hatırlatmaları"),
+                detail: String(appLocalized: "Bozulmadan bir gün önce, sabah 09:00'da"),
                 isOn: expiryBinding
             )
             .accessibilityIdentifier("reminders.expiry.toggle")
             .profileRow()
-            ProfileFootnote(text: String(localized: "Aynı gün bozulacak ürünleri tek bildirimde toplarız. Tarihleri Dolabım'da ürüne dokunarak değiştirebilirsin."))
+            ProfileFootnote(text: String(appLocalized: "Aynı gün bozulacak ürünleri tek bildirimde toplarız. Tarihleri Dolabım'da ürüne dokunarak değiştirebilirsin."))
                 .profileRow(separator: false)
         }
     }
@@ -113,8 +113,8 @@ struct ReminderSettingsView: View {
         Section {
             reminderToggle(
                 .dinner,
-                title: String(localized: "Akşam ne pişirsem?"),
-                subtitle: String(localized: "Dolabındakilerle yapabileceklerin")
+                title: String(appLocalized: "Akşam ne pişirsem?"),
+                subtitle: String(appLocalized: "Dolabındakilerle yapabileceklerin")
             )
             if scheduler.settings.dinnerEnabled {
                 timePicker(.dinner)
@@ -132,9 +132,9 @@ struct ReminderSettingsView: View {
                 }
             }
         } header: {
-            ProfileSectionHead(title: String(localized: "Her gün"))
+            ProfileSectionHead(title: String(appLocalized: "Her gün"))
         } footer: {
-            ProfileFootnote(text: String(localized: "Seçtiğin saatte, elindekilerle hemen yapabileceğin tarif sayısını söyleriz."))
+            ProfileFootnote(text: String(appLocalized: "Seçtiğin saatte, elindekilerle hemen yapabileceğin tarif sayısını söyleriz."))
         }
     }
 
@@ -142,8 +142,8 @@ struct ReminderSettingsView: View {
         Section {
             reminderToggle(
                 .shopping,
-                title: String(localized: "Alışveriş listesi"),
-                subtitle: String(localized: "Haftada bir hatırlatma")
+                title: String(appLocalized: "Alışveriş listesi"),
+                subtitle: String(appLocalized: "Haftada bir hatırlatma")
             )
             if scheduler.settings.shoppingEnabled {
                 Picker("Gün", selection: weekdayBinding) {
@@ -157,9 +157,9 @@ struct ReminderSettingsView: View {
                 timePicker(.shopping)
             }
         } header: {
-            ProfileSectionHead(title: String(localized: "Her hafta"))
+            ProfileSectionHead(title: String(appLocalized: "Her hafta"))
         } footer: {
-            ProfileFootnote(text: String(localized: "Listende alınacak ürün yoksa hatırlatma gelmez."))
+            ProfileFootnote(text: String(appLocalized: "Listende alınacak ürün yoksa hatırlatma gelmez."))
                 .padding(.bottom, Space.s6)
         }
     }

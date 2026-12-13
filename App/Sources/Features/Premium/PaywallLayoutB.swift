@@ -29,9 +29,9 @@ struct PaywallLayoutB: View {
                     PaywallTableScene(assets: Self.sceneAssets, titles: Self.sceneTitles)
                     PaywallHeadline(
                         title: subscriptions.isPremium
-                            ? String(localized: "Premium seninle, afiyet olsun")
-                            : String(localized: "Dolabındakiler, Şef'in elinde lezzete dönüşsün"),
-                        message: String(localized: "Ne Yesem? ücretsiz kalıyor. Premium; tarama, Şef, haftalık menü ve tabak analizini her gün rahatça kullanmak isteyenler için."),
+                            ? String(appLocalized: "Premium seninle, afiyet olsun")
+                            : String(appLocalized: "Dolabındakiler, Şef'in elinde lezzete dönüşsün"),
+                        message: String(appLocalized: "Ne Yesem? ücretsiz kalıyor. Premium; tarama, Şef, haftalık menü ve tabak analizini her gün rahatça kullanmak isteyenler için."),
                         identifier: "paywall_variant_b"
                     )
                 }
@@ -54,7 +54,7 @@ struct PaywallLayoutB: View {
 
     private var plans: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
-            SectionHeader(String(localized: "Planını seç"))
+            SectionHeader(String(appLocalized: "Planını seç"))
             PaywallPlanStates {
                 PaywallPlanList(selectedProductID: $selectedProductID)
             }
@@ -74,7 +74,7 @@ struct PaywallBenefitList: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
-            SectionHeader(String(localized: "Premium'da neler var?"), variant: .inline)
+            SectionHeader(String(appLocalized: "Premium'da neler var?"), variant: .inline)
             PaywallCard {
                 ForEach(AIFeature.allCases, id: \.self) { feature in
                     PaywallRuledRow(
@@ -102,26 +102,26 @@ struct PaywallBenefitList: View {
 
 private enum PaywallBenefitText {
     static func quota(free: Int, premium: Int) -> String {
-        let freeText: String = free > 0 ? String(localized: "Ücretsiz: ayda \(free)") : String(localized: "Yalnızca Premium")
-        return String(localized: "\(freeText) · Premium: ayda \(premium)")
+        let freeText: String = free > 0 ? String(appLocalized: "Ücretsiz: ayda \(free)") : String(appLocalized: "Yalnızca Premium")
+        return String(appLocalized: "\(freeText) · Premium: ayda \(premium)")
     }
 
     static func summary(for feature: AIFeature) -> String {
         switch feature {
         case .photoScan:
-            return String(localized: "Buzdolabının ya da market poşetinin fotoğrafını çek, ürünler listeye gelsin. Sen onaylamadan hiçbir şey eklenmez.")
+            return String(appLocalized: "Buzdolabının ya da market poşetinin fotoğrafını çek, ürünler listeye gelsin. Sen onaylamadan hiçbir şey eklenmez.")
         case .chef:
-            return String(localized: "Elindeki malzemelere, alerjilerine ve vaktine göre sana özel tarif.")
+            return String(appLocalized: "Elindeki malzemelere, alerjilerine ve vaktine göre sana özel tarif.")
         case .receiptScan:
-            return String(localized: "Market fişini okut, aldıkların dolabına eklensin.")
+            return String(appLocalized: "Market fişini okut, aldıkların dolabına eklensin.")
         case .recipeImport:
-            return String(localized: "Beğendiğin tarifleri kendi tarif kitabına aktar.")
+            return String(appLocalized: "Beğendiğin tarifleri kendi tarif kitabına aktar.")
         case .mealPlan:
-            return String(localized: "Dolabına ve damak tadına göre haftalık menü planla.")
+            return String(appLocalized: "Dolabına ve damak tadına göre haftalık menü planla.")
         case .chefChat:
-            return String(localized: "Pişirirken aklına takılanı Şef'e sor: ikame, süre, püf noktası.")
+            return String(appLocalized: "Pişirirken aklına takılanı Şef'e sor: ikame, süre, püf noktası.")
         case .dishAnalysis:
-            return String(localized: "Tabağının fotoğrafını çek, besin değerlerine ve benzer tariflere göz at.")
+            return String(appLocalized: "Tabağının fotoğrafını çek, besin değerlerine ve benzer tariflere göz at.")
         }
     }
 }

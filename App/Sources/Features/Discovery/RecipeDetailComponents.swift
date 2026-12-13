@@ -15,8 +15,8 @@ struct RecipeServingsStepper: View {
         QuantityStepper(
             value: $servings,
             in: Self.range,
-            unit: String(localized: "kişi"),
-            label: String(localized: "Porsiyon")
+            unit: String(appLocalized: "kişi"),
+            label: String(appLocalized: "Porsiyon")
         )
         .accessibilityIdentifier("servings_value")
     }
@@ -39,13 +39,13 @@ struct RecipeNutritionCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
-            SectionHeader(String(localized: "porsiyon başına"))
+            SectionHeader(String(appLocalized: "porsiyon başına"))
             LazyVGrid(columns: columns, alignment: .leading, spacing: Space.s4) {
-                figure("\(nutrition.kcal)", String(localized: "kcal"))
-                figure(TurkishNumber.grams(nutrition.protein), String(localized: "Protein"))
-                figure(TurkishNumber.grams(nutrition.carbs), String(localized: "Karbonhidrat"))
-                figure(TurkishNumber.grams(nutrition.fat), String(localized: "Yağ"))
-                figure(TurkishNumber.grams(nutrition.fiber), String(localized: "Lif"))
+                figure("\(nutrition.kcal)", String(appLocalized: "kcal"))
+                figure(TurkishNumber.grams(nutrition.protein), String(appLocalized: "Protein"))
+                figure(TurkishNumber.grams(nutrition.carbs), String(appLocalized: "Karbonhidrat"))
+                figure(TurkishNumber.grams(nutrition.fat), String(appLocalized: "Yağ"))
+                figure(TurkishNumber.grams(nutrition.fiber), String(appLocalized: "Lif"))
             }
             Text(footnote)
                 .typeStyle(.footnote)
@@ -59,7 +59,7 @@ struct RecipeNutritionCard: View {
 
     private var footnote: String {
         let total = nutrition.kcal * max(servings, 1)
-        return String(localized: "Yaklaşık değerler. \(servings) porsiyonun tamamı ≈ \(total) kcal.")
+        return String(appLocalized: "Yaklaşık değerler. \(servings) porsiyonun tamamı ≈ \(total) kcal.")
     }
 
     private func figure(_ value: String, _ title: String) -> some View {

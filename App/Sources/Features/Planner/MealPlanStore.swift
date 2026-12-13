@@ -202,7 +202,7 @@ final class MealPlanStore {
             hasSavedState = state != .empty
         } catch {
             logger.error("Meal plan load failed: \(String(describing: error), privacy: .public)")
-            userMessage = String(localized: "Kayıtlı menün okunamadı. Yeni bir menü oluşturabilirsin.")
+            userMessage = String(appLocalized: "Kayıtlı menün okunamadı. Yeni bir menü oluşturabilirsin.")
         }
     }
 
@@ -212,7 +212,7 @@ final class MealPlanStore {
             try persistence.save(MealPlanState(options: options, plan: plan))
         } catch {
             logger.error("Meal plan save failed: \(String(describing: error), privacy: .public)")
-            userMessage = String(localized: "Menün kaydedilemedi. Lütfen tekrar dene.")
+            userMessage = String(appLocalized: "Menün kaydedilemedi. Lütfen tekrar dene.")
         }
     }
 }

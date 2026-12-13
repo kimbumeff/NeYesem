@@ -4,7 +4,7 @@ import SwiftUI
 /// `ink` + kicker-style text ("BAKIYORUM…" by default), left-aligned.
 struct LoadingLine: View {
     /// Localized text; the kicker uppercases it.
-    var text: String = String(localized: "Bakıyorum…")
+    var text: String = String(appLocalized: "Bakıyorum…")
 
     var body: some View {
         HStack(spacing: Space.s2) {

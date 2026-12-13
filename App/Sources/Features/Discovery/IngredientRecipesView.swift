@@ -26,8 +26,8 @@ struct IngredientRecipesView: View {
                 header(matches)
                 if matches.isEmpty {
                     RecipeEmptyBlock(
-                        title: String(localized: "Bu malzemeyle tarif bulamadık"),
-                        message: String(localized: "Şef'e sorarsan elindekilerle bir fikir bulur.")
+                        title: String(appLocalized: "Bu malzemeyle tarif bulamadık"),
+                        message: String(appLocalized: "Şef'e sorarsan elindekilerle bir fikir bulur.")
                     )
                 } else {
                     LazyVStack(alignment: .leading, spacing: 0) {

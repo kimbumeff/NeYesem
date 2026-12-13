@@ -67,7 +67,7 @@ private struct AddSheetPaths: View {
         } label: {
             VStack(alignment: .leading, spacing: Space.s1) {
                 HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
-                    Kicker(String(localized: "Alışverişten"), color: .ink)
+                    Kicker(String(appLocalized: "Alışverişten"), color: .ink)
                     Spacer(minLength: Space.s2)
                     Text(verbatim: "\(store.purchasedItems.count)")
                         .typeStyle(.numeralS)
@@ -77,7 +77,7 @@ private struct AddSheetPaths: View {
                         .foregroundStyle(Color.ink)
                         .accessibilityHidden(true)
                 }
-                Text(String(localized: "Listede aldım dediğin \(store.purchasedItems.count) ürün bekliyor."))
+                Text(String(appLocalized: "Listede aldım dediğin \(store.purchasedItems.count) ürün bekliyor."))
                     .typeStyle(.body)
                     .foregroundStyle(Color.inkSoft)
                     .multilineTextAlignment(.leading)
@@ -115,8 +115,8 @@ private struct AddSheetPaths: View {
         } label: {
             AddSheetPathLabel(
                 symbol: "camera",
-                title: String(localized: "Fotoğraf"),
-                note: String(localized: "dolap ya da tezgâh")
+                title: String(appLocalized: "Fotoğraf"),
+                note: String(appLocalized: "dolap ya da tezgâh")
             )
         }
         .buttonStyle(PressableRowStyle())
@@ -129,8 +129,8 @@ private struct AddSheetPaths: View {
         } label: {
             AddSheetPathLabel(
                 symbol: "barcode.viewfinder",
-                title: String(localized: "Barkod · Fiş · Ses"),
-                note: String(localized: "art arda okut")
+                title: String(appLocalized: "Barkod · Fiş · Ses"),
+                note: String(appLocalized: "art arda okut")
             )
         }
         .buttonStyle(PressableRowStyle())
@@ -143,8 +143,8 @@ private struct AddSheetPaths: View {
         } label: {
             AddSheetPathLabel(
                 symbol: "square.and.pencil",
-                title: String(localized: "Yazarak"),
-                note: String(localized: "tek tek")
+                title: String(appLocalized: "Yazarak"),
+                note: String(appLocalized: "tek tek")
             )
         }
         .buttonStyle(PressableRowStyle())
@@ -260,7 +260,7 @@ struct ItemEditorView: View {
                         .onChange(of: name) { applyNameHints() }
                 }
             } header: {
-                Kicker(String(localized: "Ürün"))
+                Kicker(String(appLocalized: "Ürün"))
             }
             .listRowBackground(Color.raised)
             Section {
@@ -279,7 +279,7 @@ struct ItemEditorView: View {
                     .accessibilityIdentifier("item_unit")
                 }
             } header: {
-                Kicker(String(localized: "Miktar (isteğe bağlı)"))
+                Kicker(String(appLocalized: "Miktar (isteğe bağlı)"))
             } footer: {
                 if quantityIsInvalid {
                     Label("Miktarı sayı olarak yaz, ör. 1,5", systemImage: "exclamationmark.circle")
@@ -295,7 +295,7 @@ struct ItemEditorView: View {
                     ForEach(FoodCategory.allCases, id: \.self) { Text($0.displayName.localizedKey).tag($0) }
                 }
             } header: {
-                Kicker(String(localized: "Kategori"))
+                Kicker(String(appLocalized: "Kategori"))
             }
             .listRowBackground(Color.raised)
             freshnessSection
@@ -306,7 +306,7 @@ struct ItemEditorView: View {
         .readableContentWidth()
         .paperBackground()
         .tint(Color.cobalt)
-        .navigationTitle(isEditing ? String(localized: "Düzenle") : String(localized: "Elle Ekle"))
+        .navigationTitle(isEditing ? String(appLocalized: "Düzenle") : String(appLocalized: "Elle Ekle"))
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button("Kaydet", action: save)
@@ -347,7 +347,7 @@ struct ItemEditorView: View {
             }
             .padding(.vertical, Space.s2)
         } header: {
-            Kicker(String(localized: "Tazelik"))
+            Kicker(String(appLocalized: "Tazelik"))
         }
         .listRowBackground(Color.raised)
     }
@@ -597,9 +597,9 @@ private enum ExpiryChoice: CaseIterable, Hashable {
 
     var title: String {
         switch self {
-        case .estimated: return String(localized: "Tahmini")
-        case .custom: return String(localized: "Tarih seç")
-        case .noDate: return String(localized: "Tarih yok")
+        case .estimated: return String(appLocalized: "Tahmini")
+        case .custom: return String(appLocalized: "Tarih seç")
+        case .noDate: return String(appLocalized: "Tarih yok")
         }
     }
 }

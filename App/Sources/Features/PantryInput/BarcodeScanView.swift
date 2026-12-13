@@ -40,7 +40,7 @@ struct BarcodeScanView: View {
                     if !session.pendingCodes.isEmpty { pendingRow }
                     PantryTrayList(
                         tray: session.tray,
-                        emptyHint: String(localized: "Okuttuğun ürünler burada birikir. Miktarı − / + ile ayarla, sonra hepsini tek seferde ekle."),
+                        emptyHint: String(appLocalized: "Okuttuğun ürünler burada birikir. Miktarı − / + ile ayarla, sonra hepsini tek seferde ekle."),
                         onStep: { id, steps in session.step(id, by: steps) },
                         onRemove: { id in session.remove(id) }
                     )
@@ -150,8 +150,8 @@ struct BarcodeScanView: View {
                 .foregroundStyle(Color.ink)
                 .fixedSize(horizontal: false, vertical: true)
             Text(BarcodeCameraView.isSupported
-                 ? String(localized: "Kamera izni kapalı olabilir. Ayarlar > Ne Yesem? bölümünden izin verebilir ya da barkodu aşağıya yazabilirsin.")
-                 : String(localized: "Barkodun altındaki rakamları aşağıya yazman yeterli, gerisini biz hallederiz."))
+                 ? String(appLocalized: "Kamera izni kapalı olabilir. Ayarlar > Ne Yesem? bölümünden izin verebilir ya da barkodu aşağıya yazabilirsin.")
+                 : String(appLocalized: "Barkodun altındaki rakamları aşağıya yazman yeterli, gerisini biz hallederiz."))
                 .typeStyle(.reading)
                 .foregroundStyle(Color.inkSoft)
                 .fixedSize(horizontal: false, vertical: true)
@@ -171,7 +171,7 @@ struct BarcodeScanView: View {
     @ViewBuilder
     private var toast: some View {
         if let name = session.lastAddedName {
-            ShelfToast(message: String(localized: "\(name) eklendi"))
+            ShelfToast(message: String(appLocalized: "\(name) eklendi"))
                 .padding(.horizontal, Space.s5)
                 .padding(.bottom, Space.s3)
                 .shelfToastTransition(reduceMotion: reduceMotion)
@@ -213,8 +213,8 @@ struct BarcodeScanView: View {
 
     private var pendingRow: some View {
         LoadingLine(text: session.pendingCodes.count == 1
-                    ? String(localized: "Ürün aranıyor…")
-                    : String(localized: "\(session.pendingCodes.count) ürün aranıyor…"))
+                    ? String(appLocalized: "Ürün aranıyor…")
+                    : String(appLocalized: "\(session.pendingCodes.count) ürün aranıyor…"))
             .accessibilityIdentifier("barcode_pending")
     }
 
@@ -226,7 +226,7 @@ struct BarcodeScanView: View {
             manualError = nil
             manualFocused = false
         } else {
-            manualError = String(localized: "Barkod 8, 12 ya da 13 rakamdan oluşur.")
+            manualError = String(appLocalized: "Barkod 8, 12 ya da 13 rakamdan oluşur.")
         }
     }
 

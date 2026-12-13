@@ -2,6 +2,14 @@ import Foundation
 import NeYesemCore
 
 extension String {
+    /// `String(localized:)` that follows the app's own language choice (`LanguageSettings`) at
+    /// once, without a relaunch: the value is read from the chosen language's `.lproj`.
+    /// (`String(localized:)` itself keeps the language the process launched with.)
+    /// Use this for every app string; `tools/extract_strings.py` extracts it like `localized:`.
+    init(appLocalized value: String.LocalizationValue) {
+        self.init(localized: value, bundle: LocalizedBundle.strings)
+    }
+
     /// Treats the string as a Turkish catalog key that is only known at runtime and returns its
     /// translation, e.g. `category.displayName.localizedKey`.
     ///

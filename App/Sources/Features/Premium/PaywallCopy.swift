@@ -20,11 +20,11 @@ extension Product.SubscriptionOffer {
         let count = max(periodCount, 1)
         let value: Int = period.value * count
         switch period.unit {
-        case .day: return String(localized: "\(value) gün")
-        case .week: return String(localized: "\(value * 7) gün")
-        case .month: return String(localized: "\(value) ay")
-        case .year: return String(localized: "\(value) yıl")
-        @unknown default: return String(localized: "\(value) dönem")
+        case .day: return String(appLocalized: "\(value) gün")
+        case .week: return String(appLocalized: "\(value * 7) gün")
+        case .month: return String(appLocalized: "\(value) ay")
+        case .year: return String(appLocalized: "\(value) yıl")
+        @unknown default: return String(appLocalized: "\(value) dönem")
         }
     }
 }
@@ -34,33 +34,33 @@ extension Product.SubscriptionOffer {
 enum PaywallCopy {
     /// Main button title: "7 gün ücretsiz dene" when a trial is redeemable, else the price.
     static func purchaseTitle(for product: Product?, trial: Product.SubscriptionOffer?) -> String {
-        guard let product else { return String(localized: "Premium'a geç") }
+        guard let product else { return String(appLocalized: "Premium'a geç") }
         if let trial {
-            return String(localized: "\(trial.durationText) ücretsiz dene")
+            return String(appLocalized: "\(trial.durationText) ücretsiz dene")
         }
-        return String(localized: "Premium'a geç · \(product.displayPrice)\(product.periodSuffix)")
+        return String(appLocalized: "Premium'a geç · \(product.displayPrice)\(product.periodSuffix)")
     }
 
     /// Plain-language price, period and renewal line shown right under the button.
     static func priceDisclosure(for product: Product, trial: Product.SubscriptionOffer?) -> String {
         let price = "\(product.displayPrice)\(product.periodSuffix)"
         if let trial {
-            return String(localized: "\(trial.durationText) ücretsiz, sonra \(price). Deneme bitmeden en az 24 saat önce iptal etmezsen abonelik başlar ve aynı fiyatla otomatik yenilenir. İstediğin zaman iptal et.")
+            return String(appLocalized: "\(trial.durationText) ücretsiz, sonra \(price). Deneme bitmeden en az 24 saat önce iptal etmezsen abonelik başlar ve aynı fiyatla otomatik yenilenir. İstediğin zaman iptal et.")
         }
-        return String(localized: "\(price), otomatik yenilenir. İstediğin zaman App Store ayarlarından iptal et.")
+        return String(appLocalized: "\(price), otomatik yenilenir. İstediğin zaman App Store ayarlarından iptal et.")
     }
 
     /// Small tag on a plan card: "7 gün ücretsiz deneme".
     static func trialTag(_ trial: Product.SubscriptionOffer?) -> String? {
-        trial.map { offer in String(localized: "\(offer.durationText) ücretsiz deneme") }
+        trial.map { offer in String(appLocalized: "\(offer.durationText) ücretsiz deneme") }
     }
 
     /// "En avantajlı" (with the real saving when the monthly plan loaded too) on the yearly plan only.
     static func badge(for product: Product, among products: [Product]) -> String? {
         guard product.id == PremiumConfig.yearlyProductID else { return nil }
         let monthly = products.first { $0.id == PremiumConfig.monthlyProductID }
-        guard let saving: Int = monthly.flatMap({ product.savingPercent(comparedToMonthly: $0) }) else { return String(localized: "En avantajlı") }
-        return String(localized: "En avantajlı · %\(saving) tasarruf")
+        guard let saving: Int = monthly.flatMap({ product.savingPercent(comparedToMonthly: $0) }) else { return String(appLocalized: "En avantajlı") }
+        return String(appLocalized: "En avantajlı · %\(saving) tasarruf")
     }
 
     /// The yearly plan is preselected when it exists (it is the better deal), else the first one.

@@ -15,7 +15,7 @@ struct KitchenGuideHub: View {
                 header
                 index
                 techniqueOfTheDay
-                CuratedCollectionsRail(remoteJSON: remoteJSON, title: String(localized: "Öne çıkan koleksiyonlar"))
+                CuratedCollectionsRail(remoteJSON: remoteJSON, title: String(appLocalized: "Öne çıkan koleksiyonlar"))
             }
             .screenMargin()
             .padding(.top, Space.s4)
@@ -43,8 +43,8 @@ struct KitchenGuideHub: View {
             NavigationLink {
                 TechniqueGuidesView()
             } label: {
-                KitchenGuideIndexRow(number: 1, title: String(localized: "Teknikler"),
-                                     subtitle: String(localized: "\(KnowledgeContent.techniques.count) adım adım rehber"))
+                KitchenGuideIndexRow(number: 1, title: String(appLocalized: "Teknikler"),
+                                     subtitle: String(appLocalized: "\(KnowledgeContent.techniques.count) adım adım rehber"))
             }
             .buttonStyle(PressableRowStyle())
             .accessibilityIdentifier("hub.techniques")
@@ -52,8 +52,8 @@ struct KitchenGuideHub: View {
             NavigationLink {
                 KitchenConverterView()
             } label: {
-                KitchenGuideIndexRow(number: 2, title: String(localized: "Ölçü çevirici"),
-                                     subtitle: String(localized: "Bardak, kaşık, gram, fırın"))
+                KitchenGuideIndexRow(number: 2, title: String(appLocalized: "Ölçü çevirici"),
+                                     subtitle: String(appLocalized: "Bardak, kaşık, gram, fırın"))
             }
             .buttonStyle(PressableRowStyle())
             .accessibilityIdentifier("hub.converter")
@@ -61,8 +61,8 @@ struct KitchenGuideHub: View {
             NavigationLink {
                 IngredientEncyclopediaView()
             } label: {
-                KitchenGuideIndexRow(number: 3, title: String(localized: "Malzemeler"),
-                                     subtitle: String(localized: "\(KnowledgeContent.illustratedIngredients.count) malzeme rehberi"))
+                KitchenGuideIndexRow(number: 3, title: String(appLocalized: "Malzemeler"),
+                                     subtitle: String(appLocalized: "\(KnowledgeContent.illustratedIngredients.count) malzeme rehberi"))
             }
             .buttonStyle(PressableRowStyle())
             .accessibilityIdentifier("hub.encyclopedia")
@@ -70,8 +70,8 @@ struct KitchenGuideHub: View {
             NavigationLink {
                 CuratedCollectionsListView(remoteJSON: remoteJSON)
             } label: {
-                KitchenGuideIndexRow(number: 4, title: String(localized: "Koleksiyonlar"),
-                                     subtitle: String(localized: "Seçilmiş tarif listeleri"))
+                KitchenGuideIndexRow(number: 4, title: String(appLocalized: "Koleksiyonlar"),
+                                     subtitle: String(appLocalized: "Seçilmiş tarif listeleri"))
             }
             .buttonStyle(PressableRowStyle())
             .accessibilityIdentifier("hub.collections")
@@ -85,7 +85,7 @@ struct KitchenGuideHub: View {
             let day = Calendar.current.ordinality(of: .day, in: .year, for: .now) ?? 1
             let guide = guides[day % guides.count]
             VStack(alignment: .leading, spacing: 0) {
-                SectionHeader(String(localized: "Günün püf noktası"))
+                SectionHeader(String(appLocalized: "Günün püf noktası"))
                 NavigationLink {
                     TechniqueGuideDetailView(guide: guide)
                 } label: {

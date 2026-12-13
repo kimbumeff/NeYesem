@@ -25,7 +25,7 @@ struct ScanReviewView: View {
     }
 
     private var confirmTitle: String {
-        selectedDrafts.isEmpty ? String(localized: "Eklemek için ürün seç") : String(localized: "\(selectedDrafts.count) ürünü dolabıma ekle")
+        selectedDrafts.isEmpty ? String(appLocalized: "Eklemek için ürün seç") : String(appLocalized: "\(selectedDrafts.count) ürünü dolabıma ekle")
     }
 
     var body: some View {
@@ -70,8 +70,8 @@ struct ScanReviewView: View {
                 .frame(maxWidth: Theme.readingWidth, alignment: .leading)
                 .fixedSize(horizontal: false, vertical: true)
             Text(source == .receipt
-                 ? String(localized: "Miktarları fişteki satırlardan okuduk; tartılı ürünlerde kiloyu aynen aldık.")
-                 : String(localized: "Miktarı yalnızca pakette okunabildiyse doldurduk."))
+                 ? String(appLocalized: "Miktarları fişteki satırlardan okuduk; tartılı ürünlerde kiloyu aynen aldık.")
+                 : String(appLocalized: "Miktarı yalnızca pakette okunabildiyse doldurduk."))
                 .typeStyle(.footnote)
                 .foregroundStyle(Color.inkSoft)
                 .fixedSize(horizontal: false, vertical: true)
@@ -79,8 +79,8 @@ struct ScanReviewView: View {
     }
 
     private var headline: String {
-        if isPartial { return String(localized: "Bazı ürünleri bulduk. Eklemek istediklerini kontrol et.") }
-        return source == .receipt ? String(localized: "Fişte \(drafts.count) gıda ürünü bulduk") : String(localized: "\(drafts.count) ürün bulduk")
+        if isPartial { return String(appLocalized: "Bazı ürünleri bulduk. Eklemek istediklerini kontrol et.") }
+        return source == .receipt ? String(appLocalized: "Fişte \(drafts.count) gıda ürünü bulduk") : String(appLocalized: "\(drafts.count) ürün bulduk")
     }
 
     /// Bottom action bar with the screen's single coral button.
@@ -217,7 +217,7 @@ private struct ScanReviewRow: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Space.s1) {
                 if isDoubtful {
-                    Kicker(String(localized: "Emin değiliz"), color: .mustard)
+                    Kicker(String(appLocalized: "Emin değiliz"), color: .mustard)
                 }
                 TextField("Ürün adı", text: $draft.name)
                     .typeStyle(.rowTitle)

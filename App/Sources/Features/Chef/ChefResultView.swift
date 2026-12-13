@@ -62,7 +62,7 @@ struct ChefResultView: View {
             HStack(alignment: .top, spacing: Space.s3) {
                 Rule(.chef, axis: .vertical)
                 VStack(alignment: .leading, spacing: Space.s1) {
-                    Kicker(String(localized: "AI tarifi"), color: .cobalt)
+                    Kicker(String(appLocalized: "AI tarifi"), color: .cobalt)
                     Text("\(aiLabel) · Malzemeleri ve pişirme süresini kontrol et.")
                         .typeStyle(.footnote)
                         .foregroundStyle(Color.inkSoft)

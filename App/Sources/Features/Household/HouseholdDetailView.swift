@@ -100,9 +100,9 @@ struct HouseholdDetailView: View {
             }
             .profileRow(separator: false)
         } header: {
-            ProfileSectionHead(title: String(localized: "Davet kodu"))
+            ProfileSectionHead(title: String(appLocalized: "Davet kodu"))
         } footer: {
-            ProfileFootnote(text: String(localized: "Kod 7 gün geçerli. Kodu bilen herkes evine katılabilir; yalnızca birlikte yaşadığın kişilerle paylaş."))
+            ProfileFootnote(text: String(appLocalized: "Kod 7 gün geçerli. Kodu bilen herkes evine katılabilir; yalnızca birlikte yaşadığın kişilerle paylaş."))
         }
     }
 
@@ -149,7 +149,7 @@ struct HouseholdDetailView: View {
                     }
             }
         } header: {
-            ProfileSectionHead(title: String(localized: "Evdekiler"))
+            ProfileSectionHead(title: String(appLocalized: "Evdekiler"))
         }
     }
 
@@ -158,7 +158,7 @@ struct HouseholdDetailView: View {
         HStack(spacing: Space.s3) {
             PlateImage(assetName: nil, title: displayName(member), size: .xs)
             VStack(alignment: .leading, spacing: 2) {
-                Text(member.uid == info.currentUID ? String(localized: "\(displayName(member)) (sen)") : displayName(member))
+                Text(member.uid == info.currentUID ? String(appLocalized: "\(displayName(member)) (sen)") : displayName(member))
                     .typeStyle(.body)
                     .foregroundStyle(Color.ink)
                 if member.role == .owner {
@@ -171,17 +171,17 @@ struct HouseholdDetailView: View {
         }
         .padding(.vertical, Space.s2)
         .accessibilityElement(children: .combine)
-        .accessibilityHint(canRemove(member) ? String(localized: "Evden çıkarmak için işlemleri aç.") : "")
+        .accessibilityHint(canRemove(member) ? String(appLocalized: "Evden çıkarmak için işlemleri aç.") : "")
     }
 
     private var memberToRemoveName: String {
-        memberToRemove.map { displayName($0) } ?? String(localized: "Üye")
+        memberToRemove.map { displayName($0) } ?? String(appLocalized: "Üye")
     }
 
     private func displayName(_ member: HouseholdMember) -> String {
         if let name = member.displayName, !name.isEmpty { return name }
-        if member.uid == info.currentUID { return String(localized: "Sen") }
-        return member.role == .owner ? String(localized: "Ev sahibi") : String(localized: "Ev üyesi")
+        if member.uid == info.currentUID { return String(appLocalized: "Sen") }
+        return member.role == .owner ? String(appLocalized: "Ev sahibi") : String(appLocalized: "Ev üyesi")
     }
 
     private func canRemove(_ member: HouseholdMember) -> Bool {
@@ -200,20 +200,20 @@ struct HouseholdDetailView: View {
                 .accessibilityIdentifier("household_leave")
                 .profileRow(separator: false)
             ProfileFootnote(text: ownerBlocked
-                 ? String(localized: "Önce diğer üyeleri çıkar. Ev sahibi, evde başka üye varken ayrılamaz.")
-                 : String(localized: "Kişisel dolabın hesabında olduğu gibi duruyor; ayrılınca ona dönersin."))
+                 ? String(appLocalized: "Önce diğer üyeleri çıkar. Ev sahibi, evde başka üye varken ayrılamaz.")
+                 : String(appLocalized: "Kişisel dolabın hesabında olduğu gibi duruyor; ayrılınca ona dönersin."))
                 .padding(.bottom, Space.s6)
                 .profileRow(separator: false)
         }
     }
 
-    private var leaveButtonTitle: String { info.isOwner ? String(localized: "Evi kapat") : String(localized: "Evden ayrıl") }
+    private var leaveButtonTitle: String { info.isOwner ? String(appLocalized: "Evi kapat") : String(appLocalized: "Evden ayrıl") }
 
-    private var leaveTitle: String { info.isOwner ? String(localized: "Ev kapatılsın mı?") : String(localized: "Evden ayrılmak istiyor musun?") }
+    private var leaveTitle: String { info.isOwner ? String(appLocalized: "Ev kapatılsın mı?") : String(appLocalized: "Evden ayrılmak istiyor musun?") }
 
     private var leaveMessage: String {
         info.isOwner
-            ? String(localized: "Evin ortak dolabı, alışveriş listesi ve davet kodu kalıcı olarak silinir. Kişisel dolabına dönersin.")
-            : String(localized: "Ortak dolaba erişimin kalkar. Kişisel dolabına dönersin.")
+            ? String(appLocalized: "Evin ortak dolabı, alışveriş listesi ve davet kodu kalıcı olarak silinir. Kişisel dolabına dönersin.")
+            : String(appLocalized: "Ortak dolaba erişimin kalkar. Kişisel dolabına dönersin.")
     }
 }

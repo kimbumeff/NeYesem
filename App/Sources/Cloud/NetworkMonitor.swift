@@ -86,10 +86,10 @@ extension AIServiceError {
 
 /// Turkish, casual copy shared by the offline banner and offline-aware error cards.
 enum OfflineCopy {
-    static let banner = String(localized: "Çevrimdışısın — değişiklikler bağlanınca eşitlenecek")
-    static let bannerShort = String(localized: "Çevrimdışı")
-    static let ai = String(localized: "Şu an internet yok gibi görünüyor. Bağlanınca tekrar dene; dolabın ve tariflerin burada seni bekliyor.")
-    static let barcode = String(localized: "İnternet yok, ürünü sorgulayamadık. Adını elle yazabilirsin.")
-    static let recipeImport = String(localized: "İnternet yok, sayfayı açamadık. Bağlanınca bağlantıyı tekrar dene.")
-    static let aiDisabledHint = String(localized: "İnternete bağlanınca kullanabilirsin.")
+    static let banner = String(appLocalized: "Çevrimdışısın — değişiklikler bağlanınca eşitlenecek")
+    static let bannerShort = String(appLocalized: "Çevrimdışı")
+    static let ai = String(appLocalized: "Şu an internet yok gibi görünüyor. Bağlanınca tekrar dene; dolabın ve tariflerin burada seni bekliyor.")
+    static let barcode = String(appLocalized: "İnternet yok, ürünü sorgulayamadık. Adını elle yazabilirsin.")
+    static let recipeImport = String(appLocalized: "İnternet yok, sayfayı açamadık. Bağlanınca bağlantıyı tekrar dene.")
+    static let aiDisabledHint = String(appLocalized: "İnternete bağlanınca kullanabilirsin.")
 }

@@ -60,10 +60,10 @@ struct FreshnessRing: View {
     static func word(daysLeft: Int?) -> String? {
         guard let daysLeft else { return nil }
         switch daysLeft {
-        case ..<0: return String(localized: "geçti")
-        case 0: return String(localized: "bugün")
-        case 1: return String(localized: "yarın")
-        default: return String(localized: "\(daysLeft) gün")
+        case ..<0: return String(appLocalized: "geçti")
+        case 0: return String(appLocalized: "bugün")
+        case 1: return String(appLocalized: "yarın")
+        default: return String(appLocalized: "\(daysLeft) gün")
         }
     }
 }

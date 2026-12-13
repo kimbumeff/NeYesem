@@ -39,7 +39,7 @@ struct RecipeLibraryToolbarItems: View {
             .accessibilityIdentifier("add_to_collection")
         }
         .sheet(isPresented: $isCreatingCollection) {
-            CollectionEditorSheet(title: String(localized: "Yeni koleksiyon"), initialName: "", initialEmoji: RecipeCollection.defaultEmoji) { name, emoji in
+            CollectionEditorSheet(title: String(appLocalized: "Yeni koleksiyon"), initialName: "", initialEmoji: RecipeCollection.defaultEmoji) { name, emoji in
                 _ = library.createCollection(name: name, emoji: emoji, adding: recipe)
             }
         }
@@ -98,7 +98,7 @@ struct RecipeNoteSection: View {
             VStack(alignment: .leading, spacing: Space.s2) {
                 Rule(.section)
                 HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
-                    Kicker(String(localized: "Notlarım"))
+                    Kicker(String(appLocalized: "Notlarım"))
                         .accessibilityAddTraits(.isHeader)
                     Spacer(minLength: Space.s2)
                     Button(note == nil ? "Not ekle" : "Düzenle") {

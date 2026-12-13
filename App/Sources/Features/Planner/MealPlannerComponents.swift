@@ -15,14 +15,14 @@ struct PlannerSetupPanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             stepperRow(
-                title: String(localized: "Kaç gün?"),
+                title: String(appLocalized: "Kaç gün?"),
                 binding: Binding(get: { options.days }, set: { options = options.with(days: $0) }),
                 range: MealPlanOptions.dayRange,
                 identifier: "planner_days"
             )
             Rule(.hair)
             stepperRow(
-                title: String(localized: "Kaç kişilik?"),
+                title: String(appLocalized: "Kaç kişilik?"),
                 binding: Binding(get: { options.servings }, set: { options = options.with(servings: $0) }),
                 range: MealPlanOptions.servingsRange,
                 identifier: "planner_servings"
@@ -31,22 +31,22 @@ struct PlannerSetupPanel: View {
             mealPicker
             Rule(.hair)
             FolioToggleRow(
-                String(localized: "Bütçe dostu"),
-                detail: String(localized: "Ekonomik tarifler öne çıksın"),
+                String(appLocalized: "Bütçe dostu"),
+                detail: String(appLocalized: "Ekonomik tarifler öne çıksın"),
                 isOn: Binding(get: { options.budgetFriendly }, set: { options = options.with(budgetFriendly: $0) })
             )
             .accessibilityIdentifier("planner_budget")
             Rule(.hair)
             FolioToggleRow(
-                String(localized: "Hafif"),
-                detail: String(localized: "Daha az kalorili, hafif tabaklar"),
+                String(appLocalized: "Hafif"),
+                detail: String(appLocalized: "Daha az kalorili, hafif tabaklar"),
                 isOn: Binding(get: { options.light }, set: { options = options.with(light: $0) })
             )
             .accessibilityIdentifier("planner_light")
             Rule(.hair)
             FolioToggleRow(
-                String(localized: "Dolaptakileri öncele"),
-                detail: String(localized: "Daha az eksik, daha kısa alışveriş"),
+                String(appLocalized: "Dolaptakileri öncele"),
+                detail: String(appLocalized: "Daha az eksik, daha kısa alışveriş"),
                 isOn: Binding(get: { options.preferPantry }, set: { options = options.with(preferPantry: $0) })
             )
             .accessibilityIdentifier("planner_pantry")
@@ -55,7 +55,7 @@ struct PlannerSetupPanel: View {
 
     private var mealPicker: some View {
         VStack(alignment: .leading, spacing: Space.s1) {
-            SectionHeader(String(localized: "Hangi öğünler?"), variant: .inline)
+            SectionHeader(String(appLocalized: "Hangi öğünler?"), variant: .inline)
             HStack(spacing: Space.s5) {
                 ForEach(MealPlanTime.allCases, id: \.self) { time in
                     let isOn = options.mealTimes.contains(time)
@@ -109,7 +109,7 @@ struct PlannerEmptyNotebook: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
-            Kicker(String(localized: "Menün burada belirecek"))
+            Kicker(String(appLocalized: "Menün burada belirecek"))
             ForEach(1...max(days, 1), id: \.self) { number in
                 HStack(alignment: .top, spacing: Space.s4) {
                     Text(verbatim: "\(number)")
@@ -219,9 +219,9 @@ struct PlannerDayBlock: View {
 
     /// "1. gün, Salı · 8 Aralık, Günlük yaklaşık 1335 kilokalori, kişi başı"
     private var spokenHeader: String {
-        var parts = [String(localized: "\(day.index + 1). gün"), MastheadDate.kicker(for: date)]
+        var parts = [String(appLocalized: "\(day.index + 1). gün"), MastheadDate.kicker(for: date)]
         if let kcal {
-            parts.append(String(localized: "Günlük yaklaşık \(kcal) kilokalori, kişi başı"))
+            parts.append(String(appLocalized: "Günlük yaklaşık \(kcal) kilokalori, kişi başı"))
         }
         return parts.joined(separator: ", ")
     }
@@ -276,7 +276,7 @@ struct PlannerSlotRow: View {
         }
         .buttonStyle(IconButtonStyle())
         .disabled(recipe == nil)
-        .accessibilityLabel(slot.isLocked ? String(localized: "Kilidi aç") : String(localized: "Kilitle"))
+        .accessibilityLabel(slot.isLocked ? String(appLocalized: "Kilidi aç") : String(appLocalized: "Kilitle"))
         .accessibilityIdentifier("planner_lock_\(slot.id)")
     }
 
@@ -286,7 +286,7 @@ struct PlannerSlotRow: View {
         }
         .buttonStyle(IconButtonStyle())
         .disabled(slot.isLocked)
-        .accessibilityLabel(String(localized: "Değiştir"))
+        .accessibilityLabel(String(appLocalized: "Değiştir"))
         .accessibilityIdentifier("planner_swap_\(slot.id)")
     }
 
@@ -368,7 +368,7 @@ struct PlannerMissingSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
-            SectionHeader(String(localized: "Menü için eksikler"), count: items.isEmpty ? nil : items.count)
+            SectionHeader(String(appLocalized: "Menü için eksikler"), count: items.isEmpty ? nil : items.count)
             if items.isEmpty {
                 Text("Bu menü için eksik yok, dolabın hazır!")
                     .typeStyle(.body)
@@ -426,8 +426,8 @@ struct MealPlannerEntryCard: View {
 
     private var subtitle: String {
         guard let plan = plans.plan, !plan.isEmpty else {
-            return String(localized: "Dolabına ve bütçene göre bir haftalık plan çıkaralım")
+            return String(appLocalized: "Dolabına ve bütçene göre bir haftalık plan çıkaralım")
         }
-        return String(localized: "\(plan.days.count) günlük menün hazır · \(plan.recipeIds.count) öğün")
+        return String(appLocalized: "\(plan.days.count) günlük menün hazır · \(plan.recipeIds.count) öğün")
     }
 }

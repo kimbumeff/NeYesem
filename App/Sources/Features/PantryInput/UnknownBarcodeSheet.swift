@@ -68,7 +68,7 @@ struct UnknownBarcodeSheet: View {
                             .foregroundStyle(Color.olive)
                     }
                 } header: {
-                    Kicker(String(localized: "Ürün"))
+                    Kicker(String(appLocalized: "Ürün"))
                 }
                 .listRowBackground(Color.raised)
                 Section {
@@ -80,7 +80,7 @@ struct UnknownBarcodeSheet: View {
                     }
                     .disabled(parsedQuantity == nil)
                 } header: {
-                    Kicker(String(localized: "Paket miktarı (isteğe bağlı)"))
+                    Kicker(String(appLocalized: "Paket miktarı (isteğe bağlı)"))
                 } footer: {
                     if quantityIsInvalid {
                         Label("Miktarı sayı olarak yaz, ör. 1,5", systemImage: "exclamationmark.circle")

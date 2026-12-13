@@ -66,7 +66,7 @@ struct QuickAddView<Header: View>: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s4) {
                 header
-                SectionHeader(String(localized: "Hızlı ekle"))
+                SectionHeader(String(appLocalized: "Hızlı ekle"))
                     .padding(.top, Space.s2)
                 searchField
                 if trimmedQuery.isEmpty {
@@ -141,7 +141,7 @@ struct QuickAddView<Header: View>: View {
                     }
                 }
                 if !cart.isEmpty {
-                    shelfWord(String(localized: "Seçtiklerin (\(cart.count))"), isSelected: showsPickedOnly, id: "quick_filter_picked") {
+                    shelfWord(String(appLocalized: "Seçtiklerin (\(cart.count))"), isSelected: showsPickedOnly, id: "quick_filter_picked") {
                         showsPickedOnly = true
                     }
                     .transition(.opacity)
@@ -325,7 +325,7 @@ struct QuickAddTile: View {
             }
             .buttonStyle(PressableRowStyle())
             .accessibilityLabel(IngredientNames.displayStored(product.displayName))
-            .accessibilityValue(selection?.amountText ?? String(localized: "Eklenmedi"))
+            .accessibilityValue(selection?.amountText ?? String(appLocalized: "Eklenmedi"))
             .accessibilityHint("Dokununca \(portion.localizedStepText) ekler")
             .accessibilityIdentifier("quick_\(product.slug)")
 
@@ -339,7 +339,7 @@ struct QuickAddTile: View {
     private var stepper: some View {
         if let selection {
             HStack(spacing: 0) {
-                stepButton("minus", label: String(localized: "\(IngredientNames.displayStored(product.displayName)) azalt"), id: "quick_minus_\(product.slug)", action: onMinus)
+                stepButton("minus", label: String(appLocalized: "\(IngredientNames.displayStored(product.displayName)) azalt"), id: "quick_minus_\(product.slug)", action: onMinus)
                 Text(selection.amountText)
                     .typeStyle(.numeralS)
                     .foregroundStyle(Color.ink)
@@ -348,7 +348,7 @@ struct QuickAddTile: View {
                     .frame(maxWidth: .infinity)
                     .countTransition(value: selection.amountText)
                     .accessibilityHidden(true)
-                stepButton("plus", label: String(localized: "\(IngredientNames.displayStored(product.displayName)) artır"), id: "quick_plus_\(product.slug)", action: onPlus)
+                stepButton("plus", label: String(appLocalized: "\(IngredientNames.displayStored(product.displayName)) artır"), id: "quick_plus_\(product.slug)", action: onPlus)
             }
             .frame(height: Theme.minHit)
             .background(Capsule().fill(Color.raised))

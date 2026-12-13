@@ -37,7 +37,7 @@ struct VoiceAddView: View {
                 typeSection
                 PantryTrayList(
                     tray: tray,
-                    emptyHint: String(localized: "Söylediklerin burada listelenir. Yanlış duyduysak − / + ile düzelt ya da basılı tutup çıkar."),
+                    emptyHint: String(appLocalized: "Söylediklerin burada listelenir. Yanlış duyduysak − / + ile düzelt ya da basılı tutup çıkar."),
                     onStep: { id, steps in tray = tray.stepping(id, by: steps) },
                     onRemove: { id in tray = tray.removing(id) }
                 )
@@ -125,7 +125,7 @@ struct VoiceAddView: View {
                     .accessibilityIdentifier("voice_live_transcript")
             } else if let lastHeard {
                 VStack(alignment: .leading, spacing: Space.s1) {
-                    Kicker(String(localized: "Duyduğumuz"))
+                    Kicker(String(appLocalized: "Duyduğumuz"))
                     Text(lastHeard)
                         .typeStyle(.reading)
                         .foregroundStyle(Color.ink)
@@ -148,11 +148,11 @@ struct VoiceAddView: View {
 
     private var micCaption: String {
         switch transcriber.state {
-        case .listening: return String(localized: "Dinliyorum… bırakınca eklerim")
-        case .finishing: return String(localized: "Bir saniye…")
-        case .denied: return String(localized: "Mikrofon ya da konuşma izni kapalı. Ayarlar > Ne Yesem? bölümünden açabilir ya da aşağıya yazabilirsin.")
-        case .unavailable: return String(localized: "Ses tanıma şu an kullanılamıyor. Aşağıya yazabilirsin.")
-        case .idle: return String(localized: "Basılı tut ve konuş")
+        case .listening: return String(appLocalized: "Dinliyorum… bırakınca eklerim")
+        case .finishing: return String(appLocalized: "Bir saniye…")
+        case .denied: return String(appLocalized: "Mikrofon ya da konuşma izni kapalı. Ayarlar > Ne Yesem? bölümünden açabilir ya da aşağıya yazabilirsin.")
+        case .unavailable: return String(appLocalized: "Ses tanıma şu an kullanılamıyor. Aşağıya yazabilirsin.")
+        case .idle: return String(appLocalized: "Basılı tut ve konuş")
         }
     }
 
@@ -269,14 +269,14 @@ struct VoiceAddView: View {
     private func ingest(_ sentence: String) -> Bool {
         let text = sentence.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else {
-            notice = String(localized: "Bir şey duyamadık. Biraz daha yakından, tane tane söyler misin?")
+            notice = String(appLocalized: "Bir şey duyamadık. Biraz daha yakından, tane tane söyler misin?")
             missTick += 1
             return false
         }
         lastHeard = text
         let items = SpokenPantryParser.parse(text)
         guard !items.isEmpty else {
-            notice = String(localized: "Ürünleri seçemedik. “2 kilo domates ve süt” gibi söylemeyi dene.")
+            notice = String(appLocalized: "Ürünleri seçemedik. “2 kilo domates ve süt” gibi söylemeyi dene.")
             missTick += 1
             return false
         }

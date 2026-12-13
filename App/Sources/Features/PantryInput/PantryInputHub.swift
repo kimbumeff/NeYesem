@@ -51,19 +51,19 @@ private struct PantryInputHubContent: View {
 
         var title: String {
             switch self {
-            case .photo: return String(localized: "Fotoğraf")
-            case .barcode: return String(localized: "Barkod")
-            case .receipt: return String(localized: "Fiş")
-            case .voice: return String(localized: "Sesle")
+            case .photo: return String(appLocalized: "Fotoğraf")
+            case .barcode: return String(appLocalized: "Barkod")
+            case .receipt: return String(appLocalized: "Fiş")
+            case .voice: return String(appLocalized: "Sesle")
             }
         }
 
         var subtitle: String {
             switch self {
-            case .photo: return String(localized: "Dolabın ya da tezgahın fotoğrafı")
-            case .barcode: return String(localized: "Paketleri art arda okut")
-            case .receipt: return String(localized: "Market fişini çek, hepsi gelsin")
-            case .voice: return String(localized: "“İki kilo domates…” de, yeter")
+            case .photo: return String(appLocalized: "Dolabın ya da tezgahın fotoğrafı")
+            case .barcode: return String(appLocalized: "Paketleri art arda okut")
+            case .receipt: return String(appLocalized: "Market fişini çek, hepsi gelsin")
+            case .voice: return String(appLocalized: "“İki kilo domates…” de, yeter")
             }
         }
 
@@ -146,7 +146,7 @@ private struct PantryInputHubContent: View {
             HubModeRow(
                 symbol: mode.symbol,
                 title: mode.title,
-                note: isOfflineBlocked ? String(localized: "İnternet gelince") : mode.subtitle,
+                note: isOfflineBlocked ? String(appLocalized: "İnternet gelince") : mode.subtitle,
                 usesAI: mode.usesAI,
                 isEnabled: !isOfflineBlocked
             )

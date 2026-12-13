@@ -48,7 +48,7 @@ struct InventoryView: View {
         let soonIds = Set(store.expiringSoon.map(\.id))
         let rest = store.inventory.filter { !soonIds.contains($0.id) && matchesSearch($0) }
         let soonGroup = soon.isEmpty ? [] : [ItemGroup(
-            id: "soon", title: String(localized: "Yakında bozulacaklar"), items: soon, style: .priceCard
+            id: "soon", title: String(appLocalized: "Yakında bozulacaklar"), items: soon, style: .priceCard
         )]
         return soonGroup + (sortByExpiry ? byExpiry(rest) : byCategory(rest))
     }
@@ -84,10 +84,10 @@ struct InventoryView: View {
             .sorted { TurkishCollation.areInIncreasingOrder($0.displayName, $1.displayName) }
         var result: [ItemGroup] = []
         if !dated.isEmpty {
-            result.append(ItemGroup(id: "byExpiry", title: String(localized: "Son kullanma tarihine göre"), items: dated, style: .priceCard))
+            result.append(ItemGroup(id: "byExpiry", title: String(appLocalized: "Son kullanma tarihine göre"), items: dated, style: .priceCard))
         }
         if !undated.isEmpty {
-            result.append(ItemGroup(id: "noDate", title: String(localized: "Tarih yok"), items: undated, style: .ruled))
+            result.append(ItemGroup(id: "noDate", title: String(appLocalized: "Tarih yok"), items: undated, style: .ruled))
         }
         return result
     }
@@ -99,14 +99,14 @@ struct InventoryView: View {
         let wasted: Int = outcome.wasted
         guard used + wasted > 0 else { return nil }
         if wasted == 0 {
-            return String(localized: "Bu ay \(used) ürünü bitirdin, hiçbiri bozulmadı.")
+            return String(appLocalized: "Bu ay \(used) ürünü bitirdin, hiçbiri bozulmadı.")
         }
-        return String(localized: "Bu ay \(used) ürünü bitirdin · \(wasted) tanesi bozuldu")
+        return String(appLocalized: "Bu ay \(used) ürünü bitirdin · \(wasted) tanesi bozuldu")
     }
 
     /// The pantry as plain text for sharing (roadmap #65): "Dolabım · 12 ürün", then by category.
     private var shareText: String {
-        var lines = [String(localized: "Dolabım · \(store.inventory.count) ürün")]
+        var lines = [String(appLocalized: "Dolabım · \(store.inventory.count) ürün")]
         let byCategory = Dictionary(grouping: store.inventory, by: \.category)
         for category in FoodCategory.allCases {
             guard let items = byCategory[category], !items.isEmpty else { continue }
@@ -123,8 +123,8 @@ struct InventoryView: View {
     private var summaryText: String {
         let total = store.inventory.count
         let thisWeek = store.inventory.filter { (store.daysLeft($0) ?? Int.max) <= Self.weekDays }.count
-        guard thisWeek > 0 else { return String(localized: "\(total) ürün · acil bir şey yok") }
-        return String(localized: "\(total) ürün · \(thisWeek) tanesi bu hafta bitmeli")
+        guard thisWeek > 0 else { return String(appLocalized: "\(total) ürün · acil bir şey yok") }
+        return String(appLocalized: "\(total) ürün · \(thisWeek) tanesi bu hafta bitmeli")
     }
 
     var body: some View {
@@ -175,7 +175,7 @@ struct InventoryView: View {
         }
         if !store.inventory.isEmpty, !showsShelves {
             ToolbarItem(placement: .topBarTrailing) {
-                Button(editMode.isEditing ? String(localized: "Bitti") : String(localized: "Seç")) {
+                Button(editMode.isEditing ? String(appLocalized: "Bitti") : String(appLocalized: "Seç")) {
                     withAnimation(Motion.state.animation(reduceMotion: reduceMotion)) {
                         editMode = editMode.isEditing ? .inactive : .active
                         selection = []
@@ -461,7 +461,7 @@ struct InventoryView: View {
     /// "‘tahin’ dolabında yok." + add it to the list or the pantry.
     private var noResultsRow: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
-            Text(String(localized: "‘\(query)’ dolabında yok."))
+            Text(String(appLocalized: "‘\(query)’ dolabında yok."))
                 .typeStyle(.reading)
                 .foregroundStyle(Color.ink)
                 .fixedSize(horizontal: false, vertical: true)
@@ -491,12 +491,12 @@ struct InventoryView: View {
     private func toastPrimary(_ note: PantryToastNote) -> ShelfToast.Action? {
         switch note.kind {
         case .ranOut:
-            return ShelfToast.Action(title: String(localized: "Listeye ekle")) {
+            return ShelfToast.Action(title: String(appLocalized: "Listeye ekle")) {
                 store.addShopping(text: note.item.displayName)
                 toast = nil
             }
         case .removed:
-            return ShelfToast.Action(title: String(localized: "Geri al")) {
+            return ShelfToast.Action(title: String(appLocalized: "Geri al")) {
                 restore(note.item)
                 toast = nil
             }
@@ -507,7 +507,7 @@ struct InventoryView: View {
 
     private func toastSecondary(_ note: PantryToastNote) -> ShelfToast.Action? {
         guard note.kind == .ranOut else { return nil }
-        return ShelfToast.Action(title: String(localized: "Geri al")) {
+        return ShelfToast.Action(title: String(appLocalized: "Geri al")) {
             restore(note.item)
             toast = nil
         }
@@ -621,12 +621,12 @@ private struct PantryToastNote: Identifiable, Equatable {
     var message: String {
         let name = item.displayName
         switch kind {
-        case .ranOut: return String(localized: "\(name) bitti")
-        case .removed: return String(localized: "\(name) çıkarıldı")
-        case .listed: return String(localized: "\(name) listene eklendi")
-        case .frozen: return String(localized: "\(name) dondurucuya kondu, tarihi uzadı")
-        case .opened: return String(localized: "\(name) açıldı, tarihi güncellendi")
-        case .openedNoChange: return String(localized: "\(name) açılınca tarihi değişmiyor")
+        case .ranOut: return String(appLocalized: "\(name) bitti")
+        case .removed: return String(appLocalized: "\(name) çıkarıldı")
+        case .listed: return String(appLocalized: "\(name) listene eklendi")
+        case .frozen: return String(appLocalized: "\(name) dondurucuya kondu, tarihi uzadı")
+        case .opened: return String(appLocalized: "\(name) açıldı, tarihi güncellendi")
+        case .openedNoChange: return String(appLocalized: "\(name) açılınca tarihi değişmiyor")
         }
     }
 }
@@ -777,9 +777,9 @@ private struct PantryRow: View {
         if let daysLeft {
             parts.append(ShelfLife.localizedBadgeText(daysLeft: daysLeft))
         } else if item.noExpiry {
-            parts.append(String(localized: "Tarih yok"))
+            parts.append(String(appLocalized: "Tarih yok"))
         }
-        if LowStock.isRunningLow(item) { parts.append(String(localized: "azalıyor")) }
+        if LowStock.isRunningLow(item) { parts.append(String(appLocalized: "azalıyor")) }
         return parts.joined(separator: ", ")
     }
 }

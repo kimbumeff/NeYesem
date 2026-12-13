@@ -126,7 +126,7 @@ private struct FirstPantryFillCelebration: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .celebration(isPresented: $isPresented, message: String(localized: "Dolabın hazır! Şimdi tariflere bakalım 🍳"))
+            .celebration(isPresented: $isPresented, message: String(appLocalized: "Dolabın hazır! Şimdi tariflere bakalım 🍳"))
             .onChange(of: itemCount) { oldValue, newValue in
                 guard !hasCelebrated,
                       !ProcessInfo.processInfo.arguments.contains("-uiTesting"),

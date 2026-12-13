@@ -168,7 +168,7 @@ struct FolioErrorLine: View {
     /// v3: a card with a tomato rule on the leading edge.
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s1) {
-            Kicker(String(localized: "Bir sorun oluştu"), color: .accent)
+            Kicker(String(appLocalized: "Bir sorun oluştu"), color: .accent)
             Text(verbatim: message)
                 .typeStyle(.body)
                 .foregroundStyle(Color.ink)

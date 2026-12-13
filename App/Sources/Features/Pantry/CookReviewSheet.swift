@@ -105,12 +105,12 @@ struct CookReviewSheet: View {
                 .typeStyle(.title2)
                 .foregroundStyle(Color.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            blockHeader(String(localized: "Kaç kişilik pişirdin?"))
+            blockHeader(String(appLocalized: "Kaç kişilik pişirdin?"))
             QuantityStepper(
                 value: $servings,
                 in: Self.servingRange,
-                unit: String(localized: "kişi"),
-                label: String(localized: "Kaç kişilik pişirdin?")
+                unit: String(appLocalized: "kişi"),
+                label: String(appLocalized: "Kaç kişilik pişirdin?")
             )
             .accessibilityIdentifier("cook_servings")
         }
@@ -119,13 +119,13 @@ struct CookReviewSheet: View {
     /// "Nasıldı?" Beğendim / Beğenmedim; tapping the chosen one again clears it.
     private var ratingBlock: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
-            blockHeader(String(localized: "Nasıldı?"))
+            blockHeader(String(appLocalized: "Nasıldı?"))
             HStack(spacing: Space.s2) {
-                SelectableChip(title: String(localized: "Beğendim"), isSelected: rating == .liked, fill: true) {
+                SelectableChip(title: String(appLocalized: "Beğendim"), isSelected: rating == .liked, fill: true) {
                     rating = rating == .liked ? nil : .liked
                 }
                 .accessibilityIdentifier("cook_rate_liked")
-                SelectableChip(title: String(localized: "Beğenmedim"), isSelected: rating == .disliked, fill: true) {
+                SelectableChip(title: String(appLocalized: "Beğenmedim"), isSelected: rating == .disliked, fill: true) {
                     rating = rating == .disliked ? nil : .disliked
                 }
                 .accessibilityIdentifier("cook_rate_disliked")
@@ -137,7 +137,7 @@ struct CookReviewSheet: View {
     private func deductionBlock(_ plan: CookDeductionPlan) -> some View {
         let removals = Set(plan.removals)
         return VStack(alignment: .leading, spacing: 0) {
-            blockHeader(String(localized: "Dolabından düşülecek"))
+            blockHeader(String(appLocalized: "Dolabından düşülecek"))
                 .padding(.bottom, Space.s2)
             ForEach(Array(plan.deductions.enumerated()), id: \.offset) { _, deduction in
                 deductionRow(deduction, usedUp: removals.contains(deduction.itemId) && deduction.remaining <= 0)
@@ -176,7 +176,7 @@ struct CookReviewSheet: View {
 
     private func manualBlock(_ manual: [ManualEntry]) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            blockHeader(String(localized: "Elle kontrol et"))
+            blockHeader(String(appLocalized: "Elle kontrol et"))
             Text("Bu ürünlerin ne kadar kullanıldığını hesaplayamadık. Kalanı sen ayarla.")
                 .typeStyle(.footnote)
                 .foregroundStyle(Color.inkSoft)
@@ -192,7 +192,7 @@ struct CookReviewSheet: View {
     @ViewBuilder
     private func manualRow(_ check: ManualCheck, item: InventoryItem) -> some View {
         let reason = check.reason == .incompatibleUnits
-            ? String(localized: "Birimler uyuşmuyor") : String(localized: "Miktar bilinmiyor")
+            ? String(appLocalized: "Birimler uyuşmuyor") : String(appLocalized: "Miktar bilinmiyor")
         if let quantity = item.quantity {
             let left = manualRemaining[item.id] ?? quantity
             HStack(alignment: .center, spacing: Space.s3) {
@@ -200,8 +200,8 @@ struct CookReviewSheet: View {
                     Text(verbatim: IngredientNames.displayStored(item.displayName))
                         .typeStyle(.body)
                         .foregroundStyle(Color.ink)
-                    Text(left <= 0 ? String(localized: "Bitti")
-                         : String(localized: "Kalan: \(LocalizedQuantity.format(left, item.unit) ?? "")"))
+                    Text(left <= 0 ? String(appLocalized: "Bitti")
+                         : String(appLocalized: "Kalan: \(LocalizedQuantity.format(left, item.unit) ?? "")"))
                         .typeStyle(.meta)
                         .foregroundStyle(left <= 0 ? Color.mustard : Color.inkSoft)
                     Text(verbatim: reason)

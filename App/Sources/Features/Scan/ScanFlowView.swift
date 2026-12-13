@@ -106,7 +106,7 @@ struct ScanFlowView: View {
             Rule(.hair)
             if cameraAvailable {
                 Button(action: openCamera) {
-                    ScanSourceRow(title: String(localized: "Fotoğraf çek"), symbol: "camera")
+                    ScanSourceRow(title: String(appLocalized: "Fotoğraf çek"), symbol: "camera")
                 }
                 .buttonStyle(PressableRowStyle())
                 .disabled(isScanning || remainingSlots == 0)
@@ -119,7 +119,7 @@ struct ScanFlowView: View {
                 maxSelectionCount: max(remainingSlots, 1),
                 matching: .images
             ) {
-                ScanSourceRow(title: String(localized: "Galeriden seç"), symbol: "photo.on.rectangle")
+                ScanSourceRow(title: String(appLocalized: "Galeriden seç"), symbol: "photo.on.rectangle")
             }
             .buttonStyle(PressableRowStyle())
             .disabled(isScanning || remainingSlots == 0)
@@ -147,7 +147,7 @@ struct ScanFlowView: View {
     private var photoStrip: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
             HStack(alignment: .firstTextBaseline) {
-                Kicker(String(localized: "Seçilen fotoğraflar"))
+                Kicker(String(appLocalized: "Seçilen fotoğraflar"))
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: Space.s2)
                 Text(verbatim: "\(photos.count)/\(maxPhotos)")
@@ -231,7 +231,7 @@ struct ScanFlowView: View {
     private var cameraDeniedNote: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
             noticeLine(
-                String(localized: "Kamera izni kapalı. Ayarlar > Ne Yesem? bölümünden izin verebilir ya da galeriden fotoğraf seçebilirsin."),
+                String(appLocalized: "Kamera izni kapalı. Ayarlar > Ne Yesem? bölümünden izin verebilir ya da galeriden fotoğraf seçebilirsin."),
                 symbol: "camera"
             )
             if let settings = URL(string: UIApplication.openSettingsURLString) {
@@ -287,8 +287,8 @@ struct ScanFlowView: View {
                 } else {
                     if let remaining: Int = aiClient.remainingUses(mode.feature) {
                         Text(mode == .receipt
-                             ? String(localized: "Bu dönem \(remaining) ücretsiz fiş okuma hakkın var.")
-                             : String(localized: "Bu dönem \(remaining) ücretsiz tarama hakkın var."))
+                             ? String(appLocalized: "Bu dönem \(remaining) ücretsiz fiş okuma hakkın var.")
+                             : String(appLocalized: "Bu dönem \(remaining) ücretsiz tarama hakkın var."))
                             .typeStyle(.footnote)
                             .foregroundStyle(Color.inkSoft)
                             .fixedSize(horizontal: false, vertical: true)
@@ -360,7 +360,7 @@ struct ScanFlowView: View {
                 failures += 1
             }
         }
-        photoNotice = failures > 0 ? String(localized: "Bazı fotoğraflar açılamadı. Başka bir fotoğraf seçebilirsin.") : nil
+        photoNotice = failures > 0 ? String(appLocalized: "Bazı fotoğraflar açılamadı. Başka bir fotoğraf seçebilirsin.") : nil
         addPhotos(loaded)
     }
 

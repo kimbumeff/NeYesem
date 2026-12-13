@@ -55,7 +55,7 @@ CALL_RE = re.compile(
     r"|\.(?:" + MODIFIERS + r")\(\s*(?=[\"(!\w])"
     r"|\bprompt:\s*(?=\")"
     r"|\bstatic\s+(?:var|let)\s+(?:title|description)\s*:\s*(?:LocalizedStringResource|IntentDescription)\s*=\s*(?=\")"
-    r"|(?<![\w.])String\(\s*localized:\s*(?=[\"(!\w])"
+    r"|(?<![\w.])String\(\s*(?:localized|appLocalized):\s*(?=[\"(!\w])"
 )
 
 # NeYesemCore (no resources, Swift 6, built on Linux) returns Turkish display strings that the app

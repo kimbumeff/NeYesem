@@ -151,14 +151,14 @@ struct MatchMark: View {
     /// "6 malzemeden 5'i elinde" / "5 of 6 ingredients on hand".
     private var matchMarkSpokenLabel: String {
         let matchMarkHaveWord: String = AppLocale.isTurkish ? MatchMark.turkishPossessive(have) : "\(have)"
-        return String(localized: "\(total) malzemeden \(matchMarkHaveWord) elinde")
+        return String(appLocalized: "\(total) malzemeden \(matchMarkHaveWord) elinde")
     }
 
     /// "eksik: süt, yumurta" (empty when nothing is missing).
     private var matchMarkSpokenValue: String {
         guard !missingNames.isEmpty else { return "" }
         let matchMarkMissingAll: String = missingNames.joined(separator: ", ")
-        return String(localized: "eksik: \(matchMarkMissingAll)")
+        return String(appLocalized: "eksik: \(matchMarkMissingAll)")
     }
 
     /// Number + Turkish 3rd-person possessive, following how the number is read aloud:

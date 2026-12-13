@@ -36,7 +36,7 @@ struct SimilarRecipesRail: View {
         let recipes = similar
         if !recipes.isEmpty {
             VStack(alignment: .leading, spacing: Space.s3) {
-                SectionHeader(String(localized: "Benzer tarifler"))
+                SectionHeader(String(appLocalized: "Benzer tarifler"))
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(alignment: .top, spacing: Space.s3) {
                         ForEach(recipes) { other in

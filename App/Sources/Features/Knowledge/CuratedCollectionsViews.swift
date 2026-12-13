@@ -34,7 +34,7 @@ struct CuratedCollectionEntry: Identifiable {
 struct CuratedCollectionsRail: View {
     @Environment(KitchenStore.self) private var store
     var remoteJSON: String?
-    var title = String(localized: "Koleksiyonlar")
+    var title = String(appLocalized: "Koleksiyonlar")
 
     var body: some View {
         let items = CuratedCollectionResolver.nonEmpty(remoteJSON: remoteJSON, store: store)
@@ -81,14 +81,14 @@ struct CuratedCollectionView: View {
                 header(matches)
                 if matches.isEmpty {
                     FolioEmptyBlock(
-                        title: String(localized: "Bu koleksiyonda sana uygun tarif yok"),
-                        message: String(localized: "Alerjilerine ya da tercihlerine uyan bir tarif bulamadık.")
+                        title: String(appLocalized: "Bu koleksiyonda sana uygun tarif yok"),
+                        message: String(appLocalized: "Alerjilerine ya da tercihlerine uyan bir tarif bulamadık.")
                     )
                 } else {
                     ChoiceSegments(
                         [
-                            ChoiceSegments<Bool>.Option(value: false, title: String(localized: "Koleksiyon sırası")),
-                            ChoiceSegments<Bool>.Option(value: true, title: String(localized: "Dolabıma göre"))
+                            ChoiceSegments<Bool>.Option(value: false, title: String(appLocalized: "Koleksiyon sırası")),
+                            ChoiceSegments<Bool>.Option(value: true, title: String(appLocalized: "Dolabıma göre"))
                         ],
                         selection: $sortsByPantry,
                         identifier: "collection.sort"

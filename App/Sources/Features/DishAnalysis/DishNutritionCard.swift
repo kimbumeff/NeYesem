@@ -68,16 +68,16 @@ struct DishNutritionCard: View {
 
     private var macros: some View {
         VStack(alignment: .leading, spacing: 0) {
-            MacroRow(title: String(localized: "Protein"), grams: analysis.nutrition.protein, reference: Self.references.protein)
-            MacroRow(title: String(localized: "Karbonhidrat"), grams: analysis.nutrition.carbs, reference: Self.references.carbs)
-            MacroRow(title: String(localized: "Yağ"), grams: analysis.nutrition.fat, reference: Self.references.fat)
-            MacroRow(title: String(localized: "Lif"), grams: analysis.nutrition.fiber, reference: Self.references.fiber)
+            MacroRow(title: String(appLocalized: "Protein"), grams: analysis.nutrition.protein, reference: Self.references.protein)
+            MacroRow(title: String(appLocalized: "Karbonhidrat"), grams: analysis.nutrition.carbs, reference: Self.references.carbs)
+            MacroRow(title: String(appLocalized: "Yağ"), grams: analysis.nutrition.fat, reference: Self.references.fat)
+            MacroRow(title: String(appLocalized: "Lif"), grams: analysis.nutrition.fiber, reference: Self.references.fiber)
         }
     }
 
     private var tips: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
-            SectionHeader(String(localized: "Küçük öneriler"), variant: .inline)
+            SectionHeader(String(appLocalized: "Küçük öneriler"), variant: .inline)
             ForEach(analysis.tips, id: \.self) { tip in
                 HStack(alignment: .top, spacing: Space.s3) {
                     Rectangle()

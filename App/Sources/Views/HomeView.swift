@@ -133,9 +133,9 @@ struct HomeView: View {
     private func mastheadContent(slot: MealSlot, hour: Int) -> some View {
         if store.inventory.isEmpty {
             HomeEmptyPlate(
-                title: String(localized: "Dolabın henüz boş"),
-                message: String(localized: "Elindekileri ekle, ne pişireceğini hemen gösterelim."),
-                actionTitle: String(localized: "Dolabını doldur"),
+                title: String(appLocalized: "Dolabın henüz boş"),
+                message: String(appLocalized: "Elindekileri ekle, ne pişireceğini hemen gösterelim."),
+                actionTitle: String(appLocalized: "Dolabını doldur"),
                 actionIdentifier: "home_onboarding_add",
                 action: onAddTapped
             )
@@ -151,7 +151,7 @@ struct HomeView: View {
         // Time-of-day pick that is never a drink or a dessert.
         let picked = HeroRecipePicker.pick(cookable: store.cookableNow, oneAway: oneAwayMatches, hour: hour)
         let featured = shuffled(picked)
-        let spokenLabel = String(localized: "\(ready) tarif şimdi hazır, \(oneAwayMatches.count) tarif bir malzeme uzakta")
+        let spokenLabel = String(appLocalized: "\(ready) tarif şimdi hazır, \(oneAwayMatches.count) tarif bir malzeme uzakta")
         if let featured {
             VStack(alignment: .leading, spacing: Space.s4) {
                 heroLink(featured: featured, slot: slot)
@@ -182,9 +182,9 @@ struct HomeView: View {
                 isProfilePresented = true
             } label: {
                 HomeEmptyPlateLabel(
-                    title: String(localized: "Tercihlerinle uygun tarif kalmadı"),
-                    message: String(localized: "Alerji ve sevmediklerin tüm tarifleri eledi. Profil'den tercihlerini gözden geçirmeyi dene."),
-                    actionTitle: String(localized: "Tercihlerini gözden geçir")
+                    title: String(appLocalized: "Tercihlerinle uygun tarif kalmadı"),
+                    message: String(appLocalized: "Alerji ve sevmediklerin tüm tarifleri eledi. Profil'den tercihlerini gözden geçirmeyi dene."),
+                    actionTitle: String(appLocalized: "Tercihlerini gözden geçir")
                 )
             }
             .buttonStyle(PressableRowStyle())
@@ -211,7 +211,7 @@ struct HomeView: View {
                     HStack(spacing: Space.s2) {
                         Text("Tarifi aç")
                         Spacer(minLength: Space.s2)
-                        Text(String(localized: "\(minutes) dk"))
+                        Text(String(appLocalized: "\(minutes) dk"))
                             .typeStyle(.numeralS)
                     }
                 }
@@ -244,7 +244,7 @@ struct HomeView: View {
     private func heroLink(featured: RecipeMatch, slot: MealSlot) -> some View {
         let leadIn = featured.tier == .canCookNow
             ? HomeMastheadText.leadIn(for: slot)
-            : String(localized: "Bir malzemeyle")
+            : String(appLocalized: "Bir malzemeyle")
         if featured.tier == .canCookNow {
             NavigationLink(value: featured.recipe) {
                 HomeMastheadDish(match: featured, leadIn: leadIn)
@@ -312,7 +312,7 @@ struct HomeView: View {
         let liked = store.mostLikedMatches(limit: Self.likedListLimit)
         if !liked.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
-                SectionHeader(String(localized: "En çok beğendiklerin"))
+                SectionHeader(String(appLocalized: "En çok beğendiklerin"))
                     .padding(.bottom, Space.s1)
                     .accessibilityIdentifier("home_liked_header")
                 ForEach(liked) { match in
@@ -333,7 +333,7 @@ struct HomeView: View {
     private var categoryIndex: some View {
         let counts = Dictionary(grouping: store.safeMatches, by: { $0.recipe.category }).mapValues(\.count)
         return VStack(alignment: .leading, spacing: 0) {
-            SectionHeader(String(localized: "Kategoriler"))
+            SectionHeader(String(appLocalized: "Kategoriler"))
                 .padding(.bottom, Space.s1)
             ForEach(Array(RecipeCategory.allCases.enumerated()), id: \.element) { index, category in
                 NavigationLink(value: category) {
@@ -358,7 +358,7 @@ struct HomeView: View {
             NavigationLink {
                 FavoritesView()
             } label: {
-                HomeLinkRow(title: String(localized: "Tarif defterim"), count: store.preferences.favoriteRecipeIds.count)
+                HomeLinkRow(title: String(appLocalized: "Tarif defterim"), count: store.preferences.favoriteRecipeIds.count)
             }
             .buttonStyle(PressableRowStyle())
             .accessibilityIdentifier("home_favorites")
@@ -366,7 +366,7 @@ struct HomeView: View {
                 NavigationLink {
                     ChefChatView()
                 } label: {
-                    HomeLinkRow(title: String(localized: "Şef'e sor"))
+                    HomeLinkRow(title: String(appLocalized: "Şef'e sor"))
                 }
                 .buttonStyle(PressableRowStyle())
                 .accessibilityIdentifier("home_chef_chat")
@@ -374,7 +374,7 @@ struct HomeView: View {
             NavigationLink {
                 KitchenGuideHub(remoteJSON: flags.curatedCollectionsJSON)
             } label: {
-                HomeLinkRow(title: String(localized: "Mutfak rehberi"))
+                HomeLinkRow(title: String(appLocalized: "Mutfak rehberi"))
             }
             .buttonStyle(PressableRowStyle())
             .accessibilityIdentifier("home_kitchen_guide")
@@ -393,19 +393,19 @@ private enum HomeMastheadText {
 
     static func mealWord(for slot: MealSlot) -> String {
         switch slot {
-        case .breakfast: return String(localized: "Sabah")
-        case .lunch: return String(localized: "Öğle")
-        case .dinner: return String(localized: "Akşam")
-        case .lateNight: return String(localized: "Gece")
+        case .breakfast: return String(appLocalized: "Sabah")
+        case .lunch: return String(appLocalized: "Öğle")
+        case .dinner: return String(appLocalized: "Akşam")
+        case .lateNight: return String(appLocalized: "Gece")
         }
     }
 
     static func leadIn(for slot: MealSlot) -> String {
         switch slot {
-        case .breakfast: return String(localized: "Bu sabah")
-        case .lunch: return String(localized: "Öğlene")
-        case .dinner: return String(localized: "Bu akşam")
-        case .lateNight: return String(localized: "Gece için")
+        case .breakfast: return String(appLocalized: "Bu sabah")
+        case .lunch: return String(appLocalized: "Öğlene")
+        case .dinner: return String(appLocalized: "Bu akşam")
+        case .lateNight: return String(appLocalized: "Gece için")
         }
     }
 
@@ -413,9 +413,9 @@ private enum HomeMastheadText {
     static func facts(for recipe: Recipe) -> String {
         let servingCount: Int = recipe.servings
         let minutes: Int = recipe.cookingTimeMinutes
-        let servings: String = String(localized: "\(servingCount) kişi")
+        let servings: String = String(appLocalized: "\(servingCount) kişi")
         let difficulty: String = recipe.difficulty.displayName.localizedKey.lowercased(with: AppLocale.locale)
-        return String(localized: "\(minutes) dk · \(servings) · \(difficulty)")
+        return String(appLocalized: "\(minutes) dk · \(servings) · \(difficulty)")
     }
 }
 
@@ -477,7 +477,7 @@ private struct HomeMastheadDish: View {
         guard let soonest = spoilingSoon.first,
               let word = FreshnessRing.word(daysLeft: soonest.days) else { return facts }
         let name: String = IngredientNames.displayStored(soonest.item.displayName)
-        return String(localized: "\(facts). \(name): \(word).")
+        return String(appLocalized: "\(facts). \(name): \(word).")
     }
 
     /// Up to three owned ingredients that have artwork, for the still life.
@@ -620,7 +620,7 @@ private struct HomeCounterShelf: View {
                         .foregroundStyle(Color.ink)
                         .accessibilityAddTraits(.isHeader)
                     Spacer(minLength: Space.s2)
-                    Button(String(localized: "Tümü"), action: onShowAll)
+                    Button(String(appLocalized: "Tümü"), action: onShowAll)
                         .buttonStyle(TextButtonStyle())
                 }
                 .screenMargin()
@@ -714,7 +714,7 @@ private struct HomeWeekStatement: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
             Rule(.hair)
-            SectionHeader(String(localized: "Bu hafta"), variant: .inline)
+            SectionHeader(String(appLocalized: "Bu hafta"), variant: .inline)
                 .padding(.top, Space.s2)
             Text(verbatim: sentence)
                 .typeStyle(.lede)
@@ -742,13 +742,13 @@ private struct HomeWeekStatement: View {
 
     private var sentence: String {
         guard let plan = plans.plan, !plan.isEmpty else {
-            return String(localized: "Haftanın menüsü daha yok.")
+            return String(appLocalized: "Haftanın menüsü daha yok.")
         }
-        return String(localized: "\(plan.days.count) günlük menün hazır · \(plan.recipeIds.count) öğün")
+        return String(appLocalized: "\(plan.days.count) günlük menün hazır · \(plan.recipeIds.count) öğün")
     }
 
     private var actionTitle: String {
-        hasPlan ? String(localized: "Menüyü aç") : String(localized: "Dolabına göre bir dakikada çıkaralım.")
+        hasPlan ? String(appLocalized: "Menüyü aç") : String(appLocalized: "Dolabına göre bir dakikada çıkaralım.")
     }
 }
 
@@ -809,7 +809,7 @@ private struct HomeFeaturedCollection: View {
                     .accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: Space.s1) {
-                Kicker(String(localized: "Koleksiyon"))
+                Kicker(String(appLocalized: "Koleksiyon"))
                 HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
                     Text(verbatim: entry.collection.displayTitle)
                         .typeStyle(.rowTitle)

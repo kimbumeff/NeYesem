@@ -22,8 +22,8 @@ enum TrialEndReminder {
         guard settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional else { return }
 
         let content = UNMutableNotificationContent()
-        content.title = String(localized: "Premium denemen 2 gün sonra bitiyor")
-        content.body = String(localized: "Devam etmek istersen bir şey yapmana gerek yok. İstemezsen Ayarlar > Apple Hesabı > Abonelikler'den iptal edebilirsin.")
+        content.title = String(appLocalized: "Premium denemen 2 gün sonra bitiyor")
+        content.body = String(appLocalized: "Devam etmek istersen bir şey yapmana gerek yok. İstemezsen Ayarlar > Apple Hesabı > Abonelikler'den iptal edebilirsin.")
         content.sound = .default
         let parts = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: fireDate)
         let request = UNNotificationRequest(

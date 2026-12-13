@@ -138,10 +138,10 @@ struct CustomRecipeEditor: View {
                 }
             }
             Stepper(value: $draft.cookingTimeMinutes, in: CustomRecipeDraft.timeRange, step: 5) {
-                LabeledContent("Süre", value: String(localized: "\(Int(draft.cookingTimeMinutes)) dk"))
+                LabeledContent("Süre", value: String(appLocalized: "\(Int(draft.cookingTimeMinutes)) dk"))
             }
             Stepper(value: $draft.servings, in: CustomRecipeDraft.servingsRange) {
-                LabeledContent("Porsiyon", value: String(localized: "\(Int(draft.servings)) kişilik"))
+                LabeledContent("Porsiyon", value: String(appLocalized: "\(Int(draft.servings)) kişilik"))
             }
             ChoiceSegments(
                 Difficulty.allCases.map { ChoiceSegments<Difficulty>.Option(value: $0, title: $0.displayName.localizedKey) },
@@ -241,7 +241,7 @@ struct CustomRecipeEditor: View {
             guard let data = try await item.loadTransferable(type: Data.self) else { return }
             let compressed = await ImageCompressor.jpegData(fromImageData: [data])
             guard let jpeg = compressed.first else {
-                library.userMessage = String(localized: "Bu fotoğraf okunamadı. Başka bir fotoğraf dene.")
+                library.userMessage = String(appLocalized: "Bu fotoğraf okunamadı. Başka bir fotoğraf dene.")
                 return
             }
             photoData = jpeg
@@ -249,7 +249,7 @@ struct CustomRecipeEditor: View {
             removesPhoto = false
         } catch {
             Self.logger.error("Photo load failed: \(String(describing: error), privacy: .public)")
-            library.userMessage = String(localized: "Fotoğraf yüklenemedi. Lütfen tekrar dene.")
+            library.userMessage = String(appLocalized: "Fotoğraf yüklenemedi. Lütfen tekrar dene.")
         }
     }
 }
@@ -319,7 +319,7 @@ private struct StepDraftRow: View {
             }
             Stepper(value: timerBinding, in: 0...240) {
                 Label(
-                    step.timerMinutes.map { (minutes: Int) in String(localized: "Zamanlayıcı: \(minutes) dk") } ?? String(localized: "Zamanlayıcı yok"),
+                    step.timerMinutes.map { (minutes: Int) in String(appLocalized: "Zamanlayıcı: \(minutes) dk") } ?? String(appLocalized: "Zamanlayıcı yok"),
                     systemImage: "timer"
                 )
                 .typeStyle(.footnote)
@@ -336,7 +336,7 @@ extension CustomRecipeDraft.Issue {
     var localizedMessage: String {
         if case let .invalidAmount(ingredient) = self {
             let name: String = ingredient
-            return String(localized: "\"\(name)\" için miktar sayı olmalı.")
+            return String(appLocalized: "\"\(name)\" için miktar sayı olmalı.")
         }
         return message.localizedKey
     }

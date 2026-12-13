@@ -24,10 +24,10 @@ enum QuickAddShelf: String, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .produce: return String(localized: "Meyve & sebze")
-        case .dairy: return String(localized: "Süt & kahvaltı")
-        case .meat: return String(localized: "Et & balık")
-        case .pantry: return String(localized: "Kiler")
+        case .produce: return String(appLocalized: "Meyve & sebze")
+        case .dairy: return String(appLocalized: "Süt & kahvaltı")
+        case .meat: return String(appLocalized: "Et & balık")
+        case .pantry: return String(appLocalized: "Kiler")
         }
     }
 }

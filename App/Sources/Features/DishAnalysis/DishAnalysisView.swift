@@ -184,7 +184,7 @@ struct DishAnalysisView: View {
             }
             .buttonStyle(TextButtonStyle())
             .accessibilityIdentifier("dish_similar")
-            .accessibilityValue(showsSimilar ? String(localized: "Açık") : String(localized: "Kapalı"))
+            .accessibilityValue(showsSimilar ? String(appLocalized: "Açık") : String(appLocalized: "Kapalı"))
 
             if showsSimilar {
                 if similar.isEmpty {
@@ -213,7 +213,7 @@ struct DishAnalysisView: View {
 
     private var historySection: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
-            SectionHeader(String(localized: "Geçmiş analizler"), count: history.records.count)
+            SectionHeader(String(appLocalized: "Geçmiş analizler"), count: history.records.count)
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(alignment: .top, spacing: Space.s5) {
                     ForEach(history.records) { record in
@@ -323,7 +323,7 @@ struct DishAnalysisView: View {
 
     private func errorMessage(_ error: AIServiceError) -> String {
         if case .nothingFound = error {
-            return String(localized: "Fotoğrafta bir yemek seçemedik. Tabağı yukarıdan ve daha aydınlık çekmeyi dene.")
+            return String(appLocalized: "Fotoğrafta bir yemek seçemedik. Tabağı yukarıdan ve daha aydınlık çekmeyi dene.")
         }
         return error.message
     }
@@ -343,9 +343,9 @@ struct DishAnalysisView: View {
     }
 
     private var remainingText: String {
-        guard let remaining: Int = ai.remainingUses(.dishAnalysis) else { return String(localized: "Premium'la rahatça analiz edebilirsin.") }
-        if remaining <= 0 { return String(localized: "Bu ayki ücretsiz analiz hakkın doldu.") }
-        return String(localized: "Bu ay \(remaining) ücretsiz analiz hakkın kaldı.")
+        guard let remaining: Int = ai.remainingUses(.dishAnalysis) else { return String(appLocalized: "Premium'la rahatça analiz edebilirsin.") }
+        if remaining <= 0 { return String(appLocalized: "Bu ayki ücretsiz analiz hakkın doldu.") }
+        return String(appLocalized: "Bu ay \(remaining) ücretsiz analiz hakkın kaldı.")
     }
 
     // MARK: Actions
@@ -362,13 +362,13 @@ struct DishAnalysisView: View {
     private func loadPicked(_ item: PhotosPickerItem) async {
         do {
             guard let data = try await item.loadTransferable(type: Data.self), let image = UIImage(data: data) else {
-                notice = String(localized: "Bu fotoğraf açılamadı. Başka bir fotoğraf seçebilirsin.")
+                notice = String(appLocalized: "Bu fotoğraf açılamadı. Başka bir fotoğraf seçebilirsin.")
                 return
             }
             setPhoto(image, data: data)
         } catch {
             Self.logger.error("Dish photo load failed: \(String(describing: error), privacy: .public)")
-            notice = String(localized: "Fotoğraf yüklenemedi. Lütfen tekrar dene.")
+            notice = String(appLocalized: "Fotoğraf yüklenemedi. Lütfen tekrar dene.")
         }
     }
 

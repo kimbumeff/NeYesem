@@ -60,10 +60,10 @@ struct ProfileView: View {
             )
             .profileRow(separator: false)
         } header: {
-            ProfileSectionHead(title: String(localized: "Alerjilerim"), trailing: allergyCountText)
+            ProfileSectionHead(title: String(appLocalized: "Alerjilerim"), trailing: allergyCountText)
                 .accessibilityIdentifier("profile_allergies_header")
         } footer: {
-            ProfileFootnote(text: String(localized: "Seçtiğin alerjenleri içeren tarifler önerilerde gösterilmez; aramada uyarı işaretiyle çıkar (misafirin için pişirebilirsin). Bu kontrol malzeme listesine göre yapılır; etiketleri yine de kontrol et. Alerji seçimin sağlık bilgisi sayılabilir; yalnızca tarifleri filtrelemek için kullanılır, giriş yaptıysan hesabınla eşitlenir ve istediğin an kaldırabilirsin. Seçim yaparak bu kullanıma açık rıza vermiş olursun."))
+            ProfileFootnote(text: String(appLocalized: "Seçtiğin alerjenleri içeren tarifler önerilerde gösterilmez; aramada uyarı işaretiyle çıkar (misafirin için pişirebilirsin). Bu kontrol malzeme listesine göre yapılır; etiketleri yine de kontrol et. Alerji seçimin sağlık bilgisi sayılabilir; yalnızca tarifleri filtrelemek için kullanılır, giriş yaptıysan hesabınla eşitlenir ve istediğin an kaldırabilirsin. Seçim yaparak bu kullanıma açık rıza vermiş olursun."))
         }
     }
 
@@ -91,9 +91,9 @@ struct ProfileView: View {
             .padding(.vertical, Space.s2)
             .profileRow(separator: false)
         } header: {
-            ProfileSectionHead(title: String(localized: "Sevmediğim malzemeler"))
+            ProfileSectionHead(title: String(appLocalized: "Sevmediğim malzemeler"))
         } footer: {
-            ProfileFootnote(text: String(localized: "Tarifler ekranındaki filtreden \"Sevmediklerimi çıkar\" seçeneğiyle gizleyebilirsin."))
+            ProfileFootnote(text: String(appLocalized: "Tarifler ekranındaki filtreden \"Sevmediklerimi çıkar\" seçeneğiyle gizleyebilirsin."))
         }
     }
 
@@ -104,40 +104,40 @@ struct ProfileView: View {
             NavigationLink {
                 FavoritesView()
             } label: {
-                ProfileLinkText(title: String(localized: "Favorilerim ve koleksiyonlar"))
+                ProfileLinkText(title: String(appLocalized: "Favorilerim ve koleksiyonlar"))
             }
             .accessibilityIdentifier("profile_library")
             .profileRow()
             NavigationLink {
                 CookHistoryView()
             } label: {
-                ProfileLinkText(title: String(localized: "Pişirdiklerim"))
+                ProfileLinkText(title: String(appLocalized: "Pişirdiklerim"))
             }
             .accessibilityIdentifier("profile_cook_history")
             .profileRow()
             NavigationLink {
                 RecipeImportView()
             } label: {
-                ProfileLinkText(title: String(localized: "Linkten tarif ekle"))
+                ProfileLinkText(title: String(appLocalized: "Linkten tarif ekle"))
             }
             .accessibilityIdentifier("profile_recipe_import")
             .profileRow()
             NavigationLink {
                 DishAnalysisView()
             } label: {
-                ProfileLinkText(title: String(localized: "Tabağımı analiz et"))
+                ProfileLinkText(title: String(appLocalized: "Tabağımı analiz et"))
             }
             .accessibilityIdentifier("profile_dish_analysis")
             .profileRow()
             NavigationLink {
                 KitchenGuideHub(remoteJSON: flags.curatedCollectionsJSON)
             } label: {
-                ProfileLinkText(title: String(localized: "Mutfak rehberi"))
+                ProfileLinkText(title: String(appLocalized: "Mutfak rehberi"))
             }
             .accessibilityIdentifier("profile_kitchen_guide")
             .profileRow()
         } header: {
-            ProfileSectionHead(title: String(localized: "Tarif defterim"))
+            ProfileSectionHead(title: String(appLocalized: "Tarif defterim"))
         }
     }
 
@@ -146,21 +146,21 @@ struct ProfileView: View {
             NavigationLink {
                 HouseholdView()
             } label: {
-                ProfileLinkText(title: String(localized: "Evim"))
+                ProfileLinkText(title: String(appLocalized: "Evim"))
             }
             .accessibilityIdentifier("profile_household")
             .profileRow()
             NavigationLink {
                 ReminderSettingsView()
             } label: {
-                ProfileLinkText(title: String(localized: "Bildirimler"))
+                ProfileLinkText(title: String(appLocalized: "Bildirimler"))
             }
             .accessibilityIdentifier("profile_reminders")
             .profileRow()
             EngagementNotificationToggle()
                 .profileRow()
         } header: {
-            ProfileSectionHead(title: String(localized: "Evim"))
+            ProfileSectionHead(title: String(appLocalized: "Evim"))
         }
     }
 
@@ -180,7 +180,7 @@ struct ProfileView: View {
     private var privacySection: some View {
         Section {
             FolioToggleRow(
-                String(localized: "Anonim kullanım verileri ve çökme raporları"),
+                String(appLocalized: "Anonim kullanım verileri ve çökme raporları"),
                 isOn: Binding(
                     get: { settings.analyticsEnabled },
                     set: { settings.analyticsEnabled = $0 }
@@ -189,9 +189,9 @@ struct ProfileView: View {
             .accessibilityIdentifier("profile_analytics_toggle")
             .profileRow(separator: false)
         } header: {
-            ProfileSectionHead(title: String(localized: "Gizlilik"))
+            ProfileSectionHead(title: String(appLocalized: "Gizlilik"))
         } footer: {
-            ProfileFootnote(text: String(localized: "Uygulamayı iyileştirmek için anonim kullanım istatistikleri ve çökme raporları toplarız. Kişisel bilgi, dolap içeriği veya alerji bilgisi gönderilmez. Kapatırsan kullanım istatistikleri hemen, çökme raporları en geç bir sonraki açılışta durur."))
+            ProfileFootnote(text: String(appLocalized: "Uygulamayı iyileştirmek için anonim kullanım istatistikleri ve çökme raporları toplarız. Kişisel bilgi, dolap içeriği veya alerji bilgisi gönderilmez. Kapatırsan kullanım istatistikleri hemen, çökme raporları en geç bir sonraki açılışta durur."))
         }
     }
 
@@ -219,7 +219,7 @@ struct ProfileView: View {
             .padding(.bottom, Space.s6)
             .profileRow(separator: false)
         } header: {
-            ProfileSectionHead(title: String(localized: "Hakkında"))
+            ProfileSectionHead(title: String(appLocalized: "Hakkında"))
         }
     }
 
@@ -234,8 +234,8 @@ struct ProfileView: View {
     private var allergyCountText: String {
         let count = store.preferences.allergies.count
         return count == 0
-            ? String(localized: "Seçilmedi")
-            : String(localized: "\(count) / \(Allergen.allCases.count) seçili")
+            ? String(appLocalized: "Seçilmedi")
+            : String(appLocalized: "\(count) / \(Allergen.allCases.count) seçili")
     }
 
     private func addDisliked() {
@@ -370,10 +370,10 @@ private enum AllergenGroup: CaseIterable {
 
     var title: String {
         switch self {
-        case .common: return String(localized: "TEMEL")
-        case .nutsAndSeeds: return String(localized: "KURUYEMİŞ VE TOHUMLAR")
-        case .seafood: return String(localized: "DENİZ ÜRÜNLERİ")
-        case .other: return String(localized: "DİĞER")
+        case .common: return String(appLocalized: "TEMEL")
+        case .nutsAndSeeds: return String(appLocalized: "KURUYEMİŞ VE TOHUMLAR")
+        case .seafood: return String(appLocalized: "DENİZ ÜRÜNLERİ")
+        case .other: return String(appLocalized: "DİĞER")
         }
     }
 
@@ -398,20 +398,20 @@ private extension Allergen {
     /// Short examples of what the filter catches (mirrors `AllergyGuard` keywords).
     var hint: String {
         switch self {
-        case .gluten: return String(localized: "Buğday, arpa, çavdar, yulaf; un, ekmek, makarna")
-        case .sut: return String(localized: "Süt, yoğurt, peynir, tereyağı, krema")
-        case .yumurta: return String(localized: "Yumurta, mayonez")
-        case .soya: return String(localized: "Soya sosu, tofu, edamame")
-        case .yerfistigi: return String(localized: "Yer fıstığı, fıstık ezmesi, fıstık yağı")
-        case .kuruyemis: return String(localized: "Fındık, ceviz, badem, antep fıstığı; yer fıstığı da")
-        case .susam: return String(localized: "Susam, tahin, simit")
-        case .hardal: return String(localized: "Hardal, hardal tohumu, mayonez")
-        case .acibakla: return String(localized: "Acı bakla (termiye), lupin unu")
-        case .balik: return String(localized: "Somon, hamsi, ton balığı ve diğer balıklar")
-        case .kabuklu: return String(localized: "Karides, yengeç, ıstakoz; midye, kalamar da")
-        case .yumusakca: return String(localized: "Midye, kalamar, ahtapot, istiridye")
-        case .kereviz: return String(localized: "Kereviz sapı ve kökü, bulyon")
-        case .sulfit: return String(localized: "Şarap, sirke, kuru kayısı, limon sosu")
+        case .gluten: return String(appLocalized: "Buğday, arpa, çavdar, yulaf; un, ekmek, makarna")
+        case .sut: return String(appLocalized: "Süt, yoğurt, peynir, tereyağı, krema")
+        case .yumurta: return String(appLocalized: "Yumurta, mayonez")
+        case .soya: return String(appLocalized: "Soya sosu, tofu, edamame")
+        case .yerfistigi: return String(appLocalized: "Yer fıstığı, fıstık ezmesi, fıstık yağı")
+        case .kuruyemis: return String(appLocalized: "Fındık, ceviz, badem, antep fıstığı; yer fıstığı da")
+        case .susam: return String(appLocalized: "Susam, tahin, simit")
+        case .hardal: return String(appLocalized: "Hardal, hardal tohumu, mayonez")
+        case .acibakla: return String(appLocalized: "Acı bakla (termiye), lupin unu")
+        case .balik: return String(appLocalized: "Somon, hamsi, ton balığı ve diğer balıklar")
+        case .kabuklu: return String(appLocalized: "Karides, yengeç, ıstakoz; midye, kalamar da")
+        case .yumusakca: return String(appLocalized: "Midye, kalamar, ahtapot, istiridye")
+        case .kereviz: return String(appLocalized: "Kereviz sapı ve kökü, bulyon")
+        case .sulfit: return String(appLocalized: "Şarap, sirke, kuru kayısı, limon sosu")
         }
     }
 }

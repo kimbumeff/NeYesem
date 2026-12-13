@@ -42,7 +42,7 @@ struct PantryShelfView: View {
             )
         }
         if let unplaced = placed[nil], !unplaced.isEmpty {
-            result.append(Shelf(id: "other", title: String(localized: "Diğer"), symbol: "square.grid.2x2", items: sorted(unplaced)))
+            result.append(Shelf(id: "other", title: String(appLocalized: "Diğer"), symbol: "square.grid.2x2", items: sorted(unplaced)))
         }
         return result
     }
@@ -166,7 +166,7 @@ struct PantryShelfView: View {
         if let daysLeft {
             parts.append(ShelfLife.localizedBadgeText(daysLeft: daysLeft))
         } else if item.noExpiry {
-            parts.append(String(localized: "Tarih yok"))
+            parts.append(String(appLocalized: "Tarih yok"))
         }
         return parts.joined(separator: ", ")
     }

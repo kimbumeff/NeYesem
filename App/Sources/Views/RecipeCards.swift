@@ -99,12 +99,12 @@ struct RuledRecipeRow: View {
         case .missingName:
             guard let first = match.missing.first else { return nil }
             let count: Int = match.missingCount
-            let base: String = String(localized: "\(count) malzeme eksik")
+            let base: String = String(appLocalized: "\(count) malzeme eksik")
             return (text: "\(base): \(first.localizedName)", isAccent: true)
         case .missingCount:
             guard match.missingCount > 0 else { return nil }
             let count: Int = match.missingCount
-            return (text: String(localized: "\(count) malzeme eksik"), isAccent: false)
+            return (text: String(appLocalized: "\(count) malzeme eksik"), isAccent: false)
         }
     }
 }
@@ -117,10 +117,10 @@ struct RecipeFactLine: View {
 
     private var base: String {
         let minutes: Int = recipe.cookingTimeMinutes
-        var parts: [String] = [String(localized: "\(minutes) dk")]
+        var parts: [String] = [String(appLocalized: "\(minutes) dk")]
         if showsServings {
             let servings: Int = recipe.servings
-            parts.append(String(localized: "\(servings) kişi"))
+            parts.append(String(appLocalized: "\(servings) kişi"))
         }
         parts.append(recipe.difficulty.displayName.localizedKey.lowercased(with: AppLocale.locale))
         return parts.joined(separator: " · ")
@@ -241,9 +241,9 @@ struct HomeHeroCard: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 VStack(alignment: .leading, spacing: Space.s1) {
-                    HeroStat(value: ready, label: String(localized: "hazır tarif"))
-                    HeroStat(value: oneAway, label: String(localized: "1 malzeme uzakta"))
-                    HeroStat(value: pantryCount, label: String(localized: "ürün dolabında"))
+                    HeroStat(value: ready, label: String(appLocalized: "hazır tarif"))
+                    HeroStat(value: oneAway, label: String(appLocalized: "1 malzeme uzakta"))
+                    HeroStat(value: pantryCount, label: String(appLocalized: "ürün dolabında"))
                 }
                 .padding(.top, Space.s2)
             }
@@ -291,9 +291,9 @@ struct WaitingItemRow: View {
 
     private var note: String {
         switch days {
-        case 7...: return String(localized: "hemen kullan")
-        case 5..<7: return String(localized: "bu hafta")
-        default: return String(localized: "taze")
+        case 7...: return String(appLocalized: "hemen kullan")
+        case 5..<7: return String(appLocalized: "bu hafta")
+        default: return String(appLocalized: "taze")
         }
     }
 

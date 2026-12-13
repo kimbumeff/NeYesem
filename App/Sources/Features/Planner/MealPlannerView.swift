@@ -219,9 +219,9 @@ struct MealPlannerView: View {
     }
 
     private func factLine(_ plan: MealPlan, missingCount: Int) -> String {
-        let base = String(localized: "\(plan.days.count) gün · \(plan.recipeIds.count) öğün")
+        let base = String(appLocalized: "\(plan.days.count) gün · \(plan.recipeIds.count) öğün")
         guard missingCount > 0 else { return base }
-        return base + " · " + String(localized: "\(missingCount) eksik")
+        return base + " · " + String(appLocalized: "\(missingCount) eksik")
     }
 
     /// "AI ile dengele →" as a cobalt text action (planner.md ⑤).
@@ -296,8 +296,8 @@ struct MealPlannerView: View {
 
     private var noRecipesState: some View {
         FolioEmptyBlock(
-            title: String(localized: "Uygun tarif bulamadık"),
-            message: String(localized: "Alerji ve sevmediklerin tüm tarifleri eledi. Profil'den tercihlerini gözden geçirmeyi dene.")
+            title: String(appLocalized: "Uygun tarif bulamadık"),
+            message: String(appLocalized: "Alerji ve sevmediklerin tüm tarifleri eledi. Profil'den tercihlerini gözden geçirmeyi dene.")
         )
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("planner_no_recipes")
@@ -332,14 +332,14 @@ struct MealPlannerView: View {
     private func generate() {
         guard !isRefining else { return }
         let filled = plans.generate(with: planner)
-        banner = filled ? nil : PlannerBanner(text: String(localized: "Bu ayarlarla uygun tarif bulamadık."))
+        banner = filled ? nil : PlannerBanner(text: String(appLocalized: "Bu ayarlarla uygun tarif bulamadık."))
         if filled { feedbackTrigger += 1 }
     }
 
     private func swapSlot(_ key: MealPlanSlotKey) {
         guard !isRefining else { return }
         guard plans.swap(key, with: planner) else {
-            banner = PlannerBanner(text: String(localized: "Bu öğün için başka uygun tarif kalmadı."))
+            banner = PlannerBanner(text: String(appLocalized: "Bu öğün için başka uygun tarif kalmadı."))
             return
         }
         banner = nil
@@ -357,12 +357,12 @@ struct MealPlannerView: View {
                     return
                 }
                 plans.applyRefined(refined)
-                banner = PlannerBanner(text: String(localized: "AI menünü dengeledi, günlerin notlarına göz at."))
+                banner = PlannerBanner(text: String(appLocalized: "AI menünü dengeledi, günlerin notlarına göz at."))
                 feedbackTrigger += 1
             } catch {
                 let aiError = (error as? AIServiceError) ?? .unavailable
                 banner = PlannerBanner(
-                    text: String(localized: "\(aiError.offlineAwareMessage(isOnline: isOnline)) Menün olduğu gibi duruyor.")
+                    text: String(appLocalized: "\(aiError.offlineAwareMessage(isOnline: isOnline)) Menün olduğu gibi duruyor.")
                 )
             }
             isRefining = false
@@ -382,8 +382,8 @@ struct MealPlannerView: View {
             feedbackTrigger += 1
         }
         banner = PlannerBanner(
-            text: added > 0 ? String(localized: "\(added) malzeme alışveriş listene eklendi.")
-                : String(localized: "Hepsi zaten alışveriş listende.")
+            text: added > 0 ? String(appLocalized: "\(added) malzeme alışveriş listene eklendi.")
+                : String(appLocalized: "Hepsi zaten alışveriş listende.")
         )
     }
 

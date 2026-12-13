@@ -107,7 +107,7 @@ struct PantryTrayList: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
-            SectionHeader(String(localized: "Eklenecekler"), count: tray.isEmpty ? nil : tray.count)
+            SectionHeader(String(appLocalized: "Eklenecekler"), count: tray.isEmpty ? nil : tray.count)
             if tray.isEmpty {
                 Text(emptyHint)
                     .typeStyle(.reading)

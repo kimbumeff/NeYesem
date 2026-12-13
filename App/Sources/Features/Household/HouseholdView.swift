@@ -43,8 +43,8 @@ struct HouseholdView: View {
         case .signedOut:
             centered {
                 FolioEmptyBlock(
-                    title: String(localized: "Önce giriş yap"),
-                    message: String(localized: "Evini paylaşmak için Profil'deki Hesap bölümünden Apple ile giriş yap. Böylece dolabın ve alışveriş listen evdekilerle anında eşitlenir.")
+                    title: String(appLocalized: "Önce giriş yap"),
+                    message: String(appLocalized: "Evini paylaşmak için Profil'deki Hesap bölümünden Apple ile giriş yap. Böylece dolabın ve alışveriş listen evdekilerle anında eşitlenir.")
                 )
             }
         case let .signedIn(user):
@@ -59,17 +59,17 @@ struct HouseholdView: View {
             unavailableView
         case .loading:
             centered {
-                LoadingLine(text: String(localized: "Ev bilgilerin yükleniyor…"))
+                LoadingLine(text: String(appLocalized: "Ev bilgilerin yükleniyor…"))
                     .padding(.vertical, Space.s6)
             }
         case let .failed(message):
             centered {
                 FolioEmptyBlock(
-                    title: String(localized: "Bağlanamadık"),
+                    title: String(appLocalized: "Bağlanamadık"),
                     message: message,
-                    kicker: String(localized: "Bir sorun oluştu"),
+                    kicker: String(appLocalized: "Bir sorun oluştu"),
                     kickerColor: .accent,
-                    actionTitle: String(localized: "Tekrar dene"),
+                    actionTitle: String(appLocalized: "Tekrar dene"),
                     action: { household.retry() }
                 )
             }
@@ -83,8 +83,8 @@ struct HouseholdView: View {
     private var unavailableView: some View {
         centered {
             FolioEmptyBlock(
-                title: String(localized: "Evim bu sürümde kapalı"),
-                message: String(localized: "Ev paylaşımı bulut hesabı gerektiriyor. Bu sürümde verilerin yalnızca bu cihazda.")
+                title: String(appLocalized: "Evim bu sürümde kapalı"),
+                message: String(appLocalized: "Ev paylaşımı bulut hesabı gerektiriyor. Bu sürümde verilerin yalnızca bu cihazda.")
             )
         }
     }

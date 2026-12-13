@@ -25,8 +25,8 @@ struct IngredientEncyclopediaView: View {
                 categoryFilter(categories)
                 if visible.isEmpty {
                     FolioEmptyBlock(
-                        title: String(localized: "Malzeme bulunamadı"),
-                        message: String(localized: "Başka bir isim dene ya da filtreyi kaldır.")
+                        title: String(appLocalized: "Malzeme bulunamadı"),
+                        message: String(appLocalized: "Başka bir isim dene ya da filtreyi kaldır.")
                     )
                 } else {
                     LazyVGrid(columns: columns, alignment: .leading, spacing: Space.s5) {
@@ -58,7 +58,7 @@ struct IngredientEncyclopediaView: View {
     private func categoryFilter(_ categories: [FoodCategory]) -> some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: Space.s2) {
-                FolioWord(String(localized: "Tümü"), isSelected: category == nil) {
+                FolioWord(String(appLocalized: "Tümü"), isSelected: category == nil) {
                     category = nil
                 }
                 ForEach(categories, id: \.self) { item in

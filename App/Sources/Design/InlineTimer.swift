@@ -39,9 +39,9 @@ struct InlineTimer: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
             if isFinished {
-                Kicker(String(localized: "Hazır"), color: .accent)
+                Kicker(String(appLocalized: "Hazır"), color: .accent)
             } else if isPaused {
-                Kicker(String(localized: "Durdu"))
+                Kicker(String(appLocalized: "Durdu"))
             }
 
             Text(verbatim: RunningTimersStrip.clock(isFinished ? 0 : max(remaining, 0)))
@@ -67,7 +67,7 @@ struct InlineTimer: View {
                     .accessibilityIdentifier("cooking_timer_add_minute")
                 }
                 if canReset {
-                    Button(String(localized: "Sıfırla"), action: onReset)
+                    Button(String(appLocalized: "Sıfırla"), action: onReset)
                         .accessibilityIdentifier("cooking_timer_reset")
                 }
             }
@@ -92,13 +92,13 @@ struct InlineTimer: View {
     }
 
     private var toggleTitle: String {
-        if isRunning { return String(localized: "Durdur") }
-        return isFinished ? String(localized: "Yeniden") : String(localized: "Başlat")
+        if isRunning { return String(appLocalized: "Durdur") }
+        return isFinished ? String(appLocalized: "Yeniden") : String(appLocalized: "Başlat")
     }
 
     private var spokenRemaining: String {
-        if isFinished { return String(localized: "süre doldu") }
+        if isFinished { return String(appLocalized: "süre doldu") }
         let left: Int = max(remaining, 0)
-        return String(localized: "\(left / 60) dakika \(Int(left % 60)) saniye")
+        return String(appLocalized: "\(left / 60) dakika \(Int(left % 60)) saniye")
     }
 }

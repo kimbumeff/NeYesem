@@ -25,14 +25,17 @@ struct OnboardingGate: ViewModifier {
     }
 
     func body(content: Content) -> some View {
-        content
+        // Read here, not only inside the cover closure, so a language switch re-runs this body
+        // and the cover content is rebuilt in the new language.
+        let current = language.language
+        return content
             .fullScreenCover(isPresented: $isPresented) {
                 OnboardingView(onFinish: {
                     isCompleted = true
                     isPresented = false
                 })
                 // Picking a language on the first page redraws the onboarding in it.
-                .id(language.language)
+                .id(current)
                 .environment(\.locale, AppLocale.locale)
                 .interactiveDismissDisabled()
             }

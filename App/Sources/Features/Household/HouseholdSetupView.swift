@@ -54,15 +54,15 @@ struct HouseholdSetupView: View {
     /// The screen's one coral fill: "Evi kur". Joining is the Secondary path.
     private var createBlock: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
-            SectionHeader(String(localized: "Yeni ev kur"))
+            SectionHeader(String(appLocalized: "Yeni ev kur"))
             TextField("Evin adı, ör. Yılmazlar", text: $householdName)
                 .typeStyle(.body)
                 .folioField()
                 .accessibilityIdentifier("household_name")
-            FolioToggleRow(String(localized: "Dolabımı da eve taşı"), isOn: $moveOnCreate)
+            FolioToggleRow(String(appLocalized: "Dolabımı da eve taşı"), isOn: $moveOnCreate)
             Text(moveOnCreate
-                 ? String(localized: "Dolabın ve alışveriş listen evin ortak listelerine kopyalanır. Kişisel dolabın hesabında olduğu gibi kalır.")
-                 : String(localized: "Ev boş bir dolapla başlar. Kişisel dolabın hesabında olduğu gibi kalır; evden ayrılınca geri döner."))
+                 ? String(appLocalized: "Dolabın ve alışveriş listen evin ortak listelerine kopyalanır. Kişisel dolabın hesabında olduğu gibi kalır.")
+                 : String(appLocalized: "Ev boş bir dolapla başlar. Kişisel dolabın hesabında olduğu gibi kalır; evden ayrılınca geri döner."))
                 .typeStyle(.footnote)
                 .foregroundStyle(Color.inkSoft)
                 .fixedSize(horizontal: false, vertical: true)
@@ -76,17 +76,17 @@ struct HouseholdSetupView: View {
 
     private var joinBlock: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
-            SectionHeader(String(localized: "Bir eve katıl"), variant: .headline)
+            SectionHeader(String(appLocalized: "Bir eve katıl"), variant: .headline)
             TextField("Davet kodu, ör. ABCD-EFGH", text: $code)
                 .textInputAutocapitalization(.characters)
                 .autocorrectionDisabled()
                 .font(.system(.body, design: .monospaced))
                 .folioField()
                 .accessibilityIdentifier("household_code")
-            FolioToggleRow(String(localized: "Dolabımı da eve taşı"), isOn: $moveOnJoin)
+            FolioToggleRow(String(appLocalized: "Dolabımı da eve taşı"), isOn: $moveOnJoin)
             Text(moveOnJoin
-                 ? String(localized: "Dolabındakiler evin ortak dolabına eklenir. Kişisel dolabın hesabında olduğu gibi kalır.")
-                 : String(localized: "Evin dolabını görürsün. Kişisel dolabın hesabında saklı kalır; evden ayrılınca geri döner."))
+                 ? String(appLocalized: "Dolabındakiler evin ortak dolabına eklenir. Kişisel dolabın hesabında olduğu gibi kalır.")
+                 : String(appLocalized: "Evin dolabını görürsün. Kişisel dolabın hesabında saklı kalır; evden ayrılınca geri döner."))
                 .typeStyle(.footnote)
                 .foregroundStyle(Color.inkSoft)
                 .fixedSize(horizontal: false, vertical: true)

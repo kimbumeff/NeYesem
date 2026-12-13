@@ -50,7 +50,7 @@ struct KitchenConverterView: View {
 
     private var ingredientPicker: some View {
         VStack(alignment: .leading, spacing: Space.s1) {
-            SectionHeader(String(localized: "Malzeme"))
+            SectionHeader(String(appLocalized: "Malzeme"))
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: Space.s2) {
                     ForEach(KitchenConverter.commonIngredients, id: \.self) { name in
@@ -87,7 +87,7 @@ struct KitchenConverterView: View {
             }
 
             HStack(spacing: Space.s2) {
-                unitMenu(title: String(localized: "Birimden"), selection: $source, identifier: "converter.from")
+                unitMenu(title: String(appLocalized: "Birimden"), selection: $source, identifier: "converter.from")
                 Button {
                     let previous = source
                     source = target
@@ -98,7 +98,7 @@ struct KitchenConverterView: View {
                 .buttonStyle(IconButtonStyle())
                 .accessibilityLabel("Birimleri değiştir")
                 .accessibilityIdentifier("converter.swap")
-                unitMenu(title: String(localized: "Birime"), selection: $target, identifier: "converter.to")
+                unitMenu(title: String(appLocalized: "Birime"), selection: $target, identifier: "converter.to")
             }
 
             resultView
@@ -152,8 +152,8 @@ struct KitchenConverterView: View {
             .accessibilityIdentifier("converter.result")
         } else {
             let message: String = amount == nil
-                ? String(localized: "Geçerli bir miktar yaz.")
-                : String(localized: "Bu dönüşüm için \(name) yoğunluğunu bilmiyoruz.")
+                ? String(appLocalized: "Geçerli bir miktar yaz.")
+                : String(appLocalized: "Bu dönüşüm için \(name) yoğunluğunu bilmiyoruz.")
             Text(verbatim: message)
                 .typeStyle(.callout)
                 .foregroundStyle(Color.inkSoft)
@@ -171,12 +171,12 @@ struct KitchenConverterView: View {
 
     private var referenceTable: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
-            SectionHeader(String(localized: "Hızlı bakış"), variant: .headline, subtitle: IngredientNames.display(ingredient))
+            SectionHeader(String(appLocalized: "Hızlı bakış"), variant: .headline, subtitle: IngredientNames.display(ingredient))
             Grid(alignment: .leading, horizontalSpacing: Space.s3, verticalSpacing: Space.s3) {
                 GridRow {
-                    headerCell(String(localized: "Ölçü"))
-                    headerCell(String(localized: "Hacim"))
-                    headerCell(String(localized: "Ağırlık"))
+                    headerCell(String(appLocalized: "Ölçü"))
+                    headerCell(String(appLocalized: "Hacim"))
+                    headerCell(String(appLocalized: "Ağırlık"))
                 }
                 Rule(.hair)
                 ForEach(KitchenConverterUnit.householdMeasures) { unit in
@@ -215,17 +215,17 @@ struct KitchenConverterView: View {
 
     private var ovenTable: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
-            SectionHeader(String(localized: "Fırın dereceleri"))
+            SectionHeader(String(appLocalized: "Fırın dereceleri"))
             Text("Turbo: −20 °C")
                 .typeStyle(.meta)
                 .foregroundStyle(Color.inkSoft)
             Grid(alignment: .leading, horizontalSpacing: Space.s3, verticalSpacing: Space.s3) {
                 GridRow {
                     headerCell("°C")
-                    headerCell(String(localized: "Turbo"))
+                    headerCell(String(appLocalized: "Turbo"))
                     headerCell("°F")
-                    headerCell(String(localized: "Gaz"))
-                    headerCell(String(localized: "Ne için?"))
+                    headerCell(String(appLocalized: "Gaz"))
+                    headerCell(String(appLocalized: "Ne için?"))
                 }
                 Rule(.hair)
                 ForEach(OvenTemperatures.table) { row in

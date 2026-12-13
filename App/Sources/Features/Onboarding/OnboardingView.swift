@@ -118,14 +118,14 @@ struct OnboardingView: View {
     private var primaryTitle: String {
         switch page {
         case .welcome:
-            return String(localized: "Başlayalım")
+            return String(appLocalized: "Başlayalım")
         case .preferences:
-            return String(localized: "Devam")
+            return String(appLocalized: "Devam")
         case .pantry:
             let count = pendingStaples.count
-            return count == 0 ? String(localized: "Devam") : String(localized: "\(count) ürünü dolabıma ekle")
+            return count == 0 ? String(appLocalized: "Devam") : String(appLocalized: "\(count) ürünü dolabıma ekle")
         case .reminders:
-            return String(localized: "Hatırlatmaları aç")
+            return String(appLocalized: "Hatırlatmaları aç")
         }
     }
 

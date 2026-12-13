@@ -29,13 +29,13 @@ enum RecipeImportFailure: Error, Equatable {
     var message: String {
         switch self {
         case .textTooShort:
-            return String(localized: "Biraz daha metin lazım: malzemeler ve yapılışı da olsun.")
+            return String(appLocalized: "Biraz daha metin lazım: malzemeler ve yapılışı da olsun.")
         case .fetchFailed:
-            return String(localized: "Sayfaya ulaşamadık. Bağlantını kontrol et ya da tarif metnini kopyalayıp buraya yapıştır.")
+            return String(appLocalized: "Sayfaya ulaşamadık. Bağlantını kontrol et ya da tarif metnini kopyalayıp buraya yapıştır.")
         case .noRecipeOnPage:
-            return String(localized: "Bu sayfada tarif bulamadık. Tarifin metnini kopyalayıp yapıştırmayı dene.")
+            return String(appLocalized: "Bu sayfada tarif bulamadık. Tarifin metnini kopyalayıp yapıştırmayı dene.")
         case .ai(.nothingFound):
-            return String(localized: "Bu metinden bir tarif çıkaramadık. Malzemeler ve yapılışı da metinde olsun.")
+            return String(appLocalized: "Bu metinden bir tarif çıkaramadık. Malzemeler ve yapılışı da metinde olsun.")
         case let .ai(error):
             return error.message
         }
@@ -121,8 +121,8 @@ enum RecipeImportStage: Equatable {
 
     var message: String {
         switch self {
-        case .readingPage: return String(localized: "Sayfayı okuyorum…")
-        case .writingRecipe: return String(localized: "Tarifini düzenliyorum…")
+        case .readingPage: return String(appLocalized: "Sayfayı okuyorum…")
+        case .writingRecipe: return String(appLocalized: "Tarifini düzenliyorum…")
         }
     }
 }

@@ -59,8 +59,8 @@ struct RecipeImportPreviewView: View {
             VStack(alignment: .leading, spacing: Space.s1) {
                 Kicker(
                     imported.method == .structuredData
-                        ? String(localized: "Tarif sitesinden okundu")
-                        : String(localized: "AI ile düzenlendi"),
+                        ? String(appLocalized: "Tarif sitesinden okundu")
+                        : String(appLocalized: "AI ile düzenlendi"),
                     color: imported.method == .structuredData ? .olive : .cobalt
                 )
                 Text(sourceDetail)
@@ -75,15 +75,15 @@ struct RecipeImportPreviewView: View {
     }
 
     private var sourceDetail: String {
-        let check: String = String(localized: "Kaydetmeden önce miktarlara ve adımlara bir göz at.")
+        let check: String = String(appLocalized: "Kaydetmeden önce miktarlara ve adımlara bir göz at.")
         guard let host: String = imported.sourceHost else { return check }
-        return String(localized: "Kaynak: \(host). \(check)")
+        return String(appLocalized: "Kaynak: \(host). \(check)")
     }
 
     private var allergySection: some View {
         Section {
             VStack(alignment: .leading, spacing: Space.s1) {
-                Kicker(String(localized: "Alerjen uyarısı"), color: .accent)
+                Kicker(String(appLocalized: "Alerjen uyarısı"), color: .accent)
                 ForEach(allergyConflicts, id: \.allergen) { conflict in
                     Text("\(conflict.allergen.displayName.localizedKey): \(conflict.ingredients.joined(separator: ", "))")
                         .typeStyle(.footnote)
@@ -118,12 +118,12 @@ struct RecipeImportPreviewView: View {
 
     private var timeValue: String {
         let timeMinutes: Int = draft.cookingTimeMinutes
-        return String(localized: "\(timeMinutes) dk")
+        return String(appLocalized: "\(timeMinutes) dk")
     }
 
     private var servingsValue: String {
         let servingCount: Int = draft.servings
-        return String(localized: "\(servingCount) kişilik")
+        return String(appLocalized: "\(servingCount) kişilik")
     }
 
     private var detailsSection: some View {

@@ -92,7 +92,7 @@ struct CookingStepNumber: View {
 
     /// v3: a tomato kicker "ADIM 2 / 7" above the instruction instead of a giant numeral.
     var body: some View {
-        Text(verbatim: AppLocale.uppercased(String(localized: "Adım \(number) / \(total)")))
+        Text(verbatim: AppLocale.uppercased(String(appLocalized: "Adım \(number) / \(total)")))
             .typeStyle(.kicker)
             .foregroundStyle(Color.accent)
             .monospacedDigit()
@@ -121,7 +121,7 @@ struct StepIngredientStrip: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(String(localized: "Bu adımda: \(ingredientNames)"))
+        .accessibilityLabel(String(appLocalized: "Bu adımda: \(ingredientNames)"))
     }
 
     private var items: some View {
@@ -227,7 +227,7 @@ struct RunningTimersStrip: View {
                 .typeStyle(.meta)
                 .foregroundStyle(Color.inkSoft)
             Spacer(minLength: Space.s2)
-            Text(verbatim: timer.isFinished ? String(localized: "Bitti") : Self.clock(left))
+            Text(verbatim: timer.isFinished ? String(appLocalized: "Bitti") : Self.clock(left))
                 .typeStyle(.numeralM)
                 .foregroundStyle(tone)
         }
@@ -235,8 +235,8 @@ struct RunningTimersStrip: View {
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(timer.title), " + (timer.isFinished
-            ? String(localized: "süre doldu")
-            : String(localized: "\(left / 60) dakika \(Int(left % 60)) saniye")))
+            ? String(appLocalized: "süre doldu")
+            : String(appLocalized: "\(left / 60) dakika \(Int(left % 60)) saniye")))
         .accessibilityHint("Adıma git")
         .accessibilityAddTraits(.updatesFrequently)
     }

@@ -178,7 +178,7 @@ extension View {
 }
 
 /// Section kicker: uppercased with the app locale (Turkish i/İ), `kicker` role, `inkSoft` default.
-/// Pass already-localized text (`String(localized: "Elindekiyle")`).
+/// Pass already-localized text (`String(appLocalized: "Elindekiyle")`).
 struct Kicker: View {
     let text: String
     var color: Color = .inkSoft

@@ -31,20 +31,20 @@ struct ChefModeSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            SectionHeader(String(localized: "Şef'in modu"))
+            SectionHeader(String(appLocalized: "Şef'in modu"))
                 .padding(.bottom, Space.s2)
             VStack(alignment: .leading, spacing: 0) {
                 useSoonRow
                 leftoversRow
                 ChefModeRow(
-                    title: String(localized: "Bütçe dostu"),
-                    subtitle: String(localized: "Ucuz, az alışveriş"),
+                    title: String(appLocalized: "Bütçe dostu"),
+                    subtitle: String(appLocalized: "Ucuz, az alışveriş"),
                     isOn: $options.budgetFriendly
                 )
                 .accessibilityIdentifier("chef_mode_budget")
                 ChefModeRow(
-                    title: String(localized: "Çocuklar için"),
-                    subtitle: String(localized: "Acısız, yumuşak, eğlenceli"),
+                    title: String(appLocalized: "Çocuklar için"),
+                    subtitle: String(appLocalized: "Acısız, yumuşak, eğlenceli"),
                     isOn: $options.forKids
                 )
                 .accessibilityIdentifier("chef_mode_kids")
@@ -55,7 +55,7 @@ struct ChefModeSection: View {
             regionPicker
                 .padding(.top, Space.s4)
             if !tasteSummary.isEmpty {
-                FolioToggleRow(String(localized: "Zevkimi hesaba kat"), detail: tasteSummary, isOn: $options.useTaste)
+                FolioToggleRow(String(appLocalized: "Zevkimi hesaba kat"), detail: tasteSummary, isOn: $options.useTaste)
                     .accessibilityIdentifier("chef_use_taste")
             }
         }
@@ -65,16 +65,16 @@ struct ChefModeSection: View {
     private var useSoonRow: some View {
         VStack(alignment: .leading, spacing: 0) {
             ChefModeRow(
-                title: String(localized: "Bozulacakları kullan"),
+                title: String(appLocalized: "Bozulacakları kullan"),
                 subtitle: soonItems.isEmpty
-                    ? String(localized: "Şu an acil bir şey yok")
-                    : String(localized: "\(soonItems.count) ürün bekliyor"),
+                    ? String(appLocalized: "Şu an acil bir şey yok")
+                    : String(appLocalized: "\(soonItems.count) ürün bekliyor"),
                 isOn: $options.useSoon
             )
             .disabled(soonItems.isEmpty)
             .accessibilityIdentifier("chef_mode_use_soon")
             if options.useSoon, !soonItems.isEmpty {
-                ChefModeDetail(text: String(localized: "Önce bunlar: \(soonNames)"), tint: .mustard)
+                ChefModeDetail(text: String(appLocalized: "Önce bunlar: \(soonNames)"), tint: .mustard)
                     .accessibilityIdentifier("chef_use_soon_list")
             }
         }
@@ -83,10 +83,10 @@ struct ChefModeSection: View {
     private var leftoversRow: some View {
         VStack(alignment: .leading, spacing: 0) {
             ChefModeRow(
-                title: String(localized: "Artıkları değerlendir"),
+                title: String(appLocalized: "Artıkları değerlendir"),
                 subtitle: options.leftovers.isEmpty
-                    ? String(localized: "Dünden kalanlar")
-                    : String(localized: "\(options.leftovers.count) artık"),
+                    ? String(appLocalized: "Dünden kalanlar")
+                    : String(appLocalized: "\(options.leftovers.count) artık"),
                 isOn: $options.leftoversEnabled
             )
             .accessibilityIdentifier("chef_mode_leftovers")
@@ -102,14 +102,14 @@ struct ChefModeSection: View {
     private var seasonalRow: some View {
         VStack(alignment: .leading, spacing: 0) {
             ChefModeRow(
-                title: String(localized: "Mevsiminde"),
-                subtitle: String(localized: "\(monthName) ürünleri"),
+                title: String(appLocalized: "Mevsiminde"),
+                subtitle: String(appLocalized: "\(monthName) ürünleri"),
                 isOn: $options.seasonal,
                 showsRule: false
             )
             .accessibilityIdentifier("chef_mode_seasonal")
             if options.seasonal, !seasonalNames.isEmpty {
-                ChefModeDetail(text: String(localized: "\(monthName) ayında mevsiminde: \(seasonalList)"), tint: .olive)
+                ChefModeDetail(text: String(appLocalized: "\(monthName) ayında mevsiminde: \(seasonalList)"), tint: .olive)
             }
         }
     }
@@ -125,10 +125,10 @@ struct ChefModeSection: View {
     /// "MUTFAK  Fark etmez  Ege  Karadeniz …" as an underlined word bar.
     private var regionPicker: some View {
         VStack(alignment: .leading, spacing: Space.s1) {
-            SectionHeader(String(localized: "Mutfak"), variant: .inline)
+            SectionHeader(String(appLocalized: "Mutfak"), variant: .inline)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: Space.s2) {
-                    FolioWord(String(localized: "Fark etmez"), isSelected: options.region == nil) { options.region = nil }
+                    FolioWord(String(appLocalized: "Fark etmez"), isSelected: options.region == nil) { options.region = nil }
                     ForEach(CuisineRegion.allCases.filter { $0 != .genel }, id: \.self) { region in
                         FolioWord(region.displayName.localizedKey, isSelected: options.region == region) {
                             options.region = options.region == region ? nil : region
@@ -294,10 +294,10 @@ private struct ChefLeftoversPanel: View {
 extension ChefModeOptions {
     /// Turkish month names, index 0 = Ocak.
     static let monthNames = [
-        String(localized: "Ocak"), String(localized: "Şubat"), String(localized: "Mart"),
-        String(localized: "Nisan"), String(localized: "Mayıs"), String(localized: "Haziran"),
-        String(localized: "Temmuz"), String(localized: "Ağustos"), String(localized: "Eylül"),
-        String(localized: "Ekim"), String(localized: "Kasım"), String(localized: "Aralık")
+        String(appLocalized: "Ocak"), String(appLocalized: "Şubat"), String(appLocalized: "Mart"),
+        String(appLocalized: "Nisan"), String(appLocalized: "Mayıs"), String(appLocalized: "Haziran"),
+        String(appLocalized: "Temmuz"), String(appLocalized: "Ağustos"), String(appLocalized: "Eylül"),
+        String(appLocalized: "Ekim"), String(appLocalized: "Kasım"), String(appLocalized: "Aralık")
     ]
 
     static func monthName(_ month: Int) -> String {

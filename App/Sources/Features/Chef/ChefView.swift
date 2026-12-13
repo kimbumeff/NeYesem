@@ -115,7 +115,7 @@ struct ChefView: View {
 
     private var ingredientsSection: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
-            SectionHeader(String(localized: "Malzemeler"), count: selectedNames.isEmpty ? nil : selectedNames.count)
+            SectionHeader(String(appLocalized: "Malzemeler"), count: selectedNames.isEmpty ? nil : selectedNames.count)
             if pantryItems.isEmpty {
                 Text("Dolabın şu an boş. Ne istediğini aşağıdaki nota yazabilirsin.")
                     .typeStyle(.reading)
@@ -131,10 +131,10 @@ struct ChefView: View {
                 )
             }
             FolioToggleRow(
-                String(localized: "Sadece dolabımdakilerle"),
+                String(appLocalized: "Sadece dolabımdakilerle"),
                 detail: onlyWhatIHave
-                    ? String(localized: "Tuz, su gibi temel şeyler dışında eksik malzeme önermez.")
-                    : String(localized: "Gerekirse birkaç eksik malzeme önerebilir."),
+                    ? String(appLocalized: "Tuz, su gibi temel şeyler dışında eksik malzeme önermez.")
+                    : String(appLocalized: "Gerekirse birkaç eksik malzeme önerebilir."),
                 isOn: $onlyWhatIHave
             )
             .accessibilityIdentifier("chef_only_what_i_have")
@@ -145,22 +145,22 @@ struct ChefView: View {
     private var constraintsSection: some View {
         VStack(alignment: .leading, spacing: Space.s4) {
             Rule(.section)
-            constraintRow(String(localized: "Süre")) {
+            constraintRow(String(appLocalized: "Süre")) {
                 ChefFlowLayout(spacing: Space.s5) {
                     ForEach(ChefTimeOption.allCases) { option in
                         FolioWord(option.title, isSelected: time == option) { time = option }
                     }
                 }
             }
-            constraintRow(String(localized: "Kaç kişilik")) {
+            constraintRow(String(appLocalized: "Kaç kişilik")) {
                 QuantityStepper(
                     value: $servings,
                     in: 1...12,
-                    label: String(localized: "Kaç kişilik")
+                    label: String(appLocalized: "Kaç kişilik")
                 )
                 .accessibilityIdentifier("chef_servings")
             }
-            constraintRow(String(localized: "Diyet")) {
+            constraintRow(String(appLocalized: "Diyet")) {
                 ChefFlowLayout(spacing: Space.s5) {
                     ForEach(DietaryTag.allCases, id: \.self) { tag in
                         FolioWord(tag.displayName.localizedKey, isSelected: dietTags.contains(tag)) {
@@ -183,7 +183,7 @@ struct ChefView: View {
     private var noteField: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
             HStack(alignment: .firstTextBaseline) {
-                SectionHeader(String(localized: "Not"), variant: .inline)
+                SectionHeader(String(appLocalized: "Not"), variant: .inline)
                 Text(verbatim: "\(note.count)/\(ChefRequest.maxNoteLength)")
                     .typeStyle(.numeralS)
                     .foregroundStyle(Color.inkSoft)
@@ -413,9 +413,9 @@ struct ChefView: View {
     }
 
     private var remainingText: String {
-        guard let remaining: Int = ai.remainingUses(.chef) else { return String(localized: "Premium'la rahatça tarif isteyebilirsin.") }
-        if remaining <= 0 { return String(localized: "Bu ayki ücretsiz tarif hakkın doldu.") }
-        return String(localized: "Bu ay \(remaining) ücretsiz tarif hakkın kaldı.")
+        guard let remaining: Int = ai.remainingUses(.chef) else { return String(appLocalized: "Premium'la rahatça tarif isteyebilirsin.") }
+        if remaining <= 0 { return String(appLocalized: "Bu ayki ücretsiz tarif hakkın doldu.") }
+        return String(appLocalized: "Bu ay \(remaining) ücretsiz tarif hakkın kaldı.")
     }
 
     // MARK: Actions
@@ -542,10 +542,10 @@ private enum ChefTimeOption: CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .fifteen: return String(localized: "15 dk")
-        case .thirty: return String(localized: "30 dk")
-        case .fortyFive: return String(localized: "45 dk")
-        case .any: return String(localized: "Fark etmez")
+        case .fifteen: return String(appLocalized: "15 dk")
+        case .thirty: return String(appLocalized: "30 dk")
+        case .fortyFive: return String(appLocalized: "45 dk")
+        case .any: return String(appLocalized: "Fark etmez")
         }
     }
 }
@@ -650,9 +650,9 @@ private struct ChefIngredientShelf: View {
     /// "yarın", "2 gün kaldı" — only for items going off soon.
     private func dayText(_ item: InventoryItem) -> String? {
         guard soonIds.contains(item.id), let left = daysLeft(item) else { return nil }
-        if left <= 0 { return String(localized: "Bugün") }
-        if left == 1 { return String(localized: "Yarın") }
-        return String(localized: "\(left) gün kaldı")
+        if left <= 0 { return String(appLocalized: "Bugün") }
+        if left == 1 { return String(appLocalized: "Yarın") }
+        return String(appLocalized: "\(left) gün kaldı")
     }
 
     private func spokenLabel(_ item: InventoryItem) -> String {

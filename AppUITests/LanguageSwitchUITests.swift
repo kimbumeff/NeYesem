@@ -22,11 +22,12 @@ final class LanguageSwitchUITests: XCTestCase {
 
         let skip = app.buttons["onboarding_skip"]
         XCTAssertTrue(skip.waitForExistence(timeout: 5))
-        // SwiftUI string keys (Button("Geç")).
-        XCTAssertTrue(app.buttons["Skip"].waitForExistence(timeout: 5), "SwiftUI keys should switch to English")
-        // String(localized:) values (the page header).
+        // String(appLocalized:) values: the primary button ("Başlayalım") and the page header.
+        let next = app.buttons["onboarding_next"]
+        XCTAssertTrue(next.waitForExistence(timeout: 5))
+        XCTAssertEqual(next.label, "Let's go", "The primary button should switch to English")
         XCTAssertTrue(app.staticTexts["Find what to cook with what you have"].waitForExistence(timeout: 3),
-                      "String(localized:) should switch to English")
+                      "The page header should switch to English")
         nySnapshot("64-dil-secimi")
 
         skip.nyTapWhenHittable()

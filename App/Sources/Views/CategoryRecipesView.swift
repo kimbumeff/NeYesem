@@ -20,8 +20,8 @@ struct CategoryRecipesView: View {
                 header(matches)
                 if matches.isEmpty {
                     RecipeEmptyBlock(
-                        title: String(localized: "Bu kategoride tarif yok"),
-                        message: String(localized: "Alerjilerine ya da tercihlerine uyan bir tarif bulamadık.")
+                        title: String(appLocalized: "Bu kategoride tarif yok"),
+                        message: String(appLocalized: "Alerjilerine ya da tercihlerine uyan bir tarif bulamadık.")
                     )
                 } else {
                     LazyVStack(alignment: .leading, spacing: 0) {

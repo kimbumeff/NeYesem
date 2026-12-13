@@ -10,10 +10,10 @@ struct IngredientDetailView: View {
     @State private var addedToShopping = false
 
     private static let monthNames = [
-        String(localized: "Ocak"), String(localized: "Şubat"), String(localized: "Mart"),
-        String(localized: "Nisan"), String(localized: "Mayıs"), String(localized: "Haziran"),
-        String(localized: "Temmuz"), String(localized: "Ağustos"), String(localized: "Eylül"),
-        String(localized: "Ekim"), String(localized: "Kasım"), String(localized: "Aralık")
+        String(appLocalized: "Ocak"), String(appLocalized: "Şubat"), String(appLocalized: "Mart"),
+        String(appLocalized: "Nisan"), String(appLocalized: "Mayıs"), String(appLocalized: "Haziran"),
+        String(appLocalized: "Temmuz"), String(appLocalized: "Ağustos"), String(appLocalized: "Eylül"),
+        String(appLocalized: "Ekim"), String(appLocalized: "Kasım"), String(appLocalized: "Aralık")
     ]
     /// First letter of each month name (Turkish: O Ş M N M H T A E E K A).
     private static let monthLetters = monthNames.map { String($0.prefix(1)) }
@@ -110,19 +110,19 @@ struct IngredientDetailView: View {
     }
 
     private func pantryDetail(_ items: [InventoryItem]) -> String {
-        guard let item = items.first else { return String(localized: "Listene ekleyip bir sonraki alışverişte alabilirsin.") }
+        guard let item = items.first else { return String(appLocalized: "Listene ekleyip bir sonraki alışverişte alabilirsin.") }
         var parts: [String] = []
         if let quantity = item.quantityText { parts.append(quantity) }
         if let left = store.daysLeft(item) { parts.append(Self.daysText(left)) }
-        if items.count > 1 { parts.append(String(localized: "\(items.count) kayıt")) }
+        if items.count > 1 { parts.append(String(appLocalized: "\(items.count) kayıt")) }
         return parts.isEmpty ? IngredientNames.displayStored(item.displayName) : parts.joined(separator: " · ")
     }
 
     private static func daysText(_ left: Int) -> String {
-        if left < 0 { return String(localized: "Geçti") }
-        if left == 0 { return String(localized: "Bugün") }
-        if left == 1 { return String(localized: "Yarın") }
-        return String(localized: "\(left) gün kaldı")
+        if left < 0 { return String(appLocalized: "Geçti") }
+        if left == 0 { return String(appLocalized: "Bugün") }
+        if left == 1 { return String(appLocalized: "Yarın") }
+        return String(appLocalized: "\(left) gün kaldı")
     }
 
     // MARK: Notes
@@ -130,10 +130,10 @@ struct IngredientDetailView: View {
     private var notesSection: some View {
         VStack(alignment: .leading, spacing: Theme.sectionGap) {
             if let choose = guide.displayChoose {
-                note(title: String(localized: "Nasıl seçilir?"), text: choose)
+                note(title: String(appLocalized: "Nasıl seçilir?"), text: choose)
             }
             if let storeText = guide.displayStore {
-                note(title: String(localized: "Nasıl saklanır?"), text: storeText)
+                note(title: String(appLocalized: "Nasıl saklanır?"), text: storeText)
             }
         }
     }
@@ -157,7 +157,7 @@ struct IngredientDetailView: View {
         if let months = SeasonalProduce.months(for: guide.name) {
             let current = SeasonalProduce.month(of: .now, in: Calendar.current)
             VStack(alignment: .leading, spacing: Space.s3) {
-                SectionHeader(String(localized: "Mevsimi"))
+                SectionHeader(String(appLocalized: "Mevsimi"))
                 HStack(spacing: Space.s1) {
                     ForEach(1...12, id: \.self) { month in
                         seasonCell(letter: Self.monthLetters[month - 1], isActive: months.contains(month), isCurrent: month == current)
@@ -196,7 +196,7 @@ struct IngredientDetailView: View {
     private var shelfLifeSection: some View {
         if let rule = ShelfLife.rule(for: guide.name, category: guide.category) {
             VStack(alignment: .leading, spacing: Space.s3) {
-                SectionHeader(String(localized: "Ne kadar dayanır?"))
+                SectionHeader(String(appLocalized: "Ne kadar dayanır?"))
                 HStack(alignment: .top, spacing: Space.s3) {
                     ForEach(StorageLocation.allCases, id: \.self) { storage in
                         shelfCell(storage: storage, days: rule.days(in: storage),
@@ -226,8 +226,8 @@ struct IngredientDetailView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(storage.displayName.localizedKey)
-        .accessibilityValue((days.map(KnowledgeFormat.shelfLife(days:)) ?? String(localized: "Önerilmez"))
-                            + (isRecommended ? String(localized: ", önerilen") : ""))
+        .accessibilityValue((days.map(KnowledgeFormat.shelfLife(days:)) ?? String(appLocalized: "Önerilmez"))
+                            + (isRecommended ? String(appLocalized: ", önerilen") : ""))
     }
 
     // MARK: Substitutions
@@ -237,7 +237,7 @@ struct IngredientDetailView: View {
         let swaps = Substitutions.substitutes(for: guide.name)
         if !swaps.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
-                SectionHeader(String(localized: "Yoksa ne kullanırım?"))
+                SectionHeader(String(appLocalized: "Yoksa ne kullanırım?"))
                 ForEach(Array(swaps.enumerated()), id: \.offset) { _, swap in
                     VStack(alignment: .leading, spacing: Space.s1) {
                         HStack(alignment: .firstTextBaseline) {
@@ -272,7 +272,7 @@ struct IngredientDetailView: View {
         let matches = store.safeMatches.filter { recipeIds.contains($0.recipe.id) }
         if !matches.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
-                SectionHeader(String(localized: "Bu malzemeyle yapılabilecek tarifler"), count: matches.count)
+                SectionHeader(String(appLocalized: "Bu malzemeyle yapılabilecek tarifler"), count: matches.count)
                 ForEach(matches.prefix(Self.recipeLimit)) { match in
                     NavigationLink {
                         RecipeDetailView(recipe: match.recipe, source: "encyclopedia")
@@ -292,7 +292,7 @@ struct IngredientDetailView: View {
         let guides = KnowledgeContent.techniques.filter { $0.mentions(ingredient: guide.name) }
         if !guides.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
-                SectionHeader(String(localized: "Püf noktaları"))
+                SectionHeader(String(appLocalized: "Püf noktaları"))
                 ForEach(guides.prefix(3)) { technique in
                     NavigationLink {
                         TechniqueGuideDetailView(guide: technique)

@@ -72,7 +72,7 @@ struct RecipeImportView: View {
 
     private var inputCard: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
-            SectionHeader(String(localized: "Bağlantı ya da metin"))
+            SectionHeader(String(appLocalized: "Bağlantı ya da metin"))
             ZStack(alignment: .topLeading) {
                 if input.isEmpty {
                     Text("https://… ya da tarifin kendisi: malzemeler ve yapılışı")
@@ -131,16 +131,16 @@ struct RecipeImportView: View {
 
     private var sourcesCard: some View {
         VStack(alignment: .leading, spacing: 0) {
-            SectionHeader(String(localized: "Neleri okuyabilirim?"))
+            SectionHeader(String(appLocalized: "Neleri okuyabilirim?"))
                 .padding(.bottom, Space.s1)
-            ImportSourceRow(title: String(localized: "Tarif siteleri"),
-                            detail: String(localized: "Bağlantıyı yapıştır; sayfadaki tarifi doğrudan okurum."))
+            ImportSourceRow(title: String(appLocalized: "Tarif siteleri"),
+                            detail: String(appLocalized: "Bağlantıyı yapıştır; sayfadaki tarifi doğrudan okurum."))
             Rule(.hair)
-            ImportSourceRow(title: String(localized: "Instagram ve YouTube"),
-                            detail: String(localized: "Açıklamadaki tarifi kopyalayıp yapıştırman en iyisi."))
+            ImportSourceRow(title: String(appLocalized: "Instagram ve YouTube"),
+                            detail: String(appLocalized: "Açıklamadaki tarifi kopyalayıp yapıştırman en iyisi."))
             Rule(.hair)
-            ImportSourceRow(title: String(localized: "Notların"),
-                            detail: String(localized: "Defterindeki ya da mesajdaki tarifi olduğu gibi yapıştır."))
+            ImportSourceRow(title: String(appLocalized: "Notların"),
+                            detail: String(appLocalized: "Defterindeki ya da mesajdaki tarifi olduğu gibi yapıştır."))
             Rule(.hair)
             Text("Kaydetmeden önce her şeyi düzenleyebilirsin.")
                 .typeStyle(.footnote)
@@ -250,7 +250,7 @@ struct RecipeImportView: View {
 
     private func onlineErrorCard(_ failure: RecipeImportFailure) -> some View {
         VStack(alignment: .leading, spacing: Space.s2) {
-            Kicker(String(localized: "Bir sorun oluştu"), color: .accent)
+            Kicker(String(appLocalized: "Bir sorun oluştu"), color: .accent)
             Label(failure.message, systemImage: "exclamationmark.circle")
                 .typeStyle(.callout)
                 .foregroundStyle(Color.ink)
@@ -292,10 +292,10 @@ struct RecipeImportView: View {
     }
 
     private var remainingText: String {
-        let base: String = String(localized: "Tarif sitelerindeki bağlantılar hakkından düşmez.")
+        let base: String = String(appLocalized: "Tarif sitelerindeki bağlantılar hakkından düşmez.")
         guard let remaining: Int = ai.remainingUses(.recipeImport) else { return base }
-        if remaining <= 0 { return String(localized: "Bu ayki ücretsiz AI düzenleme hakkın doldu. \(base)") }
-        return String(localized: "Bu ay \(remaining) ücretsiz AI düzenleme hakkın kaldı.")
+        if remaining <= 0 { return String(appLocalized: "Bu ayki ücretsiz AI düzenleme hakkın doldu. \(base)") }
+        return String(appLocalized: "Bu ay \(remaining) ücretsiz AI düzenleme hakkın kaldı.")
     }
 
     // MARK: Actions
@@ -360,9 +360,9 @@ private enum ImportPhase {
 private struct ImportHeader: View {
     var body: some View {
         SectionHeader(
-            String(localized: "Beğendiğin tarifi getir"),
+            String(appLocalized: "Beğendiğin tarifi getir"),
             variant: .headline,
-            subtitle: String(localized: "Bir bağlantı ya da tarif metni yapıştır; düzenleyip tariflerine ekleyelim.")
+            subtitle: String(appLocalized: "Bir bağlantı ya da tarif metni yapıştır; düzenleyip tariflerine ekleyelim.")
         )
         .padding(.top, Space.s4)
     }

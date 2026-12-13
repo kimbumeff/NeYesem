@@ -79,6 +79,16 @@ final class LocalizedBundle: Bundle {
         returnsKeys = languageBundle == nil && code == "tr"
     }
 
+    /// Bundle for `String(appLocalized:)`: the chosen language's `.lproj`. For Turkish without a
+    /// compiled folder, a bundle with no strings, so every lookup falls back to its Turkish key.
+    static var strings: Bundle {
+        if let languageBundle { return languageBundle }
+        if returnsKeys { return keysOnly }
+        return .main
+    }
+
+    private static let keysOnly: Bundle = Bundle(path: NSTemporaryDirectory()) ?? .main
+
     override func localizedString(forKey key: String, value: String?, table tableName: String?) -> String {
         LocalizedBundle.resolved(key: key, value: value, table: tableName)
             ?? super.localizedString(forKey: key, value: value, table: tableName)

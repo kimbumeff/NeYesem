@@ -110,8 +110,8 @@ struct RecipeShareCard: View {
     private var facts: some View {
         let servingCount: Int = recipe.servings
         var parts = [
-            String(localized: "\(recipe.cookingTimeMinutes) dk"),
-            String(localized: "\(servingCount) kişilik")
+            String(appLocalized: "\(recipe.cookingTimeMinutes) dk"),
+            String(appLocalized: "\(servingCount) kişilik")
         ]
         if let kcal = recipe.nutrition?.kcal, kcal > 0 { parts.append("\(kcal) kcal") }
         let line = parts.joined(separator: "  ·  ").uppercased(with: AppLocale.locale)
@@ -174,11 +174,11 @@ enum RecipeShareRenderer {
         let recipeTitle: String = recipe.displayTitle
         let servingCount: Int = recipe.servings
         let minutes: Int = recipe.cookingTimeMinutes
-        var lines = [String(localized: "\(recipeTitle) — \(minutes) dk, \(servingCount) kişilik.")]
+        var lines = [String(appLocalized: "\(recipeTitle) — \(minutes) dk, \(servingCount) kişilik.")]
         let ingredients = recipe.ingredients.filter { !$0.isOptional }
         if !ingredients.isEmpty {
             lines.append("")
-            lines.append(String(localized: "Malzemeler:"))
+            lines.append(String(appLocalized: "Malzemeler:"))
             lines += ingredients.map { ingredient in
                 let name = IngredientNames.display(ingredient.name)
                 guard let amount = LocalizedQuantity.format(ingredient.quantity, ingredient.unit) else { return "- \(name)" }
@@ -186,7 +186,7 @@ enum RecipeShareRenderer {
             }
         }
         lines.append("")
-        lines.append(String(localized: "Ne Yesem? ile dolabındakilerle pişir 🍳"))
+        lines.append(String(appLocalized: "Ne Yesem? ile dolabındakilerle pişir 🍳"))
         return lines.joined(separator: "\n")
     }
 }

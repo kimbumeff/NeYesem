@@ -72,7 +72,7 @@ struct ShoppingView: View {
                         ForEach(purchased) { row($0) }
                         moveButton
                     } header: {
-                        ShelfIndexHeader(title: String(localized: "Alındı"), count: purchased.count)
+                        ShelfIndexHeader(title: String(appLocalized: "Alındı"), count: purchased.count)
                             .shoppingListRow()
                     }
                 }
@@ -126,7 +126,7 @@ struct ShoppingView: View {
                 Section {
                     ForEach(pending) { row($0) }
                 } header: {
-                    ShelfIndexHeader(title: String(localized: "Alınacaklar"), count: pending.count)
+                    ShelfIndexHeader(title: String(appLocalized: "Alınacaklar"), count: pending.count)
                         .shoppingListRow()
                 }
             }
@@ -183,7 +183,7 @@ struct ShoppingView: View {
                 .frame(width: Theme.minHit, height: Theme.minHit)
         }
         .accessibilityLabel("Sıralama")
-        .accessibilityValue(groupByAisle ? String(localized: "Reyona göre") : String(localized: "Eklenme sırası"))
+        .accessibilityValue(groupByAisle ? String(appLocalized: "Reyona göre") : String(appLocalized: "Eklenme sırası"))
         .accessibilityIdentifier("shopping_order")
     }
 
@@ -214,7 +214,7 @@ struct ShoppingView: View {
     /// "Bitiyor": staples under their usual minimum in the pantry, one tap to put on the list.
     private var runningLowRow: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
-            Kicker(String(localized: "Bitiyor"))
+            Kicker(String(appLocalized: "Bitiyor"))
             chipRail {
                     ForEach(store.runningLow) { item in
                         let name: String = IngredientNames.displayStored(item.displayName)
@@ -252,7 +252,7 @@ struct ShoppingView: View {
 
     private var frequentRow: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
-            Kicker(String(localized: "Sık aldıkların"))
+            Kicker(String(appLocalized: "Sık aldıkların"))
             chipRail {
                     ForEach(store.frequentPurchases, id: \.displayName) { purchase in
                         SelectableChip(title: "+ " + purchase.displayName, isSelected: false) {
@@ -326,7 +326,7 @@ struct ShoppingView: View {
         }
         .buttonStyle(PressableRowStyle())
         .accessibilityLabel(Text(verbatim: spokenLabel(item)))
-        .accessibilityValue(item.isChecked ? String(localized: "Alındı") : String(localized: "Alınacak"))
+        .accessibilityValue(item.isChecked ? String(appLocalized: "Alındı") : String(appLocalized: "Alınacak"))
         .accessibilityHint(Text("İşaretlemek için iki kez dokun"))
         .accessibilityIdentifier("shopping_row")
         // Swipe left to delete (full swipe works too); long press offers the same.
@@ -349,7 +349,7 @@ struct ShoppingView: View {
     private func spokenLabel(_ item: ShoppingItem) -> String {
         var parts = [IngredientNames.displayStored(item.displayName)]
         if let amount = item.quantityText { parts.append(amount) }
-        if let title = item.recipeTitle { parts.append(String(localized: "\(title) için")) }
+        if let title = item.recipeTitle { parts.append(String(appLocalized: "\(title) için")) }
         return parts.joined(separator: ", ")
     }
 
@@ -362,13 +362,13 @@ struct ShoppingView: View {
             ShelfToast(
                 message: stripMessage(items),
                 primary: ShelfToast.Action(
-                    title: String(localized: "Dolabıma ekle"),
+                    title: String(appLocalized: "Dolabıma ekle"),
                     spokenLabel: stripActionLabel(items)
                 ) {
                     moveToPantry(items)
                     clearStrip()
                 },
-                secondary: ShelfToast.Action(title: String(localized: "Şimdi değil")) {
+                secondary: ShelfToast.Action(title: String(appLocalized: "Şimdi değil")) {
                     clearStrip()
                 }
             )
@@ -381,17 +381,17 @@ struct ShoppingView: View {
 
     private func stripMessage(_ items: [ShoppingItem]) -> String {
         if items.count == 1, let item = items.first {
-            return String(localized: "\(IngredientNames.displayStored(item.displayName)) alındı. Dolabına ekleyelim mi?")
+            return String(appLocalized: "\(IngredientNames.displayStored(item.displayName)) alındı. Dolabına ekleyelim mi?")
         }
-        return String(localized: "\(items.count) ürün alındı. Dolabına ekleyelim mi?")
+        return String(appLocalized: "\(items.count) ürün alındı. Dolabına ekleyelim mi?")
     }
 
     /// "Mercimek dolabıma ekle" / "3 ürünü dolabıma ekle" (UI tests look the button up by this).
     private func stripActionLabel(_ items: [ShoppingItem]) -> String {
         if items.count == 1, let item = items.first {
-            return String(localized: "\(IngredientNames.displayStored(item.displayName)) dolabıma ekle")
+            return String(appLocalized: "\(IngredientNames.displayStored(item.displayName)) dolabıma ekle")
         }
-        return String(localized: "\(items.count) ürünü dolabıma ekle")
+        return String(appLocalized: "\(items.count) ürünü dolabıma ekle")
     }
 
     @ViewBuilder
@@ -435,13 +435,13 @@ struct ShoppingView: View {
     static func movedMessage(items: [ShoppingItem], merged: Int) -> String {
         if items.count == 1, let item = items.first {
             return merged > 0
-                ? String(localized: "\(IngredientNames.displayStored(item.displayName)) dolabındakiyle birleştirildi.")
-                : String(localized: "\(IngredientNames.displayStored(item.displayName)) dolabına eklendi.")
+                ? String(appLocalized: "\(IngredientNames.displayStored(item.displayName)) dolabındakiyle birleştirildi.")
+                : String(appLocalized: "\(IngredientNames.displayStored(item.displayName)) dolabına eklendi.")
         }
         if merged > 0 {
-            return String(localized: "\(items.count) ürün dolabına eklendi, \(merged) tanesi dolabındakiyle birleşti.")
+            return String(appLocalized: "\(items.count) ürün dolabına eklendi, \(merged) tanesi dolabındakiyle birleşti.")
         }
-        return String(localized: "\(items.count) ürün dolabına eklendi.")
+        return String(appLocalized: "\(items.count) ürün dolabına eklendi.")
     }
 
     private func expireMovedConfirmation() async {
@@ -654,7 +654,7 @@ enum ShoppingShareText {
         let blocks = sections(items).map { section in
             ([section.title.localizedKey] + section.items.map(line)).joined(separator: "\n")
         }
-        return ([String(localized: "Alışveriş listesi")] + blocks).joined(separator: "\n\n")
+        return ([String(appLocalized: "Alışveriş listesi")] + blocks).joined(separator: "\n\n")
     }
 
     private static func line(_ item: ShoppingItem) -> String {

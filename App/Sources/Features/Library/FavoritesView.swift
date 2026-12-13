@@ -11,9 +11,9 @@ struct FavoritesView: View {
 
         var title: String {
             switch self {
-            case .favorites: return String(localized: "Favoriler")
-            case .collections: return String(localized: "Koleksiyonlar")
-            case .custom: return String(localized: "Tariflerim")
+            case .favorites: return String(appLocalized: "Favoriler")
+            case .collections: return String(appLocalized: "Koleksiyonlar")
+            case .custom: return String(appLocalized: "Tariflerim")
             }
         }
     }
@@ -51,13 +51,13 @@ struct FavoritesView: View {
         .toolbar { toolbarContent }
         .motion(.appear, value: tab)
         .sheet(isPresented: $isCreatingCollection) {
-            CollectionEditorSheet(title: String(localized: "Yeni koleksiyon"), initialName: "", initialEmoji: RecipeCollection.defaultEmoji) { name, emoji in
+            CollectionEditorSheet(title: String(appLocalized: "Yeni koleksiyon"), initialName: "", initialEmoji: RecipeCollection.defaultEmoji) { name, emoji in
                 _ = library.createCollection(name: name, emoji: emoji)
             }
         }
         .sheet(item: $renaming) { collection in
             CollectionEditorSheet(
-                title: String(localized: "Koleksiyonu düzenle"),
+                title: String(appLocalized: "Koleksiyonu düzenle"),
                 initialName: collection.name,
                 initialEmoji: collection.emoji,
                 excludedID: collection.id
@@ -136,8 +136,8 @@ struct FavoritesView: View {
         let favorites = library.favoriteRecipes
         if favorites.isEmpty {
             RecipeEmptyBlock(
-                title: String(localized: "Henüz favorin yok"),
-                message: String(localized: "Beğendiğin bir tarifte kalbe dokun, burada seni beklesin.")
+                title: String(appLocalized: "Henüz favorin yok"),
+                message: String(appLocalized: "Beğendiğin bir tarifte kalbe dokun, burada seni beklesin.")
             )
         } else {
             LibraryRecipeGrid(recipes: favorites) { recipe in
@@ -197,9 +197,9 @@ struct FavoritesView: View {
 
             if library.collections.isEmpty {
                 RecipeEmptyBlock(
-                    title: String(localized: "Kendi listelerini oluştur"),
-                    message: String(localized: "\"Hafta içi akşam\", \"Misafir sofrası\" gibi koleksiyonlarla tariflerini düzenle."),
-                    primary: RecipeEmptyBlock.Action(title: String(localized: "Koleksiyon oluştur")) { isCreatingCollection = true }
+                    title: String(appLocalized: "Kendi listelerini oluştur"),
+                    message: String(appLocalized: "\"Hafta içi akşam\", \"Misafir sofrası\" gibi koleksiyonlarla tariflerini düzenle."),
+                    primary: RecipeEmptyBlock.Action(title: String(appLocalized: "Koleksiyon oluştur")) { isCreatingCollection = true }
                 )
             }
         }
@@ -212,9 +212,9 @@ struct FavoritesView: View {
         let recipes = library.customRecipes
         if recipes.isEmpty {
             RecipeEmptyBlock(
-                title: String(localized: "Kendi tarifini yaz"),
-                message: String(localized: "Annenden kalan tarifler, kendi buluşların… Hepsi burada, dolabınla eşleşsin."),
-                primary: RecipeEmptyBlock.Action(title: String(localized: "Yeni tarif yaz"), identifier: "custom_recipe_new") { isCreatingRecipe = true }
+                title: String(appLocalized: "Kendi tarifini yaz"),
+                message: String(appLocalized: "Annenden kalan tarifler, kendi buluşların… Hepsi burada, dolabınla eşleşsin."),
+                primary: RecipeEmptyBlock.Action(title: String(appLocalized: "Yeni tarif yaz"), identifier: "custom_recipe_new") { isCreatingRecipe = true }
             )
         } else {
             Button {
@@ -315,8 +315,8 @@ private struct FavoriteCollectionDetailView: View {
             Group {
                 if favorites.isEmpty {
                     RecipeEmptyBlock(
-                        title: String(localized: "Henüz favorin yok"),
-                        message: String(localized: "Beğendiğin bir tarifte kalbe dokun, burada seni beklesin.")
+                        title: String(appLocalized: "Henüz favorin yok"),
+                        message: String(appLocalized: "Beğendiğin bir tarifte kalbe dokun, burada seni beklesin.")
                     )
                 } else {
                     LibraryRecipeGrid(recipes: favorites) { recipe in
@@ -352,8 +352,8 @@ private struct CollectionDetailView: View {
         } else {
             ScrollView {
                 RecipeEmptyBlock(
-                    title: String(localized: "Koleksiyon bulunamadı"),
-                    message: String(localized: "Bu koleksiyon silinmiş olabilir.")
+                    title: String(appLocalized: "Koleksiyon bulunamadı"),
+                    message: String(appLocalized: "Bu koleksiyon silinmiş olabilir.")
                 )
                 .screenMargin()
             }
@@ -367,8 +367,8 @@ private struct CollectionDetailView: View {
             Group {
                 if recipes.isEmpty {
                     RecipeEmptyBlock(
-                        title: String(localized: "Bu koleksiyon boş"),
-                        message: String(localized: "Bir tarifi açıp üst menüden \"Koleksiyona ekle\"yi seç.")
+                        title: String(appLocalized: "Bu koleksiyon boş"),
+                        message: String(appLocalized: "Bir tarifi açıp üst menüden \"Koleksiyona ekle\"yi seç.")
                     )
                 } else {
                     LibraryRecipeGrid(recipes: recipes) { recipe in
@@ -410,7 +410,7 @@ private struct CollectionDetailView: View {
         }
         .sheet(isPresented: $isRenaming) {
             CollectionEditorSheet(
-                title: String(localized: "Koleksiyonu düzenle"),
+                title: String(appLocalized: "Koleksiyonu düzenle"),
                 initialName: collection.name,
                 initialEmoji: collection.emoji,
                 excludedID: collection.id

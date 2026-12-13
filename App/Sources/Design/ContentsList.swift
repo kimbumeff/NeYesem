@@ -76,7 +76,7 @@ struct ContentsListRow: View {
 
     private var contentsSpokenLabel: String {
         let contentsTitle: String = title
-        return String(localized: "\(contentsTitle), \(contentsCount) tarif")
+        return String(appLocalized: "\(contentsTitle), \(contentsCount) tarif")
     }
 }
 

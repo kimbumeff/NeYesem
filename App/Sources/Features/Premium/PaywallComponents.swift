@@ -46,27 +46,27 @@ struct PaywallFeatureList: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
-            SectionHeader(String(localized: "Premium ile"))
+            SectionHeader(String(appLocalized: "Premium ile"))
             PaywallCard {
                 PaywallRuledRow(
                     symbol: AIFeature.chef.premiumSymbol,
-                    title: String(localized: "Her gün \(AIFeature.chef.premiumTitle)"),
-                    text: String(localized: "Elindeki malzemelere, alerjilerine ve vaktine göre sana özel tarif.")
+                    title: String(appLocalized: "Her gün \(AIFeature.chef.premiumTitle)"),
+                    text: String(appLocalized: "Elindeki malzemelere, alerjilerine ve vaktine göre sana özel tarif.")
                 )
                 PaywallRuledRow(
                     symbol: AIFeature.photoScan.premiumSymbol,
-                    title: String(localized: "Her gün \(AIFeature.photoScan.premiumTitle)"),
-                    text: String(localized: "Buzdolabının ya da market poşetinin fotoğrafını çek, ürünler listeye gelsin. Sen onaylamadan hiçbir şey eklenmez.")
+                    title: String(appLocalized: "Her gün \(AIFeature.photoScan.premiumTitle)"),
+                    text: String(appLocalized: "Buzdolabının ya da market poşetinin fotoğrafını çek, ürünler listeye gelsin. Sen onaylamadan hiçbir şey eklenmez.")
                 )
                 PaywallRuledRow(
                     symbol: "sparkles",
-                    title: String(localized: "Ve dahası"),
-                    text: String(localized: "\(Self.moreFeatures) de Premium'da rahatça kullanılır.")
+                    title: String(appLocalized: "Ve dahası"),
+                    text: String(appLocalized: "\(Self.moreFeatures) de Premium'da rahatça kullanılır.")
                 )
                 PaywallRuledRow(
                     symbol: "calendar",
-                    title: String(localized: "Ay sonunu bekleme"),
-                    text: String(localized: "Aylık ücretsiz haklar yerine her gün rahatça kullan (adil kullanım: çoğu özellik için ayda \(UsageLimits.standard.limit(for: .photoScan, tier: .premium)))."),
+                    title: String(appLocalized: "Ay sonunu bekleme"),
+                    text: String(appLocalized: "Aylık ücretsiz haklar yerine her gün rahatça kullan (adil kullanım: çoğu özellik için ayda \(UsageLimits.standard.limit(for: .photoScan, tier: .premium)))."),
                     showsRule: false
                 )
             }
@@ -83,11 +83,11 @@ struct PaywallFreeList: View {
         self.limits = limits
     }
 
-    private let freeFeatures = [String(localized: "Dolabım ve manuel ekleme"), String(localized: "Tarif keşfi ve favoriler"), String(localized: "Alışveriş listesi"), String(localized: "Ev grubu"), String(localized: "Alerji filtresi")]
+    private let freeFeatures = [String(appLocalized: "Dolabım ve manuel ekleme"), String(appLocalized: "Tarif keşfi ve favoriler"), String(appLocalized: "Alışveriş listesi"), String(appLocalized: "Ev grubu"), String(appLocalized: "Alerji filtresi")]
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
-            SectionHeader(String(localized: "Ücretsiz kalanlar"), variant: .inline)
+            SectionHeader(String(appLocalized: "Ücretsiz kalanlar"), variant: .inline)
             Text(verbatim: freeFeatures.joined(separator: ", "))
                 .typeStyle(.reading)
                 .foregroundStyle(Color.ink)
@@ -291,7 +291,7 @@ struct PlanPlaceholderList: View {
                         .strokeBorder(Color.ruleStrong, lineWidth: PlanOption.border)
                 )
             }
-            LoadingLine(text: String(localized: "Fiyatlar yükleniyor"))
+            LoadingLine(text: String(appLocalized: "Fiyatlar yükleniyor"))
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Fiyatlar yükleniyor")
@@ -412,7 +412,7 @@ struct PaywallPlanStates<Loaded: View>: View {
 
     var body: some View {
         if !subscriptions.isEnabled {
-            PaywallNotice(text: String(localized: "Satın alma bu sürümde kapalı."))
+            PaywallNotice(text: String(appLocalized: "Satın alma bu sürümde kapalı."))
         } else {
             switch subscriptions.productsState {
             case .idle, .loading:

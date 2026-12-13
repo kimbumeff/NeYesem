@@ -193,7 +193,7 @@ struct RecipeDetailView: View {
             HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
                 Kicker(kickerText)
                 if recipe.isAiGenerated {
-                    Kicker(String(localized: "AI tarifi"), color: .cobalt)
+                    Kicker(String(appLocalized: "AI tarifi"), color: .cobalt)
                 }
             }
             Text(verbatim: recipe.displayTitle)
@@ -218,7 +218,7 @@ struct RecipeDetailView: View {
     private var calorieFact: (text: String, isAccent: Bool)? {
         guard let value = recipe.nutrition?.kcal, value > 0 else { return nil }
         let kcal: Int = value
-        return (text: String(localized: "≈ \(kcal) kcal/porsiyon"), isAccent: false)
+        return (text: String(appLocalized: "≈ \(kcal) kcal/porsiyon"), isAccent: false)
     }
 
     /// "KAHVALTI · EGE"
@@ -261,9 +261,9 @@ struct RecipeDetailView: View {
     private func substitutionText(_ item: AllergenSubstitution) -> String {
         let name: String = IngredientNames.display(item.ingredient)
         if let alternative = item.alternative {
-            return String(localized: "\(name) yerine \(alternative) kullanabilirsin.")
+            return String(appLocalized: "\(name) yerine \(alternative) kullanabilirsin.")
         }
-        return String(localized: "\(name) isteğe bağlı; koymadan yapabilirsin.")
+        return String(appLocalized: "\(name) isteğe bağlı; koymadan yapabilirsin.")
     }
 
     // MARK: Ingredients
@@ -330,8 +330,8 @@ struct RecipeDetailView: View {
         Button {
             let added: Int = store.addMissingToShopping(match)
             addedMessage = added > 0
-                ? String(localized: "\(added) malzeme alışveriş listene eklendi.")
-                : String(localized: "Eksik malzemeler zaten alışveriş listende.")
+                ? String(appLocalized: "\(added) malzeme alışveriş listene eklendi.")
+                : String(appLocalized: "Eksik malzemeler zaten alışveriş listende.")
         } label: {
             HStack(alignment: .firstTextBaseline, spacing: Space.s1) {
                 Text("Eksik \(match.missingCount) malzemeyi listeye ekle")
@@ -352,7 +352,7 @@ struct RecipeDetailView: View {
             VStack(alignment: .leading, spacing: Space.s2) {
                 Rule(.section)
                 HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
-                    Kicker(String(localized: "Hazırlanışı"))
+                    Kicker(String(appLocalized: "Hazırlanışı"))
                         .accessibilityAddTraits(.isHeader)
                     Text("\(recipe.steps.count) adım")
                         .typeStyle(.meta)
@@ -519,7 +519,7 @@ private struct StepLedgerRow: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: Theme.readingWidth, alignment: .leading)
             if let seconds = step.timerSeconds {
-                Label(String(localized: "\(Int(max(1, seconds / 60))) dk"), systemImage: "timer")
+                Label(String(appLocalized: "\(Int(max(1, seconds / 60))) dk"), systemImage: "timer")
                     .typeStyle(.meta)
                     .foregroundStyle(Color.cobalt)
             }
@@ -669,17 +669,17 @@ struct IngredientRow: View {
         if let note = ingredient.displayNote, !note.isEmpty { parts.append(note) }
         if !ingredient.alternatives.isEmpty {
             let alternatives: String = ingredient.alternatives.map { IngredientNames.display($0) }.joined(separator: ", ")
-            parts.append(String(localized: "ya da \(alternatives)"))
+            parts.append(String(appLocalized: "ya da \(alternatives)"))
         }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
     private var accessibilityState: String {
         switch state {
-        case .owned: return String(localized: "Dolabında var")
-        case .missing: return String(localized: "Eksik")
-        case .optional: return String(localized: "İsteğe bağlı")
-        case .assumed: return String(localized: "Mutfağında var sayılır")
+        case .owned: return String(appLocalized: "Dolabında var")
+        case .missing: return String(appLocalized: "Eksik")
+        case .optional: return String(appLocalized: "İsteğe bağlı")
+        case .assumed: return String(appLocalized: "Mutfağında var sayılır")
         }
     }
 }

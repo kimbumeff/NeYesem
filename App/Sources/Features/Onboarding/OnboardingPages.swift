@@ -132,14 +132,14 @@ struct OnboardingWelcomePage: View {
                     .padding(.top, Space.s2)
                 OnboardingTableScene(assets: Self.scene)
                 OnboardingHeader(
-                    eyebrow: String(localized: "Ne Yesem?'e hoş geldin"),
-                    title: String(localized: "Dolabındakilerle ne pişireceğini bul"),
-                    message: String(localized: "Evdeki malzemeleri ekle, hemen yapabileceğin tarifleri görelim. Eksik bir şey varsa tek dokunuşla alışveriş listene ekleriz.")
+                    eyebrow: String(appLocalized: "Ne Yesem?'e hoş geldin"),
+                    title: String(appLocalized: "Dolabındakilerle ne pişireceğini bul"),
+                    message: String(appLocalized: "Evdeki malzemeleri ekle, hemen yapabileceğin tarifleri görelim. Eksik bir şey varsa tek dokunuşla alışveriş listene ekleriz.")
                 )
                 OnboardingNumberedList(lines: [
-                    String(localized: "Dolabını saniyeler içinde doldur"),
-                    String(localized: "Elindekilerle yapabileceğin tarifler"),
-                    String(localized: "Eksikler reyon reyon alışveriş listende"),
+                    String(appLocalized: "Dolabını saniyeler içinde doldur"),
+                    String(appLocalized: "Elindekilerle yapabileceğin tarifler"),
+                    String(appLocalized: "Eksikler reyon reyon alışveriş listende"),
                 ])
             }
             .screenMargin()
@@ -177,9 +177,9 @@ struct OnboardingPreferencesPage: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s8) {
                 OnboardingHeader(
-                    eyebrow: String(localized: "Sana göre tarifler"),
-                    title: String(localized: "Neye dikkat edelim?"),
-                    message: String(localized: "Alerjilerini seçersen bu malzemeleri içeren tarifleri sana hiç göstermeyiz. İstediğin zaman Profil'den değiştirebilirsin.")
+                    eyebrow: String(appLocalized: "Sana göre tarifler"),
+                    title: String(appLocalized: "Neye dikkat edelim?"),
+                    message: String(appLocalized: "Alerjilerini seçersen bu malzemeleri içeren tarifleri sana hiç göstermeyiz. İstediğin zaman Profil'den değiştirebilirsin.")
                 )
                 allergySection
                 dietSection
@@ -194,7 +194,7 @@ struct OnboardingPreferencesPage: View {
 
     private var allergySection: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
-            SectionHeader(String(localized: "Alerjiler"), count: store.preferences.allergies.count)
+            SectionHeader(String(appLocalized: "Alerjiler"), count: store.preferences.allergies.count)
             LazyVGrid(columns: columns, alignment: .leading, spacing: Space.s2) {
                 ForEach(Allergen.allCases, id: \.self) { allergen in
                     OnboardingWordToggle(
@@ -212,7 +212,7 @@ struct OnboardingPreferencesPage: View {
 
     private var dietSection: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
-            SectionHeader(String(localized: "Beslenme tarzı"), variant: .inline)
+            SectionHeader(String(appLocalized: "Beslenme tarzı"), variant: .inline)
             LazyVGrid(columns: columns, alignment: .leading, spacing: Space.s2) {
                 ForEach(Self.diets, id: \.self) { diet in
                     OnboardingWordToggle(
@@ -249,15 +249,15 @@ struct OnboardingPantryPage: View {
         [GridItem(.adaptive(minimum: tileMinimumWidth), spacing: Space.s3, alignment: .top)]
     }
     private var allSelected: Bool { selection.count == StarterPack.items.count }
-    private var toggleAllTitle: String { allSelected ? String(localized: "Temizle") : String(localized: "Hepsini seç") }
+    private var toggleAllTitle: String { allSelected ? String(appLocalized: "Temizle") : String(appLocalized: "Hepsini seç") }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s5) {
                 OnboardingHeader(
-                    eyebrow: String(localized: "Hızlı başlangıç"),
-                    title: String(localized: "Dolabını hızlıca doldur"),
-                    message: String(localized: "Evde olanlara dokun, hepsini tek seferde dolabına ekleyelim. Miktarları sonra Dolabım'dan ayarlayabilirsin.")
+                    eyebrow: String(appLocalized: "Hızlı başlangıç"),
+                    title: String(appLocalized: "Dolabını hızlıca doldur"),
+                    message: String(appLocalized: "Evde olanlara dokun, hepsini tek seferde dolabına ekleyelim. Miktarları sonra Dolabım'dan ayarlayabilirsin.")
                 )
 
                 VStack(alignment: .leading, spacing: 0) {
@@ -362,14 +362,14 @@ struct OnboardingRemindersPage: View {
                 produce
                     .padding(.top, Space.s4)
                 OnboardingHeader(
-                    eyebrow: String(localized: "İsteğe bağlı"),
-                    title: String(localized: "Hiçbir şey çöpe gitmesin"),
-                    message: String(localized: "Dolabında uzun süredir bekleyen taze ürünler olduğunda akşamüstü kısa bir hatırlatma gönderelim. Ne zaman ve hangi bildirimlerin geleceğini Profil'den seçebilirsin.")
+                    eyebrow: String(appLocalized: "İsteğe bağlı"),
+                    title: String(appLocalized: "Hiçbir şey çöpe gitmesin"),
+                    message: String(appLocalized: "Dolabında uzun süredir bekleyen taze ürünler olduğunda akşamüstü kısa bir hatırlatma gönderelim. Ne zaman ve hangi bildirimlerin geleceğini Profil'den seçebilirsin.")
                 )
                 OnboardingNumberedList(lines: [
-                    String(localized: "Bekleyen sebze ve süt ürünleri için “Bunları bitirelim”"),
-                    String(localized: "Günde en fazla bir bildirim, reklam yok"),
-                    String(localized: "İzni istediğin an kapatabilirsin"),
+                    String(appLocalized: "Bekleyen sebze ve süt ürünleri için “Bunları bitirelim”"),
+                    String(appLocalized: "Günde en fazla bir bildirim, reklam yok"),
+                    String(appLocalized: "İzni istediğin an kapatabilirsin"),
                 ])
             }
             .screenMargin()

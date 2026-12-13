@@ -43,7 +43,7 @@ struct AccountSection: View {
                 }
                 .profileRow(separator: false)
         } header: {
-            ProfileSectionHead(title: String(localized: "Hesap"))
+            ProfileSectionHead(title: String(appLocalized: "Hesap"))
         }
     }
 
@@ -51,7 +51,7 @@ struct AccountSection: View {
     private var content: some View {
         switch account.state {
         case .unavailable:
-            statement(detail: String(localized: "Bu sürümde hesap ve bulut yedekleme kapalı."))
+            statement(detail: String(appLocalized: "Bu sürümde hesap ve bulut yedekleme kapalı."))
         case .signedOut:
             signedOutContent
         case let .signedIn(user):
@@ -83,7 +83,7 @@ struct AccountSection: View {
 
     private var signedOutContent: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
-            statement(detail: String(localized: "Giriş yaparsan dolabın, alışveriş listen ve tercihlerin hesabına yedeklenir; telefon değiştirsen de kaybolmaz."))
+            statement(detail: String(appLocalized: "Giriş yaparsan dolabın, alışveriş listen ve tercihlerin hesabına yedeklenir; telefon değiştirsen de kaybolmaz."))
             SignInWithAppleButton(.signIn) { request in
                 account.prepare(request)
             } onCompletion: { result in
@@ -181,7 +181,7 @@ private struct DeleteAccountSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.s4) {
-                    Kicker(String(localized: "Bu işlem geri alınamaz"), color: .accent)
+                    Kicker(String(appLocalized: "Bu işlem geri alınamaz"), color: .accent)
                     Text("Hesabın ve buluttaki tüm verilerin (dolabın, alışveriş listen, alerji ve tercihlerin) kalıcı olarak silinir. \(verifyHint)")
                         .typeStyle(.reading)
                         .foregroundStyle(Color.ink)
@@ -193,7 +193,7 @@ private struct DeleteAccountSheet: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     if account.isWorking {
-                        LoadingLine(text: String(localized: "Siliniyor…"))
+                        LoadingLine(text: String(appLocalized: "Siliniyor…"))
                     } else {
                         verifyButton
                     }

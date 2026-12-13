@@ -44,7 +44,7 @@ struct ShelfIndexHeader: View {
         .textCase(nil)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: title))
-        .accessibilityValue(Text(String(localized: "\(count) ürün")))
+        .accessibilityValue(Text(String(appLocalized: "\(count) ürün")))
         .accessibilityAddTraits(.isHeader)
     }
 
@@ -82,10 +82,10 @@ struct ShelfStepper: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            stepButton(symbol: "minus", label: String(localized: "\(name) azalt"), id: minusID, action: onMinus)
+            stepButton(symbol: "minus", label: String(appLocalized: "\(name) azalt"), id: minusID, action: onMinus)
                 .disabled(!canDecrement)
             Rule(.hair, axis: .vertical)
-            stepButton(symbol: "plus", label: String(localized: "\(name) artır"), id: plusID, action: onPlus)
+            stepButton(symbol: "plus", label: String(appLocalized: "\(name) artır"), id: plusID, action: onPlus)
         }
         .frame(height: Theme.minHit)
         .background(Color.raised, in: Capsule())

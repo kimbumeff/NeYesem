@@ -70,18 +70,18 @@ extension ShelfLife {
     /// `badgeText(daysLeft:)` from the catalog: NeYesemCore has no resources and stays Turkish,
     /// so the same Turkish texts are the catalog keys here.
     static func localizedBadgeText(daysLeft: Int) -> String {
-        if daysLeft < 0 { return String(localized: "Geçti") }
-        if daysLeft == 0 { return String(localized: "Bugün") }
-        if daysLeft == 1 { return String(localized: "Yarın") }
-        return String(localized: "\(daysLeft) gün kaldı")
+        if daysLeft < 0 { return String(appLocalized: "Geçti") }
+        if daysLeft == 0 { return String(appLocalized: "Bugün") }
+        if daysLeft == 1 { return String(appLocalized: "Yarın") }
+        return String(appLocalized: "\(daysLeft) gün kaldı")
     }
 
     /// Parts of the price-card column: `("2", "gün")`, or `(nil, "yarın")` for single words.
     static func columnText(daysLeft: Int) -> (numeral: String?, word: String) {
-        if daysLeft < 0 { return (nil, String(localized: "geçti")) }
-        if daysLeft == 0 { return (nil, String(localized: "bugün")) }
-        if daysLeft == 1 { return (nil, String(localized: "yarın")) }
-        return ("\(daysLeft)", String(localized: "gün"))
+        if daysLeft < 0 { return (nil, String(appLocalized: "geçti")) }
+        if daysLeft == 0 { return (nil, String(appLocalized: "bugün")) }
+        if daysLeft == 1 { return (nil, String(appLocalized: "yarın")) }
+        return ("\(daysLeft)", String(appLocalized: "gün"))
     }
 }
 

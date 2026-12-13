@@ -15,14 +15,14 @@ struct RecipeFilterSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.s5) {
-                    group(String(localized: "Kategori"), words: categoryWords)
+                    group(String(appLocalized: "Kategori"), words: categoryWords)
                     Rule(.hair)
-                    group(String(localized: "Ne zaman, kimin için?"), words: occasionWords)
+                    group(String(appLocalized: "Ne zaman, kimin için?"), words: occasionWords)
                     Rule(.hair)
-                    group(String(localized: "Süre"), words: timeWords)
-                    group(String(localized: "Zorluk"), words: difficultyWords)
-                    group(String(localized: "Yöre"), words: regionWords)
-                    group(String(localized: "Beslenme"), words: dietWords)
+                    group(String(appLocalized: "Süre"), words: timeWords)
+                    group(String(appLocalized: "Zorluk"), words: difficultyWords)
+                    group(String(appLocalized: "Yöre"), words: regionWords)
+                    group(String(appLocalized: "Beslenme"), words: dietWords)
                     Rule(.hair)
                     toggles
                 }
@@ -89,7 +89,7 @@ struct RecipeFilterSheet: View {
     private var timeWords: [FilterWord] {
         let any = FilterWord(
             id: "filter_time_any",
-            title: String(localized: "Fark etmez"),
+            title: String(appLocalized: "Fark etmez"),
             isSelected: filters.maxMinutes == nil
         ) {
             filters.maxMinutes = nil
@@ -97,7 +97,7 @@ struct RecipeFilterSheet: View {
         let limits = DiscoveryFilters.timeOptions.map { (minutes: Int) -> FilterWord in
             FilterWord(
                 id: "filter_time_\(minutes)",
-                title: String(localized: "≤ \(minutes) dk"),
+                title: String(appLocalized: "≤ \(minutes) dk"),
                 isSelected: filters.maxMinutes == minutes
             ) {
                 filters.maxMinutes = filters.maxMinutes == minutes ? nil : minutes
@@ -153,11 +153,11 @@ struct RecipeFilterSheet: View {
 
     private var toggles: some View {
         VStack(spacing: 0) {
-            toggleRow(String(localized: "Sadece yapabileceklerim"), isOn: $filters.onlyCookable, identifier: "filter_only_cookable")
+            toggleRow(String(appLocalized: "Sadece yapabileceklerim"), isOn: $filters.onlyCookable, identifier: "filter_only_cookable")
             Rule(.hair)
-            toggleRow(String(localized: "Sevmediklerimi çıkar"), isOn: $filters.excludeDisliked, identifier: "filter_exclude_disliked")
+            toggleRow(String(appLocalized: "Sevmediklerimi çıkar"), isOn: $filters.excludeDisliked, identifier: "filter_exclude_disliked")
             Rule(.hair)
-            toggleRow(String(localized: "Sadece favorilerim"), isOn: $filters.onlyFavorites, identifier: "filter_only_favorites")
+            toggleRow(String(appLocalized: "Sadece favorilerim"), isOn: $filters.onlyFavorites, identifier: "filter_only_favorites")
         }
     }
 

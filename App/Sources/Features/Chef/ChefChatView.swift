@@ -27,9 +27,9 @@ struct ChefChatView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     static let suggestions = [
-        String(localized: "Bu akşam ne pişirsem?"),
-        String(localized: "Yumurtanın yerine ne kullanırım?"),
-        String(localized: "Pirinç nasıl tane tane olur?")
+        String(appLocalized: "Bu akşam ne pişirsem?"),
+        String(appLocalized: "Yumurtanın yerine ne kullanırım?"),
+        String(appLocalized: "Pirinç nasıl tane tane olur?")
     ]
 
     /// Suggested questions about the recipe the chat was opened from (TestFlight feedback: the
@@ -37,9 +37,9 @@ struct ChefChatView: View {
     static func recipeSuggestions(for recipeTitle: String) -> [String] {
         let title: String = recipeTitle
         return [
-            String(localized: "\(title) için malzemeler ve gramajları neler?"),
-            String(localized: "\(title) nasıl daha lezzetli olur?"),
-            String(localized: "\(title) için eksik malzemenin yerine ne kullanırım?")
+            String(appLocalized: "\(title) için malzemeler ve gramajları neler?"),
+            String(appLocalized: "\(title) nasıl daha lezzetli olur?"),
+            String(appLocalized: "\(title) için eksik malzemenin yerine ne kullanırım?")
         ]
     }
 
@@ -60,7 +60,7 @@ struct ChefChatView: View {
     /// Prefilled first question when the chat is opened from a recipe.
     static func recipeQuestion(for recipeTitle: String) -> String {
         let title: String = recipeTitle
-        return String(localized: "“\(title)” tarifi hakkında: ")
+        return String(appLocalized: "“\(title)” tarifi hakkında: ")
     }
 
     var body: some View {
@@ -186,7 +186,7 @@ struct ChefChatView: View {
     private var typingLine: some View {
         HStack(spacing: Space.s2) {
             ChefTypingDots()
-            Kicker(String(localized: "Şef yazıyor"), color: .accent)
+            Kicker(String(appLocalized: "Şef yazıyor"), color: .accent)
             Spacer(minLength: 0)
         }
         .padding(.horizontal, Space.s4)
@@ -314,9 +314,9 @@ struct ChefChatView: View {
     }
 
     private var remainingText: String {
-        guard let remaining: Int = ai.remainingUses(.chefChat) else { return String(localized: "Premium'la rahatça sorabilirsin") }
-        if remaining <= 0 { return String(localized: "Bu ayki soru hakkın doldu") }
-        return String(localized: "Bu ay \(remaining) soru hakkın kaldı")
+        guard let remaining: Int = ai.remainingUses(.chefChat) else { return String(appLocalized: "Premium'la rahatça sorabilirsin") }
+        if remaining <= 0 { return String(appLocalized: "Bu ayki soru hakkın doldu") }
+        return String(appLocalized: "Bu ay \(remaining) soru hakkın kaldı")
     }
 
     /// Pantry names (items going off first), allergies, dislikes and onboarding diets.
@@ -408,7 +408,7 @@ struct ChefChatView: View {
     /// VoiceOver reads a new Chef answer once (chef.md, Erişilebilirlik).
     private func announceLatestReply() {
         guard let last = messages.last, last.role == .chef else { return }
-        AccessibilityNotification.Announcement(String(localized: "Şef: \(last.text)")).post()
+        AccessibilityNotification.Announcement(String(appLocalized: "Şef: \(last.text)")).post()
     }
 }
 
@@ -429,7 +429,7 @@ private struct ChefChatEntry: View {
             if isUser { Spacer(minLength: Self.sideInset) }
             VStack(alignment: .leading, spacing: Space.s1) {
                 if !isUser {
-                    Kicker(String(localized: "Şef"), color: .accent)
+                    Kicker(String(appLocalized: "Şef"), color: .accent)
                 }
                 Text(verbatim: message.text)
                     .typeStyle(isUser ? .body : .reading)
@@ -454,7 +454,7 @@ private struct ChefChatEntry: View {
         }
         .padding(.vertical, Space.s2)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(isUser ? String(localized: "Sen: \(message.text)") : String(localized: "Şef: \(message.text)"))
+        .accessibilityLabel(isUser ? String(appLocalized: "Sen: \(message.text)") : String(appLocalized: "Şef: \(message.text)"))
         .accessibilityIdentifier(isUser ? "chef_chat_message_user" : "chef_chat_message_chef")
     }
 }

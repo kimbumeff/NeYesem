@@ -94,7 +94,7 @@ struct CookingModeView: View {
         // The stove surface is dark in light mode too (SYSTEM.md §1.1). Sheets presented below
         // keep the app's own appearance.
         .environment(\.colorScheme, .dark)
-        .celebration(isPresented: $showsCelebration, message: String(localized: "Eline sağlık."))
+        .celebration(isPresented: $showsCelebration, message: String(appLocalized: "Eline sağlık."))
         .sheet(isPresented: $showsIngredients) {
             CookingIngredientsSheet(recipe: recipe)
                 .presentationDetents([.medium, .large])
@@ -192,8 +192,8 @@ struct CookingModeView: View {
         } else {
             ScrollView {
                 RecipeEmptyBlock(
-                    title: String(localized: "Bu tarifin adımları yok"),
-                    message: String(localized: "Malzemelere bakarak kendi yöntemini izleyebilirsin.")
+                    title: String(appLocalized: "Bu tarifin adımları yok"),
+                    message: String(appLocalized: "Malzemelere bakarak kendi yöntemini izleyebilirsin.")
                 )
                 .screenMargin()
             }
@@ -271,8 +271,8 @@ struct CookingModeView: View {
     private func showVoiceProblem(permission: Bool) {
         listensForCommands = false
         voiceProblemText = permission
-            ? String(localized: "Mikrofon ve konuşma tanıma izni gerekiyor. Ayarlar > Ne Yesem? bölümünden açabilirsin.")
-            : String(localized: "Konuşma tanıma şu an kullanılamıyor. Biraz sonra tekrar dene.")
+            ? String(appLocalized: "Mikrofon ve konuşma tanıma izni gerekiyor. Ayarlar > Ne Yesem? bölümünden açabilirsin.")
+            : String(appLocalized: "Konuşma tanıma şu an kullanılamıyor. Biraz sonra tekrar dene.")
         isShowingVoiceProblem = true
     }
 
@@ -303,7 +303,7 @@ struct CookingModeView: View {
     /// "Adım 2 / 7. Domatesleri doğra…" for the step on screen.
     private func readCurrentStep() {
         guard let step else { return }
-        let label: String = String(localized: "Adım \(index + 1) / \(recipe.steps.count)")
+        let label: String = String(appLocalized: "Adım \(index + 1) / \(recipe.steps.count)")
         isReading = true
         transcriber.cancel()
         speaker.speak(label + ". " + recipe.displayInstruction(at: index))
@@ -400,7 +400,7 @@ struct CookingModeView: View {
         VStack(alignment: .leading, spacing: Space.s5) {
             if !used.isEmpty {
                 VStack(alignment: .leading, spacing: Space.s2) {
-                    Kicker(String(localized: "Bu adımda"))
+                    Kicker(String(appLocalized: "Bu adımda"))
                     StepIngredientStrip(ingredients: used)
                 }
             }

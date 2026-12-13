@@ -160,9 +160,9 @@ struct PaywallLayoutA: View {
             }
             PaywallHeadline(
                 title: subscriptions.isPremium
-                    ? String(localized: "Premium seninle")
-                    : String(localized: "Dolabını fotoğrafla doldur, tarifini Şef'e yazdır"),
-                message: String(localized: "Ne Yesem? ücretsiz kalıyor. Premium, AI özelliklerini ay boyunca dert etmeden kullanmak isteyenler için."),
+                    ? String(appLocalized: "Premium seninle")
+                    : String(appLocalized: "Dolabını fotoğrafla doldur, tarifini Şef'e yazdır"),
+                message: String(appLocalized: "Ne Yesem? ücretsiz kalıyor. Premium, AI özelliklerini ay boyunca dert etmeden kullanmak isteyenler için."),
                 identifier: "paywall_variant_a"
             )
         }
@@ -170,7 +170,7 @@ struct PaywallLayoutA: View {
 
     private var plans: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
-            SectionHeader(String(localized: "Planını seç"))
+            SectionHeader(String(appLocalized: "Planını seç"))
             PaywallPlanStates {
                 PaywallPlanList(selectedProductID: $selectedProductID)
             }
@@ -201,13 +201,13 @@ extension AIFeature {
     /// Turkish name of the AI feature in premium/usage screens.
     var premiumTitle: String {
         switch self {
-        case .photoScan: return String(localized: "AI fotoğraf tarama")
-        case .chef: return String(localized: "AI Şef")
-        case .receiptScan: return String(localized: "Fiş okuma")
-        case .recipeImport: return String(localized: "Tarif içe aktarma")
-        case .mealPlan: return String(localized: "Haftalık menü")
-        case .chefChat: return String(localized: "Şef'e sor")
-        case .dishAnalysis: return String(localized: "Tabak analizi")
+        case .photoScan: return String(appLocalized: "AI fotoğraf tarama")
+        case .chef: return String(appLocalized: "AI Şef")
+        case .receiptScan: return String(appLocalized: "Fiş okuma")
+        case .recipeImport: return String(appLocalized: "Tarif içe aktarma")
+        case .mealPlan: return String(appLocalized: "Haftalık menü")
+        case .chefChat: return String(appLocalized: "Şef'e sor")
+        case .dishAnalysis: return String(appLocalized: "Tabak analizi")
         }
     }
 }
@@ -216,8 +216,8 @@ extension Product {
     /// "Yıllık" / "Aylık", falling back to the App Store display name.
     var planTitle: String {
         switch subscription?.subscriptionPeriod.unit {
-        case .year?: return String(localized: "Yıllık")
-        case .month?: return String(localized: "Aylık")
+        case .year?: return String(appLocalized: "Yıllık")
+        case .month?: return String(appLocalized: "Aylık")
         default: return displayName
         }
     }
@@ -226,10 +226,10 @@ extension Product {
     var periodSuffix: String {
         guard let period = subscription?.subscriptionPeriod, period.value == 1 else { return "" }
         switch period.unit {
-        case .year: return String(localized: " / yıl")
-        case .month: return String(localized: " / ay")
-        case .week: return String(localized: " / hafta")
-        case .day: return String(localized: " / gün")
+        case .year: return String(appLocalized: " / yıl")
+        case .month: return String(appLocalized: " / ay")
+        case .week: return String(appLocalized: " / hafta")
+        case .day: return String(appLocalized: " / gün")
         @unknown default: return ""
         }
     }
@@ -238,7 +238,7 @@ extension Product {
     var monthlyEquivalentText: String? {
         guard let period = subscription?.subscriptionPeriod, period.unit == .year, period.value == 1 else { return nil }
         let monthly = price / 12
-        return String(localized: "Aylık yaklaşık \(monthly.formatted(priceFormatStyle))")
+        return String(appLocalized: "Aylık yaklaşık \(monthly.formatted(priceFormatStyle))")
     }
 
     /// Whole-percent saving of this yearly plan over twelve months of `monthly`;

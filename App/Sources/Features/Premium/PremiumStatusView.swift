@@ -52,7 +52,7 @@ struct PremiumStatusView: View {
                     .accessibilityIdentifier("premium_upgrade")
             }
         } header: {
-            ProfileSectionHead(title: String(localized: "Premium"))
+            ProfileSectionHead(title: String(appLocalized: "Premium"))
         } footer: {
             Text(footerText)
         }
@@ -64,19 +64,19 @@ struct PremiumStatusView: View {
     }
 
     private var planName: String {
-        guard subscriptions.isPremium else { return String(localized: "Ücretsiz") }
-        guard let product = subscriptions.activeProduct else { return String(localized: "Premium") }
-        return String(localized: "Premium · \(product.planTitle)")
+        guard subscriptions.isPremium else { return String(appLocalized: "Ücretsiz") }
+        guard let product = subscriptions.activeProduct else { return String(appLocalized: "Premium") }
+        return String(appLocalized: "Premium · \(product.planTitle)")
     }
 
     private var footerText: String {
         if subscriptions.isPremium {
-            let fairUse: String = String(localized: "Adil kullanım: her biri için ayda \(UsageLimits.standard.limit(for: .chef, tier: .premium)).")
+            let fairUse: String = String(appLocalized: "Adil kullanım: her biri için ayda \(UsageLimits.standard.limit(for: .chef, tier: .premium)).")
             guard let end = subscriptions.currentPeriodEnd else { return fairUse }
             let date: String = end.formatted(.dateTime.day().month(.wide).year().locale(AppLocale.locale))
-            return String(localized: "Mevcut dönem \(date) tarihinde biter; iptal etmediysen otomatik yenilenir. \(fairUse)")
+            return String(appLocalized: "Mevcut dönem \(date) tarihinde biter; iptal etmediysen otomatik yenilenir. \(fairUse)")
         }
-        return String(localized: "Ücretsiz AI hakların her ayın başında yenilenir. Premium'da sınırlar çok daha geniş.")
+        return String(appLocalized: "Ücretsiz AI hakların her ayın başında yenilenir. Premium'da sınırlar çok daha geniş.")
     }
 }
 
@@ -103,9 +103,9 @@ private struct UsageMeterRow: View {
     private var valueText: String {
         guard let remaining else {
             let premiumLimit: Int = UsageLimits.standard.limit(for: feature, tier: .premium)
-            return String(localized: "ayda \(premiumLimit)")
+            return String(appLocalized: "ayda \(premiumLimit)")
         }
-        return String(localized: "\(remaining)/\(freeLimit) kaldı")
+        return String(appLocalized: "\(remaining)/\(freeLimit) kaldı")
     }
 
     private var valueColor: Color {
