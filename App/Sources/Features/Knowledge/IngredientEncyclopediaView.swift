@@ -50,7 +50,7 @@ struct IngredientEncyclopediaView: View {
         .paperBackground()
         .navigationTitle("Malzeme Ansiklopedisi")
         .navigationBarTitleDisplayMode(.inline)
-        .searchable(text: $query, prompt: "Malzeme ara")
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Malzeme ara")
         .accessibilityIdentifier("knowledge.encyclopedia")
     }
 

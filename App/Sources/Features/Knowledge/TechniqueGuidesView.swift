@@ -41,7 +41,7 @@ struct TechniqueGuidesView: View {
         .paperBackground()
         .navigationTitle("Teknik Rehberleri")
         .navigationBarTitleDisplayMode(.inline)
-        .searchable(text: $query, prompt: "Teknik ara")
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Teknik ara")
         .accessibilityIdentifier("knowledge.techniques")
     }
 }

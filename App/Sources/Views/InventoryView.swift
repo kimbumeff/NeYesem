@@ -259,10 +259,11 @@ struct InventoryView: View {
         }
         .readableContentWidth()
         .paperBackground()
-        // iPad: keep the field visible under the title instead of a toolbar magnifier.
+        // Always a visible field under the title: iOS 27's automatic placement hides it behind
+        // a toolbar magnifier, which made pantry search hard to find.
         .searchable(
             text: $searchText,
-            placement: horizontalSizeClass == .regular ? .navigationBarDrawer(displayMode: .always) : .automatic,
+            placement: .navigationBarDrawer(displayMode: .always),
             prompt: "Dolabında ara"
         )
         .overlay(alignment: .bottom) { toastStrip }
