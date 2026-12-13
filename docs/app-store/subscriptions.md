@@ -40,13 +40,17 @@ Grubun içinde **Create** ile iki abonelik eklenir.
 
 ### Fiyatlar (Subscription Prices)
 
-Taban ülke **Türkiye (TRY)** seçilip diğer ülkeler Apple'ın otomatik kur eşlemesine bırakılır.
-Öneri, yerel StoreKit dosyasıyla aynı:
+Taban ülke **ABD (USD)**, Apple diğer ülkeleri otomatik hesaplar; **Türkiye elle** düşük tutulur
+(1.0 yayın fiyatı, Aralık 2026):
 
-| Plan | Önerilen fiyat (TRY) | Aylık karşılığı | Not |
-|---|---|---|---|
-| Yıllık | 399,99 ₺ | ≈ 33,33 ₺ | Aylığa göre ~%33 tasarruf; paywall'da "En avantajlı" rozeti ve varsayılan seçim |
-| Aylık | 49,99 ₺ | 49,99 ₺ | |
+| Plan | ABD | Türkiye | Almanya/AB | İngiltere | Not |
+|---|---|---|---|---|---|
+| Yıllık | $79,99 | ₺1.999,99 | €89,99 | £79,99 | 7 gün ücretsiz deneme; "En avantajlı" rozeti, varsayılan seçim |
+| Aylık | $9,99 | ₺299,99 | €9,99 | £9,99 | |
+
+Strateji: yüksek başla, satış zayıfsa tanıtım teklifi ya da indirimle düş (fiyat düşürmek mevcut
+abonelere bildirim gerektirmez). Sahte "%50 indirim" (hiç satılmamış üst fiyattan) yapılmaz.
+En kötü kullanım maliyeti (tüm premium haklar biterse) ≈ $1,38/ay; her pazarda yıllık gelirin altında.
 
 Fiyat seçerken App Store'un sunduğu fiyat basamaklarından en yakını seçilir (ör. 399,99 ve 49,99 ₺
 basamakları). Uygulama fiyatı hiçbir zaman koddan yazmaz; her zaman StoreKit'in `displayPrice`
