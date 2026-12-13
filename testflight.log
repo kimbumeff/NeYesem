@@ -1,0 +1,10 @@
+ASC API check: HTTP 200, ok
+ASC bundle com.neyesem.app: exists, capabilities APPLE_ID_AUTH,APP_ATTEST,APP_GROUPS,IN_APP_PURCHASE
+ASC bundle com.neyesem.app.widgets: exists, capabilities APP_GROUPS,IN_APP_PURCHASE
+ASC certificates HTTP 200: DEVELOPMENT=3 
+ASC development certificates from CI: 3, revoked 1 of 1 old ones
+ASC profiles HTTP 200: 0 
+ASC xcodes installed: Xcode_27.app Xcode_27.0.app Xcode_27.0.0.app Xcode_27.1.app Xcode_27.1.0.app Xcode_27.2.app Xcode_27.2.0.app 
+Google sign-in: no CLIENT_ID in GoogleService-Info.plist, button hidden
+ASC archive with Xcode_27.2.0.app
+ASC archive ok with Xcode_27.2.0.app
