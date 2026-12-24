@@ -48,7 +48,7 @@ struct PremiumStatusView: View {
                     .buttonStyle(TextButtonStyle())
                     .accessibilityIdentifier("premium_manage")
             } else {
-                PremiumUpgradeCard(isComingSoon: isComingSoon) { isPaywallPresented = true }
+                PremiumUpgradeCard(loadFailed: loadFailed) { isPaywallPresented = true }
                     .accessibilityIdentifier("premium_upgrade")
                 RedeemCodeButton()
             }
@@ -59,8 +59,8 @@ struct PremiumStatusView: View {
         }
     }
 
-    /// Products did not load: the paywall will say "çok yakında", so the card does too.
-    private var isComingSoon: Bool {
+    /// Opening the paywall retries a failed catalog request.
+    private var loadFailed: Bool {
         subscriptions.isEnabled && subscriptions.productsState == .failed
     }
 
@@ -117,7 +117,7 @@ private struct UsageMeterRow: View {
 
 /// "Premium'a geç →" text action (SecondaryAction in profile.md), with a one-line hint.
 private struct PremiumUpgradeCard: View {
-    let isComingSoon: Bool
+    let loadFailed: Bool
     let action: () -> Void
 
     var body: some View {
@@ -129,7 +129,7 @@ private struct PremiumUpgradeCard: View {
                         .imageScale(.small)
                         .accessibilityHidden(true)
                 }
-                Text(isComingSoon ? "Çok yakında · ayrıntılara göz at" : "AI Şef, tarama, haftalık menü ve dahası")
+                Text(loadFailed ? "Planları yeniden yükle" : "AI Şef, tarama, haftalık menü ve dahası")
                     .typeStyle(.meta)
                     .foregroundStyle(Color.inkSoft)
                     .fixedSize(horizontal: false, vertical: true)

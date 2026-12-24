@@ -15,6 +15,25 @@ final class ImportUITests: XCTestCase {
         app.launch()
     }
 
+    func testImportRequiresGeminiPermission() {
+        app.terminate()
+        app.launchArguments.append("-testAIConsent")
+        app.launch()
+        openProfile()
+        let entry = app.buttons["profile_recipe_import"]
+        scrollUntilHittable(entry)
+        entry.tap()
+        let input = app.textViews["import_input"]
+        XCTAssertTrue(input.waitForExistence(timeout: 5))
+        input.tap()
+        input.typeText("Mercimek çorbası: 1 su bardağı kırmızı mercimek, 1 soğan, 1 havuç. Kavur, haşla, blenderdan geçir.")
+        app.buttons["import_submit"].tap()
+        let error = app.descendants(matching: .any)["import_error"]
+        XCTAssertTrue(error.waitForExistence(timeout: 5))
+        XCTAssertTrue(error.label.contains("Google Gemini"))
+        XCTAssertFalse(app.buttons["import_save"].exists)
+    }
+
     func test01_importPastedTextSavesToMyRecipes() {
         openProfile()
         let importEntry = app.buttons["profile_recipe_import"]

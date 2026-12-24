@@ -267,6 +267,7 @@ struct PaywallPlanList: View {
                     )
                 }
                 .buttonStyle(PressableRowStyle())
+                .disabled(subscriptions.isPurchasing || subscriptions.isRestoring)
                 .accessibilityAddTraits(product.id == selectedProductID ? .isSelected : [])
                 .accessibilityIdentifier("paywall_plan_\(product.id)")
             }
@@ -305,11 +306,11 @@ struct PremiumComingSoonCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
-            Text("Premium çok yakında")
+            Text("Planlar yüklenemedi")
                 .typeStyle(.title2)
                 .foregroundStyle(Color.ink)
                 .accessibilityAddTraits(.isHeader)
-            Text("Abonelik seçeneklerini şu anda gösteremiyoruz. Premium planlar hazırlanıyor; bu sırada ücretsiz hakların her ay yenilenmeye devam ediyor.")
+            Text("App Store’dan güncel fiyatları alamadık. Ücretsiz özellikleri kullanmaya devam edebilirsin.")
                 .typeStyle(.reading)
                 .foregroundStyle(Color.inkSoft)
                 .fixedSize(horizontal: false, vertical: true)
@@ -382,6 +383,7 @@ struct PaywallLegalFooter: View {
             }
             if !subscriptions.isPremium {
                 RedeemCodeButton()
+                    .disabled(subscriptions.isPurchasing || subscriptions.isRestoring)
             }
 
             Text("Premium, otomatik yenilenen bir aboneliktir. Ödeme, satın almayı onayladığında Apple hesabından alınır. Abonelik, dönem bitiminden en az 24 saat önce iptal edilmezse aynı süre ve fiyatla otomatik olarak yenilenir; yenileme ücreti dönem bitmeden önceki 24 saat içinde tahsil edilir. Aboneliğini App Store'daki hesap ayarlarından yönetebilir veya iptal edebilirsin.")

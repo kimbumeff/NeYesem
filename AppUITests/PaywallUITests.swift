@@ -1,4 +1,5 @@
 import XCTest
+import StoreKitTest
 
 /// Paywall A/B layouts, opened from Profil → Premium. Under `-uiTesting` StoreKit is off
 /// (`SubscriptionStore(isEnabled: false)`), so the plan area shows "Satın alma bu sürümde kapalı."
@@ -47,6 +48,45 @@ final class PaywallUITests: XCTestCase {
         app.nyScrollTo(app.nyElement(labelContaining: Self.titleB), towardsBottom: false)
         closePaywall(in: app, title: Self.titleB)
     }
+
+    #if targetEnvironment(simulator)
+    // Real StoreKit APIs, local StoreKitTest transactions only. Keep Firebase disabled.
+    func test03_yearlyPurchaseUnlocksPremium() throws {
+        try purchasePlan("yearly", variant: "a")
+    }
+
+    func test04_monthlyPurchaseUnlocksPremium() throws {
+        try purchasePlan("monthly", variant: "b")
+    }
+
+    private func purchasePlan(_ plan: String, variant: String) throws {
+        let url = try XCTUnwrap(Bundle(for: PaywallUITests.self).url(forResource: "NeYesem", withExtension: "storekit"))
+        let session = try SKTestSession(contentsOf: url)
+        session.resetToDefaultState()
+        session.clearTransactions()
+        session.disableDialogs = true
+        defer {
+            session.clearTransactions()
+            session.resetToDefaultState()
+        }
+        let app = nyLaunchApp(arguments: ["-paywallVariant", variant, "-localStoreKitTest"])
+        defer { app.terminate() }
+        openPaywall(in: app)
+        let buy = app.buttons["paywall_purchase"]
+        XCTAssertTrue(buy.waitForExistence(timeout: 20), "The StoreKit test catalog must load")
+        let id = "com.neyesem.premium." + plan
+        let option = app.buttons["paywall_plan_" + id]
+        XCTAssertTrue(app.nyScrollTo(option))
+        if !option.isSelected { option.nyTapWhenHittable() }
+        XCTAssertTrue(option.isSelected)
+        nySnapshot("premium-" + plan)
+        buy.nyTapWhenHittable()
+        XCTAssertTrue(app.nyElement(labelContaining: "Premium açık").waitForExistence(timeout: 20))
+        XCTAssertFalse(buy.exists)
+        XCTAssertTrue(session.allTransactions().contains { $0.productIdentifier == id })
+        nySnapshot("premium-active-" + plan)
+    }
+    #endif
 
     // MARK: - Helpers
 

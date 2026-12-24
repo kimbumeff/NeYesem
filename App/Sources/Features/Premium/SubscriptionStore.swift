@@ -2,6 +2,7 @@ import Foundation
 import Observation
 import os
 import StoreKit
+import SwiftUI
 
 /// App Store configuration for Premium. Product ids live only here; prices always come from
 /// StoreKit (`Product.displayPrice`), never from code.
@@ -28,7 +29,7 @@ enum PremiumConfig {
 }
 
 /// Premium state from StoreKit 2. Entitlement = a verified (JWS checked by StoreKit), unrevoked,
-/// unexpired transaction for one of `PremiumConfig.productIDs` in `Transaction.currentEntitlements`.
+/// active transaction for one of `PremiumConfig.productIDs` in `Transaction.currentEntitlements`.
 @MainActor
 @Observable
 final class SubscriptionStore {
@@ -59,6 +60,8 @@ final class SubscriptionStore {
     var message: String?
 
     @ObservationIgnored private var updatesTask: Task<Void, Never>?
+    // Invalidate a foreground snapshot that started before a purchase or refund arrived.
+    @ObservationIgnored private var entitlementRevision = 0
     @ObservationIgnored private var hasStarted = false
     @ObservationIgnored private let logger = Logger(subsystem: "com.neyesem.app", category: "Subscription")
 
@@ -104,16 +107,24 @@ final class SubscriptionStore {
 
     /// Returns `true` when the purchase unlocked premium right away.
     @discardableResult
-    func purchase(_ product: Product) async -> Bool {
-        guard isEnabled, !isPurchasing else { return false }
+    func purchase(_ product: Product, using purchaseAction: PurchaseAction) async -> Bool {
+        guard isEnabled, !isPurchasing, !isRestoring, !isPremium,
+              productsState == .loaded, products.contains(where: { $0.id == product.id }) else { return false }
+        message = nil
         isPurchasing = true
         defer { isPurchasing = false }
 
         let result: Product.PurchaseResult
         do {
-            result = try await product.purchase()
+            result = try await purchaseAction(product)
         } catch {
-            logger.error("Purchase failed for \(product.id, privacy: .public): \(error.localizedDescription, privacy: .public)")
+            let failure = error as NSError
+            logger.error("Purchase failed for \(product.id, privacy: .public): \(failure.domain, privacy: .public) \(failure.code, privacy: .public)")
+            if let purchaseError = error as? Product.PurchaseError, case .productUnavailable = purchaseError {
+                // Require a fresh catalog and another explicit tap. Never retry a charge automatically.
+                products = []
+                productsState = .failed
+            }
             message = purchaseErrorMessage(error)
             return false
         }
@@ -136,7 +147,8 @@ final class SubscriptionStore {
 
     /// "Satın alımları geri yükle": syncs with the App Store (may ask for the Apple ID password).
     func restorePurchases() async {
-        guard isEnabled, !isRestoring else { return }
+        guard isEnabled, !isRestoring, !isPurchasing else { return }
+        message = nil
         isRestoring = true
         defer { isRestoring = false }
         do {
@@ -156,27 +168,36 @@ final class SubscriptionStore {
     /// Recomputes `isPremium` from the verified current entitlements.
     func refreshEntitlements() async {
         guard isEnabled else { return }
-        var activeID: String?
-        var periodEnd: Date?
+        entitlementRevision += 1
+        let revision = entitlementRevision
         var active: Transaction?
         for await verification in Transaction.currentEntitlements {
             guard case let .verified(transaction) = verification else {
                 logUnverified(verification)
                 continue
             }
-            guard grantsPremium(transaction) else { continue }
-            if activeID == nil || (transaction.expirationDate ?? .distantPast) > (periodEnd ?? .distantPast) {
-                activeID = transaction.productID
-                periodEnd = transaction.expirationDate
+            // StoreKit includes billing grace periods even after the original expiration date.
+            guard isPremiumPlan(transaction) else { continue }
+            if active == nil || (transaction.expirationDate ?? .distantPast) > (active?.expirationDate ?? .distantPast) {
                 active = transaction
             }
         }
+        guard revision == entitlementRevision, !Task.isCancelled else { return }
+        applyEntitlement(active)
+        await updateBenefits(for: active, revision: revision)
+    }
+
+    private func applyEntitlement(_ active: Transaction?) {
+        activeProductID = active?.productID
+        currentPeriodEnd = active?.expirationDate
+        isPremium = active != nil
+    }
+
+    private func updateBenefits(for active: Transaction?, revision: Int) async {
         var isTrial = false
         if let active { isTrial = await Self.isRenewingFreeTrial(active) }
-        activeProductID = activeID
-        currentPeriodEnd = periodEnd
-        isPremium = activeID != nil
-        await TrialEndReminder.update(trialEnd: isTrial ? periodEnd : nil)
+        guard revision == entitlementRevision else { return }
+        await TrialEndReminder.update(trialEnd: isTrial ? active?.expirationDate : nil)
         await refreshTrialEligibility()
     }
 
@@ -230,23 +251,37 @@ final class SubscriptionStore {
             logUnverified(verification)
             return
         }
-        // Finish after the entitlement is reflected; renewals, refunds and approved
-        // Ask to Buy purchases all arrive here.
-        await refreshEntitlements()
+        _ = await deliver(transaction)
+    }
+
+    /// Both immediate purchases and delayed approvals arrive verified. Deliver before finish,
+    /// without depending on a second, potentially older currentEntitlements snapshot.
+    private func deliver(_ transaction: Transaction) async -> Bool {
+        guard PremiumConfig.productIDs.contains(transaction.productID) else { return false }
+        guard isPremiumPlan(transaction), let end = transaction.expirationDate, end > Date() else {
+            // A refund, upgrade or expired renewal is not a new grant.
+            await refreshEntitlements()
+            await transaction.finish()
+            return false
+        }
+        entitlementRevision += 1
+        let revision = entitlementRevision
+        applyEntitlement(transaction)
         await transaction.finish()
-        logger.info("Transaction update handled for \(transaction.productID, privacy: .public)")
+        guard revision == entitlementRevision else { return isPremium }
+        await updateBenefits(for: transaction, revision: revision)
+        return isPremium
     }
 
     private func handlePurchased(_ verification: VerificationResult<Transaction>) async -> Bool {
         switch verification {
         case let .verified(transaction):
-            await refreshEntitlements()
-            await transaction.finish()
-            if !isPremium {
-                logger.error("Verified purchase did not grant premium: \(transaction.productID, privacy: .public)")
+            let delivered = await deliver(transaction)
+            if !delivered && !isPremium {
+                logger.error("Inactive purchase for \(transaction.productID, privacy: .public)")
                 message = String(appLocalized: "Satın alma alındı ama Premium henüz açılmadı. Biraz sonra \"Satın alımları geri yükle\"yi dene.")
             }
-            return isPremium
+            return delivered
         case .unverified:
             logUnverified(verification)
             message = String(appLocalized: "Satın alma doğrulanamadı, bu yüzden Premium açılmadı. Ücret alındıysa \"Satın alımları geri yükle\"yi dene.")
@@ -254,10 +289,9 @@ final class SubscriptionStore {
         }
     }
 
-    private func grantsPremium(_ transaction: Transaction) -> Bool {
+    private func isPremiumPlan(_ transaction: Transaction) -> Bool {
         guard PremiumConfig.productIDs.contains(transaction.productID) else { return false }
         guard transaction.revocationDate == nil, !transaction.isUpgraded else { return false }
-        if let expiration = transaction.expirationDate, expiration <= Date() { return false }
         return true
     }
 
@@ -286,7 +320,7 @@ final class SubscriptionStore {
             case .purchaseNotAllowed:
                 return String(appLocalized: "Bu cihazda satın alma kapalı. Ekran Süresi ayarlarındaki kısıtlamaları kontrol edebilirsin.")
             case .productUnavailable:
-                return String(appLocalized: "Bu abonelik şu anda satın alınamıyor. Premium çok yakında; lütfen daha sonra tekrar dene.")
+                return String(appLocalized: "Bu plan şu anda kullanılamıyor. Tekrar dene ile App Store fiyatlarını yenileyebilirsin.")
             default:
                 break
             }

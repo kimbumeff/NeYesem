@@ -15,7 +15,7 @@ Bu politikayla veya kişisel verilerinle ilgili tüm soru ve taleplerin için bu
 
 - Uygulamayı **hesap açmadan** kullanabilirsin. Bu durumda dolabın, alışveriş listen, kayıtlı tariflerin ve tercihlerin **yalnızca cihazında** saklanır.
 - **Apple**, **Google** veya **e-posta** ile giriş yaparsan bu veriler, cihazlar arasında eşitlenmesi için Google Firebase üzerinde saklanır.
-- Yapay zeka özellikleri (**Fotoğrafla Tara**, **fiş tarama**, **tabak analizi**, **AI Şef**, **Şef'e sor**, haftalık menüde ve tarif içe aktarmada AI desteği) istek içeriğini (fotoğraflar, metinler veya malzeme ve tercih bilgileri) işlenmesi için Firebase AI Logic üzerinden Google'ın Gemini yapay zeka modeline gönderir. Bu özellikler için giriş yapmış olman gerekir.
+- Yapay zeka özellikleri (**Fotoğrafla Tara**, **fiş tarama**, **tabak analizi**, **AI Şef**, **Şef'e sor**, haftalık menüde ve tarif içe aktarmada AI desteği) istek içeriğini (fotoğraflar, metinler veya malzeme ve tercih bilgileri) işlenmesi için Firebase AI Logic üzerinden Google'ın Gemini yapay zeka modeline gönderir. Bu özellikler için giriş yapmış olman gerekir. Profil → Gizlilik bölümünde Google Gemini ile paylaşıma izin vermen gerekir. İznini aynı yerden geri alabilirsin. İzin tercihi bu cihazda hesabına bağlı tutulur. Firebase’de hesap kimliğinle aylık AI kullanım sayıları ve varsa Premium kota bilgisi tutulur.
 - **Barkodla ekleme** yalnızca barkod numarasını Open Food Facts ürün veritabanına sorar; **sesle ekleme** Apple'ın konuşma tanımasını (destekleyen cihazlarda telefonunda) kullanır; **bağlantıdan tarif içe aktarma** sayfayı doğrudan cihazından o siteden indirir. Ses kayıtlarını saklamayız.
 - Reklam göstermiyoruz, seni uygulamalar ve siteler arasında **izlemiyoruz** (tracking), reklam SDK'sı kullanmıyoruz, verilerini satmıyoruz. Uygulamayı iyileştirmek için kimliğinle ilişkilendirilmeyen çökme raporları ve kullanım istatistikleri topluyoruz; bunu **Profil → "Anonim kullanım verileri ve çökme raporları"** ayarından kapatabilirsin.
 - Hesabını ve buluttaki verilerini uygulamanın içinden **Profil → Hesabı sil** ile kalıcı olarak silebilirsin.
@@ -28,7 +28,7 @@ Bu politikayla veya kişisel verilerinle ilgili tüm soru ve taleplerin için bu
 |---|---|---|
 | Dolap (envanter) ürünleri, alışveriş listesi, kayıtlı tarifler | Cihazın (uygulama klasöründe, iOS dosya korumasıyla şifreli) | Sen girersin veya tarama sonucunu onaylarsın. |
 | Alerjilerin, sevmediğin malzemeler, varsayılan porsiyon, favori tarifler | Cihazın | Tarif önerilerini kişiselleştirmek ve alerjen içeren tarifleri gizlemek için. |
-| Hatırlatma ayarları, aylık ücretsiz AI kullanım sayacı | Cihazın | Yalnızca sayılar ve ayarlar; kimliğinle ilişkili değildir. |
+| Hatırlatma ayarları, aylık AI kullanım sayacının yerel kopyası | Cihazın | Yalnızca sayılar ve ayarlar; kimliğinle ilişkili değildir. |
 | Pişirme günlüğü ("Pişirdiklerim"), tarif defteri (koleksiyonlar, notlar, kendi ve içe aktardığın tarifler), haftalık menü, tabak analizi geçmişi ve küçük resimleri, barkod hafızası (okuttuğun barkodlar için ürün adları) | Cihazın | **Giriş yapsan da yalnızca bu cihazda** kalır; buluta eşitlenmez. |
 | Widget ve Canlı Etkinlik verileri (tarif önerileri, bozulmak üzere olan ürünler, alışveriş listesi, çalışan pişirme zamanlayıcıları) | Cihazın (uygulama ile widget'ların paylaştığı App Group alanı) | Ana ekran widget'larının ve kilit ekranının gösterebilmesi için; bir sunucuya gönderilmez. |
 
@@ -217,7 +217,7 @@ This policy explains how personal data is processed when you use the **Ne Yesem?
 
 - You can use the App **without an account**. In that case your pantry, shopping list, saved recipes and preferences are stored **only on your device**.
 - If you sign in with **Apple**, **Google** or **email**, this data is stored on Google Firebase so it can sync across your devices.
-- The AI features (**Photo Scan**, **receipt scan**, **plate analysis**, **AI Chef**, **Ask the Chef**, and AI help in the weekly menu and recipe import) send the request content (photos, text, or ingredient and preference information) via Firebase AI Logic to Google's Gemini AI model for processing. These features require you to be signed in.
+- The AI features (**Photo Scan**, **receipt scan**, **plate analysis**, **AI Chef**, **Ask the Chef**, and AI help in the weekly menu and recipe import) send the request content (photos, text, or ingredient and preference information) via Firebase AI Logic to Google's Gemini AI model for processing. These features require you to be signed in. Allow sharing with Google Gemini under Profile → Privacy before using AI. You can withdraw permission there. This device stores your choice against your account. Firebase stores monthly AI usage counts and any Premium quota status under your account ID.
 - **Barcode add** sends only the barcode number to the Open Food Facts product database; **voice add** uses Apple's speech recognition (on your phone where supported); **recipe import from a link** downloads the page directly from your device. We do not store voice recordings.
 - We show no ads, do **not track** you across apps or websites, use no advertising SDKs, and do not sell your data. To improve the App we collect crash reports and usage statistics that are not linked to your identity; you can turn this off in **Profile → "Anonymous usage data and crash reports"**.
 - You can permanently delete your account and cloud data in the App under **Profile → Delete Account** ("Hesabı sil").
@@ -230,7 +230,7 @@ This policy explains how personal data is processed when you use the **Ne Yesem?
 |---|---|---|
 | Pantry items, shopping list, saved recipes | Your device (app container, encrypted with iOS file protection) | Entered by you or confirmed from a scan. |
 | Allergies, disliked ingredients, default servings, favorite recipes | Your device | Used to personalize suggestions and hide recipes with your allergens. |
-| Reminder settings, monthly free AI usage counter | Your device | Settings and counts only; not tied to your identity. |
+| Reminder settings, local copy of the monthly AI usage counter | Your device | Settings and counts only; not tied to your identity. |
 | Cooking log ("Pişirdiklerim"), recipe book (collections, notes, your own and imported recipes), weekly menu, plate analysis history and thumbnails, barcode memory (product names for barcodes you scanned) | Your device | Stays **on this device only, even when you are signed in**; not synced to the cloud. |
 | Widget and Live Activity data (recipe ideas, items about to expire, shopping list, running cooking timers) | Your device (App Group storage shared by the App and its widgets) | So Home Screen widgets and the Lock Screen can show them; not sent to any server. |
 

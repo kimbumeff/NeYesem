@@ -5,6 +5,8 @@ import SwiftUI
 /// above each card, rows carry no icons, allergies are capsules. `List` stays the container so the
 /// system swipe-to-delete and the Premium section (`PremiumStatusView`, a `Section`) keep working.
 struct ProfileView: View {
+    @Environment(AIClient.self) private var ai
+    @Environment(AccountService.self) private var account
     @Environment(KitchenStore.self) private var store
     @Environment(AppSettings.self) private var settings
     @Environment(RemoteFlags.self) private var flags
@@ -177,7 +179,21 @@ struct ProfileView: View {
 
     // MARK: Privacy, about
 
-    private var privacySection: some View {
+    @ViewBuilder private var privacySection: some View {
+        if account.signedInUID != nil || ai.service is MockAIService {
+            Section {
+                ProfileFootnote(text: String(appLocalized: "AI özelliklerini kullandığında seçtiğin fotoğraflar ve fişler, tarif metni, sohbet geçmişi, dolap içeriği, alerjiler ve beslenme tercihleri isteğine göre Firebase AI Logic üzerinden Google Gemini’ye analiz ve öneri için gönderilebilir. İzni burada geri alabilirsin. Manuel işlemler izin gerektirmez."))
+                    .profileRow()
+                FolioToggleRow(
+                    String(appLocalized: "Google Gemini ile paylaşıma izin ver"),
+                    isOn: Binding(get: { ai.sharingAllowed }, set: { ai.sharingAllowed = $0 })
+                )
+                .accessibilityIdentifier("profile_ai_consent")
+                .profileRow(separator: false)
+            } header: {
+                ProfileSectionHead(title: String(appLocalized: "Gizlilik"))
+            }
+        }
         Section {
             FolioToggleRow(
                 String(appLocalized: "Anonim kullanım verileri ve çökme raporları"),

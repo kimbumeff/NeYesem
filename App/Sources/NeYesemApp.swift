@@ -40,6 +40,7 @@ struct NeYesemApp: App {
                 }
                 .task { await services.subscriptions.start() }
                 .onChange(of: services.account.signedInUID) { oldUID, newUID in
+                    if oldUID != nil && oldUID != newUID { services.ai.sharingAllowed = false }
                     CloudSession.userChanged(from: oldUID, to: newUID, services: services)
                 }
                 .onChange(of: services.settings.analyticsEnabled) { _, enabled in
@@ -92,7 +93,12 @@ final class AppServices {
         network = NetworkMonitor()
         network.start()
         account = AccountService(isAvailable: firebaseReady)
+        #if DEBUG && targetEnvironment(simulator)
+        let testStore = ProcessInfo.processInfo.arguments.contains("-localStoreKitTest")
+        subscriptions = SubscriptionStore(isEnabled: !isUITesting || testStore)
+        #else
         subscriptions = SubscriptionStore(isEnabled: !isUITesting)
+        #endif
         usage = isUITesting
             ? UsageTracker.makeForUITesting(subscriptions: subscriptions)
             : UsageTracker(subscriptions: subscriptions, limits: { [flags] in flags.usageLimits })
@@ -112,9 +118,11 @@ final class AppServices {
         ai = AIClient(
             service: service,
             gate: usage,
-            isSignedIn: { isUITesting || accountService.signedInUID != nil },
-            dailyCap: { isUITesting ? 0 : remoteFlags.aiDailyCap }
+            currentUID: { isUITesting ? "mock-ui" : accountService.signedInUID },
+            dailyCap: { isUITesting ? 0 : remoteFlags.aiDailyCap },
+            defaults: isUITesting ? UserDefaults(suiteName: "NeYesem.MockAI")! : .standard
         )
+        if isUITesting { ai.sharingAllowed = !ProcessInfo.processInfo.arguments.contains("-testAIConsent") }
     }
 
     /// Applies the analytics/crash-report toggle from `AppSettings` without waiting for a relaunch.

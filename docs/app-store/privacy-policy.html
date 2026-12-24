@@ -48,7 +48,7 @@ footer{text-align:center;color:var(--soft);font-size:13px}
 <ul>
 <li>Uygulamayı <strong>hesap açmadan</strong> kullanabilirsin. Bu durumda dolabın, alışveriş listen, kayıtlı tariflerin ve tercihlerin <strong>yalnızca cihazında</strong> saklanır.</li>
 <li><strong>Apple</strong>, <strong>Google</strong> veya <strong>e-posta</strong> ile giriş yaparsan bu veriler, cihazlar arasında eşitlenmesi için Google Firebase üzerinde saklanır.</li>
-<li>Yapay zeka özellikleri (<strong>Fotoğrafla Tara</strong>, <strong>fiş tarama</strong>, <strong>tabak analizi</strong>, <strong>AI Şef</strong>, <strong>Şef'e sor</strong>, haftalık menüde ve tarif içe aktarmada AI desteği) istek içeriğini (fotoğraflar, metinler veya malzeme ve tercih bilgileri) işlenmesi için Firebase AI Logic üzerinden Google'ın Gemini yapay zeka modeline gönderir. Bu özellikler için giriş yapmış olman gerekir.</li>
+<li>Yapay zeka özellikleri (<strong>Fotoğrafla Tara</strong>, <strong>fiş tarama</strong>, <strong>tabak analizi</strong>, <strong>AI Şef</strong>, <strong>Şef'e sor</strong>, haftalık menüde ve tarif içe aktarmada AI desteği) istek içeriğini (fotoğraflar, metinler veya malzeme ve tercih bilgileri) işlenmesi için Firebase AI Logic üzerinden Google'ın Gemini yapay zeka modeline gönderir. Bu özellikler için giriş yapmış olman gerekir. Profil → Gizlilik bölümünde Google Gemini ile paylaşıma izin vermen gerekir. İznini aynı yerden geri alabilirsin. İzin tercihi bu cihazda hesabına bağlı tutulur. Firebase’de hesap kimliğinle aylık AI kullanım sayıları ve varsa Premium kota bilgisi tutulur.</li>
 <li><strong>Barkodla ekleme</strong> yalnızca barkod numarasını Open Food Facts ürün veritabanına sorar; <strong>sesle ekleme</strong> Apple'ın konuşma tanımasını (destekleyen cihazlarda telefonunda) kullanır; <strong>bağlantıdan tarif içe aktarma</strong> sayfayı doğrudan cihazından o siteden indirir. Ses kayıtlarını saklamayız.</li>
 <li>Reklam göstermiyoruz, seni uygulamalar ve siteler arasında <strong>izlemiyoruz</strong> (tracking), reklam SDK'sı kullanmıyoruz, verilerini satmıyoruz. Uygulamayı iyileştirmek için kimliğinle ilişkilendirilmeyen çökme raporları ve kullanım istatistikleri topluyoruz; bunu <strong>Profil → "Anonim kullanım verileri ve çökme raporları"</strong> ayarından kapatabilirsin.</li>
 <li>Hesabını ve buluttaki verilerini uygulamanın içinden <strong>Profil → Hesabı sil</strong> ile kalıcı olarak silebilirsin.</li>
@@ -75,7 +75,7 @@ footer{text-align:center;color:var(--soft);font-size:13px}
 <td>Tarif önerilerini kişiselleştirmek ve alerjen içeren tarifleri gizlemek için.</td>
 </tr>
 <tr>
-<td>Hatırlatma ayarları, aylık ücretsiz AI kullanım sayacı</td>
+<td>Hatırlatma ayarları, aylık AI kullanım sayacının yerel kopyası</td>
 <td>Cihazın</td>
 <td>Yalnızca sayılar ve ayarlar; kimliğinle ilişkili değildir.</td>
 </tr>
@@ -390,7 +390,7 @@ footer{text-align:center;color:var(--soft);font-size:13px}
 <ul>
 <li>You can use the App <strong>without an account</strong>. In that case your pantry, shopping list, saved recipes and preferences are stored <strong>only on your device</strong>.</li>
 <li>If you sign in with <strong>Apple</strong>, <strong>Google</strong> or <strong>email</strong>, this data is stored on Google Firebase so it can sync across your devices.</li>
-<li>The AI features (<strong>Photo Scan</strong>, <strong>receipt scan</strong>, <strong>plate analysis</strong>, <strong>AI Chef</strong>, <strong>Ask the Chef</strong>, and AI help in the weekly menu and recipe import) send the request content (photos, text, or ingredient and preference information) via Firebase AI Logic to Google's Gemini AI model for processing. These features require you to be signed in.</li>
+<li>The AI features (<strong>Photo Scan</strong>, <strong>receipt scan</strong>, <strong>plate analysis</strong>, <strong>AI Chef</strong>, <strong>Ask the Chef</strong>, and AI help in the weekly menu and recipe import) send the request content (photos, text, or ingredient and preference information) via Firebase AI Logic to Google's Gemini AI model for processing. These features require you to be signed in. Allow sharing with Google Gemini under Profile → Privacy before using AI. You can withdraw permission there. This device stores your choice against your account. Firebase stores monthly AI usage counts and any Premium quota status under your account ID.</li>
 <li><strong>Barcode add</strong> sends only the barcode number to the Open Food Facts product database; <strong>voice add</strong> uses Apple's speech recognition (on your phone where supported); <strong>recipe import from a link</strong> downloads the page directly from your device. We do not store voice recordings.</li>
 <li>We show no ads, do <strong>not track</strong> you across apps or websites, use no advertising SDKs, and do not sell your data. To improve the App we collect crash reports and usage statistics that are not linked to your identity; you can turn this off in <strong>Profile → "Anonymous usage data and crash reports"</strong>.</li>
 <li>You can permanently delete your account and cloud data in the App under <strong>Profile → Delete Account</strong> ("Hesabı sil").</li>
@@ -417,7 +417,7 @@ footer{text-align:center;color:var(--soft);font-size:13px}
 <td>Used to personalize suggestions and hide recipes with your allergens.</td>
 </tr>
 <tr>
-<td>Reminder settings, monthly free AI usage counter</td>
+<td>Reminder settings, local copy of the monthly AI usage counter</td>
 <td>Your device</td>
 <td>Settings and counts only; not tied to your identity.</td>
 </tr>

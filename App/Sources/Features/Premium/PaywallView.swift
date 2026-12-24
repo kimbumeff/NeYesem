@@ -13,7 +13,7 @@ import SwiftUI
 /// UI tests can force a layout with the launch arguments `-uiTesting -paywallVariant b`.
 ///
 /// When StoreKit returns no products (not yet created in App Store Connect, offline, …) the
-/// plan area shows a friendly "Premium çok yakında" block with a retry instead of an empty screen.
+/// plan area shows a friendly "Planlar yüklenemedi" block with a retry instead of an empty screen.
 /// A successful purchase does not close the sheet: it turns into "Premium açık" (+ success haptic).
 struct PaywallView: View {
     /// Where the paywall was opened from ("chef", "scan", "profile", …); analytics only.
@@ -22,6 +22,7 @@ struct PaywallView: View {
     @Environment(SubscriptionStore.self) private var subscriptions
     @Environment(RemoteFlags.self) private var flags
     @Environment(AppAnalytics.self) private var analytics
+    @Environment(\.purchase) private var purchaseAction
     @Environment(\.dismiss) private var dismiss
     @State private var selectedProductID: String?
     /// Frozen on first appearance so a Remote Config activation never swaps the layout mid-view.
@@ -38,6 +39,7 @@ struct PaywallView: View {
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button("Kapat") { dismiss() }
+                            .disabled(subscriptions.isPurchasing || subscriptions.isRestoring)
                             .accessibilityIdentifier("paywall_close")
                     }
                 }
@@ -51,6 +53,7 @@ struct PaywallView: View {
                     message: { Text(subscriptions.message ?? "") }
                 )
         }
+        .interactiveDismissDisabled(subscriptions.isPurchasing || subscriptions.isRestoring)
         .accessibilityIdentifier("paywall_view")
         .sensoryFeedback(.success, trigger: subscriptions.isPremium) { _, isPremium in isPremium }
         .task {
@@ -105,7 +108,7 @@ struct PaywallView: View {
         let variant = (shownVariant ?? resolvedVariant).rawValue
         analytics.log(.purchaseStarted(product: product.id, variant: variant))
         Task {
-            if await subscriptions.purchase(product) {
+            if await subscriptions.purchase(product, using: purchaseAction) {
                 analytics.log(.purchaseSucceeded(product: product.id, variant: variant))
             }
         }

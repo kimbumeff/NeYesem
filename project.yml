@@ -238,6 +238,8 @@ targets:
     platform: iOS
     sources:
       - path: AppUITests
+      - path: App/NeYesem.storekit
+        buildPhase: resources
     dependencies:
       - target: NeYesem
     settings:

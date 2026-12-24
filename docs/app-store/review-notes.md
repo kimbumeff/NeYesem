@@ -10,7 +10,7 @@ Son güncelleme: 8 Aralık 2026 (Google ve e-posta ile giriş eklendi; barkod, f
 
 ## 1. Notes alanına yapıştırılacak metin
 
-Uzunluk: 3,970 / 4000 karakter (Python ile ölçüldü, 11 Aralık 2026; App Store Connect'e bu hâliyle girildi). Kişisel ad veya e-posta yok; iletişim için destek sayfası verildi. Metni değiştirirsen yeniden ölç.
+Yerel taslak 3903 / 4000 karakter. App Store Connect’teki metin ayrıca doğrulanmalı.
 
 ```text
 Ne Yesem? ("What should I eat?") is a Turkish-language kitchen assistant. Labels: Turkish (English).
@@ -26,7 +26,7 @@ CORE FEATURES (no account needed; data stays on the device)
 8. Widgets: "Bugün ne pişirsem?", "Bozulmak üzere" and "Alışveriş listesi" in the Home Screen widget gallery.
 
 AI FEATURES (sign-in + internet)
-AI requests go through Firebase AI Logic (Google Gemini) and need an account for abuse protection. Profile > "Hesap" (Account) > sign in with Apple, Google, or create an email + password account (verification email is sent). No demo credentials needed.
+Profile > Account: sign in with Apple, Google or email. Under Gizlilik (Privacy), read the disclosure and enable sharing with Google Gemini (Firebase AI Logic). Turn it off there anytime.
 - Photo scan: "Ekle" > "Fotoğrafla Tara", up to 5 photos of food. Results are shown for review first.
 - Receipt: "Ekle" > "Barkod, fiş ya da sesle ekle" > "Fiş", photograph a grocery receipt.
 - AI Chef: "Tarifler" > "AI Şef" (toolbar) > "Tarif oluştur". Generated recipes containing a selected allergen are discarded on device.
@@ -34,7 +34,7 @@ AI requests go through Firebase AI Logic (Google Gemini) and need an account for
 - Plate analysis: Profile > "Tabağımı analiz et", take or pick a meal photo; estimated nutrition with a "not medical advice" note.
 - Weekly menu: after "Menüyü oluştur", tap "AI ile dengele".
 - Recipe import: pasted text or pages without structured data are converted by AI.
-Free monthly limits: 5 photo scans, 5 receipts, 5 AI Chef recipes, 5 plate analyses, 20 Ask the Chef replies, 2 AI menus, 10 AI imports. Offline, AI shows an error; the rest works offline.
+Free monthly limits: 5 photo scans, 5 receipts, 3 AI Chef recipes, 5 plate analyses, 10 Ask the Chef replies, 1 AI menu, 3 AI imports. Offline, AI shows an error; the rest works offline.
 
 SUBSCRIPTION (auto-renewable)
 "Ne Yesem Premium" (com.neyesem.premium.monthly / com.neyesem.premium.yearly) raises the AI limits to fair-use caps. The paywall opens from Profile > "Premium" or when a free limit is reached, and shows price, period, renewal terms, "Satın alımları geri yükle" (Restore Purchases), Terms of Use (Apple standard EULA) and Privacy Policy. StoreKit 2. The yearly plan offers a 7-day free trial for eligible new subscribers.

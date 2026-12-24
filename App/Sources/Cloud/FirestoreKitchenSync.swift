@@ -160,6 +160,8 @@ final class FirestoreKitchenSync: KitchenCloudSync {
             }
         }
         try await preferencesRef.delete()
+        // Only the server-side quota marker. The StoreKit subscription remains with Apple.
+        try await personal.collection("entitlements").document("current").delete()
     }
 
     // MARK: Decoding

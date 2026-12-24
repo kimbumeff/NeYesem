@@ -1,6 +1,46 @@
 {
   "sourceLanguage": "tr",
   "strings": {
+    "AI özellikleri için Profil’den giriş yap.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in from Profile to use AI features."
+          }
+        }
+      }
+    },
+    "Profil → Gizlilik bölümünde Google Gemini ile paylaşıma izin verip tekrar dene.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow sharing with Google Gemini in Profile → Privacy and try again."
+          }
+        }
+      }
+    },
+    "Google Gemini ile paylaşıma izin ver": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow sharing with Google Gemini"
+          }
+        }
+      }
+    },
+    "AI özelliklerini kullandığında seçtiğin fotoğraflar ve fişler, tarif metni, sohbet geçmişi, dolap içeriği, alerjiler ve beslenme tercihleri isteğine göre Firebase AI Logic üzerinden Google Gemini’ye analiz ve öneri için gönderilebilir. İzni burada geri alabilirsin. Manuel işlemler izin gerektirmez.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When you use AI features, selected photos and receipts, recipe text, chat history, pantry items, allergies and dietary preferences may be sent via Firebase AI Logic to Google Gemini for analysis and suggestions, depending on your request. You can withdraw permission here. Manual features do not require permission."
+          }
+        }
+      }
+    },
     " / ay": {
       "localizations": {
         "en": {
@@ -1577,12 +1617,12 @@
         }
       }
     },
-    "Abonelik seçeneklerini şu anda gösteremiyoruz. Premium planlar hazırlanıyor; bu sırada ücretsiz hakların her ay yenilenmeye devam ediyor.": {
+    "App Store’dan güncel fiyatları alamadık. Ücretsiz özellikleri kullanmaya devam edebilirsin.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "We can't show subscription options right now. Premium plans are on the way; meanwhile, your free uses keep renewing every month."
+            "value": "We couldn’t load the latest prices from the App Store. You can keep using the free features."
           }
         }
       }
@@ -3287,12 +3327,12 @@
         }
       }
     },
-    "Bu abonelik şu anda satın alınamıyor. Premium çok yakında; lütfen daha sonra tekrar dene.": {
+    "Bu plan şu anda kullanılamıyor. Tekrar dene ile App Store fiyatlarını yenileyebilirsin.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This subscription can't be purchased right now. Premium is coming soon; please try again later."
+            "value": "This plan is unavailable. Tap Try Again to refresh App Store prices."
           }
         }
       }
@@ -9063,12 +9103,12 @@
         }
       }
     },
-    "Premium çok yakında": {
+    "Planlar yüklenemedi": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Premium is coming soon"
+            "value": "Couldn’t load plans"
           }
         }
       }
@@ -11635,12 +11675,12 @@
         }
       }
     },
-    "Çok yakında · ayrıntılara göz at": {
+    "Planları yeniden yükle": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Coming soon · see the details"
+            "value": "Reload plans"
           }
         }
       }

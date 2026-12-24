@@ -8,6 +8,7 @@ enum AIServiceError: Error, Equatable {
     case notConfigured
     /// The user must sign in first (AI calls are tied to an account for rate limiting).
     case signInRequired
+    case sharingPermissionRequired
     /// Free allowance used up; show the paywall.
     case quotaExceeded(AIFeature)
     /// The model answered, but nothing usable came out (e.g. blurry photo, no food visible).
@@ -25,7 +26,9 @@ enum AIServiceError: Error, Equatable {
         case .notConfigured:
             return String(appLocalized: "AI özellikleri bu sürümde kapalı.")
         case .signInRequired:
-            return String(appLocalized: "AI özelliklerini kullanmak için Profil'den Apple ile giriş yap.")
+            return String(appLocalized: "AI özellikleri için Profil’den giriş yap.")
+        case .sharingPermissionRequired:
+            return String(appLocalized: "Profil → Gizlilik bölümünde Google Gemini ile paylaşıma izin verip tekrar dene.")
         case .quotaExceeded:
             return String(appLocalized: "Bu ayki ücretsiz kullanım hakkın doldu.")
         case .dailyLimitReached:
@@ -70,7 +73,17 @@ protocol AIUsageGate: AnyObject {
 final class AIClient {
     let service: any AIService
     let gate: any AIUsageGate
-    private let isSignedIn: () -> Bool
+    private let currentUID: () -> String?
+    private static let consentKey = "com.neyesem.geminiConsent.v1"
+    private var approvedUID: String?
+
+    var sharingAllowed: Bool {
+        get { approvedUID != nil && approvedUID == currentUID() }
+        set {
+            approvedUID = newValue ? currentUID() : nil
+            defaults.set(approvedUID, forKey: Self.consentKey)
+        }
+    }
     /// Remote emergency cap on AI requests per device per day (0 = none).
     @ObservationIgnored private let dailyCap: () -> Int
     @ObservationIgnored private let defaults: UserDefaults
@@ -79,13 +92,14 @@ final class AIClient {
     init(
         service: any AIService,
         gate: any AIUsageGate,
-        isSignedIn: @escaping () -> Bool,
+        currentUID: @escaping () -> String?,
         dailyCap: @escaping () -> Int = { 0 },
         defaults: UserDefaults = .standard
     ) {
         self.service = service
         self.gate = gate
-        self.isSignedIn = isSignedIn
+        self.currentUID = currentUID
+        self.approvedUID = defaults.string(forKey: Self.consentKey)
         self.dailyCap = dailyCap
         self.defaults = defaults
     }
@@ -139,11 +153,14 @@ final class AIClient {
 
     func checkAccess(_ feature: AIFeature) async throws(AIServiceError) {
         guard service.isAvailable else { throw .notConfigured }
-        guard isSignedIn() else { throw .signInRequired }
+        guard let uid = currentUID() else { throw .signInRequired }
+        guard sharingAllowed else { throw .sharingPermissionRequired }
         let date = Date()
         guard budget.allows(cap: dailyCap(), at: date, calendar: .current) else { throw .dailyLimitReached }
         guard gate.canUse(feature) else { throw .quotaExceeded(feature) }
         guard await gate.reserve(feature) else { throw .quotaExceeded(feature) }
+        guard currentUID() == uid, sharingAllowed else { throw .sharingPermissionRequired }
+        guard !Task.isCancelled else { throw .unavailable }
         budget = budget.recording(at: date, calendar: .current)
     }
 }
@@ -153,6 +170,7 @@ extension AIServiceError {
     var analyticsCode: String {
         switch self {
         case .notConfigured: return "not_configured"
+        case .sharingPermissionRequired: return "sharing_permission_required"
         case .signInRequired: return "sign_in_required"
         case .quotaExceeded: return "quota_exceeded"
         case .nothingFound: return "nothing_found"
