@@ -201,10 +201,10 @@ struct ProfileView: View {
     @ViewBuilder private var privacySection: some View {
         if account.signedInUID != nil || ai.service is MockAIService {
             Section {
-                ProfileFootnote(text: String(appLocalized: "AI özelliklerini kullandığında seçtiğin fotoğraflar ve fişler, tarif metni, sohbet geçmişi, dolap içeriği, alerjiler ve beslenme tercihleri isteğine göre Firebase AI Logic üzerinden Google Gemini’ye analiz ve öneri için gönderilebilir. İzni burada geri alabilirsin. Manuel işlemler izin gerektirmez."))
+                ProfileFootnote(text: String(appLocalized: "Bulut AI özellikleri yalnızca 18 yaşını doldurduğu doğrulanan hesaplar içindir. İzin verirsen kullandığın özelliğe göre fotoğraflar, fişler, tarif metni, sohbet, dolap içeriği, alerjiler ve beslenme tercihleri sunucumuz üzerinden OpenAI’a gönderilebilir. Kişisel bilgileri fotoğraflardan ve metinlerden çıkar. İznini burada geri alabilirsin. Diğer özellikler için izin gerekmez."))
                     .profileRow()
                 FolioToggleRow(
-                    String(appLocalized: "Google Gemini ile paylaşıma izin ver"),
+                    String(appLocalized: "OpenAI ile paylaşıma izin ver"),
                     isOn: Binding(get: { ai.sharingAllowed }, set: { ai.sharingAllowed = $0 })
                 )
                 .accessibilityIdentifier("profile_ai_consent")

@@ -9,6 +9,7 @@ enum AIServiceError: Error, Equatable {
     /// The user must sign in first (AI calls are tied to an account for rate limiting).
     case signInRequired
     case sharingPermissionRequired
+    case adultVerificationRequired
     /// Free allowance used up; show the paywall.
     case quotaExceeded(AIFeature)
     /// The model answered, but nothing usable came out (e.g. blurry photo, no food visible).
@@ -27,8 +28,10 @@ enum AIServiceError: Error, Equatable {
             return String(appLocalized: "AI özellikleri bu sürümde kapalı.")
         case .signInRequired:
             return String(appLocalized: "AI özellikleri için Profil’den giriş yap.")
+        case .adultVerificationRequired:
+            return String(appLocalized: "Bulut AI için 18 yaşını doldurduğunun doğrulanması gerekir. Tarifleri ve dolabını AI olmadan kullanabilirsin.")
         case .sharingPermissionRequired:
-            return String(appLocalized: "Profil → Gizlilik bölümünde Google Gemini ile paylaşıma izin verip tekrar dene.")
+            return String(appLocalized: "Profil → Gizlilik bölümünde OpenAI ile paylaşıma izin verip tekrar dene.")
         case .quotaExceeded:
             return String(appLocalized: "Bu ayki ücretsiz kullanım hakkın doldu.")
         case .dailyLimitReached:
@@ -74,7 +77,7 @@ final class AIClient {
     let service: any AIService
     let gate: any AIUsageGate
     private let currentUID: () -> String?
-    private static let consentKey = "com.neyesem.geminiConsent.v1"
+    static let consentKey = "com.neyesem.openaiConsent.v1"
     private var approvedUID: String?
 
     var sharingAllowed: Bool {
@@ -170,6 +173,7 @@ extension AIServiceError {
     var analyticsCode: String {
         switch self {
         case .notConfigured: return "not_configured"
+        case .adultVerificationRequired: return "adult_verification_required"
         case .sharingPermissionRequired: return "sharing_permission_required"
         case .signInRequired: return "sign_in_required"
         case .quotaExceeded: return "quota_exceeded"

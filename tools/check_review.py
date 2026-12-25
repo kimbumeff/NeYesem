@@ -23,7 +23,7 @@ for name,marker in [("listing-tr","Ücretsiz planda fotoğraf"),("listing-en","E
 catalog=json.loads(read("App/Resources/Localizable.xcstrings"))["strings"]
 translations=json.loads(read("tools/strings_en.json"))
 for key in translations:
- if "Google Gemini" in key:
+ if "OpenAI" in key:
   assert catalog[key]["localizations"]["en"]["stringUnit"]["value"]==translations[key]
 recipes=json.loads(read(core+"Resources/recipes.json"))
 en=json.loads(read(core+"Resources/content_en.json"))["recipes"]

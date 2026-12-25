@@ -101,7 +101,7 @@ final class AppServices {
         #endif
         usage = isUITesting
             ? UsageTracker.makeForUITesting(subscriptions: subscriptions)
-            : UsageTracker(subscriptions: subscriptions, limits: { [flags] in flags.usageLimits })
+            : UsageTracker(subscriptions: subscriptions, limits: { [flags] in flags.usageLimits }, usesCloud: false)
         reminders = ReminderScheduler.makeDefault()
         household = HouseholdService(isAvailable: firebaseReady)
 
@@ -109,7 +109,7 @@ final class AppServices {
         if isUITesting {
             service = MockAIService()
         } else if firebaseReady {
-            service = GeminiAIService(config: flags)
+            service = KitchenAssistant()
         } else {
             service = UnavailableAIService()
         }

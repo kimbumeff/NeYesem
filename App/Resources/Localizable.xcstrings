@@ -233,36 +233,6 @@
         }
       }
     },
-    "Profil → Gizlilik bölümünde Google Gemini ile paylaşıma izin verip tekrar dene.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Allow sharing with Google Gemini in Profile → Privacy and try again."
-          }
-        }
-      }
-    },
-    "Google Gemini ile paylaşıma izin ver": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Allow sharing with Google Gemini"
-          }
-        }
-      }
-    },
-    "AI özelliklerini kullandığında seçtiğin fotoğraflar ve fişler, tarif metni, sohbet geçmişi, dolap içeriği, alerjiler ve beslenme tercihleri isteğine göre Firebase AI Logic üzerinden Google Gemini’ye analiz ve öneri için gönderilebilir. İzni burada geri alabilirsin. Manuel işlemler izin gerektirmez.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "When you use AI features, selected photos and receipts, recipe text, chat history, pantry items, allergies and dietary preferences may be sent via Firebase AI Logic to Google Gemini for analysis and suggestions, depending on your request. You can withdraw permission here. Manual features do not require permission."
-          }
-        }
-      }
-    },
     " / ay": {
       "localizations": {
         "en": {
@@ -12707,6 +12677,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sign-in is optional. You can use your pantry and shopping list without an account. AI requires sign-in and permission to share data."
+          }
+        }
+      }
+    },
+    "Bulut AI özellikleri yalnızca 18 yaşını doldurduğu doğrulanan hesaplar içindir. İzin verirsen kullandığın özelliğe göre fotoğraflar, fişler, tarif metni, sohbet, dolap içeriği, alerjiler ve beslenme tercihleri sunucumuz üzerinden OpenAI’a gönderilebilir. Kişisel bilgileri fotoğraflardan ve metinlerden çıkar. İznini burada geri alabilirsin. Diğer özellikler için izin gerekmez.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud AI is for accounts verified as 18 or older. With your permission, the feature you use may send photos, receipts, recipe text, chat, pantry items, allergies and dietary preferences to OpenAI through our server. Remove personal details from photos and text. You can withdraw permission here. Other features do not require this permission."
+          }
+        }
+      }
+    },
+    "Bulut AI için 18 yaşını doldurduğunun doğrulanması gerekir. Tarifleri ve dolabını AI olmadan kullanabilirsin.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud AI requires verification that you are at least 18. You can still use recipes and your pantry without AI."
+          }
+        }
+      }
+    },
+    "Profil → Gizlilik bölümünde OpenAI ile paylaşıma izin verip tekrar dene.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow sharing with OpenAI in Profile → Privacy and try again."
+          }
+        }
+      }
+    },
+    "OpenAI ile paylaşıma izin ver": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow sharing with OpenAI"
           }
         }
       }

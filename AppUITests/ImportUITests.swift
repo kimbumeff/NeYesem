@@ -30,7 +30,7 @@ final class ImportUITests: XCTestCase {
         app.buttons["import_submit"].tap()
         let error = app.staticTexts["import_error"]
         XCTAssertTrue(error.waitForExistence(timeout: 5))
-        XCTAssertTrue(error.label.contains("Google Gemini"))
+        XCTAssertTrue(error.label.contains("OpenAI"))
         XCTAssertFalse(app.buttons["import_save"].exists)
     }
 

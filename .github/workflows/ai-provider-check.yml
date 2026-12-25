@@ -1,0 +1,25 @@
+name: Kitchen assistant integration checks
+on:
+  push:
+    branches: [local/ai-provider]
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.repository == 'kimbumeff/NeYesem' && github.actor == github.repository_owner
+    runs-on: xcode-27
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Configure simulator build
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.2.app
+          brew install xcodegen
+          xcodegen generate
+      - name: Build iOS without signing or provider credentials
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing -project NeYesem.xcodeproj -scheme NeYesem -destination 'generic/platform=iOS Simulator' -derivedDataPath build/DerivedData -skipPackagePluginValidation -skipMacroValidation CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO ARCHS="$(uname -m)" 2>&1 | tee "$RUNNER_TEMP/build.log" | grep -E 'error:|BUILD |TEST BUILD ' || { tail -15 "$RUNNER_TEMP/build.log"; exit 1; }
+          grep -q 'BUILD SUCCEEDED' "$RUNNER_TEMP/build.log"
