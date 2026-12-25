@@ -77,7 +77,13 @@ async function main(){
   const list=JSON.parse(readFileSync('media.json'));
   const sizes={APP_IPHONE_67:[1320,2868],APP_IPHONE_61:[1206,2622],APP_IPAD_PRO_3GEN_129:[2064,2752]};
   const complete=x=>attr(x).assetDeliveryState?.state==='COMPLETE';
-  const checksum=x=>attr(x).sourceFileChecksum;
+  const checksum=x=>attr(x).sourceFileChecksum?.toLowerCase();
+  for(const {type,shots} of media){
+    for(const x of shots.filter(s=>attr(s).fileName?.startsWith('ny130-')).slice(0,1)){
+      const a=attr(x);
+      report('readback',type,complete(x),a.imageAsset?.width,a.imageAsset?.height,checksum(x)?.match(/^[0-9a-f]{32}$/)?.[0],a.fileSize);
+    }
+  }
   const link=({type,id})=>({type,id});
   const delay=ms=>new Promise(done=>setTimeout(done,ms));
   async function upload(set,source){
@@ -102,7 +108,15 @@ async function main(){
       await delay(count===0?1000:2500);
       const shot=await api(type+'/'+id);
       if(count%10===2)report('wait',type,attr(shot).assetDeliveryState.state);
-      if(complete(shot)){assert.equal(checksum(shot),md5);return shot}
+      if(complete(shot)){
+        if(checksum(shot)===md5)return shot;
+        if(count===0)report('delayed hash',checksum(shot)?.length);
+        if(count>3){
+          const row=one((await api('appScreenshotSets/'+set.id+'/appScreenshots')).filter(x=>x.id===id));
+          assert.equal(checksum(row),md5);
+          return row;
+        }
+      }
       if(attr(shot).assetDeliveryState.state==='FAILED'){
         report('processing failed',attr(shot).assetDeliveryState.errors?.map(e=>e.code).join(','));
         throw Error();
@@ -142,6 +156,7 @@ async function main(){
     }
     const existing=shots.filter(x=>previous.includes(checksum(x)));
     const fresh=shots.filter(x=>assets.some(a=>a.md5===checksum(x)));
+    report('inventory',type,existing.length,fresh.length,shots.length);
     assert.equal(existing.length+fresh.length,shots.length);
     assert(shots.every(complete));
     async function retire(){
