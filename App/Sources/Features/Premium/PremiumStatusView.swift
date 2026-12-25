@@ -12,6 +12,7 @@ struct PremiumStatusView: View {
     @Environment(AIClient.self) private var ai
     @Binding var isPaywallPresented: Bool
     @Binding var isManagingSubscription: Bool
+    @State private var restoreResult: String?
 
     var body: some View {
         Section {
@@ -21,6 +22,37 @@ struct PremiumStatusView: View {
                     .foregroundStyle(subscriptions.isPremium ? Color.olive : Color.inkSoft)
             }
             .accessibilityIdentifier("premium_plan")
+
+            if subscriptions.isPremium {
+                Text(verbatim: renewalText)
+                    .typeStyle(.footnote)
+                    .foregroundStyle(Color.inkSoft)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("premium_renewal_status")
+            }
+            if subscriptions.isEnabled {
+                Button {
+                    Task { restoreResult = await subscriptions.restorePurchases() }
+                } label: {
+                    HStack {
+                        Text("Satın alımları geri yükle")
+                            .fixedSize(horizontal: false, vertical: true)
+                        if subscriptions.isRestoring { ProgressView() }
+                    }
+                    .frame(minHeight: 44)
+                }
+                .buttonStyle(TextButtonStyle())
+                .disabled(subscriptions.isRestoring || subscriptions.isPurchasing)
+                .accessibilityIdentifier("premium_restore")
+                .alert("Premium", isPresented: Binding(
+                    get: { restoreResult != nil },
+                    set: { if !$0 { restoreResult = nil } }
+                )) {
+                    Button("Tamam", role: .cancel) {}
+                } message: {
+                    Text(verbatim: restoreResult ?? "")
+                }
+            }
 
             ForEach(AIFeature.allCases, id: \.self) { feature in
                 UsageMeterRow(
@@ -57,12 +89,28 @@ struct PremiumStatusView: View {
         return String(appLocalized: "Premium · \(product.planTitle)")
     }
 
+    private var renewalText: String {
+        if subscriptions.inGracePeriod {
+            return String(appLocalized: "Premium erişimin sürüyor. Ödeme durumunu Apple hesabından kontrol et.")
+        }
+        guard let end = subscriptions.currentPeriodEnd, end > Date(),
+              let renews = subscriptions.willAutoRenew else {
+            return String(appLocalized: "Premium aktif. Yenileme durumunu Aboneliği yönet bölümünden kontrol edebilirsin.")
+        }
+        let date: String = end.formatted(.dateTime.day().month(.wide).year().hour().minute().locale(AppLocale.locale))
+        if subscriptions.isFreeTrial {
+            return renews
+                ? String(appLocalized: "Ücretsiz denemen \(date) tarihinde sona erecek. Ardından ücretli aboneliğin başlayacak.")
+                : String(appLocalized: "Yenileme kapalı. Ücretsiz denemen \(date) tarihine kadar geçerli.")
+        }
+        return renews
+            ? String(appLocalized: "Sonraki yenileme tarihi \(date).")
+            : String(appLocalized: "Yenileme kapalı. Premium erişimin \(date) tarihine kadar geçerli.")
+    }
+
     private var footerText: String {
         if subscriptions.isPremium {
-            let fairUse: String = PremiumFairUse(limits: flags.usageLimits).footerText
-            guard let end = subscriptions.currentPeriodEnd else { return fairUse }
-            let date: String = end.formatted(.dateTime.day().month(.wide).year().locale(AppLocale.locale))
-            return String(appLocalized: "Mevcut dönem \(date) tarihinde biter; iptal etmediysen otomatik yenilenir. \(fairUse)")
+            return PremiumFairUse(limits: flags.usageLimits).footerText
         }
         return String(appLocalized: "Fotoğraf, fiş ve tabak analizi aynı hakkı paylaşır. Hakların ay başında yenilenir.")
     }

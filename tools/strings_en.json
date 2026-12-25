@@ -1069,7 +1069,6 @@
   "Ücretsiz": "Free",
   "Premium · %@": "Premium · %@",
   "Adil kullanım: her biri için ayda %lld.": "Fair use: %lld a month each.",
-  "Mevcut dönem %@ tarihinde biter; iptal etmediysen otomatik yenilenir. %@": "The current period ends on %@ and renews automatically unless you've canceled. %@",
   "Sınırsız": "Unlimited",
   "%lld/%lld kaldı": "%lld/%lld left",
   "AI Şef, tarama, haftalık menü ve dahası": "AI Chef, scanning, weekly menu and more",
@@ -1451,5 +1450,11 @@
   "Oturum değişti. Hesabını kontrol edip tekrar dene.": "Your session changed. Check your account and try again.",
   "Ev üyeliğin doğrulanamadı. Bağlantını kontrol edip tekrar dene.": "Could not verify household membership. Check your connection and try again.",
   "Devam etmek için Apple ile kimliğini doğrula. Silme sonrası bağlantı kalırsa Ayarlar → adın → Apple ile Giriş Yap bölümünde Ne Yesem’i seçip Sil’e dokun.": "Verify your identity with Apple to continue. If the link remains after deletion, open Settings → your name → Sign in with Apple, select Ne Yesem and tap Delete.",
-  "Giriş isteğe bağlı. Dolabını ve listeni hesap açmadan kullanabilirsin. AI için giriş ve paylaşım izni gerekir.": "Sign-in is optional. You can use your pantry and shopping list without an account. AI requires sign-in and permission to share data."
+  "Giriş isteğe bağlı. Dolabını ve listeni hesap açmadan kullanabilirsin. AI için giriş ve paylaşım izni gerekir.": "Sign-in is optional. You can use your pantry and shopping list without an account. AI requires sign-in and permission to share data.",
+  "Premium erişimin sürüyor. Ödeme durumunu Apple hesabından kontrol et.": "You still have Premium access. Check your billing status in your Apple Account.",
+  "Premium aktif. Yenileme durumunu Aboneliği yönet bölümünden kontrol edebilirsin.": "Premium is active. Check your renewal status under Manage Subscription.",
+  "Ücretsiz denemen %@ tarihinde sona erecek. Ardından ücretli aboneliğin başlayacak.": "Your free trial ends on %@. Your paid subscription will then begin.",
+  "Yenileme kapalı. Ücretsiz denemen %@ tarihine kadar geçerli.": "Auto-renewal is off. Your free trial remains active until %@.",
+  "Sonraki yenileme tarihi %@.": "Your next renewal is on %@.",
+  "Yenileme kapalı. Premium erişimin %@ tarihine kadar geçerli.": "Auto-renewal is off. You have Premium access until %@."
 }

@@ -372,7 +372,7 @@ struct PaywallLegalFooter: View {
             Rule(.hair)
             if subscriptions.isEnabled && !subscriptions.isPremium {
                 Button {
-                    Task { await subscriptions.restorePurchases() }
+                    Task { subscriptions.message = await subscriptions.restorePurchases() }
                 } label: {
                     if subscriptions.isRestoring {
                         ProgressView().tint(Color.ink)

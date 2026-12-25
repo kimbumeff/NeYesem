@@ -114,6 +114,19 @@ final class PaywallUITests: XCTestCase {
         XCTAssertEqual(active.label, "Premium açık")
         XCTAssertFalse(buy.exists)
         nySnapshot("premium-active-" + plan)
+        app.buttons["paywall_close"].nyTapWhenHittable()
+        XCTAssertTrue(app.navigationBars["Profil"].nyWait())
+        let restore = app.buttons["premium_restore"]
+        app.swipeDown(velocity: .fast)
+        XCTAssertTrue(app.nyDragIntoView(restore))
+        XCTAssertTrue(app.staticTexts["premium_renewal_status"].waitForExistence(timeout: 8))
+        nySnapshot("premium-profile-" + plan)
+        let transactionIDs = session.allTransactions().map { $0.identifier }
+        restore.nyTapWhenHittable()
+        XCTAssertTrue(app.alerts.firstMatch.waitForExistence(timeout: 25))
+        XCTAssertTrue(app.staticTexts["Premium aboneliğin geri yüklendi."].exists)
+        XCTAssertEqual(session.allTransactions().map { $0.identifier }, transactionIDs)
+        XCTAssertEqual(Set(session.allTransactions().map { $0.productIdentifier }), [id])
     }
     #endif
 

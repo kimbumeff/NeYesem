@@ -50,6 +50,10 @@ final class SubscriptionStore {
     private(set) var activeProductID: String?
     /// End of the current paid period (renews unless cancelled).
     private(set) var currentPeriodEnd: Date?
+    private(set) var willAutoRenew: Bool?
+    private(set) var isFreeTrial = false
+    private(set) var inGracePeriod = false
+    @ObservationIgnored private var expirationTask: Task<Void, Never>?
     private(set) var isPurchasing = false
     private(set) var isRestoring = false
     /// Products whose introductory free trial this Apple ID can still redeem (eligibility is
@@ -145,21 +149,19 @@ final class SubscriptionStore {
     }
 
     /// "Satın alımları geri yükle": syncs with the App Store (may ask for the Apple ID password).
-    func restorePurchases() async {
-        guard isEnabled, !isRestoring, !isPurchasing else { return }
-        message = nil
+    func restorePurchases() async -> String? {
+        guard isEnabled, !isRestoring, !isPurchasing else { return nil }
         isRestoring = true
         defer { isRestoring = false }
         do {
             try await AppStore.sync()
         } catch {
-            if let storeError = error as? StoreKitError, case .userCancelled = storeError { return }
+            if let storeError = error as? StoreKitError, case .userCancelled = storeError { return nil }
             logger.error("AppStore.sync failed: \(error.localizedDescription, privacy: .private)")
-            message = String(appLocalized: "Satın alımlar şu anda geri yüklenemedi. İnternet bağlantını kontrol edip tekrar dene.")
-            return
+            return String(appLocalized: "Satın alımlar şu anda geri yüklenemedi. İnternet bağlantını kontrol edip tekrar dene.")
         }
         await refreshEntitlements()
-        message = isPremium
+        return isPremium
             ? String(appLocalized: "Premium aboneliğin geri yüklendi.")
             : String(appLocalized: "Bu Apple hesabında etkin bir Premium abonelik bulamadık.")
     }
@@ -187,32 +189,44 @@ final class SubscriptionStore {
     }
 
     private func applyEntitlement(_ active: Transaction?) {
+        expirationTask?.cancel()
         activeProductID = active?.productID
         currentPeriodEnd = active?.expirationDate
         isPremium = active != nil
+        willAutoRenew = nil
+        inGracePeriod = false
+        if #available(iOS 17.2, *) {
+            isFreeTrial = active?.offer?.paymentMode == .freeTrial
+        } else {
+            isFreeTrial = false
+        }
+        scheduleRefresh(at: currentPeriodEnd)
+    }
+
+    // Re-query StoreKit while the app stays open. Do not revoke a valid billing grace period.
+    private func scheduleRefresh(at end: Date?) {
+        guard let end, end > Date() else { return }
+        expirationTask?.cancel()
+        expirationTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(max(1, end.timeIntervalSinceNow + 1)))
+            guard !Task.isCancelled, let self else { return }
+            self.expirationTask = nil
+            await self.refreshEntitlements()
+        }
     }
 
     private func updateBenefits(for active: Transaction?, revision: Int) async {
-        var isTrial = false
-        if let active { isTrial = await Self.isRenewingFreeTrial(active) }
-        guard revision == entitlementRevision else { return }
-        await TrialEndReminder.update(trialEnd: isTrial ? active?.expirationDate : nil)
-        await refreshTrialEligibility()
-    }
-
-    /// True only for a free trial (not a paid introductory price) that will turn into a paid
-    /// subscription: the trial-end reminder would be wrong for anyone else.
-    private static func isRenewingFreeTrial(_ transaction: Transaction) async -> Bool {
-        let isFree: Bool
-        if #available(iOS 17.2, *) {
-            isFree = transaction.offer?.paymentMode == .freeTrial
-        } else {
-            isFree = transaction.offerType == .introductory
+        let status = await active?.subscriptionStatus
+        guard revision == entitlementRevision, !Task.isCancelled else { return }
+        if let status, case let .verified(current) = status.transaction,
+           current.id == active?.id, case let .verified(renewal) = status.renewalInfo {
+            willAutoRenew = renewal.willAutoRenew
+            inGracePeriod = status.state == .inGracePeriod
+            if inGracePeriod { scheduleRefresh(at: renewal.gracePeriodExpirationDate) }
         }
-        guard isFree else { return false }
-        guard let status = await transaction.subscriptionStatus,
-              case let .verified(renewal) = status.renewalInfo else { return false }
-        return renewal.willAutoRenew
+        let remind = isFreeTrial && willAutoRenew == true && !inGracePeriod
+        await TrialEndReminder.update(trialEnd: remind ? currentPeriodEnd : nil)
+        await refreshTrialEligibility()
     }
 
     /// The free trial to advertise for `product`: only when the product has one in App Store
