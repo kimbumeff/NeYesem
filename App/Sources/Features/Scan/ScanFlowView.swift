@@ -356,7 +356,7 @@ struct ScanFlowView: View {
                     failures += 1
                 }
             } catch {
-                scanLogger.error("Photo load failed: \(String(describing: error), privacy: .public)")
+                scanLogger.error("Photo load failed: \(String(describing: error), privacy: .private)")
                 failures += 1
             }
         }
@@ -410,7 +410,7 @@ struct ScanFlowView: View {
     private func handle(_ error: Error) {
         scanTask = nil
         guard let aiError = error as? AIServiceError else {
-            scanLogger.error("Scan failed: \(String(describing: error), privacy: .public)")
+            scanLogger.error("Scan failed: \(String(describing: error), privacy: .private)")
             analytics.log(.scanFailed(code: AIServiceError.unavailable.analyticsCode))
             phase = .failed(.unavailable)
             return

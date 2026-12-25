@@ -48,7 +48,7 @@ extension GeminiAIService: ReceiptAI {
             logger.info("Receipt parsed \(items.count, privacy: .public) items from \(photos.count, privacy: .public) images")
             return items
         } catch {
-            logger.error("Receipt answer unusable: \(String(describing: error), privacy: .public)")
+            logger.error("Receipt answer unusable: \(String(describing: error), privacy: .private)")
             throw AIServiceError.nothingFound
         }
     }

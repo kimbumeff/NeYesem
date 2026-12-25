@@ -33,7 +33,7 @@ final class StepSpeaker: NSObject, AVSpeechSynthesizerDelegate {
             try session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .duckOthers, .mixWithOthers])
             try session.setActive(true)
         } catch {
-            Self.log.error("Audio session for read-aloud failed: \(error.localizedDescription, privacy: .public)")
+            Self.log.error("Audio session for read-aloud failed: \(error.localizedDescription, privacy: .private)")
         }
         let utterance = AVSpeechUtterance(string: trimmed)
         utterance.voice = AVSpeechSynthesisVoice(language: Self.language)
@@ -51,7 +51,7 @@ final class StepSpeaker: NSObject, AVSpeechSynthesizerDelegate {
         do {
             try AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         } catch {
-            Self.log.error("Releasing the audio session failed: \(error.localizedDescription, privacy: .public)")
+            Self.log.error("Releasing the audio session failed: \(error.localizedDescription, privacy: .private)")
         }
         onFinish?()
     }

@@ -79,7 +79,7 @@ struct RecipeImporter {
         do {
             html = try await fetcher.fetchHTML(from: url)
         } catch {
-            Self.logger.error("Recipe page fetch failed: \(String(describing: error), privacy: .public)")
+            Self.logger.error("Recipe page fetch failed: \(String(describing: error), privacy: .private)")
             throw .fetchFailed
         }
         let host = Self.displayHost(url)

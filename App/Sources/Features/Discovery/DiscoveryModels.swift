@@ -135,28 +135,24 @@ struct IngredientAmountText: Equatable {
     let secondary: String?
 
     init?(_ ingredient: RecipeIngredient) {
-        guard let quantity = ingredient.quantity else { return nil }
-        guard let unit = ingredient.unit else {
-            self.init(primary: TurkishNumber.format(quantity), secondary: nil)
+        guard let quantity = ingredient.quantity,
+              let amount = LocalizedQuantity.format(quantity, ingredient.unit) else { return nil }
+        let english = ContentLocale.current == .en
+        primary = english ? amount.replacingOccurrences(of: ",", with: ".") : amount
+
+        // Core calculates the metric equivalent using the canonical ingredient name.
+        // Only the value in parentheses is language-independent.
+        guard let unit = ingredient.unit, let measure = KitchenMeasure(unit: unit) else {
+            secondary = nil
             return
         }
-        self.init(splitting: KitchenUnits.formatted(quantity, unit: unit, ingredient: ingredient.name))
-    }
-
-    init(primary: String, secondary: String?) {
-        self.primary = primary
-        self.secondary = secondary
-    }
-
-    /// "1 yemek kaşığı (15 ml)" → ("1 yemek kaşığı", "15 ml").
-    private init(splitting text: String) {
+        let text = KitchenUnits.formatted(quantity, measure, ingredient: ingredient.name)
         guard text.hasSuffix(")"), let open = text.range(of: " (", options: .backwards) else {
-            self.init(primary: text, secondary: nil)
+            secondary = nil
             return
         }
-        let head = String(text[..<open.lowerBound])
-        let tail = String(text[open.upperBound...].dropLast())
-        self.init(primary: head, secondary: tail.isEmpty ? nil : tail)
+        let metric = String(text[open.upperBound...].dropLast())
+        secondary = english ? metric.replacingOccurrences(of: ",", with: ".") : metric
     }
 
     var accessibilityText: String {

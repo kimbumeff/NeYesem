@@ -13,7 +13,7 @@ enum KnowledgeContent {
         do {
             return try TechniqueLibrary.loadBundled()
         } catch {
-            KnowledgeContent.logger.error("Technique guides failed to load: \(String(describing: error), privacy: .public)")
+            KnowledgeContent.logger.error("Technique guides failed to load: \(String(describing: error), privacy: .private)")
             return []
         }
     }()
@@ -22,7 +22,7 @@ enum KnowledgeContent {
         do {
             return try IngredientGuideLibrary.loadBundled()
         } catch {
-            KnowledgeContent.logger.error("Ingredient guides failed to load: \(String(describing: error), privacy: .public)")
+            KnowledgeContent.logger.error("Ingredient guides failed to load: \(String(describing: error), privacy: .private)")
             return []
         }
     }()
@@ -31,7 +31,7 @@ enum KnowledgeContent {
         do {
             return try CuratedContentProvider.loadBundled()
         } catch {
-            KnowledgeContent.logger.error("Curated collections failed to load: \(String(describing: error), privacy: .public)")
+            KnowledgeContent.logger.error("Curated collections failed to load: \(String(describing: error), privacy: .private)")
             return []
         }
     }()

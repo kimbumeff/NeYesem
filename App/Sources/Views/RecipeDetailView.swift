@@ -617,6 +617,8 @@ struct IngredientRow: View {
             }
         }
         .multilineTextAlignment(alignment == .leading ? .leading : .trailing)
+        .lineLimit(nil)
+        .fixedSize(horizontal: false, vertical: true)
         .countTransition(value: amount)
     }
 

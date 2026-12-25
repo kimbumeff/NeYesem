@@ -46,7 +46,7 @@ final class GeminiAIService: AIService {
             logger.info("Scan parsed \(items.count, privacy: .public) items from \(photos.count, privacy: .public) images")
             return items
         } catch {
-            logger.error("Scan answer unusable: \(String(describing: error), privacy: .public)")
+            logger.error("Scan answer unusable: \(String(describing: error), privacy: .private)")
             throw AIServiceError.nothingFound
         }
     }
@@ -71,7 +71,7 @@ final class GeminiAIService: AIService {
         } catch {
             if Task.isCancelled { throw CancellationError() }
             // The first answer is usable, just not perfect: better than an error.
-            logger.error("Chef retry failed, keeping the first answer: \(String(describing: error), privacy: .public)")
+            logger.error("Chef retry failed, keeping the first answer: \(String(describing: error), privacy: .private)")
             return first.recipe
         }
     }
@@ -98,7 +98,7 @@ final class GeminiAIService: AIService {
             }
             return ChefAttempt(recipe: result.recipe, flaggedMissing: ChefRecipeQualityCheck.flaggedMissing(inChefJSON: text))
         } catch {
-            logger.error("Chef answer unusable: \(String(describing: error), privacy: .public)")
+            logger.error("Chef answer unusable: \(String(describing: error), privacy: .private)")
             AIDiagnostics.lastFailure = "parse"
             // The model refused (allergy conflict) — surface it as a safety outcome, not an outage.
             if case AIResponseParsingError.refused = error, !request.allergies.isEmpty {
@@ -204,7 +204,7 @@ final class GeminiAIService: AIService {
                 throw error
             } catch {
                 let failure = GeminiFailure(error)
-                logger.error("\(feature.rawValue, privacy: .public) attempt \(attempt, privacy: .public) failed: \(failure.logDescription, privacy: .public)")
+                logger.error("\(feature.rawValue, privacy: .public) attempt \(attempt, privacy: .public) failed: \(failure.shortCode, privacy: .public)")
                 AIDiagnostics.lastFailure = failure.shortCode
                 let retriesHere = failure.isTransient && !(isPhotoRequest && failure.kind == .timeout)
                 if retriesHere, attempt < Self.maxAttempts, !Task.isCancelled {
@@ -310,7 +310,6 @@ struct ChefAttempt {
 /// Last AI failure in a form testers can read back to us; shown small under AI error messages.
 @MainActor
 enum AIDiagnostics {
-    nonisolated static let maxDetailLength = 160
     static var lastFailure: String?
 }
 
@@ -321,7 +320,6 @@ struct GeminiFailure {
     }
 
     let kind: Kind
-    let logDescription: String
     /// HTTP status of a backend error, `nil` for network/timeout/other errors.
     let httpStatus: Int?
 
@@ -344,11 +342,10 @@ struct GeminiFailure {
             }
         }
         kind = blocked ? .blocked : Self.classify(underlying)
-        logDescription = "\(kind.rawValue): \(String(describing: underlying))"
         let nsError = underlying as NSError
         httpStatus = nsError.domain == Self.backendErrorDomain ? nsError.code : nil
-        let detail = String(String(describing: underlying).prefix(AIDiagnostics.maxDetailLength))
-        shortCode = "\(kind.rawValue) \(nsError.domain.split(separator: ".").last ?? "") \(nsError.code) · \(detail)"
+        // A provider error can contain request URLs or model output. Never display the raw error.
+        shortCode = "\(kind.rawValue) \(nsError.code)"
     }
 
     /// Short, non-sensitive code shown under the error so testers can report it ("configuration 403").

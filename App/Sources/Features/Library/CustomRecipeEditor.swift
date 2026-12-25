@@ -248,7 +248,7 @@ struct CustomRecipeEditor: View {
             previewImage = UIImage(data: jpeg)
             removesPhoto = false
         } catch {
-            Self.logger.error("Photo load failed: \(String(describing: error), privacy: .public)")
+            Self.logger.error("Photo load failed: \(String(describing: error), privacy: .private)")
             library.userMessage = String(appLocalized: "Fotoğraf yüklenemedi. Lütfen tekrar dene.")
         }
     }

@@ -103,14 +103,14 @@ final class KitchenStore {
             let catalog = recipes
             Task.detached(priority: .utility) { AllergyGuard.prewarm(catalog) }
         } catch {
-            logger.error("Recipe catalog failed: \(String(describing: error), privacy: .public)")
+            logger.error("Recipe catalog failed: \(String(describing: error), privacy: .private)")
             userMessage = String(appLocalized: "Tarifler şu anda yüklenemedi. Uygulamayı yeniden başlatmayı dene.")
         }
         do {
             // The catalog just changed, so rank even if the saved kitchen equals the empty default.
             replaceState(with: try persistence.load(), forceRerank: true)
         } catch {
-            logger.error("Kitchen load failed: \(String(describing: error), privacy: .public)")
+            logger.error("Kitchen load failed: \(String(describing: error), privacy: .private)")
             userMessage = String(appLocalized: "Kayıtlı verilerin okunamadı. Yeni eklediklerin güvenle kaydedilecek.")
             rerank()
         }
@@ -118,7 +118,7 @@ final class KitchenStore {
             cookLog = Self.newestFirst(try persistence.loadCookLog())
         } catch {
             // The pantry stays usable; only the history is missing.
-            logger.error("Cook log load failed: \(String(describing: error), privacy: .public)")
+            logger.error("Cook log load failed: \(String(describing: error), privacy: .private)")
         }
     }
 
@@ -145,7 +145,7 @@ final class KitchenStore {
         do {
             try persistence.save(snapshot)
         } catch {
-            logger.error("Kitchen save failed: \(String(describing: error), privacy: .public)")
+            logger.error("Kitchen save failed: \(String(describing: error), privacy: .private)")
             userMessage = String(appLocalized: "Değişiklik kaydedilemedi. Lütfen tekrar dene.")
         }
     }
@@ -213,7 +213,7 @@ final class KitchenStore {
             syncStatus = .on
         } catch {
             guard generation == cloudGeneration else { return }
-            logger.error("Cloud connect failed: \(String(describing: error), privacy: .public)")
+            logger.error("Cloud connect failed: \(String(describing: error), privacy: .private)")
             syncStatus = .failed
             userMessage = String(appLocalized: "Bulut senkronu başlatılamadı. Verilerin bu cihazda güvende; bağlantın olunca tekrar dene.")
         }
@@ -293,7 +293,7 @@ final class KitchenStore {
     /// A rejected write is rolled back by Firestore and the listener then removes the item, so the
     /// user has to hear about it. Only the first failure alerts; repeats stay in the sync status.
     private func cloudFailed(_ error: Error) {
-        logger.error("Cloud sync error: \(String(describing: error), privacy: .public)")
+        logger.error("Cloud sync error: \(String(describing: error), privacy: .private)")
         if syncStatus != .failed {
             userMessage = String(appLocalized: "Son değişikliğin buluta kaydedilemedi. Bağlantını kontrol edip tekrar dene; sorun sürerse Profil'deki hesap bölümüne bak.")
         }
@@ -598,7 +598,7 @@ final class KitchenStore {
         do {
             try persistence.saveCookLog(next)
         } catch {
-            logger.error("Cook log save failed: \(String(describing: error), privacy: .public)")
+            logger.error("Cook log save failed: \(String(describing: error), privacy: .private)")
             userMessage = String(appLocalized: "Pişirdiklerin kaydedilemedi. Lütfen tekrar dene.")
         }
     }

@@ -40,11 +40,13 @@ final class CoreLoopUITests: XCTestCase {
         // At the default text size, allow space beyond the 160 pt capsule
         // and its 8 pt gap for a single-line localized unit.
         let servings = app.descendants(matching: .any)["servings_value"].firstMatch
-        XCTAssertTrue(app.nyScrollTo(servings))
+        XCTAssertTrue(app.nyDragIntoView(servings, above: app.buttons["start_cooking"]))
         XCTAssertGreaterThanOrEqual(servings.frame.width, 186)
         XCTAssertLessThanOrEqual(servings.frame.height, 45)
         XCTAssertTrue(app.frame.contains(servings.frame))
         nySnapshot("servings-tr")
+        let eggs = app.nyElement(labelContaining: "4 adet")
+        XCTAssertTrue(app.nyDragIntoView(eggs, above: app.buttons["start_cooking"]), "Show the localized ingredient count")
 
         app.buttons["start_cooking"].nyTapWhenHittable()
         let firstStep = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Adım 1 /'")).firstMatch

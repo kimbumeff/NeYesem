@@ -232,9 +232,28 @@ final class HouseholdService {
 
     /// For account deletion: leaves (or deletes the lone owner's) household so no membership or
     /// orphaned household is left behind. Throws `HouseholdError.ownerHasMembers` (see `.message`).
-    func prepareForAccountDeletion() async throws {
-        guard isAvailable, case .member = state else { return }
-        try await leaveCurrentHousehold()
+    func prepareForAccountDeletion(uid expectedUID: String) async throws {
+        guard isAvailable, !isWorking, uid == expectedUID else { throw HouseholdError.membershipUnconfirmed }
+        isWorking = true
+        defer { isWorking = false }
+
+        // A loading, failed or stale listener is not proof that the user has no household.
+        let pointer = try await pointerRef(expectedUID).getDocument(source: .server)
+        guard uid == expectedUID, !pointer.metadata.hasPendingWrites else {
+            throw HouseholdError.membershipUnconfirmed
+        }
+        switch state {
+        case .none where !pointer.exists:
+            return
+        case .member(let info) where pointer.data()?["householdId"] as? String == info.id:
+            try await leaveCurrentHousehold()
+            let remaining = try await pointerRef(expectedUID).getDocument(source: .server)
+            guard uid == expectedUID, !remaining.exists, !remaining.metadata.hasPendingWrites else {
+                throw HouseholdError.membershipUnconfirmed
+            }
+        default:
+            throw HouseholdError.membershipUnconfirmed
+        }
     }
 
     /// Owner only: replaces the invite code; the old one stops working immediately.
@@ -270,7 +289,7 @@ final class HouseholdService {
     private func handlePointer(_ event: PointerEvent?, error: Error?, generation: Int) {
         guard generation == sessionGeneration else { return }
         if let error {
-            logger.error("Household pointer failed: \(String(describing: error), privacy: .public)")
+            logger.error("Household pointer failed: \(String(describing: error), privacy: .private)")
             if !isResolved {
                 state = .failed(String(appLocalized: "Ev bilgilerin alınamadı. İnternet bağlantını kontrol edip tekrar dene."))
             }
@@ -361,7 +380,7 @@ final class HouseholdService {
     }
 
     private func listenerFailed(_ error: Error, householdID: String) {
-        logger.error("Household listener failed: \(String(describing: error), privacy: .public)")
+        logger.error("Household listener failed: \(String(describing: error), privacy: .private)")
         if Self.isPermissionDenied(error) {
             // Reading requires membership: we were removed, or the household was deleted.
             lostAccess(to: householdID)
@@ -385,7 +404,7 @@ final class HouseholdService {
                     try await pointer.delete()
                 }
             } catch {
-                logger.error("Stale pointer cleanup failed: \(String(describing: error), privacy: .public)")
+                logger.error("Stale pointer cleanup failed: \(String(describing: error), privacy: .private)")
             }
         }
     }
@@ -400,7 +419,7 @@ final class HouseholdService {
                 self.inviteExpiry = (code, date)
                 self.publish()
             } catch {
-                logger.error("Invite read failed: \(String(describing: error), privacy: .public)")
+                logger.error("Invite read failed: \(String(describing: error), privacy: .private)")
             }
         }
     }
@@ -559,7 +578,7 @@ final class HouseholdService {
         do {
             try await work()
         } catch {
-            logger.error("Household action failed: \(String(describing: error), privacy: .public)")
+            logger.error("Household action failed: \(String(describing: error), privacy: .private)")
             errorMessage = Self.message(for: error, fallback: fallback)
         }
     }
@@ -616,6 +635,7 @@ enum HouseholdError: Error, Equatable {
     case inviteExpired
     case inviteNoLongerValid
     case ownerHasMembers
+    case membershipUnconfirmed
 
     var message: String {
         switch self {
@@ -623,6 +643,8 @@ enum HouseholdError: Error, Equatable {
         case .inviteNotFound: return String(appLocalized: "Bu kodla bir ev bulamadık. Kodu kontrol edip tekrar dene.")
         case .inviteExpired: return String(appLocalized: "Bu kodun süresi dolmuş. Ev sahibinden yeni bir kod iste.")
         case .inviteNoLongerValid: return String(appLocalized: "Bu kod artık geçerli değil. Ev sahibinden yeni bir kod iste.")
+        case .membershipUnconfirmed:
+            return String(appLocalized: "Ev üyeliğin doğrulanamadı. Bağlantını kontrol edip tekrar dene.")
         case .ownerHasMembers: return String(appLocalized: "Önce diğer üyeleri çıkar. Ev sahibi, evde başka üye varken ayrılamaz.")
         }
     }

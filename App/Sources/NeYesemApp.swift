@@ -160,12 +160,14 @@ enum CloudSession {
 
     /// Retry after a failure, using the kitchen the household lookup resolved.
     static func reconnect(store: KitchenStore, account: AccountService, household: HouseholdService) async {
-        guard let uid = account.signedInUID else { return }
+        guard let uid = account.signedInUID, uid != account.deletingUID, household.uid == uid else { return }
         guard let owner = household.kitchenOwner else {
             household.retry()
             return
         }
-        await store.connectCloud(FirestoreKitchenSync(uid: uid, owner: owner), key: key(for: owner))
+        // A failed deletion can leave us in the personal kitchen after leaving a household.
+        // Apply the same ownership check as an ordinary kitchen transition.
+        await connect(to: owner, uid: uid, store: store, household: household)
     }
 
     private static func key(for owner: KitchenOwner) -> String {
@@ -271,8 +273,12 @@ struct RootView: View {
         .task { CookingLiveActivityController.shared.endAll() }
         .onChange(of: household.kitchenOwner) { _, owner in
             // nil = not resolved yet (or signed out): never guess which kitchen to merge into.
-            guard let owner, let uid = account.signedInUID else { return }
-            Task { await CloudSession.connect(to: owner, uid: uid, store: store, household: household) }
+            guard let owner, let uid = account.signedInUID, uid != account.deletingUID else { return }
+            Task { @MainActor in
+                guard account.signedInUID == uid, account.deletingUID != uid,
+                      household.uid == uid, household.kitchenOwner == owner else { return }
+                await CloudSession.connect(to: owner, uid: uid, store: store, household: household)
+            }
         }
         .onChange(of: store.inventory) { refreshReminders() }
         .onChange(of: store.shopping) { refreshReminders() }

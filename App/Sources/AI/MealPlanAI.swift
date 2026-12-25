@@ -26,7 +26,7 @@ extension GeminiAIService: MealPlanAI {
         do {
             return try MealPlanRefinement.parse(text)
         } catch {
-            logger.error("Meal plan answer unusable: \(String(describing: error), privacy: .public)")
+            logger.error("Meal plan answer unusable: \(String(describing: error), privacy: .private)")
             AIDiagnostics.lastFailure = "parse"
             throw AIServiceError.unavailable
         }

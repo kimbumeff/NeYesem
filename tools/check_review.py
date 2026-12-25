@@ -50,3 +50,36 @@ assert {item["productID"].split(".")[-1]:item["recurringSubscriptionPeriod"] for
 assert "UsageLimits.standard.limit" not in read("App/Sources/Features/Premium/PremiumStatusView.swift")
 assert "UsageLimits.standard.limit" not in read("App/Sources/Features/Premium/PremiumFairUse.swift")
 print("StoreKit products and display limits OK")
+
+# Account deletion must not treat an unresolved household as an empty one.
+account=read("App/Sources/Cloud/AccountService.swift").split("func deleteAccount(",1)[1].split("// MARK:",1)[0]
+assert account.index("try await user.reauthenticate") < account.index("deletingUID = user.uid") < account.index("try await deleteData()") < account.index("try await user.delete()")
+assert "Auth.auth().currentUser?.uid == user.uid" in account
+house=read("App/Sources/Cloud/HouseholdService.swift").split("func prepareForAccountDeletion(",1)[1].split("func rotateCode",1)[0]
+assert "case .none where !pointer.exists" in house and "throw HouseholdError.membershipUnconfirmed" in house
+assert house.count("getDocument(source: .server)") >= 2 and "!remaining.exists" in house
+assert "account.deletingUID != uid" in read("App/Sources/NeYesemApp.swift")
+ui=read("App/Sources/Views/AccountSection.swift")
+assert ui.index("try await household.prepareForAccountDeletion") < ui.index("try await FirestoreKitchenSync(uid: uid).deleteAll()")
+notice=next(key for key in catalog if key.startswith("Hesabın ve kişisel mutfak verilerin"))
+assert notice in translations and "sayaç" in notice and "Apple" in notice
+assert catalog[notice]["localizations"]["en"]["stringUnit"]["value"]==translations[notice]
+assert notice.count("%@")==translations[notice].count("%@")==1
+print("Account deletion order and TR/EN notice OK")
+
+# No raw provider failure in the user-facing diagnostic or public logs.
+gemini=read("App/Sources/AI/GeminiAIService.swift")
+assert r'shortCode = "\(kind.rawValue) \(nsError.code)"' in gemini
+assert "String(describing: underlying)" not in gemini
+for source in (root/"App/Sources").rglob("*.swift"):
+    code=source.read_text(encoding="utf8")
+    assert not re.search(r"(?:String\(describing: (?:error|\$0)\)|error\.localizedDescription|document\.documentID),\s*privacy:\s*\.public",code),source
+print("Public diagnostic checks OK")
+
+units=read(core+"Models.swift").split("public enum MeasureUnit:",1)[1].split("public static let pantryUnits",1)[0]
+labels=re.findall(r'case \.\w+: return "([^"]+)"', units)
+assert len(labels)==len(re.findall(r"^    case \w+",units,re.M))>0
+for label in labels:
+    assert catalog[label]["localizations"]["en"]["stringUnit"]["value"]==translations[label]
+assert translations["adet"]=="pcs" and translations["yemek kaşığı"]=="tbsp"
+print(len(labels),"measurement labels OK")

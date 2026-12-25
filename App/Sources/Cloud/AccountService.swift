@@ -39,6 +39,8 @@ final class AccountService {
 
     private(set) var state: State
     private(set) var isWorking = false
+    /// Also blocks a pending household transition from reattaching the kitchen during deletion.
+    private(set) var deletingUID: String?
     /// Human-readable problem to show in UI; never a raw error.
     var errorMessage: String?
     /// How the last successful sign-in happened ("apple", "email", "email_new", "google"), for the
@@ -100,7 +102,7 @@ final class AccountService {
             let result = try await Auth.auth().signIn(with: apple.credential)
             if result.additionalUserInfo?.isNewUser == true { onNewAccount?("apple") }
         } catch {
-            report(error, "Giriş yapılamadı. Lütfen tekrar dene.")
+            report(error, String(appLocalized: "Giriş yapılamadı. Lütfen tekrar dene."))
         }
     }
 
@@ -109,9 +111,9 @@ final class AccountService {
     /// Signs in, or creates the account when `isNewAccount`. New accounts get a verification mail.
     func signIn(email rawEmail: String, password: String, isNewAccount: Bool) async {
         let email = rawEmail.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard Self.isPlausibleEmail(email) else { errorMessage = "Geçerli bir e-posta adresi yaz."; return }
+        guard Self.isPlausibleEmail(email) else { errorMessage = String(appLocalized: "Geçerli bir e-posta adresi yaz."); return }
         guard password.count >= Self.minimumPasswordLength else {
-            errorMessage = "Şifre en az \(Self.minimumPasswordLength) karakter olmalı."
+            errorMessage = String(appLocalized: "Şifre en az \(Self.minimumPasswordLength) karakter olmalı.")
             return
         }
         isWorking = true
@@ -132,7 +134,7 @@ final class AccountService {
     /// Returns true when the reset mail was requested (Firebase does not reveal unknown addresses).
     func sendPasswordReset(email rawEmail: String) async -> Bool {
         let email = rawEmail.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard Self.isPlausibleEmail(email) else { errorMessage = "Geçerli bir e-posta adresi yaz."; return false }
+        guard Self.isPlausibleEmail(email) else { errorMessage = String(appLocalized: "Geçerli bir e-posta adresi yaz."); return false }
         isWorking = true
         defer { isWorking = false }
         do {
@@ -154,17 +156,17 @@ final class AccountService {
     private static func emailMessage(for error: Error, isNewAccount: Bool) -> String {
         let nsError = error as NSError
         guard nsError.domain == AuthErrorDomain, let code = AuthErrorCode(rawValue: nsError.code) else {
-            return "Bir sorun oluştu. Lütfen tekrar dene."
+            return String(appLocalized: "Bir sorun oluştu. Lütfen tekrar dene.")
         }
         switch code {
-        case .invalidEmail: return "Geçerli bir e-posta adresi yaz."
-        case .emailAlreadyInUse: return "Bu e-posta ile zaten bir hesap var. Giriş yapmayı dene."
-        case .weakPassword: return "Şifre çok zayıf. Daha uzun bir şifre seç."
-        case .wrongPassword, .userNotFound, .invalidCredential: return "E-posta veya şifre hatalı."
-        case .tooManyRequests: return "Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene."
-        case .networkError: return "İnternet bağlantını kontrol edip tekrar dene."
-        case .operationNotAllowed: return "E-posta ile giriş şu an kapalı. Apple ile giriş yapabilirsin."
-        default: return isNewAccount ? "Hesap oluşturulamadı. Lütfen tekrar dene." : "Giriş yapılamadı. Lütfen tekrar dene."
+        case .invalidEmail: return String(appLocalized: "Geçerli bir e-posta adresi yaz.")
+        case .emailAlreadyInUse: return String(appLocalized: "Bu e-posta ile zaten bir hesap var. Giriş yapmayı dene.")
+        case .weakPassword: return String(appLocalized: "Şifre çok zayıf. Daha uzun bir şifre seç.")
+        case .wrongPassword, .userNotFound, .invalidCredential: return String(appLocalized: "E-posta veya şifre hatalı.")
+        case .tooManyRequests: return String(appLocalized: "Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.")
+        case .networkError: return String(appLocalized: "İnternet bağlantını kontrol edip tekrar dene.")
+        case .operationNotAllowed: return String(appLocalized: "E-posta ile giriş şu an kapalı. Apple ile giriş yapabilirsin.")
+        default: return isNewAccount ? String(appLocalized: "Hesap oluşturulamadı. Lütfen tekrar dene.") : String(appLocalized: "Giriş yapılamadı. Lütfen tekrar dene.")
         }
     }
 
@@ -203,14 +205,14 @@ final class AccountService {
     /// Nil when unavailable or cancelled (anything but a cancel is already reported).
     private func googleCredential() async -> AuthCredential? {
         guard let clientID = googleClientID, let presenter = Self.topViewController() else {
-            report(nil, "Google ile giriş şu an kullanılamıyor.")
+            report(nil, String(appLocalized: "Google ile giriş şu an kullanılamıyor."))
             return nil
         }
         GIDSignIn.sharedInstance.configuration = GIDConfiguration(clientID: clientID)
         do {
             let result = try await GIDSignIn.sharedInstance.signIn(withPresenting: presenter)
             guard let idToken = result.user.idToken?.tokenString else {
-                report(nil, "Google ile giriş tamamlanamadı. Lütfen tekrar dene.")
+                report(nil, String(appLocalized: "Google ile giriş tamamlanamadı. Lütfen tekrar dene."))
                 return nil
             }
             return GoogleAuthProvider.credential(withIDToken: idToken, accessToken: result.user.accessToken.tokenString)
@@ -218,7 +220,7 @@ final class AccountService {
             if (error as? GIDSignInError)?.code == .canceled {
                 return nil
             }
-            report(error, "Google ile giriş tamamlanamadı. Lütfen tekrar dene.")
+            report(error, String(appLocalized: "Google ile giriş tamamlanamadı. Lütfen tekrar dene."))
             return nil
         }
     }
@@ -226,9 +228,9 @@ final class AccountService {
     private static func googleMessage(for error: Error) -> String {
         let nsError = error as NSError
         if nsError.domain == AuthErrorDomain, AuthErrorCode(rawValue: nsError.code) == .accountExistsWithDifferentCredential {
-            return "Bu e-posta başka bir giriş yöntemiyle kayıtlı. O yöntemle giriş yap."
+            return String(appLocalized: "Bu e-posta başka bir giriş yöntemiyle kayıtlı. O yöntemle giriş yap.")
         }
-        return "Google ile giriş tamamlanamadı. Lütfen tekrar dene."
+        return String(appLocalized: "Google ile giriş tamamlanamadı. Lütfen tekrar dene.")
     }
 
     private static func topViewController() -> UIViewController? {
@@ -255,7 +257,7 @@ final class AccountService {
             GIDSignIn.sharedInstance.signOut()
             try Auth.auth().signOut()
         } catch {
-            report(error, "Çıkış yapılamadı. Lütfen tekrar dene.")
+            report(error, String(appLocalized: "Çıkış yapılamadı. Lütfen tekrar dene."))
         }
     }
 
@@ -263,9 +265,16 @@ final class AccountService {
     /// sign-in), deletes the cloud data, revokes the Apple token when there is one, then deletes
     /// the account. Returns true when the account is gone.
     func deleteAccount(_ proof: Reauthentication, deleteData: () async throws -> Void) async -> Bool {
-        guard let user = Auth.auth().currentUser else { return false }
+        guard !isWorking else { return false }
+        guard let user = Auth.auth().currentUser, user.uid == signedInUID else {
+            errorMessage = String(appLocalized: "Oturum değişti. Hesabını kontrol edip tekrar dene.")
+            return false
+        }
         isWorking = true
-        defer { isWorking = false }
+        defer {
+            deletingUID = nil
+            isWorking = false
+        }
         var appleAuthorizationCode: String?
         let credential: AuthCredential
         switch proof {
@@ -275,7 +284,7 @@ final class AccountService {
             appleAuthorizationCode = apple.authorizationCode
         case let .password(password):
             guard let email = user.email, !password.isEmpty else {
-                errorMessage = "Devam etmek için şifreni yaz."
+                errorMessage = String(appLocalized: "Devam etmek için şifreni yaz.")
                 return false
             }
             credential = EmailAuthProvider.credential(withEmail: email, password: password)
@@ -285,8 +294,17 @@ final class AccountService {
         }
         do {
             try await user.reauthenticate(with: credential)
+            guard user.uid == signedInUID, Auth.auth().currentUser?.uid == user.uid else {
+                errorMessage = String(appLocalized: "Oturum değişti. Hesabını kontrol edip tekrar dene.")
+                return false
+            }
+            deletingUID = user.uid
             try await deleteData()
-            if let code = appleAuthorizationCode {
+            guard Auth.auth().currentUser?.uid == user.uid else {
+                errorMessage = String(appLocalized: "Oturum değişti. Hesabını kontrol edip tekrar dene.")
+                return false
+            }
+            if let code = appleAuthorizationCode, !code.isEmpty {
                 try await Auth.auth().revokeToken(withAuthorizationCode: code)
             }
             try await user.delete()
@@ -299,7 +317,7 @@ final class AccountService {
             let nsError = error as NSError
             let wrongPassword = nsError.domain == AuthErrorDomain
                 && AuthErrorCode(rawValue: nsError.code).map { [.wrongPassword, .invalidCredential].contains($0) } == true
-            report(error, wrongPassword ? "Şifre hatalı." : "Hesap silinemedi. İnternet bağlantını kontrol edip tekrar dene.")
+            report(error, wrongPassword ? String(appLocalized: "Şifre hatalı.") : String(appLocalized: "Hesap silinemedi. İnternet bağlantını kontrol edip tekrar dene."))
             return false
         }
     }
@@ -317,7 +335,7 @@ final class AccountService {
         switch result {
         case let .failure(error):
             if (error as? ASAuthorizationError)?.code != .canceled {
-                report(error, "Apple ile giriş tamamlanamadı. Lütfen tekrar dene.")
+                report(error, String(appLocalized: "Apple ile giriş tamamlanamadı. Lütfen tekrar dene."))
             }
             return nil
         case let .success(authorization):
@@ -325,7 +343,7 @@ final class AccountService {
                   let nonce = pendingNonce,
                   let tokenData = appleID.identityToken,
                   let idToken = String(data: tokenData, encoding: .utf8) else {
-                report(nil, "Apple ile giriş tamamlanamadı. Lütfen tekrar dene.")
+                report(nil, String(appLocalized: "Apple ile giriş tamamlanamadı. Lütfen tekrar dene."))
                 return nil
             }
             let code = appleID.authorizationCode.flatMap { String(data: $0, encoding: .utf8) }
@@ -335,7 +353,8 @@ final class AccountService {
     }
 
     private func report(_ error: Error?, _ message: String) {
-        logger.error("\(message, privacy: .public) \(error.map { String(describing: $0) } ?? "", privacy: .public)")
+        let code = error.map { ($0 as NSError).code } ?? 0
+        logger.error("Account operation failed (code \(code, privacy: .public))")
         errorMessage = message
     }
 

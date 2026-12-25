@@ -131,7 +131,7 @@ final class UsageTracker: AIUsageGate {
         do {
             defaults.set(try JSONEncoder().encode(quota), forKey: Self.storageKey)
         } catch {
-            logger.error("Saving usage quota failed: \(error.localizedDescription, privacy: .public)")
+            logger.error("Saving usage quota failed: \(error.localizedDescription, privacy: .private)")
         }
     }
 
@@ -141,7 +141,7 @@ final class UsageTracker: AIUsageGate {
             return try JSONDecoder().decode(UsageQuota.self, from: data)
         } catch {
             Logger(subsystem: "com.neyesem.app", category: "Usage")
-                .error("Stored usage quota unreadable, starting fresh: \(error.localizedDescription, privacy: .public)")
+                .error("Stored usage quota unreadable, starting fresh: \(error.localizedDescription, privacy: .private)")
             return UsageQuota()
         }
     }

@@ -99,7 +99,7 @@ final class SubscriptionStore {
                 logger.error("No premium products returned for ids: \(PremiumConfig.productIDs.joined(separator: ","), privacy: .public)")
             }
         } catch {
-            logger.error("Loading products failed: \(error.localizedDescription, privacy: .public)")
+            logger.error("Loading products failed: \(error.localizedDescription, privacy: .private)")
             productsState = .failed
         }
     }
@@ -154,7 +154,7 @@ final class SubscriptionStore {
             try await AppStore.sync()
         } catch {
             if let storeError = error as? StoreKitError, case .userCancelled = storeError { return }
-            logger.error("AppStore.sync failed: \(error.localizedDescription, privacy: .public)")
+            logger.error("AppStore.sync failed: \(error.localizedDescription, privacy: .private)")
             message = String(appLocalized: "Satın alımlar şu anda geri yüklenemedi. İnternet bağlantını kontrol edip tekrar dene.")
             return
         }
@@ -296,7 +296,7 @@ final class SubscriptionStore {
 
     private func logUnverified(_ verification: VerificationResult<Transaction>) {
         if case let .unverified(transaction, error) = verification {
-            logger.error("Unverified transaction for \(transaction.productID, privacy: .public): \(error.localizedDescription, privacy: .public)")
+            logger.error("Unverified transaction for \(transaction.productID, privacy: .public): \(error.localizedDescription, privacy: .private)")
         }
     }
 

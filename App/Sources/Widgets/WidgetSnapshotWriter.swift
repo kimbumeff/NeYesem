@@ -43,7 +43,7 @@ final class WidgetSnapshotWriter {
             lastWritten = snapshot
             scheduleReload()
         } catch {
-            logger.error("Widget snapshot save failed: \(String(describing: error), privacy: .public)")
+            logger.error("Widget snapshot save failed: \(String(describing: error), privacy: .private)")
         }
     }
 
@@ -89,7 +89,7 @@ final class WidgetSnapshotWriter {
         do {
             try WidgetSharedStorage.removePendingActions(actions)
         } catch {
-            logger.error("Widget actions cleanup failed: \(String(describing: error), privacy: .public)")
+            logger.error("Widget actions cleanup failed: \(String(describing: error), privacy: .private)")
         }
         // The store change triggers `update`, but force it in case nothing changed (item already gone).
         lastWritten = nil
@@ -183,7 +183,7 @@ final class WidgetSnapshotWriter {
             exportedArt.insert(fileName)
             return fileName
         } catch {
-            logger.error("Widget art export failed: \(String(describing: error), privacy: .public)")
+            logger.error("Widget art export failed: \(String(describing: error), privacy: .private)")
             return nil
         }
     }

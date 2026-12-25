@@ -160,7 +160,7 @@ final class DishAnalysisHistory {
         do {
             records = try persistence.load().sorted { $0.createdAt > $1.createdAt }
         } catch {
-            logger.error("Dish history load failed: \(String(describing: error), privacy: .public)")
+            logger.error("Dish history load failed: \(String(describing: error), privacy: .private)")
             userMessage = String(appLocalized: "Geçmiş analizlerin okunamadı. Yenileri güvenle kaydedilecek.")
         }
     }
@@ -176,7 +176,7 @@ final class DishAnalysisHistory {
                 do {
                     try thumbnails.save(thumbnail, for: record.id)
                 } catch {
-                    logger.error("Dish thumbnail save failed: \(String(describing: error), privacy: .public)")
+                    logger.error("Dish thumbnail save failed: \(String(describing: error), privacy: .private)")
                 }
             }
         }
@@ -210,7 +210,7 @@ final class DishAnalysisHistory {
         do {
             try persistence.save(newRecords)
         } catch {
-            logger.error("Dish history save failed: \(String(describing: error), privacy: .public)")
+            logger.error("Dish history save failed: \(String(describing: error), privacy: .private)")
             userMessage = String(appLocalized: "Analiz geçmişe kaydedilemedi.")
         }
     }

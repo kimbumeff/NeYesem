@@ -29,7 +29,7 @@ extension GeminiAIService: RecipeImportAI {
             logger.info("Recipe import parsed \(recipe.ingredients.count, privacy: .public) ingredients")
             return recipe
         } catch {
-            logger.error("Recipe import answer unusable: \(String(describing: error), privacy: .public)")
+            logger.error("Recipe import answer unusable: \(String(describing: error), privacy: .private)")
             AIDiagnostics.lastFailure = "parse"
             throw AIServiceError.nothingFound
         }

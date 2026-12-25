@@ -67,7 +67,7 @@ final class EngagementNotifications {
             do {
                 _ = try await center.requestAuthorization(options: [.alert, .sound])
             } catch {
-                logger.error("Notification authorization failed: \(String(describing: error), privacy: .public)")
+                logger.error("Notification authorization failed: \(String(describing: error), privacy: .private)")
             }
             status = await authorizationStatus()
         }
@@ -103,7 +103,7 @@ final class EngagementNotifications {
             do {
                 try await center.add(Self.request(for: item))
             } catch {
-                logger.error("Scheduling \(item.id, privacy: .public) failed: \(String(describing: error), privacy: .public)")
+                logger.error("Scheduling \(item.id, privacy: .private) failed: \(String(describing: error), privacy: .private)")
             }
         }
     }

@@ -95,7 +95,7 @@ final class ReminderScheduler {
         do {
             _ = try await center.requestAuthorization(options: [.alert, .sound])
         } catch {
-            logger.error("Notification authorization failed: \(String(describing: error), privacy: .public)")
+            logger.error("Notification authorization failed: \(String(describing: error), privacy: .private)")
         }
         await refreshAuthorizationStatus()
         return permission == .allowed
@@ -169,7 +169,7 @@ final class ReminderScheduler {
         do {
             defaults.set(try JSONEncoder().encode(value), forKey: Self.settingsKey)
         } catch {
-            logger.error("Reminder settings save failed: \(String(describing: error), privacy: .public)")
+            logger.error("Reminder settings save failed: \(String(describing: error), privacy: .private)")
         }
     }
 
@@ -179,7 +179,7 @@ final class ReminderScheduler {
             return try JSONDecoder().decode(ReminderSettings.self, from: data)
         } catch {
             Logger(subsystem: "com.neyesem.app", category: "ReminderScheduler")
-                .error("Reminder settings unreadable, using defaults: \(String(describing: error), privacy: .public)")
+                .error("Reminder settings unreadable, using defaults: \(String(describing: error), privacy: .private)")
             return .default
         }
     }
@@ -244,7 +244,7 @@ final class ReminderScheduler {
             do {
                 try await center.add(Self.request(for: reminder))
             } catch {
-                logger.error("Scheduling \(reminder.id, privacy: .public) failed: \(String(describing: error), privacy: .public)")
+                logger.error("Scheduling \(reminder.id, privacy: .private) failed: \(String(describing: error), privacy: .private)")
             }
         }
     }

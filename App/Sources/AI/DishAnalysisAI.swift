@@ -27,7 +27,7 @@ extension GeminiAIService: DishAnalysisAI {
         do {
             return try DishAnalysisParser.parse(answer)
         } catch {
-            logger.error("Dish analysis answer unusable: \(String(describing: error), privacy: .public)")
+            logger.error("Dish analysis answer unusable: \(String(describing: error), privacy: .private)")
             throw AIServiceError.nothingFound
         }
     }

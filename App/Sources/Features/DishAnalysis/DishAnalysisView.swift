@@ -367,7 +367,7 @@ struct DishAnalysisView: View {
             }
             setPhoto(image, data: data)
         } catch {
-            Self.logger.error("Dish photo load failed: \(String(describing: error), privacy: .public)")
+            Self.logger.error("Dish photo load failed: \(String(describing: error), privacy: .private)")
             notice = String(appLocalized: "Fotoğraf yüklenemedi. Lütfen tekrar dene.")
         }
     }

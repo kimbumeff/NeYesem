@@ -1,5 +1,6 @@
 // Household ("Evim") rules. Runs against the Firestore emulator:
 // `firebase emulators:exec --only firestore "npm test"` (from firebase/).
+import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { after, before, beforeEach, describe, it } from 'node:test';
 import {
@@ -12,6 +13,7 @@ import {
   deleteDoc,
   doc,
   getDoc,
+  getDocFromServer,
   getDocs,
   serverTimestamp,
   setDoc,
@@ -380,6 +382,52 @@ describe('owner-only management', () => {
     await assertSucceeds(deleteDoc(doc(as('alice'), `households/${HID}/members/bob`)));
     await assertSucceeds(createHouseholdBatch(as('carol'), 'carol', { hid: OTHER_HID, code: OTHER_CODE }).commit());
     await assertSucceeds(joinBatch(as('bob'), 'bob', { hid: OTHER_HID, code: OTHER_CODE }).commit());
+  });
+});
+
+describe('account deletion preflight', () => {
+  it('confirms the personal kitchen from the server and rejects a different account', async () => {
+    const db = as('bob');
+    const own = await assertSucceeds(getDocFromServer(doc(db, 'users/bob/settings/household')));
+    assert.equal(own.exists(), false);
+    assert.equal(own.metadata.fromCache, false);
+    await assertFails(getDocFromServer(doc(db, 'users/alice/settings/household')));
+  });
+
+  it('confirms departure while preserving the other household members and their pantry', async () => {
+    await seedHouseholdWithMember();
+    const owner = as('alice');
+    const db = as('bob');
+    const itemPath = 'households/' + HID + '/inventory/' + ITEM_ID;
+    await assertSucceeds(setDoc(doc(owner, itemPath), pantryItem()));
+    const pointer = doc(db, 'users/bob/settings/household');
+    const before = await assertSucceeds(getDocFromServer(pointer));
+    assert.equal(before.data().householdId, HID);
+    const batch = writeBatch(db);
+    batch.delete(doc(db, 'households/' + HID + '/members/bob'));
+    batch.delete(pointer);
+    await assertSucceeds(batch.commit());
+    const after = await assertSucceeds(getDocFromServer(pointer));
+    assert.equal(after.exists(), false);
+    assert.equal(after.metadata.hasPendingWrites, false);
+    assert.equal((await getDocFromServer(doc(owner, itemPath))).data().quantity, 2);
+    await assertFails(getDocFromServer(doc(db, itemPath)));
+  });
+
+  it('can verify cleanup when the last owner closes the household', async () => {
+    const db = as('alice');
+    await assertSucceeds(createHouseholdBatch(db, 'alice').commit());
+    const pointer = doc(db, 'users/alice/settings/household');
+    assert.equal((await getDocFromServer(pointer)).data().householdId, HID);
+    const batch = writeBatch(db);
+    batch.delete(doc(db, 'invites/' + CODE));
+    batch.delete(doc(db, 'households/' + HID + '/members/alice'));
+    batch.delete(doc(db, 'households/' + HID));
+    batch.delete(pointer);
+    await assertSucceeds(batch.commit());
+    const after = await assertSucceeds(getDocFromServer(pointer));
+    assert.equal(after.exists(), false);
+    assert.equal(after.metadata.fromCache, false);
   });
 });
 

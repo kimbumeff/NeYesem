@@ -367,6 +367,16 @@ def has_letters(key: str) -> bool:
     return any(ch.isalpha() for ch in stripped)
 
 
+# Types of local bindings that cannot be inferred from declarations alone.
+LOCAL_BINDING_TYPES = {
+    "ChefView.swift": {"left": "Int"},
+    "RecipeLibraryViews.swift": {"index": "Int"},
+    "MealPlannerComponents.swift": {"index": "Int"},
+    "PremiumStatusView.swift": {"freeLimit": "Int"},
+    "ShoppingView.swift": {"title": "String"},
+}
+
+
 def scan(dirs: list[Path], index: TypeIndex):
     keys: "OrderedDict[str, list[str]]" = OrderedDict()
     skipped: list[tuple[str, str, str]] = []
@@ -374,6 +384,8 @@ def scan(dirs: list[Path], index: TypeIndex):
         for f in sorted(d.rglob("*.swift")):
             src = f.read_text(encoding="utf-8")
             file_index = TypeIndex([], [src], fallback=index)
+            for name, type_name in LOCAL_BINDING_TYPES.get(f.name, {}).items():
+                file_index.props.setdefault(name, {type_name})
             cutoff = preview_cutoff(src)
             rel = f.relative_to(ROOT).as_posix()
             for m in CALL_RE.finditer(src, 0, cutoff):

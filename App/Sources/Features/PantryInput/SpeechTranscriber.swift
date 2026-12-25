@@ -91,7 +91,7 @@ final class SpeechTranscriber {
             try begin(with: recognizer)
             state = .listening
         } catch {
-            speechLogger.error("Speech start failed: \(String(describing: error), privacy: .public)")
+            speechLogger.error("Speech start failed: \(String(describing: error), privacy: .private)")
             tearDown()
             state = .unavailable
         }
@@ -194,7 +194,7 @@ final class SpeechTranscriber {
         do {
             try AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         } catch {
-            speechLogger.info("Audio session deactivate: \(String(describing: error), privacy: .public)")
+            speechLogger.info("Audio session deactivate: \(String(describing: error), privacy: .private)")
         }
     }
 }

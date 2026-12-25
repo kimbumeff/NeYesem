@@ -153,7 +153,7 @@ final class WatchSyncService {
             try session.updateApplicationContext(payload)
             lastSent = snapshot
         } catch {
-            logger.error("Watch context update failed: \(String(describing: error), privacy: .public)")
+            logger.error("Watch context update failed: \(String(describing: error), privacy: .private)")
         }
     }
 }
@@ -199,7 +199,7 @@ final class PhoneWatchSessionRelay: NSObject, WCSessionDelegate, @unchecked Send
 
     func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {
         if let error {
-            logger.error("Watch session activation failed: \(String(describing: error), privacy: .public)")
+            logger.error("Watch session activation failed: \(String(describing: error), privacy: .private)")
         }
         report(session)
     }

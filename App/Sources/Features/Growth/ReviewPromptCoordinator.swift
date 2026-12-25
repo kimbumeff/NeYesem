@@ -71,7 +71,7 @@ final class ReviewPromptCoordinator {
         do {
             defaults.set(try JSONEncoder().encode(value), forKey: Self.storageKey)
         } catch {
-            logger.error("Review prompt state save failed: \(String(describing: error), privacy: .public)")
+            logger.error("Review prompt state save failed: \(String(describing: error), privacy: .private)")
         }
     }
 
@@ -81,7 +81,7 @@ final class ReviewPromptCoordinator {
             return try JSONDecoder().decode(ReviewPromptState.self, from: data)
         } catch {
             Logger(subsystem: "com.neyesem.app", category: "ReviewPrompt")
-                .error("Review prompt state unreadable, starting over: \(String(describing: error), privacy: .public)")
+                .error("Review prompt state unreadable, starting over: \(String(describing: error), privacy: .private)")
             return nil
         }
     }

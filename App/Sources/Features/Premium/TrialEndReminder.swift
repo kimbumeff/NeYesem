@@ -34,7 +34,7 @@ enum TrialEndReminder {
         do {
             try await center.add(request)
         } catch {
-            log.error("Trial-end reminder not scheduled: \(error.localizedDescription, privacy: .public)")
+            log.error("Trial-end reminder not scheduled: \(error.localizedDescription, privacy: .private)")
         }
     }
 }

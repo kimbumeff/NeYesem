@@ -146,7 +146,7 @@ final class RecipeLibrary {
         do {
             snapshot = try persistence.load()
         } catch {
-            logger.error("Library load failed: \(String(describing: error), privacy: .public)")
+            logger.error("Library load failed: \(String(describing: error), privacy: .private)")
             userMessage = String(appLocalized: "Tarif defterin okunamadı. Yeni eklediklerin güvenle kaydedilecek.")
         }
     }
@@ -296,7 +296,7 @@ final class RecipeLibrary {
         do {
             try photos.save(jpeg, for: recipeId)
         } catch {
-            logger.error("Photo save failed: \(String(describing: error), privacy: .public)")
+            logger.error("Photo save failed: \(String(describing: error), privacy: .private)")
             userMessage = String(appLocalized: "Fotoğraf kaydedilemedi. Lütfen tekrar dene.")
         }
         photoCache.removeObject(forKey: recipeId as NSString)
@@ -307,7 +307,7 @@ final class RecipeLibrary {
         do {
             try photos.delete(for: recipeId)
         } catch {
-            logger.error("Photo delete failed: \(String(describing: error), privacy: .public)")
+            logger.error("Photo delete failed: \(String(describing: error), privacy: .private)")
         }
         photoCache.removeObject(forKey: recipeId as NSString)
         photoRevision += 1
@@ -327,7 +327,7 @@ final class RecipeLibrary {
         do {
             try persistence.save(newSnapshot)
         } catch {
-            logger.error("Library save failed: \(String(describing: error), privacy: .public)")
+            logger.error("Library save failed: \(String(describing: error), privacy: .private)")
             userMessage = String(appLocalized: "Değişiklik kaydedilemedi. Lütfen tekrar dene.")
         }
     }

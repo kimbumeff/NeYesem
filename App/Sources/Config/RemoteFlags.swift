@@ -80,7 +80,7 @@ final class RemoteFlags {
         // Strong capture is fine: the flags live as long as the app.
         remoteConfig.fetchAndActivate { status, error in
             if let error {
-                Self.logger.error("Remote Config fetch failed: \(error.localizedDescription, privacy: .public)")
+                Self.logger.error("Remote Config fetch failed: \(error.localizedDescription, privacy: .private)")
                 return
             }
             Self.logger.info("Remote Config activated (status \(status.rawValue, privacy: .public))")

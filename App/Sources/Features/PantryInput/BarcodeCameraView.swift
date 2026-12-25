@@ -76,7 +76,7 @@ struct BarcodeCameraView: UIViewControllerRepresentable {
         }
 
         func reportStartFailure(_ error: Error) {
-            barcodeCameraLogger.error("Scanner start failed: \(String(describing: error), privacy: .public)")
+            barcodeCameraLogger.error("Scanner start failed: \(String(describing: error), privacy: .private)")
         }
     }
 }

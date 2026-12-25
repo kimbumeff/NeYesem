@@ -171,7 +171,7 @@ extension GeminiAIService: ChefChatAI {
         } catch is CancellationError {
             throw CancellationError()
         } catch {
-            logger.error("Chef chat stream failed: \(String(describing: error), privacy: .public)")
+            logger.error("Chef chat stream failed: \(String(describing: error), privacy: .private)")
             if text.isEmpty { return try await chefChatReply(history: history, context: context) }
             // Half an answer must not pass as a whole one: show the error and let the user retry.
             throw AIServiceError.unavailable

@@ -2,9 +2,14 @@ import SwiftUI
 
 /// Email + password sign-in, account creation and password reset in one sheet.
 struct EmailSignInSheet: View {
-    private enum Mode: String, CaseIterable, Identifiable {
-        case signIn = "Giriş yap"
-        case create = "Hesap oluştur"
+    private enum Mode: CaseIterable, Identifiable {
+        case signIn, create
+        var title: String {
+            switch self {
+            case .signIn: String(appLocalized: "Giriş yap")
+            case .create: String(appLocalized: "Hesap oluştur")
+            }
+        }
         var id: Self { self }
     }
 
@@ -22,7 +27,7 @@ struct EmailSignInSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.s5) {
-                    ChoiceSegments(selection: $mode, identifier: "email_mode") { $0.rawValue.localizedKey }
+                    ChoiceSegments(selection: $mode, identifier: "email_mode") { $0.title }
                     fields
                     messages
                     actions
@@ -117,7 +122,7 @@ struct EmailSignInSheet: View {
     private var actions: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
             Button(action: submit) {
-                Text(LocalizedStringKey(mode.rawValue))
+                Text(verbatim: mode.title)
             }
             .buttonStyle(PrimaryButtonStyle(isLoading: account.isWorking))
             .disabled(email.isEmpty || password.isEmpty || account.isWorking)

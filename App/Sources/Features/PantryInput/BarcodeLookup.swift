@@ -39,7 +39,7 @@ struct OpenFoodFactsLookup: BarcodeLookup {
         do {
             result = try await URLSession.shared.data(for: request)
         } catch {
-            barcodeLogger.error("Lookup failed: \(String(describing: error), privacy: .public)")
+            barcodeLogger.error("Lookup failed: \(String(describing: error), privacy: .private)")
             throw .unreachable
         }
         let (data, response) = result
@@ -135,7 +135,7 @@ final class BarcodeMemory {
             let data = try JSONEncoder.kitchen.encode(Array(entries.values))
             try data.write(to: fileURL, options: [.atomic, .completeFileProtection])
         } catch {
-            barcodeLogger.error("Saving barcode memory failed: \(error.localizedDescription, privacy: .public)")
+            barcodeLogger.error("Saving barcode memory failed: \(error.localizedDescription, privacy: .private)")
         }
     }
 
@@ -146,7 +146,7 @@ final class BarcodeMemory {
             let list = try JSONDecoder.kitchen.decode([RememberedBarcode].self, from: data)
             return Dictionary(list.map { ($0.code, $0) }, uniquingKeysWith: { lhs, rhs in lhs.updatedAt > rhs.updatedAt ? lhs : rhs })
         } catch {
-            barcodeLogger.error("Loading barcode memory failed: \(error.localizedDescription, privacy: .public)")
+            barcodeLogger.error("Loading barcode memory failed: \(error.localizedDescription, privacy: .private)")
             return [:]
         }
     }

@@ -1,12 +1,234 @@
 {
   "sourceLanguage": "tr",
   "strings": {
+    "%@ için": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "for %@"
+          }
+        }
+      }
+    },
+    "%lld yıldız": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld star"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld stars"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld. gün": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Day %lld"
+          }
+        }
+      }
+    },
     "AI özellikleri için Profil’den giriş yap.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Sign in from Profile to use AI features."
+          }
+        }
+      }
+    },
+    "Apple ile giriş tamamlanamadı. Lütfen tekrar dene.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not sign in with Apple. Please try again."
+          }
+        }
+      }
+    },
+    "Bir sorun oluştu. Lütfen tekrar dene.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Something went wrong. Please try again."
+          }
+        }
+      }
+    },
+    "Bu e-posta başka bir giriş yöntemiyle kayıtlı. O yöntemle giriş yap.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This email is linked to another sign-in method. Use that method to sign in."
+          }
+        }
+      }
+    },
+    "Bu e-posta ile zaten bir hesap var. Giriş yapmayı dene.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An account already exists for this email. Try signing in."
+          }
+        }
+      }
+    },
+    "Devam etmek için Google ile kimliğini doğrula.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verify your identity with Google to continue."
+          }
+        }
+      }
+    },
+    "Devam etmek için şifreni yaz.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter your password to continue."
+          }
+        }
+      }
+    },
+    "E-posta ile giriş şu an kapalı. Apple ile giriş yapabilirsin.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Email sign-in is unavailable right now. You can sign in with Apple."
+          }
+        }
+      }
+    },
+    "E-posta veya şifre hatalı.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Incorrect email or password."
+          }
+        }
+      }
+    },
+    "Geçerli bir e-posta adresi yaz.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a valid email address."
+          }
+        }
+      }
+    },
+    "Giriş yap": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in"
+          }
+        }
+      }
+    },
+    "Giriş yapılamadı. Lütfen tekrar dene.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not sign in. Please try again."
+          }
+        }
+      }
+    },
+    "Google ile giriş tamamlanamadı. Lütfen tekrar dene.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not sign in with Google. Please try again."
+          }
+        }
+      }
+    },
+    "Google ile giriş şu an kullanılamıyor.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google sign-in is currently unavailable."
+          }
+        }
+      }
+    },
+    "Hesabın ve kişisel mutfak verilerin silinir. Aylık AI kullanım sayaçları ve yalnızca bu cihazda tuttuğun tabak analizi geçmişi kalabilir. Aboneliğini ayrıca Apple hesabından yönet. %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account and personal kitchen data will be deleted. Monthly AI usage counters and local plate analysis history may remain. Manage your subscription separately in your Apple Account. %@"
+          }
+        }
+      }
+    },
+    "Hesap oluştur": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create account"
+          }
+        }
+      }
+    },
+    "Hesap oluşturulamadı. Lütfen tekrar dene.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not create your account. Please try again."
+          }
+        }
+      }
+    },
+    "Hesap silinemedi. İnternet bağlantını kontrol edip tekrar dene.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not delete your account. Check your internet connection and try again."
+          }
+        }
+      }
+    },
+    "İnternet bağlantını kontrol edip tekrar dene.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check your internet connection and try again."
           }
         }
       }
@@ -1913,16 +2135,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "AI features are off in this version."
-          }
-        }
-      }
-    },
-    "AI özelliklerini kullanmak için Profil'den Apple ile giriş yap.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sign in with Apple in Profile to use AI features."
           }
         }
       }
@@ -6293,16 +6505,6 @@
         }
       }
     },
-    "Giriş isteğe bağlı. Girmezsen her şey bu cihazda kalır.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Signing in is optional. If you don't, everything stays on this device."
-          }
-        }
-      }
-    },
     "Giriş yaparsan dolabın, alışveriş listen ve tercihlerin hesabına yedeklenir; telefon değiştirsen de kaybolmaz.": {
       "localizations": {
         "en": {
@@ -6789,16 +6991,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Delete account"
-          }
-        }
-      }
-    },
-    "Hesabın ve buluttaki tüm verilerin (dolabın, alışveriş listen, alerji ve tercihlerin) kalıcı olarak silinir. %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your account and all your cloud data (pantry, shopping list, allergies and preferences) will be permanently deleted. %@"
           }
         }
       }
@@ -9533,6 +9725,16 @@
         }
       }
     },
+    "Senkron tamamlanmadığı için verilerin bu cihazda kalacak.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync has not finished, so your data will stay on this device."
+          }
+        }
+      }
+    },
     "Senkronu yeniden dene": {
       "localizations": {
         "en": {
@@ -11155,6 +11357,16 @@
         }
       }
     },
+    "Verilerin hesabında kalır ve bu cihazdan kaldırılır. Tekrar giriş yapınca geri gelir.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your synced data stays in your account and is removed from this device. Sign in again to restore it."
+          }
+        }
+      }
+    },
     "Widget'lar": {
       "localizations": {
         "en": {
@@ -11685,6 +11897,16 @@
         }
       }
     },
+    "Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Too many attempts. Wait a little and try again."
+          }
+        }
+      }
+    },
     "Çorba": {
       "localizations": {
         "en": {
@@ -11721,6 +11943,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sign out"
+          }
+        }
+      }
+    },
+    "Çıkış yapılamadı. Lütfen tekrar dene.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not sign out. Please try again."
           }
         }
       }
@@ -12195,12 +12427,42 @@
         }
       }
     },
+    "Şifre en az %lld karakter olmalı.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your password must be at least %lld characters long."
+          }
+        }
+      }
+    },
+    "Şifre hatalı.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Incorrect password."
+          }
+        }
+      }
+    },
     "Şifre sıfırlama bağlantısı %@ adresine gönderildi.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "A password reset link was sent to %@."
+          }
+        }
+      }
+    },
+    "Şifre çok zayıf. Daha uzun bir şifre seç.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This password is too weak. Choose a longer password."
           }
         }
       }
@@ -12405,6 +12667,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "≤ %lld min"
+          }
+        }
+      }
+    },
+    "Oturum değişti. Hesabını kontrol edip tekrar dene.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your session changed. Check your account and try again."
+          }
+        }
+      }
+    },
+    "Ev üyeliğin doğrulanamadı. Bağlantını kontrol edip tekrar dene.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not verify household membership. Check your connection and try again."
+          }
+        }
+      }
+    },
+    "Devam etmek için Apple ile kimliğini doğrula. Silme sonrası bağlantı kalırsa Ayarlar → adın → Apple ile Giriş Yap bölümünde Ne Yesem’i seçip Sil’e dokun.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verify your identity with Apple to continue. If the link remains after deletion, open Settings → your name → Sign in with Apple, select Ne Yesem and tap Delete."
+          }
+        }
+      }
+    },
+    "Giriş isteğe bağlı. Dolabını ve listeni hesap açmadan kullanabilirsin. AI için giriş ve paylaşım izni gerekir.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign-in is optional. You can use your pantry and shopping list without an account. AI requires sign-in and permission to share data."
           }
         }
       }

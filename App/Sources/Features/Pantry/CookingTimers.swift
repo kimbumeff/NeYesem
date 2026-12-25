@@ -207,7 +207,7 @@ final class CookingTimers {
         do {
             try await center.add(request)
         } catch {
-            logger.error("Timer notification failed: \(String(describing: error), privacy: .public)")
+            logger.error("Timer notification failed: \(String(describing: error), privacy: .private)")
         }
     }
 
@@ -223,7 +223,7 @@ final class CookingTimers {
             do {
                 return try await center.requestAuthorization(options: [.alert, .sound])
             } catch {
-                logger.error("Notification authorization failed: \(String(describing: error), privacy: .public)")
+                logger.error("Notification authorization failed: \(String(describing: error), privacy: .private)")
                 return false
             }
         case .denied:

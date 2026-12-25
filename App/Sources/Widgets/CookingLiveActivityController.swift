@@ -50,7 +50,7 @@ final class CookingLiveActivityController {
             )
             lastState = state
         } catch {
-            logger.error("Live Activity start failed: \(String(describing: error), privacy: .public)")
+            logger.error("Live Activity start failed: \(String(describing: error), privacy: .private)")
         }
     }
 

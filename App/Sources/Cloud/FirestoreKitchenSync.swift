@@ -139,7 +139,7 @@ final class FirestoreKitchenSync: KitchenCloudSync {
             // `connectCloud` is pushed before `startListening` installs the handler.
             batch.commit { [weak self] error in
                 guard let error else { return }
-                Self.logger.error("Batch commit failed: \(error.localizedDescription, privacy: .public)")
+                Self.logger.error("Batch commit failed: \(error.localizedDescription, privacy: .private)")
                 Task { @MainActor in self?.onError?(error) }
             }
         }
@@ -173,7 +173,7 @@ final class FirestoreKitchenSync: KitchenCloudSync {
         _ onError: @escaping @MainActor (Error) -> Void
     ) {
         if let error {
-            logger.error("Listener failed: \(error.localizedDescription, privacy: .public)")
+            logger.error("Listener failed: \(error.localizedDescription, privacy: .private)")
             Task { @MainActor in onError(error) }
         } else if let update {
             Task { @MainActor in onUpdate(update) }
@@ -186,7 +186,7 @@ final class FirestoreKitchenSync: KitchenCloudSync {
             do {
                 return try document.data(as: Record.self)
             } catch {
-                logger.error("Skipping unreadable document \(document.documentID, privacy: .public): \(String(describing: error), privacy: .public)")
+                logger.error("Skipping unreadable document \(document.documentID, privacy: .private): \(String(describing: error), privacy: .private)")
                 return nil
             }
         }
@@ -198,7 +198,7 @@ final class FirestoreKitchenSync: KitchenCloudSync {
         do {
             return try snapshot.data(as: UserPreferences.self)
         } catch {
-            logger.error("Unreadable preferences: \(String(describing: error), privacy: .public)")
+            logger.error("Unreadable preferences: \(String(describing: error), privacy: .private)")
             return nil
         }
     }

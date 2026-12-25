@@ -61,8 +61,8 @@ struct AccountSection: View {
 
     private var signOutMessage: String {
         store.syncStatus == .on
-            ? "Verilerin hesabında kalır ve bu cihazdan kaldırılır. Tekrar giriş yapınca geri gelir."
-            : "Senkron tamamlanmadığı için verilerin bu cihazda kalacak."
+            ? String(appLocalized: "Verilerin hesabında kalır ve bu cihazdan kaldırılır. Tekrar giriş yapınca geri gelir.")
+            : String(appLocalized: "Senkron tamamlanmadığı için verilerin bu cihazda kalacak.")
     }
 
     /// "Bu cihazda saklanıyor." + explanation, one VoiceOver element.
@@ -107,7 +107,7 @@ struct AccountSection: View {
             }
             .buttonStyle(TextButtonStyle())
             .accessibilityIdentifier("sign_in_email")
-            Text("Giriş isteğe bağlı. Girmezsen her şey bu cihazda kalır.")
+            Text("Giriş isteğe bağlı. Dolabını ve listeni hesap açmadan kullanabilirsin. AI için giriş ve paylaşım izni gerekir.")
                 .typeStyle(.footnote)
                 .foregroundStyle(Color.inkSoft)
                 .fixedSize(horizontal: false, vertical: true)
@@ -116,7 +116,7 @@ struct AccountSection: View {
 
     private func signedInContent(_ user: AccountUser) -> some View {
         VStack(alignment: .leading, spacing: Space.s2) {
-            LabeledContent("Giriş", value: user.email ?? user.displayName ?? "Hesap")
+            LabeledContent("Giriş", value: user.email ?? user.displayName ?? String(appLocalized: "Hesap"))
                 .typeStyle(.body)
                 .foregroundStyle(Color.ink)
             HStack(alignment: .firstTextBaseline) {
@@ -182,7 +182,7 @@ private struct DeleteAccountSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.s4) {
                     Kicker(String(appLocalized: "Bu işlem geri alınamaz"), color: .accent)
-                    Text("Hesabın ve buluttaki tüm verilerin (dolabın, alışveriş listen, alerji ve tercihlerin) kalıcı olarak silinir. \(verifyHint)")
+                    Text("Hesabın ve kişisel mutfak verilerin silinir. Aylık AI kullanım sayaçları ve yalnızca bu cihazda tuttuğun tabak analizi geçmişi kalabilir. Aboneliğini ayrıca Apple hesabından yönet. \(verifyHint)")
                         .typeStyle(.reading)
                         .foregroundStyle(Color.ink)
                         .fixedSize(horizontal: false, vertical: true)
@@ -219,9 +219,9 @@ private struct DeleteAccountSheet: View {
 
     private var verifyHint: String {
         switch account.signInProvider {
-        case .apple: "Devam etmek için Apple ile kimliğini doğrula."
-        case .google: "Devam etmek için Google ile kimliğini doğrula."
-        case .email: "Devam etmek için şifreni yaz."
+        case .apple: String(appLocalized: "Devam etmek için Apple ile kimliğini doğrula. Silme sonrası bağlantı kalırsa Ayarlar → adın → Apple ile Giriş Yap bölümünde Ne Yesem’i seçip Sil’e dokun.")
+        case .google: String(appLocalized: "Devam etmek için Google ile kimliğini doğrula.")
+        case .email: String(appLocalized: "Devam etmek için şifreni yaz.")
         }
     }
 
@@ -259,11 +259,11 @@ private struct DeleteAccountSheet: View {
             // Stop syncing first so no pending write re-creates documents while they are deleted.
             store.disconnectCloud(clearingLocalData: false)
             // Leave (or close) the household first; throws if the owner still has members.
-            try await household.prepareForAccountDeletion()
+            try await household.prepareForAccountDeletion(uid: uid)
             try await FirestoreKitchenSync(uid: uid).deleteAll()
         }
         if deleted {
-            // "Kalıcı olarak silinir" includes this device's copy.
+            // Clear the local kitchen and cooking log after Firebase confirms deletion.
             store.clearLocalData()
             dismiss()
         } else if store.syncStatus == .off, account.signedInUID == uid {

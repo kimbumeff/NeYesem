@@ -88,7 +88,7 @@ final class UsageCloudCounter {
         } catch let error as Unavailable {
             throw error
         } catch {
-            Self.logger.error("Reserve \(feature.rawValue, privacy: .public) failed: \(String(describing: error), privacy: .public)")
+            Self.logger.error("Reserve \(feature.rawValue, privacy: .public) failed: \(String(describing: error), privacy: .private)")
             throw Unavailable()
         }
     }
