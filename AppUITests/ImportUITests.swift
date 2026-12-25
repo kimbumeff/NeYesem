@@ -28,7 +28,7 @@ final class ImportUITests: XCTestCase {
         input.tap()
         input.typeText("Mercimek çorbası: 1 su bardağı kırmızı mercimek, 1 soğan, 1 havuç. Kavur, haşla, blenderdan geçir.")
         app.buttons["import_submit"].tap()
-        let error = app.descendants(matching: .any)["import_error"]
+        let error = app.staticTexts["import_error"]
         XCTAssertTrue(error.waitForExistence(timeout: 5))
         XCTAssertTrue(error.label.contains("Google Gemini"))
         XCTAssertFalse(app.buttons["import_save"].exists)

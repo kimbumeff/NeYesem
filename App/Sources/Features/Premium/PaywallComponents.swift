@@ -496,7 +496,13 @@ struct PaywallBottomBar: ViewModifier {
     }
 
     func body(content: Content) -> some View {
-        content.safeAreaInset(edge: .bottom) {
+        // Keep the scroll viewport and the purchase button in disjoint hit-test regions.
+        // A plan scrolling behind a safeAreaInset can otherwise appear tappable under the CTA.
+        VStack(spacing: 0) {
+            content
+                .frame(maxHeight: .infinity)
+                .clipped()
+                .contentShape(Rectangle())
             if showsBar {
                 VStack(spacing: 0) {
                     Rule(.hair)
@@ -506,8 +512,10 @@ struct PaywallBottomBar: ViewModifier {
                 }
                 .background(Color.paper)
                 .readableContentWidth()
+                .layoutPriority(1)
             }
         }
+        .background(Color.paper.ignoresSafeArea())
     }
 }
 

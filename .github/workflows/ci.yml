@@ -151,6 +151,12 @@ jobs:
         run: |
           mkdir -p ci-out
           echo "JOB_START=$(date +%s)" >> "$GITHUB_ENV"
+          # Review fixes still run the entire phone suite plus iPad checkout. For the extra
+          # appearances, repeat only the affected flows and avoid regenerating marketing assets.
+          case "$HEAD_MESSAGE" in
+            *"[review-checks]"*)
+              echo "REVIEW_TESTS=-only-testing:NeYesemUITests/PaywallUITests -only-testing:NeYesemUITests/ImportUITests/testImportRequiresGeminiPermission" >> "$GITHUB_ENV" ;;
+          esac
           case "$HEAD_MESSAGE" in
             *"[skip-shots]"*) echo "SKIP_SHOTS=1" >> "$GITHUB_ENV"; echo "Dark/store/iPad screenshot passes skipped ([skip-shots])" ;;
             *) echo "SKIP_SHOTS=0" >> "$GITHUB_ENV" ;;
@@ -212,12 +218,12 @@ jobs:
           fi
           echo "SIM_ID=$SIM_ID" >> "$GITHUB_ENV"
           xcrun simctl list devices available | grep "$SIM_ID" || true
-          # Boot now so the simulator is ready by the time the build finishes.
-          xcrun simctl boot "$SIM_ID" 2>/dev/null || true
           AIR_ID=$(pick air)
           if [ -z "$AIR_ID" ]; then AIR_ID=$(pick ipad); fi
           if [ -z "$AIR_ID" ]; then echo "::error::No iPad simulator for subscription tests"; exit 1; fi
           echo "AIR_ID=$AIR_ID" >> "$GITHUB_ENV"
+          # Warm the first test device while resolving packages, before XCTest attaches to AX.
+          xcrun simctl boot "$AIR_ID" 2>/dev/null || true
           xcrun simctl list devices available | grep "$AIR_ID" | tee ci-out/storekit-device.txt
           if [ "$SKIP_SHOTS" != "1" ]; then
             BIG_ID=$(pick big)
@@ -252,7 +258,7 @@ jobs:
       - name: StoreKit checkout on iPad
         run: |
           set -eo pipefail
-          xcrun simctl shutdown "$SIM_ID" 2>/dev/null || true
+          xcrun simctl bootstatus "$AIR_ID" -b
           trap 'xcrun simctl shutdown "$AIR_ID" 2>/dev/null || true' EXIT
           mkdir -p ci-out/screenshots-checkout
           export TEST_RUNNER_SCREENSHOT_DIR="$PWD/ci-out/screenshots-checkout"
@@ -265,11 +271,22 @@ jobs:
           for test in test03_yearlyPurchaseUnlocksPremium test04_monthlyPurchaseUnlocksPremium; do
             grep -E "Test Case .*$test.* passed" ci-out/ios-checkout.log || exit 1
           done
+      - name: Preserve iPad checkout evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ipad-checkout
+          if-no-files-found: warn
+          path: |
+            ci-out/storekit-device.txt
+            ci-out/ios-checkout.log
+            ci-out/screenshots-checkout/
       - name: UI tests
         run: |
           set -o pipefail
           START=$(date +%s)
           trap 'echo "ui tests (light): $(( $(date +%s) - START ))s" >> ci-out/timings.txt' EXIT
+          xcrun simctl bootstatus "$SIM_ID" -b
           mkdir -p ci-out/screenshots
           export TEST_RUNNER_SCREENSHOT_DIR="$PWD/ci-out/screenshots"
           STATUS=0
@@ -282,6 +299,17 @@ jobs:
           # test-without-building ends with "** TEST EXECUTE ... **"; keep the classic line too.
           if [ "$STATUS" -eq 0 ]; then echo "** TEST SUCCEEDED **"; else echo "** TEST FAILED **"; fi >> ci-out/ios-full.log
           exit "$STATUS"
+      - name: Preserve iPhone test results
+        if: always()
+        run: |
+          [ -f ci-out/ios-full.log ] || exit 0
+          grep -E "error:|Test Case .* (failed|passed)|XCTAssert|\*\* TEST" ci-out/ios-full.log > ci-out/iphone-tests.log || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iphone-tests
+          if-no-files-found: warn
+          path: ci-out/iphone-tests.log
       - name: Dark mode screenshots
         if: ${{ !cancelled() && env.SKIP_SHOTS != '1' }}
         continue-on-error: true
@@ -296,7 +324,7 @@ jobs:
           xcodebuild test-without-building $XCB_COMMON \
             -destination "id=$SIM_ID" \
             -resultBundlePath build/ResultsDark.xcresult \
-            $XCB_TEST_FLAGS \
+            $REVIEW_TESTS $XCB_TEST_FLAGS \
             $XCB_SETTINGS \
             2>&1 | tee ci-out/ios-dark.log | grep -E "Test Case .* (failed|passed)|\*\* TEST" || true
           xcrun simctl ui "$SIM_ID" appearance light || true
@@ -317,14 +345,14 @@ jobs:
           xcodebuild test-without-building $XCB_COMMON \
             -destination "id=$BIG_ID" \
             -resultBundlePath build/ResultsStore.xcresult \
-            $XCB_TEST_FLAGS \
+            $REVIEW_TESTS $XCB_TEST_FLAGS \
             $XCB_SETTINGS \
             2>&1 | tee ci-out/ios-store.log | grep -E "Test Case .* (failed|passed)|\*\* TEST" || true
           gzip -f ci-out/ios-store.log
       - name: App preview recording (6.9-inch)
         # Roadmap #43: AppPreviewUITests walks the core loop slowly while the simulator screen is
         # recorded; the raw .mov is trimmed and encoded for App Store Connect outside CI.
-        if: ${{ !cancelled() && env.SKIP_SHOTS != '1' }}
+        if: ${{ !cancelled() && env.SKIP_SHOTS != '1' && env.REVIEW_TESTS == '' }}
         continue-on-error: true
         run: |
           if [ -z "$BIG_ID" ]; then echo "No Pro Max simulator"; exit 0; fi
@@ -365,13 +393,13 @@ jobs:
           xcodebuild test-without-building $XCB_COMMON \
             -destination "id=$IPAD_ID" \
             -resultBundlePath build/ResultsIpad.xcresult \
-            $IPAD_TESTS \
+            ${REVIEW_TESTS:-$IPAD_TESTS} \
             $XCB_TEST_FLAGS \
             $XCB_SETTINGS \
             2>&1 | tee ci-out/ios-ipad.log | grep -E "Test Case .* (failed|passed)|\*\* TEST" || true
           gzip -f ci-out/ios-ipad.log
       - name: Framed App Store screenshots
-        if: ${{ !cancelled() && env.SKIP_SHOTS != '1' }}
+        if: ${{ !cancelled() && env.SKIP_SHOTS != '1' && env.REVIEW_TESTS == '' }}
         continue-on-error: true
         run: |
           if [ -z "$(ls -A ci-out/screenshots-store 2>/dev/null)" ]; then echo "No store screenshots to frame"; exit 0; fi
@@ -381,6 +409,17 @@ jobs:
           "$RUNNER_TEMP/frame-venv/bin/python" tools/frame_screenshots.py \
             --input ci-out/screenshots-store --output ci-out/screenshots-framed
           echo "framed screenshots: $(( $(date +%s) - START ))s" >> ci-out/timings.txt
+      - name: Check review suite results
+        if: ${{ !cancelled() && env.REVIEW_TESTS != '' }}
+        run: |
+          set -eo pipefail
+          for mode in dark store ipad; do
+            gzip -dc "ci-out/ios-$mode.log.gz" > "$RUNNER_TEMP/review-$mode.log"
+            grep -F "** TEST EXECUTE SUCCEEDED **" "$RUNNER_TEMP/review-$mode.log"
+            for test in test03_yearlyPurchaseUnlocksPremium test04_monthlyPurchaseUnlocksPremium testImportRequiresGeminiPermission; do
+              grep -E "Test Case .*$test.* passed" "$RUNNER_TEMP/review-$mode.log"
+            done
+          done
       - name: Watch app build
         if: ${{ !cancelled() }}
         continue-on-error: true

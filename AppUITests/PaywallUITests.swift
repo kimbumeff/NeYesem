@@ -76,9 +76,30 @@ final class PaywallUITests: XCTestCase {
         XCTAssertTrue(buy.waitForExistence(timeout: 20), "The StoreKit test catalog must load")
         let id = "com.neyesem.premium." + plan
         let option = app.buttons["paywall_plan_" + id]
-        XCTAssertTrue(app.nyScrollTo(option))
+        let disclosure = app.staticTexts["paywall_price_disclosure"]
+        XCTAssertTrue(disclosure.waitForExistence(timeout: 10))
+        // Scroll until the plan's center is inside the sheet's visible list. A partially
+        // visible cell may report isHittable even when its center is behind the footer.
+        let close = app.buttons["paywall_close"]
+        for _ in 0..<10 {
+            let top = close.frame.maxY + 8
+            let bottom = disclosure.frame.minY - 12
+            let center = (top + bottom) / 2
+            if option.exists && option.isHittable && option.frame.midY > top && option.frame.midY < bottom { break }
+            let delta: CGFloat = option.exists && !option.frame.isEmpty && option.frame.midY < top ? 1 : -1
+            let distance = min(175, (bottom - top) * 0.55)
+            let from = app.coordinate(withNormalizedOffset: .zero).withOffset(
+                CGVector(dx: buy.frame.midX, dy: center - delta * distance / 2)
+            )
+            from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: delta * distance)),
+                       withVelocity: .slow, thenHoldForDuration: 0.2)
+        }
+        XCTAssertTrue(option.isHittable)
+        XCTAssertGreaterThan(option.frame.midY, close.frame.maxY)
+        XCTAssertLessThan(option.frame.midY, disclosure.frame.minY)
         if !option.isSelected { option.nyTapWhenHittable() }
         XCTAssertTrue(option.isSelected)
+        XCTAssertTrue(session.allTransactions().isEmpty, "Choosing a plan must not initiate a purchase")
         nySnapshot("premium-" + plan)
         buy.nyTapWhenHittable()
         XCTAssertTrue(app.nyElement(labelContaining: "Premium açık").waitForExistence(timeout: 20))
