@@ -8,7 +8,7 @@ jobs:
   build:
     if: github.repository == 'kimbumeff/NeYesem' && github.actor == github.repository_owner
     runs-on: xcode-27
-    timeout-minutes: 75
+    timeout-minutes: 125
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -23,3 +23,11 @@ jobs:
           set -o pipefail
           xcodebuild build-for-testing -project NeYesem.xcodeproj -scheme NeYesem -destination 'generic/platform=iOS Simulator' -derivedDataPath build/DerivedData -skipPackagePluginValidation -skipMacroValidation CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO ARCHS="$(uname -m)" 2>&1 | tee "$RUNNER_TEMP/build.log" | grep -E 'error:|BUILD |TEST BUILD ' || { tail -15 "$RUNNER_TEMP/build.log"; exit 1; }
           grep -q 'BUILD SUCCEEDED' "$RUNNER_TEMP/build.log"
+
+      - name: Check consent, dish history, chat and purchases with UI fixtures
+        run: |
+          set -eo pipefail
+          SIM_ID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; devices=json.load(sys.stdin)["devices"]; print(next(d["udid"] for runtime in reversed(list(devices)) for d in devices[runtime] if d["name"].startswith("iPhone 17")))')
+          xcrun simctl bootstatus "$SIM_ID" -b
+          xcodebuild test-without-building -project NeYesem.xcodeproj -scheme NeYesem -destination "id=$SIM_ID" -derivedDataPath build/DerivedData -skipPackagePluginValidation -skipMacroValidation CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO ARCHS="$(uname -m)" -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 300 -only-testing:NeYesemUITests/ImportUITests -only-testing:NeYesemUITests/ChefChatUITests -only-testing:NeYesemUITests/PaywallUITests 2>&1 | tee "$RUNNER_TEMP/checks.log" | grep -E 'error:|Test Case|Executed |TEST EXECUTE'
+          grep -Eq 'Executed [1-9][0-9]* tests?, with 0 failures' "$RUNNER_TEMP/checks.log"

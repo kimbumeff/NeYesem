@@ -28,7 +28,7 @@ function requireAccess(ok,code='permission-denied') {
 }
 function prepare({auth,app,data}) {
   requireAccess(auth?.uid && app?.appId,'unauthenticated');
-  requireAccess(auth.token?.adultVerified===true && data?.consent==='openai-v1');
+  requireAccess(data?.expectedUID===auth.uid && auth.token?.adultVerified===true && data?.consent==='openai-v1');
   requireAccess(typeof data.feature==='string' && Object.hasOwn(tasks,data.feature),'invalid-argument');
   const {feature,language,text,images=[]}=data;
   const visual=vision.includes(feature);
@@ -69,7 +69,7 @@ async function execute(request,{db,getUser,key,cap,send=fetch}) {
   const task=prepare(request);
   requireAccess(Boolean(key),'unavailable');
   const user=await getUser(request.auth.uid);
-  requireAccess(!user.disabled && user.customClaims?.adultVerified===true);
+  requireAccess(user.uid===request.auth.uid && !user.disabled && user.customClaims?.adultVerified===true);
   const until=user.customClaims?.premiumUntilMs;
   await reserve(db,user.uid,task,Number.isSafeInteger(until)&&until>Date.now(),cap,new Date());
   try {

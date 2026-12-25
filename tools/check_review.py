@@ -74,7 +74,10 @@ assert "String(describing: underlying)" not in gemini
 for source in (root/"App/Sources").rglob("*.swift"):
     code=source.read_text(encoding="utf8")
     assert not re.search(r"(?:String\(describing: (?:error|\$0)\)|error\.localizedDescription|document\.documentID),\s*privacy:\s*\.public",code),source
-print("Public diagnostic checks OK")
+assert calls.count("try confirmAccess(access)") == len(features)
+assert "self?.canComplete(access) == true" in calls
+assert "revision == consentRevision" in ai
+print("Public diagnostic and consent revision checks OK")
 
 units=read(core+"Models.swift").split("public enum MeasureUnit:",1)[1].split("public static let pantryUnits",1)[0]
 labels=re.findall(r'case \.\w+: return "([^"]+)"', units)

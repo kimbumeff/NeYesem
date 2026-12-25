@@ -731,7 +731,6 @@
     "one": "Show %lld recipe",
     "other": "Show %lld recipes"
   },
-  "Geçmiş analizlerin okunamadı. Yenileri güvenle kaydedilecek.": "Couldn't read your past analyses. New ones will be saved safely.",
   "Analiz geçmişe kaydedilemedi.": "Couldn't save the analysis to your history.",
   "Geçmiş analizler": "Past analyses",
   "Fotoğrafta bir yemek seçemedik. Tabağı yukarıdan ve daha aydınlık çekmeyi dene.": "We couldn't spot a dish in the photo. Try shooting the plate from above in better light.",
@@ -1232,7 +1231,6 @@
   "Hamur & Tatlı": "Dough & Desserts",
   "Temel Bilgiler": "Basics",
   "E-posta ile devam et": "Continue with email",
-  "Hesabın ve kişisel mutfak verilerin silinir. Aylık AI kullanım sayaçları ve yalnızca bu cihazda tuttuğun tabak analizi geçmişi kalabilir. Aboneliğini ayrıca Apple hesabından yönet. %@": "Your account and personal kitchen data will be deleted. Monthly AI usage counters and local plate analysis history may remain. Manage your subscription separately in your Apple Account. %@",
   "Şifre": "Password",
   "Hesabı kalıcı olarak sil": "Delete account permanently",
   "İşlem": "Action",
@@ -1457,5 +1455,10 @@
   "Yenileme kapalı. Premium erişimin %@ tarihine kadar geçerli.": "Auto-renewal is off. You have Premium access until %@.",
   "Yenileme kapalı. Ücretsiz denemen %@ tarihine kadar geçerli.": "Auto-renewal is off. Your free trial remains active until %@.",
   "Premium aktif. Yenileme durumunu Aboneliği yönet bölümünden kontrol edebilirsin.": "Premium is active. Check your renewal status under Manage Subscription.",
-  "Premium erişimin sürüyor. Ödeme durumunu Apple hesabından kontrol et.": "You still have Premium access. Check your billing status in your Apple Account."
+  "Premium erişimin sürüyor. Ödeme durumunu Apple hesabından kontrol et.": "You still have Premium access. Check your billing status in your Apple Account.",
+  "Hesabın ve kişisel mutfak verilerin silinir. Bu cihazda hesabına bağlı tabak geçmişi de silinir. Aylık AI sayaçları ve eski sürümdeki hesapsız geçmiş kalabilir. Aboneliğini Apple hesabından yönet. %@": "Your account, personal kitchen data and this device’s dish history for your account will be deleted. Monthly AI counters and older unassigned history may remain. Manage your subscription in your Apple Account. %@",
+  "Geçmiş okunamadı. Kayıtlarını korumak için yeni analizler kaydedilmeyecek.": "Your history could not be read. New analyses will not be saved to protect existing records.",
+  "Kayıt silinemedi. Tekrar dene.": "Could not delete the record. Try again.",
+  "Eski cihaz geçmişini sil": "Delete legacy history on this device",
+  "Önceki sürümde bu cihazda tutulan hesapla ilişkisiz tüm analizler ve küçük fotoğraflar silinir. Bu işlem geri alınamaz.": "This permanently deletes all unassigned analyses and thumbnails saved by earlier versions on this device. This cannot be undone."
 }

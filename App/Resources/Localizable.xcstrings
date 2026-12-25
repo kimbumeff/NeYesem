@@ -183,16 +183,6 @@
         }
       }
     },
-    "Hesabın ve kişisel mutfak verilerin silinir. Aylık AI kullanım sayaçları ve yalnızca bu cihazda tuttuğun tabak analizi geçmişi kalabilir. Aboneliğini ayrıca Apple hesabından yönet. %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your account and personal kitchen data will be deleted. Monthly AI usage counters and local plate analysis history may remain. Manage your subscription separately in your Apple Account. %@"
-          }
-        }
-      }
-    },
     "Hesap oluştur": {
       "localizations": {
         "en": {
@@ -6431,16 +6421,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Past analyses"
-          }
-        }
-      }
-    },
-    "Geçmiş analizlerin okunamadı. Yenileri güvenle kaydedilecek.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Couldn't read your past analyses. New ones will be saved safely."
           }
         }
       }
@@ -12767,6 +12747,56 @@
           "stringUnit": {
             "state": "translated",
             "value": "Premium is active. Check your renewal status under Manage Subscription."
+          }
+        }
+      }
+    },
+    "Hesabın ve kişisel mutfak verilerin silinir. Bu cihazda hesabına bağlı tabak geçmişi de silinir. Aylık AI sayaçları ve eski sürümdeki hesapsız geçmiş kalabilir. Aboneliğini Apple hesabından yönet. %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account, personal kitchen data and this device’s dish history for your account will be deleted. Monthly AI counters and older unassigned history may remain. Manage your subscription in your Apple Account. %@"
+          }
+        }
+      }
+    },
+    "Geçmiş okunamadı. Kayıtlarını korumak için yeni analizler kaydedilmeyecek.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your history could not be read. New analyses will not be saved to protect existing records."
+          }
+        }
+      }
+    },
+    "Kayıt silinemedi. Tekrar dene.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not delete the record. Try again."
+          }
+        }
+      }
+    },
+    "Eski cihaz geçmişini sil": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete legacy history on this device"
+          }
+        }
+      }
+    },
+    "Önceki sürümde bu cihazda tutulan hesapla ilişkisiz tüm analizler ve küçük fotoğraflar silinir. Bu işlem geri alınamaz.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This permanently deletes all unassigned analyses and thumbnails saved by earlier versions on this device. This cannot be undone."
           }
         }
       }

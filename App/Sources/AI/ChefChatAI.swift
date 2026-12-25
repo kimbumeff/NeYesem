@@ -216,16 +216,20 @@ extension AIClient {
         context: ChefChatContext,
         onPartial: @escaping @MainActor (String) -> Void = { _ in }
     ) async throws(AIServiceError) -> String {
-        try await checkAccess(.chefChat)
+        let access = try await checkAccess(.chefChat)
         guard let chat = service as? any ChefChatAI else { throw .notConfigured }
         let reply: String
         do {
-            reply = try await chat.chefChatReplyStream(history: history, context: context, onPartial: onPartial)
+            reply = try await chat.chefChatReplyStream(history: history, context: context) { [weak self] partial in
+                guard self?.canComplete(access) == true else { return }
+                onPartial(partial)
+            }
         } catch let error as AIServiceError {
             throw error
         } catch {
             throw .unavailable
         }
+        try confirmAccess(access)
         gate.recordUse(.chefChat)
         guard !reply.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { throw .unavailable }
         return reply

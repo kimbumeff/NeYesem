@@ -27,6 +27,8 @@ struct DishAnalysisView: View {
     @State private var showsSimilar = false
     @State private var showsPaywall = false
     @State private var notice: String?
+    @State private var hasLegacy = DishAnalysisHistory.hasLegacyHistory
+    @State private var removeLegacy = false
 
     private static let isUITesting = ProcessInfo.processInfo.arguments.contains("-uiTesting")
     /// The photo plate: one and a half `Plate.l`.
@@ -47,6 +49,23 @@ struct DishAnalysisView: View {
                 DishHeader()
                 photoBlock
                 if let notice { noticeText(notice) }
+                if let message = history.userMessage { noticeText(message) }
+                if hasLegacy {
+                    Button("Eski cihaz geçmişini sil", role: .destructive) { removeLegacy = true }
+                        .confirmationDialog("Eski cihaz geçmişini sil", isPresented: $removeLegacy, titleVisibility: .visible) {
+                            Button("Sil", role: .destructive) {
+                                do {
+                                    try DishAnalysisHistory.removeLegacyHistory()
+                                    hasLegacy = false
+                                } catch {
+                                    notice = String(appLocalized: "Kayıt silinemedi. Tekrar dene.")
+                                }
+                            }
+                            Button("Vazgeç", role: .cancel) {}
+                        } message: {
+                            Text("Önceki sürümde bu cihazda tutulan hesapla ilişkisiz tüm analizler ve küçük fotoğraflar silinir. Bu işlem geri alınamaz.")
+                        }
+                }
                 if let analysis {
                     DishNutritionCard(analysis: analysis)
                         .transition(.opacity)
@@ -75,6 +94,13 @@ struct DishAnalysisView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) { bottomPanel.readableContentWidth() }
         .onAppear { history.loadIfNeeded() }
         .onDisappear { cancelAnalysis() }
+        .onChange(of: ai.consentRevision) { _, _ in
+            cancelAnalysis()
+            photo = nil
+            photoData = nil
+            analysis = nil
+            phase = .idle
+        }
         .onChange(of: pickerItem) { _, item in
         guard let item else { return }
         pickerItem = nil
@@ -399,12 +425,13 @@ struct DishAnalysisView: View {
             return
         }
         do {
+            let revision = ai.consentRevision
             let result = try await ai.analyzeDish(jpeg: jpeg)
             guard !Task.isCancelled else { return }
             phase = .idle
             showsSimilar = false
             withAnimation { analysis = result }
-            await history.add(result, photo: jpeg)
+            await history.add(result, photo: jpeg) { ai.canComplete(revision) }
         } catch {
             guard !Task.isCancelled else { return }
             let aiError = (error as? AIServiceError) ?? .unavailable

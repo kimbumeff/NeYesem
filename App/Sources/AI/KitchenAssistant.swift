@@ -12,6 +12,7 @@ final class KitchenAssistant: AIService, ReceiptAI, DishAnalysisAI, RecipeImport
         let images: [String]
         let language: String
         let consent: String
+        let expectedUID: String
     }
     struct Reply: Decodable, Sendable {
         let result: String
@@ -21,9 +22,12 @@ final class KitchenAssistant: AIService, ReceiptAI, DishAnalysisAI, RecipeImport
 
     private func answer(_ feature: AIFeature, text: String, images: [Data] = []) async throws -> String {
         guard let user = Auth.auth().currentUser else { throw AIServiceError.signInRequired }
+        let revisionKey = AIClient.consentKey + ".revision"
+        let revision = UserDefaults.standard.string(forKey: revisionKey)
         let token = try await user.getIDTokenResult()
         guard token.claims["adultVerified"] as? Bool == true else { throw AIServiceError.adultVerificationRequired }
         guard !Task.isCancelled, Auth.auth().currentUser?.uid == user.uid,
+              UserDefaults.standard.string(forKey: revisionKey) == revision,
               UserDefaults.standard.string(forKey: AIClient.consentKey) == user.uid else {
             throw AIServiceError.sharingPermissionRequired
         }
@@ -32,7 +36,7 @@ final class KitchenAssistant: AIService, ReceiptAI, DishAnalysisAI, RecipeImport
         )
         let payload = Request(feature: feature.rawValue, text: text,
                               images: images.map { $0.base64EncodedString() },
-                              language: ContentLocale.current.rawValue, consent: "openai-v1")
+                              language: ContentLocale.current.rawValue, consent: "openai-v1", expectedUID: user.uid)
         do {
             let response = try await callable(payload)
             guard !Task.isCancelled, Auth.auth().currentUser?.uid == user.uid,

@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import ImageIO
 import NeYesemCore
@@ -90,8 +91,14 @@ struct DishThumbnailStore: Sendable {
         return UIImage(contentsOfFile: fileURL.path)
     }
 
-    func delete(for id: UUID) {
-        try? FileManager.default.removeItem(at: url(for: id))
+    @discardableResult
+    func delete(for id: UUID) -> Bool {
+        let path = url(for: id)
+        guard FileManager.default.fileExists(atPath: path.path) else { return true }
+        do {
+            try FileManager.default.removeItem(at: path)
+            return true
+        } catch { return false }
     }
 
     /// Any image data → JPEG with the long edge ≤ `maxPixelSize`, orientation applied.
@@ -127,6 +134,7 @@ final class DishAnalysisHistory {
     private let thumbnails: DishThumbnailStore
     private let now: () -> Date
     private var hasLoaded = false
+    private var loadFailed = false
     private let cache = NSCache<NSString, UIImage>()
     private let logger = Logger(subsystem: "com.neyesem.app", category: "DishAnalysisHistory")
 
@@ -141,16 +149,60 @@ final class DishAnalysisHistory {
     private static var uiTestingInstance: DishAnalysisHistory?
 
     /// On disk, or in memory under `-uiTesting`. Cheap: nothing is read until `loadIfNeeded()`.
-    static func makeDefault() -> DishAnalysisHistory {
+    private static func scope(_ ownerID: String) -> URL {
+        let folder = SHA256.hash(data: Data(ownerID.utf8)).map { String(format: "%02x", $0) }.joined()
+        return RecipePhotoStore.applicationSupport.appendingPathComponent("DishHistory", isDirectory: true)
+            .appendingPathComponent(folder, isDirectory: true)
+    }
+
+    static func removeOwnedHistory(_ ownerID: String) throws {
+        guard !ownerID.isEmpty else { return }
+        let folder = scope(ownerID)
+        if FileManager.default.fileExists(atPath: folder.path) {
+            try FileManager.default.removeItem(at: folder)
+        }
+    }
+
+    // Old releases did not record an owner. Do not assign old photos to the next login.
+    static var hasLegacyHistory: Bool {
+        [FileDishAnalysisPersistence.defaultURL, DishThumbnailStore.defaultDirectory].contains {
+            FileManager.default.fileExists(atPath: $0.path)
+        }
+    }
+
+    static func removeLegacyHistory() throws {
+        for url in [DishThumbnailStore.defaultDirectory, FileDishAnalysisPersistence.defaultURL]
+        where FileManager.default.fileExists(atPath: url.path) {
+            try FileManager.default.removeItem(at: url)
+        }
+    }
+
+    static func makeDefault(ownerID: String? = nil) -> DishAnalysisHistory {
         if ProcessInfo.processInfo.arguments.contains("-uiTesting") {
             if let existing = uiTestingInstance { return existing }
             let created = DishAnalysisHistory(persistence: InMemoryDishAnalysisPersistence(), thumbnails: .makeForUITesting())
             uiTestingInstance = created
             return created
         }
+        guard let ownerID, !ownerID.isEmpty else {
+            return DishAnalysisHistory(persistence: InMemoryDishAnalysisPersistence(),
+                thumbnails: DishThumbnailStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)))
+        }
+        var directory = scope(ownerID)
+        do {
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            var options = URLResourceValues()
+            options.isExcludedFromBackup = true
+            try directory.setResourceValues(options)
+        } catch {
+            let temporary = DishAnalysisHistory(persistence: InMemoryDishAnalysisPersistence(),
+                thumbnails: DishThumbnailStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)))
+            temporary.userMessage = String(appLocalized: "Analiz geçmişe kaydedilemedi.")
+            return temporary
+        }
         return DishAnalysisHistory(
-            persistence: FileDishAnalysisPersistence(fileURL: FileDishAnalysisPersistence.defaultURL),
-            thumbnails: DishThumbnailStore(directory: DishThumbnailStore.defaultDirectory)
+            persistence: FileDishAnalysisPersistence(fileURL: directory.appendingPathComponent("records.json")),
+            thumbnails: DishThumbnailStore(directory: directory.appendingPathComponent("photos", isDirectory: true))
         )
     }
 
@@ -161,17 +213,19 @@ final class DishAnalysisHistory {
             records = try persistence.load().sorted { $0.createdAt > $1.createdAt }
         } catch {
             logger.error("Dish history load failed: \(String(describing: error), privacy: .private)")
-            userMessage = String(appLocalized: "Geçmiş analizlerin okunamadı. Yenileri güvenle kaydedilecek.")
+            loadFailed = true
+            userMessage = String(appLocalized: "Geçmiş okunamadı. Kayıtlarını korumak için yeni analizler kaydedilmeyecek.")
         }
     }
 
-    /// Saves the analysis with a small thumbnail of `photo` (any image data). Returns the record.
-    @discardableResult
-    func add(_ analysis: DishAnalysis, photo: Data?) async -> DishAnalysisRecord {
+    /// Saves the analysis with a small thumbnail of `photo` (any image data).
+    func add(_ analysis: DishAnalysis, photo: Data?, canSave: @MainActor () -> Bool) async {
         loadIfNeeded()
+        guard !loadFailed, canSave(), !Task.isCancelled else { return }
         let record = DishAnalysisRecord(id: UUID(), createdAt: now(), analysis: analysis)
-        if let photo {
+        if let photo, !(persistence is InMemoryDishAnalysisPersistence) || ProcessInfo.processInfo.arguments.contains("-uiTesting") {
             let thumbnail = await Task.detached(priority: .utility) { DishThumbnailStore.thumbnail(from: photo) }.value
+            guard canSave(), !Task.isCancelled else { return }
             if let thumbnail {
                 do {
                     try thumbnails.save(thumbnail, for: record.id)
@@ -181,18 +235,24 @@ final class DishAnalysisHistory {
             }
         }
         let kept = Array(([record] + records).prefix(Self.maxRecords))
-        for dropped in records where !kept.contains(where: { $0.id == dropped.id }) {
-            thumbnails.delete(for: dropped.id)
+        let previous = records
+        guard commit(kept) else { thumbnails.delete(for: record.id); return }
+        for dropped in previous where !kept.contains(where: { $0.id == dropped.id }) {
+            cache.removeObject(forKey: dropped.id.uuidString as NSString)
+            if !thumbnails.delete(for: dropped.id) {
+                userMessage = String(appLocalized: "Kayıt silinemedi. Tekrar dene.")
+            }
         }
-        commit(kept)
         thumbnailRevision += 1
-        return record
     }
 
     func delete(_ record: DishAnalysisRecord) {
-        thumbnails.delete(for: record.id)
+        guard thumbnails.delete(for: record.id) else {
+            userMessage = String(appLocalized: "Kayıt silinemedi. Tekrar dene.")
+            return
+        }
         cache.removeObject(forKey: record.id.uuidString as NSString)
-        commit(records.filter { $0.id != record.id })
+        guard commit(records.filter { $0.id != record.id }) else { return }
         thumbnailRevision += 1
     }
 
@@ -205,13 +265,15 @@ final class DishAnalysisHistory {
         return image
     }
 
-    private func commit(_ newRecords: [DishAnalysisRecord]) {
-        records = newRecords
+    private func commit(_ newRecords: [DishAnalysisRecord]) -> Bool {
         do {
             try persistence.save(newRecords)
+            records = newRecords
+            return true
         } catch {
             logger.error("Dish history save failed: \(String(describing: error), privacy: .private)")
             userMessage = String(appLocalized: "Analiz geçmişe kaydedilemedi.")
+            return false
         }
     }
 }

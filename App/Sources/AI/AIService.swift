@@ -79,10 +79,22 @@ final class AIClient {
     private let currentUID: () -> String?
     static let consentKey = "com.neyesem.openaiConsent.v1"
     private var approvedUID: String?
+    private(set) var consentRevision = UUID()
+    var historyOwner: String? { currentUID() }
+
+    func canComplete(_ revision: UUID) -> Bool {
+        !Task.isCancelled && revision == consentRevision && sharingAllowed
+    }
+
+    func confirmAccess(_ revision: UUID) throws(AIServiceError) {
+        guard canComplete(revision) else { throw .sharingPermissionRequired }
+    }
 
     var sharingAllowed: Bool {
         get { approvedUID != nil && approvedUID == currentUID() }
         set {
+            consentRevision = UUID()
+            defaults.set(consentRevision.uuidString, forKey: Self.consentKey + ".revision")
             approvedUID = newValue ? currentUID() : nil
             defaults.set(approvedUID, forKey: Self.consentKey)
         }
@@ -123,7 +135,7 @@ final class AIClient {
     func remainingUses(_ feature: AIFeature) -> Int? { gate.remainingUses(feature) }
 
     func scan(images: [Data]) async throws(AIServiceError) -> [ScannedItem] {
-        try await checkAccess(.photoScan)
+        let access = try await checkAccess(.photoScan)
         let items: [ScannedItem]
         do {
             items = try await service.scan(images: images)
@@ -132,6 +144,7 @@ final class AIClient {
         } catch {
             throw .unavailable
         }
+        try confirmAccess(access)
         gate.recordUse(.photoScan)
         guard !items.isEmpty else { throw .nothingFound }
         return items
@@ -139,7 +152,7 @@ final class AIClient {
 
     /// Allergy safety is never left to the model: the recipe is checked here before display.
     func chefRecipe(for request: ChefRequest) async throws(AIServiceError) -> Recipe {
-        try await checkAccess(.chef)
+        let access = try await checkAccess(.chef)
         let recipe: Recipe
         do {
             recipe = try await service.chefRecipe(for: request)
@@ -148,13 +161,15 @@ final class AIClient {
         } catch {
             throw .unavailable
         }
+        try confirmAccess(access)
         gate.recordUse(.chef)
         let conflicts = AllergyGuard.allergens(in: recipe).intersection(request.allergies)
         guard conflicts.isEmpty else { throw .unsafeRecipe(Array(conflicts)) }
         return recipe
     }
 
-    func checkAccess(_ feature: AIFeature) async throws(AIServiceError) {
+    func checkAccess(_ feature: AIFeature) async throws(AIServiceError) -> UUID {
+        let revision = consentRevision
         guard service.isAvailable else { throw .notConfigured }
         guard let uid = currentUID() else { throw .signInRequired }
         guard sharingAllowed else { throw .sharingPermissionRequired }
@@ -162,9 +177,10 @@ final class AIClient {
         guard budget.allows(cap: dailyCap(), at: date, calendar: .current) else { throw .dailyLimitReached }
         guard gate.canUse(feature) else { throw .quotaExceeded(feature) }
         guard await gate.reserve(feature) else { throw .quotaExceeded(feature) }
-        guard currentUID() == uid, sharingAllowed else { throw .sharingPermissionRequired }
+        guard currentUID() == uid, sharingAllowed, revision == consentRevision else { throw .sharingPermissionRequired }
         guard !Task.isCancelled else { throw .unavailable }
         budget = budget.recording(at: date, calendar: .current)
+        return revision
     }
 }
 

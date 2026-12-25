@@ -12,7 +12,7 @@ protocol ReceiptAI: AnyObject {
 
 extension AIClient {
     func scanReceipt(images: [Data]) async throws(AIServiceError) -> [ScannedItem] {
-        try await checkAccess(.receiptScan)
+        let access = try await checkAccess(.receiptScan)
         guard let receiptService = service as? ReceiptAI else { throw .notConfigured }
         let items: [ScannedItem]
         do {
@@ -22,6 +22,7 @@ extension AIClient {
         } catch {
             throw .unavailable
         }
+        try confirmAccess(access)
         gate.recordUse(.receiptScan)
         guard !items.isEmpty else { throw .nothingFound }
         return items

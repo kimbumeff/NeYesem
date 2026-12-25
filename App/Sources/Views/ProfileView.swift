@@ -144,7 +144,8 @@ struct ProfileView: View {
             .accessibilityIdentifier("profile_recipe_import")
             .profileRow()
             NavigationLink {
-                DishAnalysisView()
+                DishAnalysisView(history: DishAnalysisHistory.makeDefault(ownerID: ai.historyOwner))
+                    .id(ai.historyOwner)
             } label: {
                 ProfileLinkText(title: String(appLocalized: "Tabağımı analiz et"))
             }
