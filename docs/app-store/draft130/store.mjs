@@ -17,7 +17,9 @@ function auth(){
   return data+'.'+sign('sha256',Buffer.from(data),{key,dsaEncoding:'ieee-p1363'}).toString('base64url');
 }
 async function api(path,method='GET',data){
-  assert(method==='GET'||(method==='PATCH'&&/^((appStoreVersionLocalizations|appInfoLocalizations|appStoreReviewDetails)\/[a-f0-9-]+|appStoreVersions\/[a-f0-9-]+\/relationships\/build)$/i.test(path)));
+  assert(method==='GET'||(method==='POST'&&['appScreenshotSets','appScreenshots'].includes(path))||
+    (['PATCH','DELETE'].includes(method)&&/^appScreenshots\/[a-zA-Z0-9-]+$/.test(path))||
+    (method==='PATCH'&&/^appScreenshotSets\/[a-zA-Z0-9-]+\/relationships\/appScreenshots$/.test(path)));
   const u=new URL('https://api.appstoreconnect.apple.com/v1/'+path);
   assert.equal(u.origin,'https://api.appstoreconnect.apple.com');
   const response=await fetch(u,{method,redirect:'error',signal:AbortSignal.timeout(30000),
@@ -33,7 +35,7 @@ async function api(path,method='GET',data){
 }
 const one=xs=>{assert.equal(xs.length,1);return xs[0]};
 async function main(){
-  assert.equal(request.operation,'listing');
+  assert.equal(request.operation,'screenshots');
   stage='version';
   const v=one(await api('apps/'+app+'/appStoreVersions?filter[platform]=IOS&filter[versionString]=1.0'));
   const ver='appStoreVersions/'+v.id;
@@ -43,8 +45,6 @@ async function main(){
   const b=await api(ver+'/build?fields[builds]=version');
   const target=one(await api('builds?filter[app]='+app+'&filter[version]=130&filter[processingState]=VALID&filter[expired]=false'));
   report('build',attr(b||{})?.version||'empty', 'target',attr(target).version,'compliance-set',attr(target).usesNonExemptEncryption!=null);
-  assert([target.id].includes(b?.id)||attr(b||{})?.version==='129');
-  assert.notEqual(attr(target).usesNonExemptEncryption,null);
   stage='locales';
   const locales=await api(ver+'/appStoreVersionLocalizations');
   report('locales',locales.map(l=>attr(l).locale).join(','));
@@ -70,37 +70,97 @@ async function main(){
   stage='age';
   const age=await api('appInfos/'+info.id+'/ageRatingDeclaration');
   report('age',!!age&&Object.values(attr(age)).some(x=>x!=null));
+  assert.equal(b.id,target.id);
   const old=JSON.parse(readFileSync('baseline.json')),copy=JSON.parse(readFileSync('listing.json'));
-  const resources=[[loc,['description','promotionalText','keywords']],[detail,['notes']],[iloc,['subtitle']]];
-  for(const [resource,fields] of resources){
-    for(const field of fields){
-      stage='validate '+field;
-      const value=copy[field],before=attr(resource)[field];
-      assert(value && value.length<=({description:4000,promotionalText:170,keywords:100,subtitle:30,notes:4000})[field]);
-      if(field==='keywords')assert(Buffer.byteLength(value)<=100);
-      assert(before===value||sha(before)===old.fields[field]);
+  for(const k of Object.keys(copy))
+    assert.equal(attr(k==='notes'?detail:k==='subtitle'?iloc:loc)[k],copy[k]);
+  const list=JSON.parse(readFileSync('media.json'));
+  const sizes={APP_IPHONE_67:[1320,2868],APP_IPHONE_61:[1206,2622],APP_IPAD_PRO_3GEN_129:[2064,2752]};
+  const complete=x=>attr(x).assetDeliveryState?.state==='COMPLETE';
+  const checksum=x=>attr(x).sourceFileChecksum;
+  const link=({type,id})=>({type,id});
+  const delay=ms=>new Promise(done=>setTimeout(done,ms));
+  async function upload(set,source){
+    const {bytes,fileName,md5}=source;
+    const type='appScreenshots';
+    stage='reserve '+fileName;
+    const {id,attributes:{uploadOperations}}=await api(type,'POST',{type,
+      attributes:{fileName,fileSize:bytes.length},relationships:{appScreenshotSet:{data:link(set)}}});
+    stage='transfer '+fileName;
+    for(const {url,method,length,offset,requestHeaders} of uploadOperations){
+      const u=new URL(url);
+      assert(u.protocol==='https:' && /\.(apple\.com|icloud\.com|mzstatic\.com)$/.test(u.hostname));
+      assert.equal(method,'PUT');
+      const headers=Object.fromEntries(requestHeaders.map(({name,value})=>[name,value]));
+      const response=await fetch(u,{method,headers,body:bytes.subarray(offset,offset+length),redirect:'error',signal:AbortSignal.timeout(60000)});
+      if(!response.ok)report('transfer',response.status);
+      assert(response.ok);
     }
-  }
-  stage='select build';
-  if(b.id!==target.id)await api(ver+'/relationships/build','PATCH',{type:'builds',id:target.id});
-  assert.equal((await api(ver+'/relationships/build')).id,target.id);
-  report('selected',130);
-  for(const [resource,fields] of resources){
-    const {type,id}=resource;
-    stage=type;
-    const path=type+'/'+id;
-    if(fields.some(k=>attr(resource)[k]!==copy[k])){
-      const attributes=Object.fromEntries(fields.map(k=>[k,copy[k]]));
-      await api(path,'PATCH',{type,id,attributes});
+    stage='process '+fileName;
+    await api(type+'/'+id,'PATCH',{type,id,attributes:{uploaded:true,sourceFileChecksum:md5}});
+    for(let count=0;count<40;count++){
+      await delay(count===0?1000:2500);
+      const shot=await api(type+'/'+id);
+      if(complete(shot)){assert.equal(checksum(shot),md5);return shot}
+      if(attr(shot).assetDeliveryState.state==='FAILED'){
+        report('processing failed',attr(shot).assetDeliveryState.errors.map(e=>e.code).join(','));
+        throw Error();
+      }
     }
-    const fresh=await api(path+'?fields['+type+']='+fields.join(','));
-    assert(fields.every(k=>attr(fresh)[k]===copy[k]));
-    report('verified',fields.join(','));
+    throw Error();
   }
-  stage='checks';
-  assert.equal(attr(await api(ver)).releaseType,attr(v).releaseType);
-  report('release unchanged', 'privacy URL',attr(iloc).privacyPolicyUrl==='https://kimbumeff.github.io/NeYesem/gizlilik.html');
-  const products=await api('subscriptionGroups/22689987/subscriptions');
-  report('subscriptions',products.length,products.every(s=>['READY_TO_SUBMIT','WAITING_FOR_REVIEW','IN_REVIEW','APPROVED'].includes(attr(s).state)));
-}
+  for(const [type,[width,height]] of Object.entries(sizes)){
+    stage='preflight '+type;
+    const previous=old.sets[type]||[];
+    const assets=list[type].map(({name,sha256})=>{
+      assert(/^[0-9a-z-]+\.png$/.test(name));
+      const bytes=readFileSync(type+'/'+name);
+      assert.equal(sha(bytes),sha256);
+      assert.equal(bytes.readUInt32BE(16),width);
+      assert.equal(bytes.readUInt32BE(20),height);
+      assert.equal(bytes[25],2);
+      return {bytes,fileName:'ny130-'+type+'-'+name,md5:createHash('md5').update(bytes).digest('hex')};
+    });
+    assert.equal(new Set(assets.map(a=>a.md5)).size,8);
+    let {set,shots=[]}=media.find(x=>x.type===type)||{};
+    if(!set){
+      assert.equal(type,'APP_IPHONE_67');
+      set=await api('appScreenshotSets','POST',{type:'appScreenshotSets',attributes:{screenshotDisplayType:type},
+        relationships:{appStoreVersionLocalization:{data:link(loc)}}});
+    }
+    const route='appScreenshotSets/'+set.id;
+    const existing=shots.filter(x=>previous.includes(checksum(x)));
+    const fresh=shots.filter(x=>assets.some(a=>a.md5===checksum(x)));
+    assert.equal(existing.length+fresh.length,shots.length);
+    assert(shots.every(complete));
+    async function retire(){
+      stage='replace backed up image '+type;
+      assert(fresh.length>=2);
+      const image=existing.pop();
+      assert(previous.includes(checksum(image)));
+      await api('appScreenshots/'+image.id,'DELETE');
+    }
+    const ordered=[];
+    for(const source of assets){
+      let shot=fresh.find(x=>checksum(x)===source.md5);
+      if(!shot){
+        if(fresh.length+existing.length===10)await retire();
+        shot=await upload(set,source);
+        fresh.push(shot);
+        report('complete',type,fresh.length);
+      }
+      ordered.push(shot);
+    }
+    while(existing.length)await retire();
+    stage='order '+type;
+    const verify=async()=>{const rows=await api(route+'/appScreenshots');
+      return rows.length===8&&rows.every((x,i)=>complete(x)&&checksum(x)===assets[i].md5&&attr(x).imageAsset.width===width&&attr(x).imageAsset.height===height)};
+    if(!await verify()){
+      await api(route+'/relationships/appScreenshots','PATCH',ordered.map(link));
+      await delay(2000);
+      assert(await verify());
+    }
+    report('verified',type,8,width,height);
+  }
+  report('verified media and listing',24);}
 main().catch(()=>{report('stopped',stage);process.exitCode=1});

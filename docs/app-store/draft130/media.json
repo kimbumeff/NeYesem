@@ -1,0 +1,104 @@
+{
+  "APP_IPHONE_67": [
+    {
+      "name": "01-01-ana-sayfa.png",
+      "sha256": "bfc8d7fdbb38b12176c789c1ad9ef2697fca5f2272516ce5b218d77267527853"
+    },
+    {
+      "name": "02-04-tarif-detay.png",
+      "sha256": "d472dd50a885a5256d9bd10c49a8f29877bc9dc265ded6ab3f5806bc5c5fc1dd"
+    },
+    {
+      "name": "03-05-pisirme-modu.png",
+      "sha256": "54337fdb25e8400d13558419ebd8f3a6754fa82066cf26d942471171e7cee95e"
+    },
+    {
+      "name": "04-12-meyve-sebze.png",
+      "sha256": "cb605f304754f3d19ac5fb412517207f12f1a1e73af86e58ab4b13b95d494d86"
+    },
+    {
+      "name": "05-03-bir-malzeme-al.png",
+      "sha256": "e3140e3d2657045478fe7776bf1d5c49bdb6bd6808ec07da60d52743eeacf9e3"
+    },
+    {
+      "name": "06-30-ai-sef.png",
+      "sha256": "68f1d6524a7038ad5964bfe33981b7cd59b78efac4c0ab07ebc2060e0a865911"
+    },
+    {
+      "name": "07-70-haftalik-menu.png",
+      "sha256": "48a3ccbd598a24cf7e57f866aa93bff453ff6da38f7e7f903c309470865e6823"
+    },
+    {
+      "name": "08-21-tarama-onay.png",
+      "sha256": "fd0536d3ce51924b67bf310be9b46a067fb1bfbab16fcde19b33b24c668ebbb0"
+    }
+  ],
+  "APP_IPAD_PRO_3GEN_129": [
+    {
+      "name": "01-01-ana-sayfa.png",
+      "sha256": "d72dfe323c432e756c33f1e69508c2e944b8669f5aa5850718bcb7176d6ff994"
+    },
+    {
+      "name": "02-04-tarif-detay.png",
+      "sha256": "2afa3b5c0e3c7646b62ecff88a7056dbc030a40eff158373c65fca5bdb7ea225"
+    },
+    {
+      "name": "03-05-pisirme-modu.png",
+      "sha256": "643ee34f787550a2e5d07fd484c21c9d4c378908098949dad1da3e6bf8906bd8"
+    },
+    {
+      "name": "04-12-meyve-sebze.png",
+      "sha256": "fec3d512c65add0ebd610a6a5dee1f20936ed32547a8f2184a5b5ff2a8ad2eca"
+    },
+    {
+      "name": "05-03-bir-malzeme-al.png",
+      "sha256": "2c20b88f6003c4d420e0c564b6a5e9fdf7eaf00bc8caafbcf85b0b7ff45558e8"
+    },
+    {
+      "name": "06-30-ai-sef.png",
+      "sha256": "e1bc999a673df0203420ccabf84900ce7492722b99c66569682de1f90f055f1f"
+    },
+    {
+      "name": "07-70-haftalik-menu.png",
+      "sha256": "0b93cdfe7587938e972c286ed77988a7d23ddcab16405ad963c2f37d3e9cf1a1"
+    },
+    {
+      "name": "08-21-tarama-onay.png",
+      "sha256": "03a9a7b3b7d50984241269942dc34b1cf24498186e0c2fa27fa60465d60ebd3f"
+    }
+  ],
+  "APP_IPHONE_61": [
+    {
+      "name": "01-01-ana-sayfa.png",
+      "sha256": "baeb725429142a12f3c2ef6615d21f5f87d07fd3704570d7089e077d77ccbc5a"
+    },
+    {
+      "name": "02-04-tarif-detay.png",
+      "sha256": "c70879c8dfd2fdd5bb279ab696c108548bbaa935b71f494728554fee69759fe3"
+    },
+    {
+      "name": "03-05-pisirme-modu.png",
+      "sha256": "f0a3f57b20893734deed95dc815c75659589cbcb1b1e529e4dda12c6d6763daa"
+    },
+    {
+      "name": "04-12-meyve-sebze.png",
+      "sha256": "2fc37b15de1a8160c0be8f87112eed39b7f92d890d73691c3d09ad2c3a1c105a"
+    },
+    {
+      "name": "05-03-bir-malzeme-al.png",
+      "sha256": "3759a6327def69f44c926ba4438dc3a28ebaf9a36d7bd48bc12ee664720db301"
+    },
+    {
+      "name": "06-30-ai-sef.png",
+      "sha256": "331e4fee8edb2e3130dac9749faf79d25732b7b992fc2641c74ab11e923d54c4"
+    },
+    {
+      "name": "07-70-haftalik-menu.png",
+      "sha256": "9e8f002ab0af28d027ccf136748b3205f6cd61ee5274cc60f4bf9953f9fb1979"
+    },
+    {
+      "name": "08-21-tarama-onay.png",
+      "sha256": "9c827eb8e4eeb7aad2bd1499dfd2a8fa89cebb355ee1dcd2109898246221cb84"
+    }
+  ]
+}
