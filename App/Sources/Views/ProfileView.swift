@@ -1,10 +1,14 @@
 import NeYesemCore
+import StoreKit
 import SwiftUI
 
 /// Profil (docs/design/screens/profile.md, v3): grouped cards on paper. Section heads are kickers
 /// above each card, rows carry no icons, allergies are capsules. `List` stays the container so the
 /// system swipe-to-delete and the Premium section (`PremiumStatusView`, a `Section`) keep working.
 struct ProfileView: View {
+    @Environment(SubscriptionStore.self) private var subscriptions
+    @State private var isPaywallPresented = false
+    @State private var isManagingSubscription = false
     @Environment(AIClient.self) private var ai
     @Environment(AccountService.self) private var account
     @Environment(KitchenStore.self) private var store
@@ -19,8 +23,11 @@ struct ProfileView: View {
             List {
                 AccountSection()
 
-                PremiumStatusView()
-                    .profileRow()
+                PremiumStatusView(
+                    isPaywallPresented: $isPaywallPresented,
+                    isManagingSubscription: $isManagingSubscription
+                )
+                .profileRow()
 
                 allergiesSection
                 dislikedSection
@@ -41,6 +48,18 @@ struct ProfileView: View {
             .environment(\.defaultMinListRowHeight, Theme.minRowHeight)
             .readableContentWidth()
             .paperBackground()
+            // A scrolled-off List row can be recycled before the visible upgrade button is tapped.
+            // Keep presentation on the list itself, including after Premium changes its contents.
+            .sheet(isPresented: $isPaywallPresented) {
+                PaywallView(source: "profile")
+            }
+            .manageSubscriptionsSheet(isPresented: $isManagingSubscription)
+            .onChange(of: isManagingSubscription) { _, isPresented in
+                // Cancellations/plan changes made in the sheet: refresh right away.
+                if !isPresented {
+                    Task { await subscriptions.refreshEntitlements() }
+                }
+            }
             .navigationTitle("Profil")
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {

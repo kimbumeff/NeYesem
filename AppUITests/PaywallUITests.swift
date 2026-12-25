@@ -102,9 +102,17 @@ final class PaywallUITests: XCTestCase {
         XCTAssertTrue(session.allTransactions().isEmpty, "Choosing a plan must not initiate a purchase")
         nySnapshot("premium-" + plan)
         buy.nyTapWhenHittable()
-        XCTAssertTrue(app.nyElement(labelContaining: "Premium açık").waitForExistence(timeout: 20))
+        // Read the test store independently of accessibility, which can still be switching
+        // between the purchase sheet and the app when the tap returns.
+        let transaction = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            session.allTransactions().contains { $0.productIdentifier == id }
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter().wait(for: [transaction], timeout: 30), .completed, "StoreKit must record " + id)
+        XCTAssertEqual(Set(session.allTransactions().map { $0.productIdentifier }), [id])
+        let active = app.staticTexts["paywall_active"]
+        XCTAssertTrue(active.waitForExistence(timeout: 30), "Verified purchase must unlock the active card")
+        XCTAssertEqual(active.label, "Premium açık")
         XCTAssertFalse(buy.exists)
-        XCTAssertTrue(session.allTransactions().contains { $0.productIdentifier == id })
         nySnapshot("premium-active-" + plan)
     }
     #endif

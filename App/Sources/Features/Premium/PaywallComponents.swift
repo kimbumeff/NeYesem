@@ -350,6 +350,7 @@ struct PremiumActiveCard: View {
         VStack(alignment: .leading, spacing: Space.s2) {
             Rule(.section)
             Text("Premium açık")
+                .accessibilityIdentifier("paywall_active")
                 .typeStyle(.title2)
                 .foregroundStyle(Color.olive)
                 .accessibilityAddTraits(.isHeader)

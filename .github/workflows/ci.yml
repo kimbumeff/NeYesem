@@ -243,6 +243,7 @@ jobs:
           [ -f "$RESOLVED" ] && cp "$RESOLVED" ci-out/Package.resolved || true
           echo "resolve packages: $(( $(date +%s) - START ))s" >> ci-out/timings.txt
       - name: Build for testing
+        id: build_tests
         run: |
           set -o pipefail
           START=$(date +%s)
@@ -282,6 +283,7 @@ jobs:
             ci-out/ios-checkout.log
             ci-out/screenshots-checkout/
       - name: UI tests
+        if: ${{ !cancelled() && steps.build_tests.outcome == 'success' }}
         run: |
           set -o pipefail
           START=$(date +%s)
@@ -338,7 +340,7 @@ jobs:
           START=$(date +%s)
           trap 'echo "ui tests (store 6.9in): $(( $(date +%s) - START ))s" >> ci-out/timings.txt' EXIT
           xcrun simctl shutdown "$SIM_ID" 2>/dev/null || true  # free RAM for the big simulator
-          xcrun simctl boot "$BIG_ID" 2>/dev/null || true
+          xcrun simctl bootstatus "$BIG_ID" -b
           xcrun simctl ui "$BIG_ID" appearance light || true
           mkdir -p ci-out/screenshots-store
           export TEST_RUNNER_SCREENSHOT_DIR="$PWD/ci-out/screenshots-store"
@@ -386,7 +388,7 @@ jobs:
           # Free RAM for the iPad simulator.
           xcrun simctl shutdown "$SIM_ID" 2>/dev/null || true
           [ -z "$BIG_ID" ] || xcrun simctl shutdown "$BIG_ID" 2>/dev/null || true
-          xcrun simctl boot "$IPAD_ID" 2>/dev/null || true
+          xcrun simctl bootstatus "$IPAD_ID" -b
           xcrun simctl ui "$IPAD_ID" appearance light || true
           mkdir -p ci-out/screenshots-ipad
           export TEST_RUNNER_SCREENSHOT_DIR="$PWD/ci-out/screenshots-ipad"
