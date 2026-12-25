@@ -98,18 +98,19 @@ async function main(){
     }
     stage='process '+fileName;
     await api(type+'/'+id,'PATCH',{type,id,attributes:{uploaded:true,sourceFileChecksum:md5}});
-    for(let count=0;count<40;count++){
+    for(let count=0;count<60;count++){
       await delay(count===0?1000:2500);
       const shot=await api(type+'/'+id);
+      if(count%10===2)report('wait',type,attr(shot).assetDeliveryState.state);
       if(complete(shot)){assert.equal(checksum(shot),md5);return shot}
       if(attr(shot).assetDeliveryState.state==='FAILED'){
-        report('processing failed',attr(shot).assetDeliveryState.errors.map(e=>e.code).join(','));
+        report('processing failed',attr(shot).assetDeliveryState.errors?.map(e=>e.code).join(','));
         throw Error();
       }
     }
     throw Error();
   }
-  for(const [type,[width,height]] of Object.entries(sizes)){
+  for(const [type,[width,height]] of Object.entries(sizes).sort(([a],[b])=>a.localeCompare(b))){
     stage='preflight '+type;
     const previous=old.sets[type]||[];
     const assets=list[type].map(({name,sha256})=>{
@@ -129,6 +130,16 @@ async function main(){
         relationships:{appStoreVersionLocalization:{data:link(loc)}}});
     }
     const route='appScreenshotSets/'+set.id;
+    for(const x of shots.filter(s=>!complete(s))){
+      const source=assets.find(a=>a.fileName===attr(x).fileName);
+      assert(source && !previous.includes(checksum(x)));
+      const status=attr(x).assetDeliveryState.state;
+      report('retry status',type,status);
+      if(status==='FAILED'||status==='AWAITING_UPLOAD'){
+        await api('appScreenshots/'+x.id,'DELETE');
+        shots=shots.filter(s=>s.id!==x.id);
+      }
+    }
     const existing=shots.filter(x=>previous.includes(checksum(x)));
     const fresh=shots.filter(x=>assets.some(a=>a.md5===checksum(x)));
     assert.equal(existing.length+fresh.length,shots.length);
@@ -163,4 +174,4 @@ async function main(){
     report('verified',type,8,width,height);
   }
   report('verified media and listing',24);}
-main().catch(()=>{report('stopped',stage);process.exitCode=1});
+main().catch((err)=>{report('stopped',stage,err.name,err.code,err.stack?.match(/store.mjs:(\d+)/)?.[1]);process.exitCode=1});
