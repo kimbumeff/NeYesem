@@ -1,0 +1,15 @@
+{
+  "functions": {
+    "source": "functions",
+    "runtime": "nodejs22",
+    "ignore": ["node_modules", "cleanup-test.cjs", "*.log"]
+  },
+  "firestore": {"rules": "firestore.rules"},
+  "emulators": {
+    "auth": {"host": "127.0.0.1", "port": 19109},
+    "functions": {"host": "127.0.0.1", "port": 15109},
+    "firestore": {"host": "127.0.0.1", "port": 18108},
+    "ui": {"enabled": false},
+    "singleProjectMode": true
+  }
+}
