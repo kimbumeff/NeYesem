@@ -1066,7 +1066,6 @@
   "Ücretsiz": "Free",
   "Premium · %@": "Premium · %@",
   "Adil kullanım: her biri için ayda %lld.": "Fair use: %lld a month each.",
-  "Mevcut dönem %@ tarihinde biter; iptal etmediysen otomatik yenilenir. %@": "The current period ends on %@ and renews automatically unless you've canceled. %@",
   "Sınırsız": "Unlimited",
   "%lld/%lld kaldı": "%lld/%lld left",
   "AI Şef, tarama, haftalık menü ve dahası": "AI Chef, scanning, weekly menu and more",
@@ -1452,5 +1451,11 @@
   "Bulut AI özellikleri yalnızca 18 yaşını doldurduğu doğrulanan hesaplar içindir. İzin verirsen kullandığın özelliğe göre fotoğraflar, fişler, tarif metni, sohbet, dolap içeriği, alerjiler ve beslenme tercihleri sunucumuz üzerinden OpenAI’a gönderilebilir. Kişisel bilgileri fotoğraflardan ve metinlerden çıkar. İznini burada geri alabilirsin. Diğer özellikler için izin gerekmez.": "Cloud AI is for accounts verified as 18 or older. With your permission, the feature you use may send photos, receipts, recipe text, chat, pantry items, allergies and dietary preferences to OpenAI through our server. Remove personal details from photos and text. You can withdraw permission here. Other features do not require this permission.",
   "Bulut AI için 18 yaşını doldurduğunun doğrulanması gerekir. Tarifleri ve dolabını AI olmadan kullanabilirsin.": "Cloud AI requires verification that you are at least 18. You can still use recipes and your pantry without AI.",
   "Profil → Gizlilik bölümünde OpenAI ile paylaşıma izin verip tekrar dene.": "Allow sharing with OpenAI in Profile → Privacy and try again.",
-  "OpenAI ile paylaşıma izin ver": "Allow sharing with OpenAI"
+  "OpenAI ile paylaşıma izin ver": "Allow sharing with OpenAI",
+  "Ücretsiz denemen %@ tarihinde sona erecek. Ardından ücretli aboneliğin başlayacak.": "Your free trial ends on %@. Your paid subscription will then begin.",
+  "Sonraki yenileme tarihi %@.": "Your next renewal is on %@.",
+  "Yenileme kapalı. Premium erişimin %@ tarihine kadar geçerli.": "Auto-renewal is off. You have Premium access until %@.",
+  "Yenileme kapalı. Ücretsiz denemen %@ tarihine kadar geçerli.": "Auto-renewal is off. Your free trial remains active until %@.",
+  "Premium aktif. Yenileme durumunu Aboneliği yönet bölümünden kontrol edebilirsin.": "Premium is active. Check your renewal status under Manage Subscription.",
+  "Premium erişimin sürüyor. Ödeme durumunu Apple hesabından kontrol et.": "You still have Premium access. Check your billing status in your Apple Account."
 }

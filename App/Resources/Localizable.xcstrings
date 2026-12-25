@@ -8365,16 +8365,6 @@
         }
       }
     },
-    "Mevcut dönem %@ tarihinde biter; iptal etmediysen otomatik yenilenir. %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The current period ends on %@ and renews automatically unless you've canceled. %@"
-          }
-        }
-      }
-    },
     "Mevsim ayları": {
       "localizations": {
         "en": {
@@ -12717,6 +12707,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "Allow sharing with OpenAI"
+          }
+        }
+      }
+    },
+    "Ücretsiz denemen %@ tarihinde sona erecek. Ardından ücretli aboneliğin başlayacak.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your free trial ends on %@. Your paid subscription will then begin."
+          }
+        }
+      }
+    },
+    "Premium erişimin sürüyor. Ödeme durumunu Apple hesabından kontrol et.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You still have Premium access. Check your billing status in your Apple Account."
+          }
+        }
+      }
+    },
+    "Sonraki yenileme tarihi %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your next renewal is on %@."
+          }
+        }
+      }
+    },
+    "Yenileme kapalı. Premium erişimin %@ tarihine kadar geçerli.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto-renewal is off. You have Premium access until %@."
+          }
+        }
+      }
+    },
+    "Yenileme kapalı. Ücretsiz denemen %@ tarihine kadar geçerli.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto-renewal is off. Your free trial remains active until %@."
+          }
+        }
+      }
+    },
+    "Premium aktif. Yenileme durumunu Aboneliği yönet bölümünden kontrol edebilirsin.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premium is active. Check your renewal status under Manage Subscription."
           }
         }
       }
