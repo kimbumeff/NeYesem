@@ -33,7 +33,7 @@ async function api(path,method='GET',data){
 }
 const one=xs=>{assert.equal(xs.length,1);return xs[0]};
 async function main(){
-  assert.equal(request.operation,'inspect');
+  assert.equal(request.operation,'backup');
   stage='version';
   const v=one(await api('apps/'+app+'/appStoreVersions?filter[platform]=IOS&filter[versionString]=1.0'));
   const ver='appStoreVersions/'+v.id;
@@ -67,5 +67,29 @@ async function main(){
   stage='age';
   const age=await api('appInfos/'+info.id+'/ageRatingDeclaration');
   report('age',!!age&&Object.values(attr(age)).some(x=>x!=null));
+  stage='backup';
+  const bundle={listing:{...attr(loc),subtitle:attr(iloc).subtitle,notes:attr(detail).notes},sets:{}};
+  for(const {type,shots} of media){
+    bundle.sets[type]=[];
+    for(const {attributes:{sourceFileChecksum,imageAsset:{width:w,height:h,templateUrl}}} of shots){
+      let data;
+      for(const suffix of ['bb.png','bb.jpg']){
+        const url=new URL(templateUrl.replace('{w}',w).replace('{h}',h).replace('bb.{f}',suffix).replace('{f}','png'));
+        assert.equal(url.protocol,'https:');
+        assert(url.hostname.endsWith('.mzstatic.com'));
+        const img=await fetch(url,{redirect:'error',signal:AbortSignal.timeout(30000)});
+        if(!img.ok){report('image',img.status);continue}
+        const bytes=Buffer.from(await img.arrayBuffer());
+        if(bytes.toString('ascii',1,4)==='PNG' && bytes.readUInt32BE(16)===w && bytes.readUInt32BE(20)===h){data=bytes;break}
+        report('other format',bytes.length);
+      }
+      assert(data);
+      bundle.sets[type].push({w,h,sourceFileChecksum,bytes:data.toString('base64')});
+    }
+    report('saved',type,shots.length);
+  }
+  const {execFileSync}=await import('node:child_process');
+  execFileSync('openssl',['cms','-encrypt','-binary','-aes-256-gcm','-outform','DER','-out','rollback.cms','transfer.crt'],{input:JSON.stringify(bundle),stdio:['pipe','ignore','ignore']});
+  report('backup',sha(readFileSync('rollback.cms')));
 }
 main().catch(()=>{report('stopped',stage);process.exitCode=1});
