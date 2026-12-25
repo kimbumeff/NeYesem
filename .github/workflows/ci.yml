@@ -154,6 +154,11 @@ jobs:
           # Review fixes still run the entire phone suite plus iPad checkout. For the extra
           # appearances, repeat only the affected flows and avoid regenerating marketing assets.
           case "$HEAD_MESSAGE" in
+            *"[recipe-checks]"*)
+              # Focus only the extra screenshot passes on recipe detail. Keep default
+              # runs, the full light iPhone suite and iPad StoreKit coverage intact.
+              echo "REVIEW_TESTS=-only-testing:NeYesemUITests/CoreLoopUITests/test02_recipeDiscoveryAndDetail -only-testing:NeYesemUITests/EnglishTourUITests/test01_homeAndRecipes" >> "$GITHUB_ENV"
+              echo "REQUIRED_RECIPE_TESTS=test02_recipeDiscoveryAndDetail test01_homeAndRecipes" >> "$GITHUB_ENV" ;;
             *"[review-checks]"*)
               echo "REVIEW_TESTS=-only-testing:NeYesemUITests/PaywallUITests -only-testing:NeYesemUITests/ImportUITests/testImportRequiresGeminiPermission" >> "$GITHUB_ENV" ;;
           esac
@@ -418,7 +423,7 @@ jobs:
           for mode in dark store ipad; do
             gzip -dc "ci-out/ios-$mode.log.gz" > "$RUNNER_TEMP/review-$mode.log"
             grep -F "** TEST EXECUTE SUCCEEDED **" "$RUNNER_TEMP/review-$mode.log"
-            for test in test03_yearlyPurchaseUnlocksPremium test04_monthlyPurchaseUnlocksPremium testImportRequiresGeminiPermission; do
+            for test in ${REQUIRED_RECIPE_TESTS:-test03_yearlyPurchaseUnlocksPremium test04_monthlyPurchaseUnlocksPremium testImportRequiresGeminiPermission}; do
               grep -E "Test Case .*$test.* passed" "$RUNNER_TEMP/review-$mode.log"
             done
           done

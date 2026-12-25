@@ -268,25 +268,41 @@ struct RecipeDetailView: View {
 
     // MARK: Ingredients
 
+    private var ingredientHeading: some View {
+        HStack(alignment: .firstTextBaseline, spacing: Space.s3) {
+            Text(verbatim: "01")
+                .typeStyle(.numeralM)
+                .foregroundStyle(Color.accent)
+                .accessibilityHidden(true)
+            Text("Malzemeler")
+                .typeStyle(.rowTitle)
+                .foregroundStyle(Color.ink)
+                .accessibilityAddTraits(.isHeader)
+        }
+    }
+
+    private var servingControl: some View {
+        RecipeServingsStepper(servings: servingsBinding, originalServings: recipe.servings)
+    }
+
     /// ⑥ "01 Malzemeler  [− 2 +] kişi", MatchMark, ⑦ ledger, ⑧ "Eksik n malzemeyi listeye ekle".
     private var ingredientsSection: some View {
         let match = self.match
         let ingredients = match.recipe.ingredients
         let pantry = Set(store.inventory.map(\.normalizedName))
         return VStack(alignment: .leading, spacing: Space.s3) {
-            AdaptiveStack(spacing: Space.s3) {
-                HStack(alignment: .firstTextBaseline, spacing: Space.s3) {
-                    Text(verbatim: "01")
-                        .typeStyle(.numeralM)
-                        .foregroundStyle(Color.accent)
-                        .accessibilityHidden(true)
-                    Text("Malzemeler")
-                        .typeStyle(.rowTitle)
-                        .foregroundStyle(Color.ink)
-                        .accessibilityAddTraits(.isHeader)
+            // Measure the whole unit label before choosing a row. At standard text
+            // sizes, "people" can otherwise be squeezed down to one letter per line.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Space.s3) {
+                    ingredientHeading.fixedSize(horizontal: true, vertical: false)
+                    Spacer(minLength: Space.s2)
+                    servingControl.fixedSize(horizontal: true, vertical: false)
                 }
-                Spacer(minLength: Space.s2)
-                RecipeServingsStepper(servings: servingsBinding, originalServings: recipe.servings)
+                VStack(alignment: .leading, spacing: Space.s3) {
+                    ingredientHeading
+                    servingControl
+                }
             }
             if servings != recipe.servings {
                 Button("Tarif \(recipe.servings) kişilik · sıfırla") {

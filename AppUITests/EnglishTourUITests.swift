@@ -29,6 +29,15 @@ final class EnglishTourUITests: XCTestCase {
         XCTAssertTrue(start.waitForExistence(timeout: UITestTimeout.standard))
         nySnapshot("en-03-recipe-detail")
 
+        // At the default text size, allow space beyond the 160 pt capsule
+        // and its 8 pt gap for a single-line localized unit.
+        let servings = app.descendants(matching: .any)["servings_value"].firstMatch
+        XCTAssertTrue(app.nyScrollTo(servings))
+        XCTAssertGreaterThanOrEqual(servings.frame.width, 200)
+        XCTAssertLessThanOrEqual(servings.frame.height, 45)
+        XCTAssertTrue(app.frame.contains(servings.frame))
+        nySnapshot("servings-en")
+
         start.nyTapWhenHittable()
         XCTAssertTrue(app.buttons["cooking_read_aloud"].waitForExistence(timeout: UITestTimeout.standard))
         nySnapshot("en-04-cooking")

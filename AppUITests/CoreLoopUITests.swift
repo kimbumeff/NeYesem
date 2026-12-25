@@ -37,6 +37,15 @@ final class CoreLoopUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Menemen"].waitForExistence(timeout: 5))
         snapshot("04-tarif-detay")
 
+        // At the default text size, allow space beyond the 160 pt capsule
+        // and its 8 pt gap for a single-line localized unit.
+        let servings = app.descendants(matching: .any)["servings_value"].firstMatch
+        XCTAssertTrue(app.nyScrollTo(servings))
+        XCTAssertGreaterThanOrEqual(servings.frame.width, 186)
+        XCTAssertLessThanOrEqual(servings.frame.height, 45)
+        XCTAssertTrue(app.frame.contains(servings.frame))
+        nySnapshot("servings-tr")
+
         app.buttons["start_cooking"].nyTapWhenHittable()
         let firstStep = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Adım 1 /'")).firstMatch
         XCTAssertTrue(firstStep.waitForExistence(timeout: 5))
