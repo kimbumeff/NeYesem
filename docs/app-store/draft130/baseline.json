@@ -1,0 +1,33 @@
+{
+  "fields": {
+    "description": "30e6a01b394b70009b090a1f0189a36ee4116e6c9e049b80fa85c43700f35814",
+    "locale": "7817bb812e82168bd48fe1ea6783078d42be37e8db9bdaafdac5c45804aca64f",
+    "keywords": "d3e9c2f35afbba70651aeebdefc10f4ddcf7037a78dc14f19e4a8d23e1ad13d3",
+    "marketingUrl": "5e6de026c70fdb4ecd9de5b7c58e58e718fac785ad71482702ccd20999dc2175",
+    "promotionalText": "dcfde12878f897003c8e466e1981611d558e75f94076a3ba9e4bc68c215a759a",
+    "supportUrl": "9d61bfc05ef66ac53f1d48e1a1cf920057c23e7ff9b95f37b53f1a4e8d99d001",
+    "subtitle": "5f2ca5287f94b41db47707bec74eda915a3cba7c63a4896600e6c59df9acab66",
+    "notes": "09903774bd2c833d327b22507df0c37d2cd5d3c73c458594d6c880f860e460ae"
+  },
+  "sets": {
+    "APP_IPAD_PRO_3GEN_129": [
+      "d8e5722863d7c78855bd04efe1881110",
+      "f41ebd202cadef142e86aceb2a2b490f",
+      "ad5b3f8205540028cd8539d074d51f02",
+      "c13d7ee3186cb76c495f0237fcc1acec",
+      "8ea8c639428c0d49dcb8ef39215056e0",
+      "252b5c2395e46d1aa47adbe95790697f",
+      "8735ab94a63bfe13c03b01fe274b5de6",
+      "62824fa4972d29ec70f21b08d6237057"
+    ],
+    "APP_IPHONE_61": [
+      "5c108c4740367e35499cd94d5dcb18ab",
+      "7e6170c31b22e2b54613bef1359bef74",
+      "6260e11882aaf8bda584278332e26512",
+      "42a85a479838736980b969e83ecbf777",
+      "2fc703b0920c29b2ee7a4e41bc4daaa0",
+      "70c978b25d12f363573327d7f8aed1b9",
+      "e7e9ec7237dc96e13507eb958ad9bcff"
+    ]
+  }
+}

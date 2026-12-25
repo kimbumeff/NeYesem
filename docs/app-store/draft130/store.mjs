@@ -17,7 +17,7 @@ function auth(){
   return data+'.'+sign('sha256',Buffer.from(data),{key,dsaEncoding:'ieee-p1363'}).toString('base64url');
 }
 async function api(path,method='GET',data){
-  assert.equal(method,'GET');
+  assert(method==='GET'||(method==='PATCH'&&/^((appStoreVersionLocalizations|appInfoLocalizations|appStoreReviewDetails)\/[a-f0-9-]+|appStoreVersions\/[a-f0-9-]+\/relationships\/build)$/i.test(path)));
   const u=new URL('https://api.appstoreconnect.apple.com/v1/'+path);
   assert.equal(u.origin,'https://api.appstoreconnect.apple.com');
   const response=await fetch(u,{method,redirect:'error',signal:AbortSignal.timeout(30000),
@@ -33,15 +33,18 @@ async function api(path,method='GET',data){
 }
 const one=xs=>{assert.equal(xs.length,1);return xs[0]};
 async function main(){
-  assert.equal(request.operation,'backup');
+  assert.equal(request.operation,'listing');
   stage='version';
   const v=one(await api('apps/'+app+'/appStoreVersions?filter[platform]=IOS&filter[versionString]=1.0'));
   const ver='appStoreVersions/'+v.id;
   report('editable', ['REJECTED','PREPARE_FOR_SUBMISSION','DEVELOPER_REJECTED','METADATA_REJECTED'].includes(attr(v).appStoreState),'copyright',!!attr(v).copyright);
+  assert(['REJECTED','PREPARE_FOR_SUBMISSION','DEVELOPER_REJECTED','METADATA_REJECTED'].includes(attr(v).appStoreState));
   stage='build';
   const b=await api(ver+'/build?fields[builds]=version');
   const target=one(await api('builds?filter[app]='+app+'&filter[version]=130&filter[processingState]=VALID&filter[expired]=false'));
   report('build',attr(b||{})?.version||'empty', 'target',attr(target).version,'compliance-set',attr(target).usesNonExemptEncryption!=null);
+  assert([target.id].includes(b?.id)||attr(b||{})?.version==='129');
+  assert.notEqual(attr(target).usesNonExemptEncryption,null);
   stage='locales';
   const locales=await api(ver+'/appStoreVersionLocalizations');
   report('locales',locales.map(l=>attr(l).locale).join(','));
@@ -67,29 +70,37 @@ async function main(){
   stage='age';
   const age=await api('appInfos/'+info.id+'/ageRatingDeclaration');
   report('age',!!age&&Object.values(attr(age)).some(x=>x!=null));
-  stage='backup';
-  const bundle={listing:{...attr(loc),subtitle:attr(iloc).subtitle,notes:attr(detail).notes},sets:{}};
-  for(const {type,shots} of media){
-    bundle.sets[type]=[];
-    for(const {attributes:{sourceFileChecksum,imageAsset:{width:w,height:h,templateUrl}}} of shots){
-      let data;
-      for(const suffix of ['bb.png','bb.jpg']){
-        const url=new URL(templateUrl.replace('{w}',w).replace('{h}',h).replace('bb.{f}',suffix).replace('{f}','png'));
-        assert.equal(url.protocol,'https:');
-        assert(url.hostname.endsWith('.mzstatic.com'));
-        const img=await fetch(url,{redirect:'error',signal:AbortSignal.timeout(30000)});
-        if(!img.ok){report('image',img.status);continue}
-        const bytes=Buffer.from(await img.arrayBuffer());
-        if(bytes.toString('ascii',1,4)==='PNG' && bytes.readUInt32BE(16)===w && bytes.readUInt32BE(20)===h){data=bytes;break}
-        report('other format',bytes.length);
-      }
-      assert(data);
-      bundle.sets[type].push({w,h,sourceFileChecksum,bytes:data.toString('base64')});
+  const old=JSON.parse(readFileSync('baseline.json')),copy=JSON.parse(readFileSync('listing.json'));
+  const resources=[[loc,['description','promotionalText','keywords']],[detail,['notes']],[iloc,['subtitle']]];
+  for(const [resource,fields] of resources){
+    for(const field of fields){
+      stage='validate '+field;
+      const value=copy[field],before=attr(resource)[field];
+      assert(value && value.length<=({description:4000,promotionalText:170,keywords:100,subtitle:30,notes:4000})[field]);
+      if(field==='keywords')assert(Buffer.byteLength(value)<=100);
+      assert(before===value||sha(before)===old.fields[field]);
     }
-    report('saved',type,shots.length);
   }
-  const {execFileSync}=await import('node:child_process');
-  execFileSync('openssl',['cms','-encrypt','-binary','-aes-256-gcm','-outform','DER','-out','rollback.cms','transfer.crt'],{input:JSON.stringify(bundle),stdio:['pipe','ignore','ignore']});
-  report('backup',sha(readFileSync('rollback.cms')));
+  stage='select build';
+  if(b.id!==target.id)await api(ver+'/relationships/build','PATCH',{type:'builds',id:target.id});
+  assert.equal((await api(ver+'/relationships/build')).id,target.id);
+  report('selected',130);
+  for(const [resource,fields] of resources){
+    const {type,id}=resource;
+    stage=type;
+    const path=type+'/'+id;
+    if(fields.some(k=>attr(resource)[k]!==copy[k])){
+      const attributes=Object.fromEntries(fields.map(k=>[k,copy[k]]));
+      await api(path,'PATCH',{type,id,attributes});
+    }
+    const fresh=await api(path+'?fields['+type+']='+fields.join(','));
+    assert(fields.every(k=>attr(fresh)[k]===copy[k]));
+    report('verified',fields.join(','));
+  }
+  stage='checks';
+  assert.equal(attr(await api(ver)).releaseType,attr(v).releaseType);
+  report('release unchanged', 'privacy URL',attr(iloc).privacyPolicyUrl==='https://kimbumeff.github.io/NeYesem/gizlilik.html');
+  const products=await api('subscriptionGroups/22689987/subscriptions');
+  report('subscriptions',products.length,products.every(s=>['READY_TO_SUBMIT','WAITING_FOR_REVIEW','IN_REVIEW','APPROVED'].includes(attr(s).state)));
 }
 main().catch(()=>{report('stopped',stage);process.exitCode=1});
