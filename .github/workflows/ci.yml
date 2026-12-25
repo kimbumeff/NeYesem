@@ -183,7 +183,11 @@ jobs:
           ios = sorted((k for k in data if "iOS" in k), key=version)
           for runtime in reversed(ios):
               phones = [d for d in data[runtime] if d["name"].startswith("iPhone")]
-              if want == "ipad":
+              if want == "air":
+                  pads = [d for d in data[runtime] if d["name"].startswith("iPad Air 11")]
+                  if pads:
+                      print(next((d for d in pads if "(M3)" in d["name"]), pads[0])["udid"]); break
+              elif want == "ipad":
                   # Largest iPad Pro: "iPad Pro 13-inch (M4/M5)", older runtimes "iPad Pro (12.9-inch)".
                   pads = [d for d in data[runtime] if d["name"].startswith("iPad Pro 13")]
                   if not pads:
@@ -210,6 +214,11 @@ jobs:
           xcrun simctl list devices available | grep "$SIM_ID" || true
           # Boot now so the simulator is ready by the time the build finishes.
           xcrun simctl boot "$SIM_ID" 2>/dev/null || true
+          AIR_ID=$(pick air)
+          if [ -z "$AIR_ID" ]; then AIR_ID=$(pick ipad); fi
+          if [ -z "$AIR_ID" ]; then echo "::error::No iPad simulator for subscription tests"; exit 1; fi
+          echo "AIR_ID=$AIR_ID" >> "$GITHUB_ENV"
+          xcrun simctl list devices available | grep "$AIR_ID" | tee ci-out/storekit-device.txt
           if [ "$SKIP_SHOTS" != "1" ]; then
             BIG_ID=$(pick big)
             echo "BIG_ID=$BIG_ID" >> "$GITHUB_ENV"
@@ -240,6 +249,22 @@ jobs:
           # Same closing line `xcodebuild test` used to print, for tooling that reads the log.
           if [ "$STATUS" -ne 0 ]; then echo "** TEST FAILED **" >> ci-out/ios-full.log; fi
           exit "$STATUS"
+      - name: StoreKit checkout on iPad
+        run: |
+          set -eo pipefail
+          xcrun simctl shutdown "$SIM_ID" 2>/dev/null || true
+          trap 'xcrun simctl shutdown "$AIR_ID" 2>/dev/null || true' EXIT
+          mkdir -p ci-out/screenshots-checkout
+          export TEST_RUNNER_SCREENSHOT_DIR="$PWD/ci-out/screenshots-checkout"
+          xcodebuild test-without-building $XCB_COMMON \
+            -destination "id=$AIR_ID" \
+            -resultBundlePath build/ResultsCheckout.xcresult \
+            -only-testing:NeYesemUITests/PaywallUITests \
+            $XCB_TEST_FLAGS $XCB_SETTINGS \
+            2>&1 | tee ci-out/ios-checkout.log
+          for test in test03_yearlyPurchaseUnlocksPremium test04_monthlyPurchaseUnlocksPremium; do
+            grep -E "Test Case .*$test.* passed" ci-out/ios-checkout.log || exit 1
+          done
       - name: UI tests
         run: |
           set -o pipefail
@@ -375,7 +400,7 @@ jobs:
             xcrun xcresulttool export attachments --path build/Results.xcresult --output-path ci-out/screenshots || true
           fi
           # Per-test pass/fail lists (Xcode 16+ xcresulttool), one per pass.
-          for pair in "Results:ios-tests" "ResultsDark:ios-tests-dark" "ResultsStore:ios-tests-store" "ResultsIpad:ios-tests-ipad"; do
+          for pair in "ResultsCheckout:ios-tests-checkout" "Results:ios-tests" "ResultsDark:ios-tests-dark" "ResultsStore:ios-tests-store" "ResultsIpad:ios-tests-ipad"; do
             bundle="build/${pair%%:*}.xcresult"; name="${pair##*:}"
             [ -d "$bundle" ] || continue
             xcrun xcresulttool get test-results tests --path "$bundle" > "ci-out/$name.json" 2>/dev/null || true
@@ -418,7 +443,16 @@ jobs:
             echo "- core-tests: ${{ needs.core-tests.result }}"
             echo "- rules-tests: ${{ needs.rules-tests.result }}"
             echo "- ios: ${{ needs.ios.result }}"
-            echo "- dark/store/iPad screenshots: ${SKIP_SHOTS_NOTE}"
+            if [ -f ios/ios-tests-checkout.txt ]; then
+              echo "- iPad checkout: $(tail -n 1 ios/ios-tests-checkout.txt)"
+            fi
+            if [ -f ios/ios-tests-dark.txt ] && [ -f ios/ios-tests-store.txt ] && [ -f ios/ios-tests-ipad.txt ]; then
+              echo "- dark/store/iPad screenshots: test reports available"
+            elif [ "$SKIP_SHOTS_NOTE" = run ]; then
+              echo "- dark/store/iPad screenshots: incomplete or unavailable"
+            else
+              echo "- dark/store/iPad screenshots: $SKIP_SHOTS_NOTE"
+            fi
             if [ -d ios/screenshots-ipad ]; then
               echo "- iPad 13-inch screenshots: $(ls ios/screenshots-ipad | wc -l | tr -d ' ') (ios/screenshots-ipad/)"
             fi

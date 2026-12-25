@@ -36,7 +36,7 @@ tarif,yemek,buzdolabı,kiler,alışveriş,liste,AI,şef,barkod,menü,israf,malze
 
 Notlar: Uygulama adı ("ne", "yesem") ve alt başlıktaki kelimeler ("dolabını", "bilen", "mutfak", "asistanı") tekrar edilmedi; Apple bunları zaten indeksliyor. Marka veya rakip adı yok, virgülden sonra boşluk yok, çok kelimeli anahtar kelime yok. App Store Connect'in sınırı karakter bazlıdır; bayt olarak da 100'ün altında tutuldu.
 
-## Açıklama (≤ 4000) — 3976 karakter
+## Açıklama (≤ 4000) — 3854 karakter
 
 <!-- field:description max:4000 -->
 Ne Yesem? mutfağını bilen uygulama. Dolabında ne olduğunu hatırlar, elindekilerle neler pişirebileceğini gösterir, eksikleri alışveriş listene ekler.
@@ -95,9 +95,9 @@ GİZLİLİĞİNE SAYGI
 • Hesabını ve bulut verilerini uygulamadan istediğin an silebilirsin.
 
 ÜCRETSİZ VE PREMIUM
-Ne Yesem? ücretsizdir. Ücretsiz planda her ay 5 fotoğraf tarama, 5 fiş tarama, 3 AI Şef tarifi, 5 tabak analizi, 10 Şef'e sor cevabı, 1 AI ile menü düzenleme ve 3 AI ile tarif içe aktarma hakkın var. AI özelliklerini kullanmak için giriş yapman (Apple, Google veya e-posta), Google Gemini ile veri paylaşımına izin vermen ve internet bağlantın olması gerekir.
+Ne Yesem? ücretsizdir. Ücretsiz planda fotoğraf, fiş ve tabak analizi için ayda toplam 5 ortak hak var. Ayrıca 3 AI Şef tarifi, 10 sohbet yanıtı, 1 menü düzenleme ve 3 tarif aktarımı alırsın. AI için internet, giriş ve Google Gemini ile paylaşım izni gerekir.
 
-Premium ile AI özelliklerini ay boyunca dert etmeden kullanırsın (adil kullanım sınırları geçerlidir). Premium aylık veya yıllık, otomatik yenilenen bir aboneliktir. Uygun kullanıcılar için yıllık planda ücretsiz deneme sunulabilir; deneme bitmeden en az 24 saat önce iptal edilmezse ücretli abonelik başlar. Ödeme, satın almayı onayladığında Apple hesabından alınır. Abonelik, dönem bitiminden en az 24 saat önce iptal edilmezse aynı süre ve fiyatla otomatik olarak yenilenir. Aboneliğini App Store'daki hesap ayarlarından yönetebilir veya iptal edebilirsin.
+Premium aylık AI kullanım haklarını artırır. Adil kullanım sınırları geçerlidir. Premium aylık veya yıllık, otomatik yenilenen bir aboneliktir. Uygun kullanıcılar için yıllık planda ücretsiz deneme sunulabilir; deneme bitmeden en az 24 saat önce iptal edilmezse ücretli abonelik başlar. Ödeme, satın almayı onayladığında Apple hesabından alınır. Abonelik, dönem bitiminden en az 24 saat önce iptal edilmezse aynı süre ve fiyatla otomatik olarak yenilenir. Aboneliğini App Store'daki hesap ayarlarından yönetebilir veya iptal edebilirsin.
 
 Kullanım Koşulları: https://kimbumeff.github.io/NeYesem/kosullar.html
 Apple Standart EULA: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
@@ -256,7 +256,7 @@ name           9 / 30    OK
 subtitle      30 / 30    OK
 promo        145 / 170   OK
 keywords      92 / 100   OK  (99 bytes UTF-8)
-description 3976 / 4000  OK
+description 3854 / 4000  OK
 whatsnew     302 / 4000  OK
 ```
 

@@ -2,7 +2,6 @@ import Foundation
 import Observation
 import os
 import StoreKit
-import SwiftUI
 
 /// App Store configuration for Premium. Product ids live only here; prices always come from
 /// StoreKit (`Product.displayPrice`), never from code.
@@ -107,7 +106,7 @@ final class SubscriptionStore {
 
     /// Returns `true` when the purchase unlocked premium right away.
     @discardableResult
-    func purchase(_ product: Product, using purchaseAction: PurchaseAction) async -> Bool {
+    func purchase(_ product: Product, using purchaseAction: @MainActor (Product) async throws -> Product.PurchaseResult) async -> Bool {
         guard isEnabled, !isPurchasing, !isRestoring, !isPremium,
               productsState == .loaded, products.contains(where: { $0.id == product.id }) else { return false }
         message = nil

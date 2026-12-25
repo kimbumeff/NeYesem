@@ -8,6 +8,7 @@ import SwiftUI
 /// Use inside a `Form`/`List`: `PremiumStatusView()`.
 struct PremiumStatusView: View {
     @Environment(SubscriptionStore.self) private var subscriptions
+    @Environment(RemoteFlags.self) private var flags
     @Environment(AIClient.self) private var ai
     @State private var isPaywallPresented = false
     @State private var isManagingSubscription = false
@@ -39,7 +40,7 @@ struct PremiumStatusView: View {
                 UsageMeterRow(
                     feature: feature,
                     remaining: ai.remainingUses(feature),
-                    freeLimit: UsageLimits.standard.limit(for: feature, tier: .free)
+                    limits: flags.usageLimits
                 )
             }
 
@@ -72,12 +73,12 @@ struct PremiumStatusView: View {
 
     private var footerText: String {
         if subscriptions.isPremium {
-            let fairUse: String = PremiumFairUse.footerText
+            let fairUse: String = PremiumFairUse(limits: flags.usageLimits).footerText
             guard let end = subscriptions.currentPeriodEnd else { return fairUse }
             let date: String = end.formatted(.dateTime.day().month(.wide).year().locale(AppLocale.locale))
             return String(appLocalized: "Mevcut dönem \(date) tarihinde biter; iptal etmediysen otomatik yenilenir. \(fairUse)")
         }
-        return String(appLocalized: "Ücretsiz AI hakların her ayın başında yenilenir. Premium'da sınırlar çok daha geniş.")
+        return String(appLocalized: "Fotoğraf, fiş ve tabak analizi aynı hakkı paylaşır. Hakların ay başında yenilenir.")
     }
 }
 
@@ -86,7 +87,7 @@ struct PremiumStatusView: View {
 private struct UsageMeterRow: View {
     let feature: AIFeature
     let remaining: Int?
-    let freeLimit: Int
+    let limits: UsageLimits
 
     var body: some View {
         AdaptiveStack(verticalAlignment: .firstTextBaseline, spacing: Space.s2) {
@@ -103,9 +104,10 @@ private struct UsageMeterRow: View {
 
     private var valueText: String {
         guard let remaining else {
-            let premiumLimit: Int = UsageLimits.standard.limit(for: feature, tier: .premium)
+            let premiumLimit: Int = limits.limit(for: feature, tier: .premium)
             return String(appLocalized: "ayda \(premiumLimit)")
         }
+        let freeLimit = limits.limit(for: feature, tier: .free)
         return String(appLocalized: "\(remaining)/\(freeLimit) kaldı")
     }
 

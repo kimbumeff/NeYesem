@@ -1677,12 +1677,12 @@
         }
       }
     },
-    "Adil kullanım: ayda %lld fotoğraf analizi, %lld AI Şef tarifi.": {
+    "Fotoğraf, fiş ve tabak analizi için ayda toplam %lld hak ve ayrıca %lld AI Şef tarifi var.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fair use: %lld photo analyses and %lld AI Chef recipes a month."
+            "value": "You get %lld uses shared across photo, receipt and plate analysis, plus %lld AI Chef recipes per month."
           }
         }
       }
@@ -8583,12 +8583,12 @@
         }
       }
     },
-    "Ne Yesem? ücretsiz kalıyor. Premium; tarama, Şef, haftalık menü ve tabak analizini her gün rahatça kullanmak isteyenler için.": {
+    "Ne Yesem? ücretsiz. Premium ile tarama, Şef, haftalık menü ve tabak analizi için daha fazla aylık hak kazanırsın.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ne Yesem? stays free. Premium is for anyone who wants to use scanning, Chef, the weekly menu and dish analysis every day without worrying about limits."
+            "value": "Ne Yesem? is free. Premium gives you higher monthly limits for scanning, Chef, weekly menus and plate analysis."
           }
         }
       }
@@ -11955,12 +11955,12 @@
         }
       }
     },
-    "Ücretsiz AI hakların her ayın başında yenilenir. Premium'da sınırlar çok daha geniş.": {
+    "Fotoğraf, fiş ve tabak analizi aynı hakkı paylaşır. Hakların ay başında yenilenir.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Free AI uses renew at the start of every month. Premium gives you much higher limits."
+            "value": "Photo, receipt and plate analysis share one allowance. All allowances reset at the start of each month."
           }
         }
       }
@@ -11975,12 +11975,12 @@
         }
       }
     },
-    "Ücretsiz planda her ay %lld fotoğraf tarama ve %lld AI Şef tarifi de var.": {
+    "Ücretsiz planda fotoğraf, fiş ve tabak analizi için ayda toplam %lld hak ve ayrıca %lld AI Şef tarifi var.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The free plan also includes %lld photo scans and %lld AI Chef recipes every month."
+            "value": "The free plan includes %lld uses shared across photo, receipt and plate analysis, plus %lld AI Chef recipes per month."
           }
         }
       }

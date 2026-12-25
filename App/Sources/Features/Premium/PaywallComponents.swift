@@ -36,6 +36,7 @@ struct PaywallHeadline: View {
 
 /// Variant A's highlights in one card, each with a tomato icon disc.
 struct PaywallFeatureList: View {
+    let limits: UsageLimits
     /// "Fiş okuma, Tarif içe aktarma, …" — every gated feature besides Şef and photo scan.
     private static var moreFeatures: String {
         AIFeature.allCases
@@ -50,12 +51,12 @@ struct PaywallFeatureList: View {
             PaywallCard {
                 PaywallRuledRow(
                     symbol: AIFeature.chef.premiumSymbol,
-                    title: String(appLocalized: "Her gün \(AIFeature.chef.premiumTitle)"),
+                    title: AIFeature.chef.premiumTitle,
                     text: String(appLocalized: "Elindeki malzemelere, alerjilerine ve vaktine göre sana özel tarif.")
                 )
                 PaywallRuledRow(
                     symbol: AIFeature.photoScan.premiumSymbol,
-                    title: String(appLocalized: "Her gün \(AIFeature.photoScan.premiumTitle)"),
+                    title: AIFeature.photoScan.premiumTitle,
                     text: String(appLocalized: "Buzdolabının ya da market poşetinin fotoğrafını çek, ürünler listeye gelsin. Sen onaylamadan hiçbir şey eklenmez.")
                 )
                 PaywallRuledRow(
@@ -66,7 +67,7 @@ struct PaywallFeatureList: View {
                 PaywallRuledRow(
                     symbol: "calendar",
                     title: String(appLocalized: "Ay sonunu bekleme"),
-                    text: PremiumFairUse.paywallText,
+                    text: PremiumFairUse(limits: limits).paywallText,
                     showsRule: false
                 )
             }
@@ -92,7 +93,7 @@ struct PaywallFreeList: View {
                 .typeStyle(.reading)
                 .foregroundStyle(Color.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            Text("Ücretsiz planda her ay \(limits.limit(for: .photoScan, tier: .free)) fotoğraf tarama ve \(limits.limit(for: .chef, tier: .free)) AI Şef tarifi de var.")
+            Text("Ücretsiz planda fotoğraf, fiş ve tabak analizi için ayda toplam \(limits.limit(for: .photoScan, tier: .free)) hak ve ayrıca \(limits.limit(for: .chef, tier: .free)) AI Şef tarifi var.")
                 .typeStyle(.footnote)
                 .foregroundStyle(Color.inkSoft)
                 .fixedSize(horizontal: false, vertical: true)
@@ -344,6 +345,7 @@ struct PaywallNotice: View {
 
 /// "Premium açık" statement (already premium, or right after a purchase).
 struct PremiumActiveCard: View {
+    let limits: UsageLimits
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
             Rule(.section)
@@ -351,7 +353,7 @@ struct PremiumActiveCard: View {
                 .typeStyle(.title2)
                 .foregroundStyle(Color.olive)
                 .accessibilityAddTraits(.isHeader)
-            Text(verbatim: PremiumFairUse.activeText)
+            Text(verbatim: PremiumFairUse(limits: limits).activeText)
                 .typeStyle(.reading)
                 .foregroundStyle(Color.inkSoft)
                 .fixedSize(horizontal: false, vertical: true)

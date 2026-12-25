@@ -33,7 +33,7 @@ kitchen,pantry,fridge,cooking,meal,planner,grocery,shopping,list,ai,chef,dinner,
 
 Name words ("ne", "yesem") and subtitle words ("recipes", "from", "what", "you've", "got") are indexed already and are not repeated. No brand or competitor names, no spaces.
 
-## Description (≤ 4000) — 3,975 characters
+## Description (≤ 4000) — 3920 characters
 
 <!-- field:description max:4000 -->
 Ne Yesem? ("What should I eat?") is a kitchen assistant that knows your pantry. It remembers what you have at home, shows what you can cook with it and puts the missing ingredients on your shopping list.
@@ -92,9 +92,9 @@ PRIVACY FIRST
 • Delete your account and cloud data from inside the app at any time.
 
 FREE AND PREMIUM
-Ne Yesem? is free. Every month the free plan includes 5 photo scans, 5 receipt scans, 3 AI Chef recipes, 5 plate analyses, 10 Ask the Chef replies, 1 AI menu refinement and 3 AI recipe imports. AI requires internet access, sign-in (Apple, Google or email) and permission to share data with Google Gemini.
+Ne Yesem? is free. Every month the free plan includes 5 uses shared across photo scans, receipts and plate analysis, plus 3 AI Chef recipes, 10 chat replies, 1 menu refinement and 3 recipe imports. AI requires internet access, sign-in and permission to share data with Google Gemini.
 
-Premium lets you use the AI features all month without worrying (fair-use limits apply). Premium is a monthly or yearly auto-renewable subscription. Eligible users may be offered a free trial on the yearly plan; the paid subscription starts unless cancelled at least 24 hours before the trial ends. Payment is charged to your Apple Account at confirmation of purchase. The subscription renews automatically for the same period and price unless cancelled at least 24 hours before the end of the current period. Manage or cancel it in your App Store account settings.
+Premium raises monthly AI limits. Fair-use caps apply. Premium is a monthly or yearly auto-renewable subscription. Eligible users may be offered a free trial on the yearly plan; the paid subscription starts unless cancelled at least 24 hours before the trial ends. Payment is charged to your Apple Account at confirmation of purchase. The subscription renews automatically for the same period and price unless cancelled at least 24 hours before the end of the current period. Manage or cancel it in your App Store account settings.
 
 Note: the app is currently available in Turkish.
 
@@ -128,6 +128,6 @@ name           9 / 30    OK
 subtitle      28 / 30    OK
 promo        159 / 170   OK
 keywords     100 / 100   OK  (100 bytes UTF-8)
-description 3975 / 4000  OK
+description 3920 / 4000  OK
 whatsnew     329 / 4000  OK
 ```

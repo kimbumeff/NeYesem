@@ -108,7 +108,7 @@ struct PaywallView: View {
         let variant = (shownVariant ?? resolvedVariant).rawValue
         analytics.log(.purchaseStarted(product: product.id, variant: variant))
         Task {
-            if await subscriptions.purchase(product, using: purchaseAction) {
+            if await subscriptions.purchase(product, using: { try await purchaseAction($0) }) {
                 analytics.log(.purchaseSucceeded(product: product.id, variant: variant))
             }
         }
@@ -140,9 +140,9 @@ struct PaywallLayoutA: View {
             VStack(alignment: .leading, spacing: Theme.sectionGap) {
                 headline
                 if subscriptions.isPremium {
-                    PremiumActiveCard()
+                    PremiumActiveCard(limits: limits)
                 } else {
-                    PaywallFeatureList()
+                    PaywallFeatureList(limits: limits)
                     PaywallFreeList(limits: limits)
                     plans
                 }

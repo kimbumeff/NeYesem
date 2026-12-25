@@ -31,12 +31,12 @@ struct PaywallLayoutB: View {
                         title: subscriptions.isPremium
                             ? String(appLocalized: "Premium seninle, afiyet olsun")
                             : String(appLocalized: "Dolabındakiler, Şef'in elinde lezzete dönüşsün"),
-                        message: String(appLocalized: "Ne Yesem? ücretsiz kalıyor. Premium; tarama, Şef, haftalık menü ve tabak analizini her gün rahatça kullanmak isteyenler için."),
+                        message: String(appLocalized: "Ne Yesem? ücretsiz. Premium ile tarama, Şef, haftalık menü ve tabak analizi için daha fazla aylık hak kazanırsın."),
                         identifier: "paywall_variant_b"
                     )
                 }
                 if subscriptions.isPremium {
-                    PremiumActiveCard()
+                    PremiumActiveCard(limits: limits)
                 } else {
                     plans
                     PaywallBenefitList(limits: limits)

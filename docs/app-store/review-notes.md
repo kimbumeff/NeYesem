@@ -10,7 +10,7 @@ Son güncelleme: 8 Aralık 2026 (Google ve e-posta ile giriş eklendi; barkod, f
 
 ## 1. Notes alanına yapıştırılacak metin
 
-Yerel taslak 3903 / 4000 karakter. App Store Connect’teki metin ayrıca doğrulanmalı.
+Yerel taslak 3816 / 4000 karakter. App Store Connect’teki metin ayrıca doğrulanmalı.
 
 ```text
 Ne Yesem? ("What should I eat?") is a Turkish-language kitchen assistant. Labels: Turkish (English).
@@ -34,16 +34,16 @@ Profile > Account: sign in with Apple, Google or email. Under Gizlilik (Privacy)
 - Plate analysis: Profile > "Tabağımı analiz et", take or pick a meal photo; estimated nutrition with a "not medical advice" note.
 - Weekly menu: after "Menüyü oluştur", tap "AI ile dengele".
 - Recipe import: pasted text or pages without structured data are converted by AI.
-Free monthly limits: 5 photo scans, 5 receipts, 3 AI Chef recipes, 5 plate analyses, 10 Ask the Chef replies, 1 AI menu, 3 AI imports. Offline, AI shows an error; the rest works offline.
+Free monthly limits: 5 uses shared across photo scans, receipts and plate analysis, plus 3 AI Chef recipes, 10 chat replies, 1 menu refinement and 3 recipe imports.
 
 SUBSCRIPTION (auto-renewable)
-"Ne Yesem Premium" (com.neyesem.premium.monthly / com.neyesem.premium.yearly) raises the AI limits to fair-use caps. The paywall opens from Profile > "Premium" or when a free limit is reached, and shows price, period, renewal terms, "Satın alımları geri yükle" (Restore Purchases), Terms of Use (Apple standard EULA) and Privacy Policy. StoreKit 2. The yearly plan offers a 7-day free trial for eligible new subscribers.
+Open Profile > Premium > "Premium’a geç". Select Monthly or Yearly, tap the price or trial button and confirm in the App Store sheet. The paywall shows "Premium açık" when active. Restore from "Satın alımları geri yükle". No app sign-in is needed for purchase or restore. Premium raises AI limits. Eligible yearly subscribers get a 7-day trial.
 
 HOUSEHOLD (optional, needs a second account)
 Profile > "Evim": "Evi kur" (create) and share the 8-character code; another signed-in user taps "Eve katıl" (Join). Pantry, shopping list and saved recipes are shared; allergies and preferences are not.
 
 ACCOUNT DELETION
-Profile > "Hesap" > "Hesabı sil": re-verify with the same method (Apple/Google again, or password); the app deletes cloud data, leaves or deletes the household, revokes the Apple token (Apple accounts), deletes the Firebase account and clears local data.
+Profile > "Hesap" > "Hesabı sil": re-verify with the same method (Apple/Google again, or password); the app deletes personal kitchen data, leaves or deletes the household, revokes the Apple token (Apple accounts), deletes the Firebase account and clears local data.
 
 PRIVACY
 No ads, no tracking, no IDFA. Firebase Analytics and Crashlytics run without a user ID and can be turned off in Profile ("Anonim kullanım verileri ve çökme raporları"). Photos are sent to Gemini only for recognition and are not stored by our backend.

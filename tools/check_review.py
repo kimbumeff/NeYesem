@@ -10,10 +10,12 @@ core="Packages/NeYesemCore/Sources/NeYesemCore/"
 line=next(x for x in read(core+"UsageQuota.swift").splitlines() if "free: [.photoScan:" in x)
 limits=dict(re.findall(r"\.(\w+): (\d+)",line))
 assert sorted(features)==sorted(limits) and len(features)==7
-for name,marker in [("listing-tr","Ücretsiz planda"),("listing-en","Every month the free plan"),("review-notes","Free monthly limits")]:
+assert limits['photoScan'] == limits['receiptScan'] == limits['dishAnalysis']
+for name,marker in [("listing-tr","Ücretsiz planda fotoğraf"),("listing-en","Every month the free plan"),("review-notes","Free monthly limits")]:
  s=read("docs/app-store/"+name+".md")
  line=next(l for l in s.splitlines() if marker in l)
- assert re.findall(r"\d+",line)==[limits[k] for k in "photoScan receiptScan chef dishAnalysis chefChat mealPlan recipeImport".split()],line
+ assert ("toplam 5 ortak hak" if name == "listing-tr" else "5 uses shared across") in line
+ assert re.findall(r"\d+",line)==[limits[k] for k in "photoScan chef chefChat mealPlan recipeImport".split()],line
  if name=="review-notes":
   size=len(s.split("```text\n")[1].split("\n```")[0])
   print("Review notes",size)
@@ -28,6 +30,7 @@ en=json.loads(read(core+"Resources/content_en.json"))["recipes"]
 ids={r["id"] for r in recipes}
 assert len(ids)==len(recipes) and ids==set(en)
 images={p.name[7:-9] for p in (root/"App/Resources/Assets.xcassets/Illustrations").glob("recipe-*.imageset")}
+assert ids <= images, ids - images
 print(len(ids),"recipes,",len(ids & images),"direct image matches,",len(features),"AI gates")
 for lang in ("en","tr"):
     listing=read("docs/app-store/listing-"+lang+".md")
@@ -37,3 +40,13 @@ for lang in ("en","tr"):
         assert len(value.strip())<=int(maximum),(lang,key)
         if key=="description":print(lang,len(value.strip()))
 assert 'personal.collection("entitlements").document("current").delete()' in read("App/Sources/Cloud/FirestoreKitchenSync.swift")
+
+store=read("App/Sources/Features/Premium/SubscriptionStore.swift")
+config=json.loads(read("App/NeYesem.storekit"))
+products=config["subscriptionGroups"][0]["subscriptions"]
+assert {item["productID"] for item in products} == set(re.findall(r'ProductID = "([^"]+)"',store))
+assert len(products)==2 and len({item["subscriptionGroupID"] for item in products})==1
+assert {item["productID"].split(".")[-1]:item["recurringSubscriptionPeriod"] for item in products} == {"monthly":"P1M","yearly":"P1Y"}
+assert "UsageLimits.standard.limit" not in read("App/Sources/Features/Premium/PremiumStatusView.swift")
+assert "UsageLimits.standard.limit" not in read("App/Sources/Features/Premium/PremiumFairUse.swift")
+print("StoreKit products and display limits OK")
