@@ -1,5 +1,7 @@
 # App Store Connect metadata (Türkçe) — Ne Yesem? 1.0
 
+> Güncel mağaza metinleri [1.0 build 130 arşivinde](draft130/listing.json). Bu dosyanın eski kota, deneme ve sürüm bilgilerini mağazaya kopyalama.
+
 Karakter sayıları, bu dosyadaki `<!-- field:... -->` blokları okunarak Python ile doğrulandı (bkz. en alttaki "Doğrulama"). Sayılar Unicode karakter sayısıdır; anahtar kelimeler için UTF-8 bayt sayısı da verildi (Türkçe harfler 2 bayt; App Store Connect bazı alanlarda bayt sayıyor olabilir, ikisi de sınırın altında tutuldu).
 
 - Paket kimliği: `com.neyesem.app`
@@ -182,6 +184,8 @@ Uygulamadaki `PremiumConfig` (`App/Sources/Features/Premium/SubscriptionStore.sw
 
 ## App Privacy ("Gizlilik etiketi") cevapları
 
+> 25 Aralık 2026 tarihli teknik kontrol taslağı. App Store Connect’teki güncel beyanların bir kopyası değildir. [Apple veri tanımları](https://developer.apple.com/app-store/app-privacy-details/) ve [Firebase Analytics açıklamaları](https://support.google.com/analytics/answer/10285841?hl=en) ile karşılaştır.
+
 Kod incelemesine dayanır (`App/Sources/Cloud/*`, `App/Sources/AI/*`, `App/Sources/Observability/*`, `firebase/firestore.rules`, `project.yml`, `App/Resources/PrivacyInfo.xcprivacy`). Tanımlar: **Toplanıyor mu?** = veri cihazdan çıkıp gerçek zamanlı isteğin ötesinde erişilebilir şekilde saklanıyor mu; **Kullanıcıya bağlı mı?** = hesap/kimlikle ilişkilendiriliyor mu; **İzleme** = üçüncü taraf verisiyle reklam/ölçüm için birleştirme veya veri simsarlarıyla paylaşma.
 
 **Genel cevap:** "Evet, bu uygulamadan veri topluyoruz."
@@ -196,10 +200,10 @@ Kod incelemesine dayanır (`App/Sources/Cloud/*`, `App/Sources/AI/*`, `App/Sourc
 | Kullanıcı İçeriği → **Diğer Kullanıcı İçeriği** | Evet | Evet | Hayır | Uygulama İşlevselliği | Dolap, alışveriş listesi, kayıtlı tarifler, sevmediğin malzemeler, favoriler, ev adı (Firestore); Gemini'ye giden metinler: AI Şef notu ve malzeme listesi, "Şef'e sor" sohbet mesajları, haftalık menü isteği (tarif kimlikleri), tarif içe aktarmada AI yedeği devreye girerse yapıştırılan metin / sayfa metni ve kaynak URL. Ayrıca (ihtiyatlı) Open Food Facts'e giden barkod numarası: kimlik içermez, yanıt sonrası bizde saklanmaz; ayrı bir veri türü olarak bildirmek gerekmez, bu satır zaten "Evet". Pişirme günlüğü ("Pişirdiklerim"), tarif defteri/koleksiyonlar, haftalık menü, barkod hafızası ve widget verileri **yalnızca cihazda** → toplanmıyor. |
 | Tanımlayıcılar → **Kullanıcı Kimliği** | Evet | Evet | Hayır | Uygulama İşlevselliği | Firebase UID (Firestore yolları, ev üyeliği); Apple, Google ve e-posta hesaplarının üçünde de oluşur |
 | Tanımlayıcılar → **Cihaz Kimliği** | Evet | Hayır | Hayır | Uygulama İşlevselliği, Analiz | Firebase Remote Config/Crashlytics, Firebase Installations kimliği (FID) kullanır; Firebase Analytics uygulama örneği kimliği (app instance ID) üretir; App Check, App Attest/DeviceCheck belirteçleri gönderir. IDFA yok. |
-| Satın Almalar → Satın Alma Geçmişi | Hayır | — | — | — | StoreKit 2 cihazda doğruluyor; geliştirici sunucusuna gönderilmiyor (Apple'ın IAP için topladığı veri bildirilmez) |
-| Konum (Kesin/Yaklaşık) | Hayır | — | — | — | — |
+| Satın Almalar → Satın Alma Geçmişi | Evet | Evet | Hayır | Uygulama İşlevselliği, Analiz | UsageCloudCounter Premium kota işaretini UID altında saklayabilir. PaywallView satın alma başlangıcı ve başarısını ürün kimliğiyle ölçer. Kart bilgileri alınmaz. |
+| Konum → Yaklaşık Konum | Evet | Yapılandırmayla doğrula | Hayır | Analiz | Analytics, maskelenmiş IP adresinden genel konum bilgisi çıkarır. Kesin konum izni kullanılmaz. |
 | Kişiler | Hayır | — | — | — | Davet kodu sistem paylaşım sayfasıyla gönderiliyor, kişi listesi okunmuyor |
-| Kullanım Verileri → **Ürün Etkileşimi** | Evet | Hayır | Hayır | Analiz | Firebase Analytics: ekran/özellik kullanımı olayları (ör. tarif açıldı, tarama başladı, AI Şef istendi; yalnızca sayılar, tarif kimliği, kısa kaynak/hata kodları — ad, e-posta, not veya malzeme metni yok). Kullanıcı Profil'den kapatabilir. |
+| Kullanım Verileri → **Ürün Etkileşimi** | Evet | Evet | Hayır | Uygulama İşlevselliği, Analiz | Firestore aylık özellik kullanım sayaçları kullanıcıya bağlıdır. Firebase Analytics olaylarına ayrıca hesap kimliği eklenmez. |
 | Kullanım Verileri → Reklam Verileri | Hayır | — | — | — | Reklam yok, reklam izinleri reddedilmiş (`setConsent`), IDFA toplanmıyor |
 | Tanılama → **Çökme Verileri** | Evet | Hayır | Hayır | Uygulama İşlevselliği | Firebase Crashlytics: çökme raporları, yığın izleri, cihaz modeli/iOS sürümü, sabit olay adlarından oluşan iz kayıtları, yalnızca alan+kod içeren hata kayıtları. Kullanıcı kimliği atanmıyor. Kullanıcı Profil'den kapatabilir. |
 | Tanılama → **Performans Verileri** | Evet | Hayır | Hayır | Uygulama İşlevselliği, Analiz | Firebase Analytics/Crashlytics oturum süresi, uygulama açılışı gibi teknik ölçümler toplar |
@@ -208,13 +212,13 @@ Kod incelemesine dayanır (`App/Sources/Cloud/*`, `App/Sources/AI/*`, `App/Sourc
 | Tarama Geçmişi (Browsing History) | Hayır | — | — | — | Bağlantıdan tarif içe aktarma sayfayı doğrudan cihazdan o siteye istekle indirir (`RecipePageFetcher`, çerezsiz, genel tarayıcı User-Agent'ı); URL bize gönderilmez. Yalnızca AI yedeği devreye girerse URL ve sayfa metni Gemini'ye gider (yukarıdaki "Diğer Kullanıcı İçeriği"). Kullanıcının bilinçli olarak yapıştırdığı tek bir tarif bağlantısı, Apple'ın "uygulama dışındaki web içeriğini görüntüleme geçmişi" tanımına girmez. |
 | Finansal Bilgi, Hassas Bilgi, Arama Geçmişi, Oyun İçeriği | Hayır | — | — | — | — |
 
-Not (Fotoğraflar, "bağlı mı?"): Firebase AI Logic istekleri App Check belirteciyle ve oturum açıkken Firebase Auth kimlik belirteciyle gönderilir; istek metnine ad/e-posta/UID eklenmez. Daha ihtiyatlı olmak istersen "Kullanıcıya bağlı: Evet" seç — bu, etiketi kötüleştirmez ama ret riskini sıfırlar.
+Fotoğraf ve sohbet verilerinin kişiye bağlanabilirliğini, saklama koşullarını ve etkin Google AI hizmet katmanını gönderimden önce doğrula. Bir kullanıcı kimliğinin istem metninde yer almaması tek başına bağlantı kurulamayacağını göstermez.
 
 Not (cihaz içi özellikler, 8 Aralık 2026): Widget'lar ve kilit ekranı Canlı Etkinliği verileri App Group (`group.com.neyesem.app`) ortak alanında yalnızca cihazda tutulur; Canlı Etkinlik push olmadan (`pushType: nil`) yerelde güncellenir. Hatırlatmalar, etkileşim bildirimleri ve pişirme zamanlayıcıları yerel bildirimdir. Değerlendirme isteği Apple'ın `requestReview` sistem penceresidir. Bunların hiçbiri etikette ek veri türü gerektirmez. Apple Watch uygulaması şu an iOS uygulamasına gömülü değil (`project.yml`), etikette ve mağaza metninde yer almıyor.
 
 ### Ek: `PrivacyInfo.xcprivacy`
 
-Uygulamanın gizlilik bildirimi artık `App/Resources/PrivacyInfo.xcprivacy` içinde (asıl kaynak o dosya). Yukarıdaki tabloya ek olarak Çökme Verileri, Performans Verileri ve Ürün Etkileşimi (bağlı değil, izleme yok) bildiriliyor; Cihaz Kimliği amacına Analiz eklendi. Firebase SDK'ları kendi manifestlerini getiriyor, uygulamanın kendi manifestinde yalnızca uygulamanın kendi `UserDefaults` kullanımı var. Aşağıdaki ilk sürüm taslağı tarihçe için duruyor:
+Build 130 ile paketlenen manifestte alışveriş geçmişi ve yaklaşık konum yer almıyor. Ürün etkileşimi yalnızca analiz ve kullanıcıya bağlı değil olarak işaretlenmiş. Güncel öneri yukarıdaki tablodadır. Apple ve Firebase tanımlarına göre kontrol edilmeden App Store Connect beyanı olarak kullanma. Aşağıdaki XML tarihsel bir örnektir.
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
