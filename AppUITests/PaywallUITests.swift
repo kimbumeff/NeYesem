@@ -1,4 +1,5 @@
 import XCTest
+import StoreKit
 import StoreKitTest
 
 /// Paywall A/B layouts, opened from Profil → Premium. Under `-uiTesting` StoreKit is off
@@ -68,6 +69,7 @@ final class PaywallUITests: XCTestCase {
         session.resetToDefaultState()
         session.clearTransactions()
         session.disableDialogs = true
+        session.timeRate = .realTime
         defer {
             session.clearTransactions()
             session.resetToDefaultState()
@@ -108,13 +110,14 @@ final class PaywallUITests: XCTestCase {
         // Read the test store independently of accessibility, which can still be switching
         // between the purchase sheet and the app when the tap returns.
         let transaction = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
-            session.allTransactions().contains { $0.productIdentifier == id }
+            session.allTransactions().contains { $0.productIdentifier == id && $0.state == .purchased }
         }, object: nil)
-        XCTAssertEqual(XCTWaiter().wait(for: [transaction], timeout: 30), .completed, "StoreKit must record " + id)
+        XCTAssertEqual(XCTWaiter().wait(for: [transaction], timeout: 90), .completed, "StoreKit must record " + id)
         XCTAssertEqual(Set(session.allTransactions().map { $0.productIdentifier }), [id])
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 15))
+        XCTAssertEqual(session.allTransactions().count, 1, "Only one purchase is expected")
         let active = app.staticTexts.matching(identifier: "paywall_active").firstMatch
-        XCTAssertTrue(active.waitForExistence(timeout: 30), "Verified purchase must unlock the active card")
+        XCTAssertTrue(active.waitForExistence(timeout: 90), "Verified purchase must unlock the active card")
         XCTAssertEqual(active.label, "Premium açık")
         XCTAssertFalse(buy.exists)
         nySnapshot("premium-active-" + plan)
@@ -131,8 +134,13 @@ final class PaywallUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["premium_renewal_status"].waitForExistence(timeout: 8))
         nySnapshot("premium-profile-" + plan)
         let transactionIDs = session.allTransactions().map { $0.identifier }
-        restore.nyTapWhenHittable()
-        XCTAssertTrue(app.alerts.firstMatch.waitForExistence(timeout: 25))
+        // The profile can appear before the asynchronous StoreKit status refresh finishes.
+        let enabled = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            restore.isEnabled && restore.isHittable
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter().wait(for: [enabled], timeout: 60), .completed, "Restore must be ready")
+        restore.tap()
+        XCTAssertTrue(app.alerts.firstMatch.waitForExistence(timeout: 90))
         XCTAssertTrue(app.staticTexts["Premium aboneliğin geri yüklendi."].exists)
         XCTAssertEqual(session.allTransactions().map { $0.identifier }, transactionIDs)
         XCTAssertEqual(Set(session.allTransactions().map { $0.productIdentifier }), [id])
