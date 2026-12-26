@@ -15,7 +15,10 @@ jobs:
           persist-credentials: false
       - name: Core and bilingual recipe tests
         working-directory: Packages/NeYesemCore
-        run: swift test
+        run: |
+          swift test > "$RUNNER_TEMP/core.log" 2>&1 || { cat "$RUNNER_TEMP/core.log"; exit 1; }
+          cat "$RUNNER_TEMP/core.log"
+          grep -Eq 'Test run with [1-9][0-9]* tests( in [1-9][0-9]* suites?)? passed' "$RUNNER_TEMP/core.log"
   build:
     if: github.repository == 'kimbumeff/NeYesem' && github.actor == github.repository_owner
     runs-on: xcode-27
