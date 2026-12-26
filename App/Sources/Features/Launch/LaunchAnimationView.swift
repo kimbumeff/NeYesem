@@ -75,7 +75,7 @@ struct LaunchAnimationView: View {
     }
 
     private var wordmark: some View {
-        Text(verbatim: "Ne Yesem?")
+        Text(verbatim: String(appLocalized: "Ne Yesem?"))
             .typeStyle(.display)
             .foregroundStyle(Color.ink)
             .fixedSize()

@@ -3,6 +3,7 @@ options:
   bundleIdPrefix: com.neyesem
   deploymentTarget:
     iOS: "17.0"
+  # Turkish strings are the catalog source. Bundle fallback is independently English.
   developmentLanguage: tr
   createIntermediateGroups: true
 
@@ -63,11 +64,11 @@ targets:
     info:
       path: App/Info.plist
       properties:
-        CFBundleDisplayName: "Ne Yesem?"
+        CFBundleDisplayName: "CraveCue"
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
-        CFBundleDevelopmentRegion: tr
-        CFBundleLocalizations: [tr, en]
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, tr]
         # Branded launch screen: paper + the logo mark, matched pixel for pixel by the first
         # frame of LaunchAnimationView so the hand-off is seamless.
         UILaunchScreen:
@@ -188,10 +189,10 @@ targets:
     info:
       path: Widgets/Info.plist
       properties:
-        CFBundleDisplayName: "Ne Yesem?"
+        CFBundleDisplayName: "CraveCue"
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
-        CFBundleDevelopmentRegion: tr
+        CFBundleDevelopmentRegion: en
         UIAppFonts:
           - ArchivoCondensed-ExtraBold.ttf
           - ArchivoCondensed-SemiBold.ttf
@@ -219,10 +220,10 @@ targets:
     info:
       path: WatchApp/Info.plist
       properties:
-        CFBundleDisplayName: "Ne Yesem?"
+        CFBundleDisplayName: "CraveCue"
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
-        CFBundleDevelopmentRegion: tr
+        CFBundleDevelopmentRegion: en
         WKApplication: true
         WKCompanionAppBundleIdentifier: com.neyesem.app
         WKRunsIndependentlyOfCompanionApp: false

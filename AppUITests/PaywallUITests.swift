@@ -52,6 +52,37 @@ final class PaywallUITests: XCTestCase {
 
     #if targetEnvironment(simulator)
     // Real StoreKit APIs, local StoreKitTest transactions only. Keep Firebase disabled.
+    @MainActor
+    func testAnnualExpiryFromExistingSubscription() async throws {
+        let previous = XCUIApplication()
+        if previous.state != .notRunning { previous.terminate() }
+        let url = try XCTUnwrap(Bundle(for: PaywallUITests.self).url(forResource: "NeYesem", withExtension: "storekit"))
+        let session = try SKTestSession(contentsOf: url)
+        session.resetToDefaultState()
+        session.clearTransactions()
+        session.disableDialogs = true
+        session.timeRate = .realTime
+        defer {
+            session.clearTransactions()
+            session.resetToDefaultState()
+        }
+        let id = "com.neyesem.premium.yearly"
+        try await session.buyProduct(identifier: id)
+        let transactionIDs = session.allTransactions().map { $0.identifier }
+        XCTAssertEqual(transactionIDs.count, 1)
+        let app = nyLaunchApp(arguments: ["-localStoreKitTest"])
+        defer { app.terminate() }
+        app.buttons["Profil ve tercihler"].nyTapWhenHittable(timeout: UITestTimeout.long)
+        let row = app.descendants(matching: .any).matching(identifier: "premium_plan").firstMatch
+        XCTAssertTrue(app.nyScrollUntilExists(row))
+        let active = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value BEGINSWITH %@", "Premium"), object: row)
+        await fulfillment(of: [active], timeout: 45)
+        XCTAssertTrue(app.nyScrollTo(app.buttons["premium_manage"]))
+        print("Checkout phase existing annual verified")
+        try session.expireSubscription(productIdentifier: id)
+        checkInactiveProfile(app, session: session, transactionIDs: transactionIDs, plan: "yearly")
+    }
+
     func test03_yearlyPurchaseUnlocksPremium() throws {
         try purchasePlan("yearly", variant: "a")
     }
@@ -206,6 +237,10 @@ final class PaywallUITests: XCTestCase {
         } else {
             try session.expireSubscription(productIdentifier: id)
         }
+        checkInactiveProfile(app, session: session, transactionIDs: transactionIDs, plan: plan)
+    }
+
+    private func checkInactiveProfile(_ app: XCUIApplication, session: SKTestSession, transactionIDs: [Int], plan: String) {
         // Reopen the same profile section to avoid offscreen cells masquerading as absence.
         app.navigationBars["Profil"].buttons["Bitti"].nyTapWhenHittable()
         XCTAssertTrue(app.navigationBars["Profil"].nyWaitForDisappearance())

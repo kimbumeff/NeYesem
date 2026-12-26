@@ -17,6 +17,7 @@ final class EnglishTourUITests: XCTestCase {
     func test01_homeAndRecipes() {
         XCTAssertTrue(app.nyTab("Home").waitForExistence(timeout: UITestTimeout.long), "English tab titles")
         XCTAssertTrue(app.buttons["home_cta"].waitForExistence(timeout: UITestTimeout.standard))
+        XCTAssertTrue(app.navigationBars["CraveCue"].waitForExistence(timeout: UITestTimeout.standard))
         nySnapshot("en-01-home")
 
         app.nyOpenTab("Recipes")

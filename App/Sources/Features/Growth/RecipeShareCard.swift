@@ -73,7 +73,7 @@ struct RecipeShareCard: View {
     /// "Ne Yesem?" wordmark over a heavy ink rule, like the app's screen headers.
     private var masthead: some View {
         VStack(alignment: .leading, spacing: 18) {
-            Text(verbatim: "Ne Yesem?")
+            Text(verbatim: String(appLocalized: "Ne Yesem?"))
                 .font(Self.archivo(ArchivoFont.extraBold, 52))
                 .foregroundStyle(Palette.ink)
             Rectangle()

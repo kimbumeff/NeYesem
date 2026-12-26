@@ -10,7 +10,7 @@ enum AIOutputLanguage {
         guard isEnglish else { return "" }
         return """
 
-        Language override: the user reads the app in English. Answer in English instead of Turkish, \
+        Language override: the English app name is CraveCue. The user reads the app in English. Answer in English instead of Turkish, \
         with "Ingredients:" and "Method:" as the recipe headings and US kitchen measures in \
         parentheses next to grams or ml (e.g. "- 200 g rice (1 cup)").
         """

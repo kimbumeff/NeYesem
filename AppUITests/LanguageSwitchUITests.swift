@@ -8,6 +8,22 @@ final class LanguageSwitchUITests: XCTestCase {
         continueAfterFailure = true
     }
 
+    func testUnsupportedLanguageUsesEnglishBrandEvenInTurkey() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-uiTesting", "-AppleLanguages", "(de)", "-AppleLocale", "de_TR"]
+        app.launch()
+        XCTAssertTrue(app.navigationBars["CraveCue"].waitForExistence(timeout: UITestTimeout.long))
+        XCTAssertTrue(app.nyTab("Home").exists)
+    }
+
+    func testTurkishBrandOutsideTurkey() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-uiTesting", "-AppleLanguages", "(tr)", "-AppleLocale", "tr_US"]
+        app.launch()
+        XCTAssertTrue(app.navigationBars["Ne Yesem?"].waitForExistence(timeout: UITestTimeout.long))
+        XCTAssertTrue(app.nyTab("Ana Sayfa").exists)
+    }
+
     func test64_choosingEnglishSwitchesInterfaceAndRecipes() {
         let app = XCUIApplication()
         app.launchArguments = ["-uiTesting", "-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR", "-showOnboarding"]
@@ -31,6 +47,7 @@ final class LanguageSwitchUITests: XCTestCase {
         nySnapshot("64-dil-secimi")
 
         skip.nyTapWhenHittable()
+        XCTAssertTrue(app.navigationBars["CraveCue"].waitForExistence(timeout: UITestTimeout.long))
         let recipesTab = app.nyTab("Recipes")
         XCTAssertTrue(recipesTab.waitForExistence(timeout: 10), "The tab bar should be in English")
         app.nyOpenTab(recipesTab.exists ? "Recipes" : "Tarifler")

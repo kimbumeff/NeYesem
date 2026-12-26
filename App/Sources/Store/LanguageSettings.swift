@@ -34,8 +34,9 @@ final class LanguageSettings {
 
     /// The language iOS picked for the app ("tr" for a Turkish phone, "en" otherwise).
     static var systemLanguage: ContentLanguage {
-        let code = Bundle.main.preferredLocalizations.first ?? "tr"
-        return code.hasPrefix("tr") ? .tr : .en
+        // Use the app's language negotiation, never the storefront or region.
+        let code = Bundle.main.preferredLocalizations.first ?? "en"
+        return Locale(identifier: code).language.languageCode?.identifier == "tr" ? .tr : .en
     }
 
     func select(_ newLanguage: ContentLanguage) {
