@@ -104,10 +104,26 @@ struct PaywallView: View {
         return flags.paywallVariant
     }
 
+    #if targetEnvironment(simulator)
+    // A signal, never an entitlement. No account, product or transaction data leaves the app.
+    private func signalStoreTest(_ phase: String) {
+        guard ProcessInfo.processInfo.arguments.contains("-localStoreKitTest") else { return }
+        let name = "com.neyesem.uitest.checkout." + phase
+        CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(),
+                                             CFNotificationName(rawValue: name as CFString), nil, nil, true)
+    }
+    #endif
+
     private func purchase(_ product: Product) {
+        #if targetEnvironment(simulator)
+        signalStoreTest("started")
+        #endif
         let variant = (shownVariant ?? resolvedVariant).rawValue
         analytics.log(.purchaseStarted(product: product.id, variant: variant))
         Task {
+            #if targetEnvironment(simulator)
+            defer { signalStoreTest("settled") }
+            #endif
             if await subscriptions.purchase(product, using: { try await purchaseAction($0) }) {
                 analytics.log(.purchaseSucceeded(product: product.id, variant: variant))
             }

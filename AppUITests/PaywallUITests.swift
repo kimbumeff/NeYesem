@@ -106,13 +106,18 @@ final class PaywallUITests: XCTestCase {
         XCTAssertTrue(option.isSelected)
         XCTAssertTrue(session.allTransactions().isEmpty, "Choosing a plan must not initiate a purchase")
         nySnapshot("premium-" + plan)
-        buy.nyTapWhenHittable()
-        // Read the test store independently of accessibility, which can still be switching
-        // between the purchase sheet and the app when the tap returns.
-        let transaction = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
-            session.allTransactions().contains { $0.productIdentifier == id && $0.state == .purchased }
-        }, object: nil)
-        XCTAssertEqual(XCTWaiter().wait(for: [transaction], timeout: 90), .completed, "StoreKit must record " + id)
+        XCTAssertTrue(buy.isEnabled && buy.isHittable)
+        // Keep accessibility and test-store queries out of the system checkout transition.
+        // Signals only synchronize the processes. StoreKit and the UI must independently agree.
+        let started = XCTDarwinNotificationExpectation(notificationName: "com.neyesem.uitest.checkout.started")
+        let settled = XCTDarwinNotificationExpectation(notificationName: "com.neyesem.uitest.checkout.settled")
+        buy.tap()
+        XCTAssertEqual(XCTWaiter().wait(for: [started], timeout: 30), .completed, "Checkout tap did not reach the app")
+        print("Checkout phase started")
+        XCTAssertEqual(XCTWaiter().wait(for: [settled], timeout: 120), .completed, "Checkout did not return to the paywall")
+        print("Checkout phase settled")
+        XCTAssertTrue(session.allTransactions().contains { $0.productIdentifier == id && $0.state == .purchased },
+                      "StoreKit must record a completed purchase")
         XCTAssertEqual(Set(session.allTransactions().map { $0.productIdentifier }), [id])
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 15))
         XCTAssertEqual(session.allTransactions().count, 1, "Only one purchase is expected")
