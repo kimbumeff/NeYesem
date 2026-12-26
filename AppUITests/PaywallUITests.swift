@@ -118,7 +118,7 @@ final class PaywallUITests: XCTestCase {
             let waiting = XCTDarwinNotificationExpectation(notificationName: "com.neyesem.uitest.checkout.waiting")
             buy.tap()
             let outcome = XCTWaiter().wait(for: [waiting], timeout: 45)
-            let notice = app.nyElement(labelContaining: "Bu ekranı kapatabilirsin")
+            let notice = app.staticTexts["store_wait_message"]
             let visible = notice.waitForExistence(timeout: 15)
             nySnapshot("delayed-test")
             XCTAssertEqual(outcome, .completed)
@@ -126,7 +126,13 @@ final class PaywallUITests: XCTestCase {
             XCTAssertTrue(buy.label.contains("Apple"))
             XCTAssertTrue(buy.exists && !buy.isEnabled)
             XCTAssertTrue(close.isEnabled && close.isHittable)
-            XCTAssertFalse(close.frame.intersects(notice.frame))
+            XCTAssertTrue(notice.label.contains("Bu ekranı kapatabilirsin"))
+            let buttonFrame = close.frame
+            let messageFrame = notice.frame
+            print("Checkout phase frames close=\(buttonFrame) message=\(messageFrame)")
+            XCTAssertFalse(buttonFrame.isEmpty || messageFrame.isEmpty)
+            XCTAssertFalse(buttonFrame.intersects(messageFrame))
+            XCTAssertLessThanOrEqual(buttonFrame.maxY, messageFrame.minY)
             close.tap()
             XCTAssertTrue(close.nyWaitForDisappearance())
             XCTAssertTrue(app.navigationBars["Profil"].nyWait())
@@ -140,6 +146,7 @@ final class PaywallUITests: XCTestCase {
         }
         let started = XCTDarwinNotificationExpectation(notificationName: "com.neyesem.uitest.checkout.started")
         let returned = XCTDarwinNotificationExpectation(notificationName: "com.neyesem.uitest.checkout.returned")
+        let card = XCTDarwinNotificationExpectation(notificationName: "com.neyesem.uitest.checkout.card")
         let settled = XCTDarwinNotificationExpectation(notificationName: "com.neyesem.uitest.checkout.settled")
         buy.tap()
         XCTAssertEqual(XCTWaiter().wait(for: [started], timeout: 30), .completed, "Checkout tap did not reach the app")
@@ -153,7 +160,9 @@ final class PaywallUITests: XCTestCase {
         XCTAssertEqual(Set(session.allTransactions().map { $0.productIdentifier }), [id])
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 15))
         XCTAssertEqual(session.allTransactions().count, 1, "Only one purchase is expected")
-        let active = app.staticTexts.matching(identifier: "paywall_active").firstMatch
+        XCTAssertEqual(XCTWaiter().wait(for: [card], timeout: 30), .completed, "Active card must appear after delivery")
+        print("Checkout phase card appeared")
+        let active = app.staticTexts["paywall_active"]
         XCTAssertTrue(active.waitForExistence(timeout: 90), "Verified purchase must unlock the active card")
         XCTAssertEqual(active.label, "Premium açık")
         XCTAssertFalse(buy.exists)
@@ -199,7 +208,9 @@ final class PaywallUITests: XCTestCase {
         let freePlan = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
             planRow.value as? String == "Ücretsiz"
         }, object: nil)
-        XCTAssertEqual(XCTWaiter().wait(for: [freePlan], timeout: 45), .completed)
+        let freeResult = XCTWaiter().wait(for: [freePlan], timeout: 45)
+        XCTAssertEqual(freeResult, .completed)
+        XCTAssertEqual(planRow.value as? String, "Ücretsiz")
         XCTAssertTrue(app.nyScrollTo(app.buttons["premium_restore"]))
         XCTAssertTrue(app.nyScrollTo(app.buttons["premium_upgrade"]),
                       "Refunded or expired access must no longer grant Premium")

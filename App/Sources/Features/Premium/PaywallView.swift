@@ -43,10 +43,10 @@ struct PaywallView: View {
                         Text("Apple’dan yanıt bekleniyor. Bu ekranı kapatabilirsin. Sonucu Profil’den kontrol et.")
                             .typeStyle(.footnote)
                             .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier("store_wait_message")
                             .padding()
                             .frame(maxWidth: .infinity)
                             .background(Color.paper)
-                            .accessibilityIdentifier("store_wait_message")
                     }
                 }
                 .navigationBarTitleDisplayMode(.inline)

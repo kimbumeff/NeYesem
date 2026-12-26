@@ -60,6 +60,14 @@ struct ProfileView: View {
                     Task { await subscriptions.refreshEntitlements() }
                 }
             }
+            .onAppear {
+                // Reconcile expiry even if the app stayed foregrounded without a transaction update.
+                Task {
+                    guard subscriptions.isPremium, !subscriptions.isPurchasing,
+                          !subscriptions.isRestoring else { return }
+                    await subscriptions.refreshEntitlements()
+                }
+            }
             .navigationTitle("Profil")
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {

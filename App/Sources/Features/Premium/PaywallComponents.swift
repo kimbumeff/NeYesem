@@ -351,6 +351,13 @@ struct PremiumActiveCard: View {
             Rule(.section)
             Text("Premium açık")
                 .accessibilityIdentifier("paywall_active")
+                #if targetEnvironment(simulator)
+                .onAppear {
+                    guard ProcessInfo.processInfo.arguments.contains("-localStoreKitTest") else { return }
+                    CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(),
+                        CFNotificationName(rawValue: "com.neyesem.uitest.checkout.card" as CFString), nil, nil, true)
+                }
+                #endif
                 .typeStyle(.title2)
                 .foregroundStyle(Color.olive)
                 .accessibilityAddTraits(.isHeader)
