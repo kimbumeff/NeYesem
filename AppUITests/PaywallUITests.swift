@@ -60,7 +60,11 @@ final class PaywallUITests: XCTestCase {
         try purchasePlan("monthly", variant: "b")
     }
 
-    private func purchasePlan(_ plan: String, variant: String) throws {
+    func test05_delayedCheckoutAllowsExitButNeverUnlocksOrRecharges() throws {
+        try purchasePlan("yearly", variant: "a", delayed: true)
+    }
+
+    private func purchasePlan(_ plan: String, variant: String, delayed: Bool = false) throws {
         let url = try XCTUnwrap(Bundle(for: PaywallUITests.self).url(forResource: "NeYesem", withExtension: "storekit"))
         // Stop the previous app before resetting the shared simulator store.
         let previous = XCUIApplication()
@@ -74,7 +78,8 @@ final class PaywallUITests: XCTestCase {
             session.clearTransactions()
             session.resetToDefaultState()
         }
-        let app = nyLaunchApp(arguments: ["-paywallVariant", variant, "-localStoreKitTest"])
+        let app = nyLaunchApp(arguments: ["-paywallVariant", variant, "-localStoreKitTest"]
+                              + (delayed ? ["-simulateDelayedCheckout"] : []))
         defer { app.terminate() }
         openPaywall(in: app)
         let buy = app.buttons["paywall_purchase"]
@@ -109,6 +114,20 @@ final class PaywallUITests: XCTestCase {
         XCTAssertTrue(buy.isEnabled && buy.isHittable)
         // Keep accessibility and test-store queries out of the system checkout transition.
         // Signals only synchronize the processes. StoreKit and the UI must independently agree.
+        if delayed {
+            buy.tap()
+            XCTAssertTrue(app.staticTexts["store_wait_message"].waitForExistence(timeout: 45))
+            XCTAssertTrue(buy.exists && !buy.isEnabled)
+            XCTAssertTrue(close.isEnabled)
+            close.nyTapWhenHittable()
+            XCTAssertTrue(app.navigationBars["Profil"].nyWait())
+            let restore = app.buttons["premium_restore"]
+            XCTAssertTrue(app.nyScrollTo(restore))
+            XCTAssertFalse(restore.isEnabled)
+            XCTAssertTrue(app.buttons["premium_upgrade"].exists)
+            XCTAssertTrue(session.allTransactions().isEmpty)
+            return
+        }
         let started = XCTDarwinNotificationExpectation(notificationName: "com.neyesem.uitest.checkout.started")
         let returned = XCTDarwinNotificationExpectation(notificationName: "com.neyesem.uitest.checkout.returned")
         let settled = XCTDarwinNotificationExpectation(notificationName: "com.neyesem.uitest.checkout.settled")

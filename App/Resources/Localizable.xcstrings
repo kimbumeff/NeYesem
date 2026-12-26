@@ -12811,6 +12811,16 @@
         }
       }
     },
+    "Apple’dan yanıt bekleniyor. Bu ekranı kapatabilirsin. Sonucu Profil’den kontrol et.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for Apple. You can close this screen and check the result in Profile."
+          }
+        }
+      }
+    },
     "Destek al": {
       "localizations": {
         "en": {

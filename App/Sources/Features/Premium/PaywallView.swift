@@ -25,6 +25,9 @@ struct PaywallView: View {
     @Environment(\.purchase) private var purchaseAction
     @Environment(\.dismiss) private var dismiss
     @State private var selectedProductID: String?
+    @State private var prolongedWait = false
+    private var storeBusy: Bool { subscriptions.isPurchasing || subscriptions.isRestoring }
+    private var blockDismissal: Bool { storeBusy && !prolongedWait }
     /// Frozen on first appearance so a Remote Config activation never swaps the layout mid-view.
     @State private var shownVariant: PaywallVariant?
 
@@ -39,7 +42,7 @@ struct PaywallView: View {
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button("Kapat") { dismiss() }
-                            .disabled(subscriptions.isPurchasing || subscriptions.isRestoring)
+                            .disabled(blockDismissal)
                             .accessibilityIdentifier("paywall_close")
                     }
                 }
@@ -53,7 +56,26 @@ struct PaywallView: View {
                     message: { Text(subscriptions.message ?? "") }
                 )
         }
-        .interactiveDismissDisabled(subscriptions.isPurchasing || subscriptions.isRestoring)
+        .interactiveDismissDisabled(blockDismissal)
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if storeBusy && prolongedWait {
+                Text("Apple’dan yanıt bekleniyor. Bu ekranı kapatabilirsin. Sonucu Profil’den kontrol et.")
+                    .typeStyle(.footnote)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding()
+                    .frame(maxWidth: .infinity)
+                    .background(Color.paper)
+                    .accessibilityIdentifier("store_wait_message")
+            }
+        }
+        .task(id: storeBusy) {
+            prolongedWait = false
+            guard storeBusy else { return }
+            do { try await Task.sleep(for: .seconds(15)) } catch { return }
+            guard storeBusy, !Task.isCancelled else { return }
+            // Allow leaving our sheet, never cancel, grant or resubmit a transaction.
+            prolongedWait = true
+        }
         .accessibilityIdentifier("paywall_view")
         .sensoryFeedback(.success, trigger: subscriptions.isPremium) { _, isPremium in isPremium }
         .task {
@@ -127,6 +149,12 @@ struct PaywallView: View {
             if await subscriptions.purchase(product, using: { item in
                 #if targetEnvironment(simulator)
                 defer { signalStoreTest("returned") }
+                if ProcessInfo.processInfo.arguments.contains("-localStoreKitTest"),
+                   ProcessInfo.processInfo.arguments.contains("-uiTesting"),
+                   ProcessInfo.processInfo.arguments.contains("-simulateDelayedCheckout") {
+                    try await Task.sleep(for: .seconds(180))
+                    return .userCancelled
+                }
                 #endif
                 return try await purchaseAction(item)
             }) {

@@ -49,7 +49,7 @@ jobs:
           cp App/Sources/Store/{KitchenPersistence,KitchenScope}.swift tools/qa/KitchenIsolationTests.swift "$QA/Tests/NeYesemCoreTests/"
           swift test --package-path "$QA" --filter KitchenIsolationTests 2>&1 | tee "$RUNNER_TEMP/local-storage.log"
           grep -Eq 'Test run with 4 tests( in 1 suite)? passed' "$RUNNER_TEMP/local-storage.log"
-      - name: Check both local StoreKit purchases first on a fresh iPhone
+      - name: Check both local StoreKit purchases and a delayed response on iPhone
         if: ${{ !cancelled() && steps.compile.outcome == 'success' }}
         run: |
           set -eo pipefail
@@ -57,8 +57,8 @@ jobs:
           echo "$SIM_ID" > "$RUNNER_TEMP/qa-phone"
           xcrun simctl list devices available | awk -v id="$SIM_ID" '/^-- / {runtime=$0} index($0,id) {print "QA device",runtime,$0}'
           xcrun simctl bootstatus "$SIM_ID" -b
-          xcodebuild test-without-building -project NeYesem.xcodeproj -scheme NeYesem -destination "id=$SIM_ID" -derivedDataPath build/DerivedData -skipPackagePluginValidation -skipMacroValidation CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO ARCHS="$(uname -m)" -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 600 -only-testing:NeYesemUITests/PaywallUITests/test03_yearlyPurchaseUnlocksPremium -only-testing:NeYesemUITests/PaywallUITests/test04_monthlyPurchaseUnlocksPremium 2>&1 | tee "$RUNNER_TEMP/purchase.log" | grep -E 'error:|Test Case|Executed |TEST EXECUTE|Tap "paywall_purchase"|QA foreground ms|Checkout phase|premium_restore|paywall_active|Waiting .*Alert|Failed to get matching snapshots'
-          grep -Eq 'Executed 2 tests?, with 0 failures' "$RUNNER_TEMP/purchase.log"
+          xcodebuild test-without-building -project NeYesem.xcodeproj -scheme NeYesem -destination "id=$SIM_ID" -derivedDataPath build/DerivedData -skipPackagePluginValidation -skipMacroValidation CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO ARCHS="$(uname -m)" -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 600 -only-testing:NeYesemUITests/PaywallUITests/test03_yearlyPurchaseUnlocksPremium -only-testing:NeYesemUITests/PaywallUITests/test04_monthlyPurchaseUnlocksPremium -only-testing:NeYesemUITests/PaywallUITests/test05_delayedCheckoutAllowsExitButNeverUnlocksOrRecharges 2>&1 | tee "$RUNNER_TEMP/purchase.log" | grep -E 'error:|Test Case|Executed |TEST EXECUTE|Tap "paywall_purchase"|QA foreground ms|Checkout phase|premium_restore|paywall_active|Waiting .*Alert|Failed to get matching snapshots'
+          grep -Eq 'Executed 3 tests?, with 0 failures' "$RUNNER_TEMP/purchase.log"
 
       - name: Check consent, dish history, chat and paywall layouts with UI fixtures
         if: ${{ !cancelled() && steps.compile.outcome == 'success' }}
@@ -78,7 +78,7 @@ jobs:
           xcrun simctl bootstatus "$SIM_ID" -b
           export TEST_RUNNER_SCREENSHOT_DIR="$RUNNER_TEMP/ny-ipad"
           xcodebuild test-without-building -project NeYesem.xcodeproj -scheme NeYesem -destination "id=$SIM_ID" -derivedDataPath build/DerivedData -skipPackagePluginValidation -skipMacroValidation CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO ARCHS="$(uname -m)" -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 600 -only-testing:NeYesemUITests/CoreLoopUITests/test01_homeShowsCookableRecipes -only-testing:NeYesemUITests/ImportUITests -only-testing:NeYesemUITests/PaywallUITests 2>&1 | tee "$RUNNER_TEMP/ipad.log" | grep -E 'error:|Test Case|Executed |TEST EXECUTE|Tap "paywall_purchase"|QA foreground ms|Checkout phase|premium_restore|paywall_active|Waiting .*Alert|Failed to get matching snapshots'
-          grep -Eq 'Executed 8 tests?, with 0 failures' "$RUNNER_TEMP/ipad.log"
+          grep -Eq 'Executed 9 tests?, with 0 failures' "$RUNNER_TEMP/ipad.log"
       - name: Keep only the seeded iPad home screen
         if: ${{ !cancelled() && steps.compile.outcome == 'success' }}
         uses: actions/upload-artifact@v4
