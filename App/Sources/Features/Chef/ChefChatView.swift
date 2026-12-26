@@ -17,8 +17,6 @@ struct ChefChatView: View {
     @State private var messages: [ChefChatMessage] = []
     @State private var draft = ""
     @State private var isSending = false
-    /// The Chef's answer so far while it streams in; nil otherwise.
-    @State private var streamingReply: String?
     @State private var failure: AIServiceError?
     @State private var sendTask: Task<Void, Never>?
     @State private var showsPaywall = false
@@ -74,14 +72,7 @@ struct ChefChatView: View {
                             .transition(.opacity.combined(with: .offset(y: reduceMotion ? 0 : Motion.appearRise)))
                     }
                     if isSending {
-                        if let streamingReply, !streamingReply.isEmpty {
-                            // The answer appears as it is written (roadmap #82).
-                            ChefChatEntry(message: ChefChatMessage(role: .chef, text: streamingReply))
-                                .accessibilityIdentifier("chef_chat_streaming")
-                        } else {
-                            typingLine
-                                .transition(.opacity)
-                        }
+                        typingLine.transition(.opacity)
                     }
                     if let failure {
                         errorBlock(failure)
@@ -115,6 +106,12 @@ struct ChefChatView: View {
         .navigationBarTitleDisplayMode(.inline)
         .onAppear(perform: prefillRecipeQuestion)
         .onDisappear(perform: cancelPendingReply)
+        .onChange(of: ai.consentRevision) { _, _ in
+            cancelPendingReply()
+            messages.removeAll()
+            draft = ""
+            failure = nil
+        }
         .onChange(of: messages.count) { _, _ in announceLatestReply() }
         .sheet(isPresented: $showsPaywall) { PaywallView(source: "chef_chat") }
         .onChange(of: subscriptions.isPremium) { _, isPremium in
@@ -212,7 +209,7 @@ struct ChefChatView: View {
             if case .quotaExceeded = error {
                 Button("Planlara göz at") { showsPaywall = true }
                     .buttonStyle(TextButtonStyle())
-            } else if messages.last?.role == .user, isOnline {
+            } else if error != .foodSafety, messages.last?.role == .user, isOnline {
                 Button("Tekrar dene", action: resend)
                     .buttonStyle(TextButtonStyle())
                     .accessibilityIdentifier("chef_chat_retry")
@@ -372,16 +369,11 @@ struct ChefChatView: View {
         sendTask?.cancel()
         sendTask = Task {
             do {
-                let reply = try await ai.chefChatReply(history: history, context: context) { partial in
-                    guard !Task.isCancelled else { return }
-                    streamingReply = partial
-                }
+                let reply = try await ai.chefChatReply(history: history, context: context)
                 guard !Task.isCancelled else { return }
-                streamingReply = nil
                 messages.append(ChefChatMessage(role: .chef, text: reply))
             } catch {
                 guard !Task.isCancelled else { return }
-                streamingReply = nil
                 let aiError = (error as? AIServiceError) ?? .unavailable
                 failure = aiError
                 if case .quotaExceeded = aiError { showsPaywall = true }
@@ -396,7 +388,6 @@ struct ChefChatView: View {
         sendTask?.cancel()
         sendTask = nil
         isSending = false
-        streamingReply = nil
     }
 
     private func scrollToBottom(_ proxy: ScrollViewProxy) {

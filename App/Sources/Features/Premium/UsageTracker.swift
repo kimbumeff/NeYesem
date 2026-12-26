@@ -1,4 +1,5 @@
 import Foundation
+import CryptoKit
 import NeYesemCore
 import Observation
 import os
@@ -18,6 +19,28 @@ final class UsageTracker: AIUsageGate {
     private static let uiTestingSuiteName = "com.neyesem.premium.uitesting"
 
     private(set) var quota: UsageQuota
+    private var quotaKey = UsageTracker.storageKey + ".guest"
+
+    private static func key(for uid: String?) -> String {
+        guard let uid, !uid.isEmpty else { return storageKey + ".guest" }
+        let digest = SHA256.hash(data: Data(uid.utf8)).map { String(format: "%02x", $0) }.joined()
+        return storageKey + "." + digest
+    }
+
+    // Legacy quota had no owner. Never give it to the next signed-in account.
+    func selectAccount(_ uid: String?) {
+        let next = Self.key(for: uid)
+        guard next != quotaKey else { return }
+        quotaKey = next
+        quota = Self.load(from: defaults, key: next)
+    }
+
+    func forgetAccount(_ uid: String) {
+        guard !uid.isEmpty else { return }
+        let key = Self.key(for: uid)
+        defaults.removeObject(forKey: key)
+        if quotaKey == key { quota = UsageQuota() }
+    }
 
     @ObservationIgnored private let subscriptions: SubscriptionStore
     @ObservationIgnored private let defaults: UserDefaults
@@ -43,7 +66,7 @@ final class UsageTracker: AIUsageGate {
         self.limitsProvider = limits
         self.calendar = calendar
         self.now = now
-        self.quota = Self.load(from: defaults)
+        self.quota = Self.load(from: defaults, key: Self.key(for: nil))
         self.cloud = usesCloud ? UsageCloudCounter.makeIfAvailable() : nil
     }
 
@@ -129,14 +152,14 @@ final class UsageTracker: AIUsageGate {
 
     private func persist() {
         do {
-            defaults.set(try JSONEncoder().encode(quota), forKey: Self.storageKey)
+            defaults.set(try JSONEncoder().encode(quota), forKey: quotaKey)
         } catch {
             logger.error("Saving usage quota failed: \(error.localizedDescription, privacy: .private)")
         }
     }
 
-    private static func load(from defaults: UserDefaults) -> UsageQuota {
-        guard let data = defaults.data(forKey: storageKey) else { return UsageQuota() }
+    private static func load(from defaults: UserDefaults, key: String) -> UsageQuota {
+        guard let data = defaults.data(forKey: key) else { return UsageQuota() }
         do {
             return try JSONDecoder().decode(UsageQuota.self, from: data)
         } catch {

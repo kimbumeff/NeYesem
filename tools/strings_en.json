@@ -1456,9 +1456,11 @@
   "Yenileme kapalı. Ücretsiz denemen %@ tarihine kadar geçerli.": "Auto-renewal is off. Your free trial remains active until %@.",
   "Premium aktif. Yenileme durumunu Aboneliği yönet bölümünden kontrol edebilirsin.": "Premium is active. Check your renewal status under Manage Subscription.",
   "Premium erişimin sürüyor. Ödeme durumunu Apple hesabından kontrol et.": "You still have Premium access. Check your billing status in your Apple Account.",
-  "Hesabın ve kişisel mutfak verilerin silinir. Bu cihazda hesabına bağlı tabak geçmişi de silinir. Aylık AI sayaçları ve eski sürümdeki hesapsız geçmiş kalabilir. Aboneliğini Apple hesabından yönet. %@": "Your account, personal kitchen data and this device’s dish history for your account will be deleted. Monthly AI counters and older unassigned history may remain. Manage your subscription in your Apple Account. %@",
   "Geçmiş okunamadı. Kayıtlarını korumak için yeni analizler kaydedilmeyecek.": "Your history could not be read. New analyses will not be saved to protect existing records.",
   "Kayıt silinemedi. Tekrar dene.": "Could not delete the record. Try again.",
   "Eski cihaz geçmişini sil": "Delete legacy history on this device",
-  "Önceki sürümde bu cihazda tutulan hesapla ilişkisiz tüm analizler ve küçük fotoğraflar silinir. Bu işlem geri alınamaz.": "This permanently deletes all unassigned analyses and thumbnails saved by earlier versions on this device. This cannot be undone."
+  "Önceki sürümde bu cihazda tutulan hesapla ilişkisiz tüm analizler ve küçük fotoğraflar silinir. Bu işlem geri alınamaz.": "This permanently deletes all unassigned analyses and thumbnails saved by earlier versions on this device. This cannot be undone.",
+  "Hesabın ve kişisel mutfak verilerin silinir. Bu cihazda hesabına bağlı tabak geçmişi de silinir. Aylık AI sayaçları ve eski sürümdeki hesapsız geçmiş kalabilir. Hesabı silmek Apple aboneliğini iptal etmez. İptal etmezsen ücret alınmaya devam edebilir. %@": "Your account, personal kitchen data and dish history for this account on this device will be deleted. Monthly AI counters and older unassigned history may remain. Deleting your account does not cancel your Apple subscription. You may still be charged until you cancel it. %@",
+  "Kayıtlı verilerin okunamadı. Verilerini korumak için bu dosyaya kayıt durduruldu.": "Your saved data could not be read. Saving to this file is paused to protect your data.",
+  "Bu yanıtı gıda güvenliği açısından doğrulayamadık. Başka bir yemek sorabilirsin.": "We could not verify the food safety of this answer. Try asking about a different meal."
 }

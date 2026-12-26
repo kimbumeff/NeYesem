@@ -17,6 +17,7 @@ enum AIServiceError: Error, Equatable {
     /// The generated recipe contains one of the user's allergens; it was discarded.
     case unsafeRecipe([Allergen])
     /// Network, timeout, provider or parsing failure.
+    case foodSafety
     case unavailable
     /// The remote daily cost brake (`ai_daily_cap`) is reached on this device.
     case dailyLimitReached
@@ -41,6 +42,7 @@ enum AIServiceError: Error, Equatable {
         case let .unsafeRecipe(allergens):
             let names: String = allergens.map(\.displayName.localizedKey).sorted().joined(separator: ", ")
             return String(appLocalized: "Oluşan tarif alerjen listendekileri (\(names)) içeriyordu, bu yüzden göstermedik. Tekrar dene.")
+        case .foodSafety: return String(appLocalized: "Bu yanıtı gıda güvenliği açısından doğrulayamadık. Başka bir yemek sorabilirsin.")
         case .unavailable:
             return String(appLocalized: "Şu anda AI'a ulaşamıyoruz. Lütfen biraz sonra tekrar dene.")
         }
@@ -145,8 +147,8 @@ final class AIClient {
             throw .unavailable
         }
         try confirmAccess(access)
-        gate.recordUse(.photoScan)
         guard !items.isEmpty else { throw .nothingFound }
+        gate.recordUse(.photoScan)
         return items
     }
 
@@ -162,9 +164,11 @@ final class AIClient {
             throw .unavailable
         }
         try confirmAccess(access)
-        gate.recordUse(.chef)
         let conflicts = AllergyGuard.allergens(in: recipe).intersection(request.allergies)
         guard conflicts.isEmpty else { throw .unsafeRecipe(Array(conflicts)) }
+        let instructions = ([recipe.title, recipe.summary] + recipe.steps.map(\.instruction)).joined(separator: " ")
+        guard !FoodReplyGuard.requiresReview(instructions) else { throw .foodSafety }
+        gate.recordUse(.chef)
         return recipe
     }
 
@@ -195,6 +199,7 @@ extension AIServiceError {
         case .quotaExceeded: return "quota_exceeded"
         case .nothingFound: return "nothing_found"
         case .unsafeRecipe: return "unsafe_recipe"
+        case .foodSafety: return "food_safety"
         case .unavailable: return "unavailable"
         case .dailyLimitReached: return "daily_limit"
         }

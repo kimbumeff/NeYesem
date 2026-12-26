@@ -307,8 +307,12 @@ final class AccountService {
             if let code = appleAuthorizationCode, !code.isEmpty {
                 try await Auth.auth().revokeToken(withAuthorizationCode: code)
             }
+            guard Auth.auth().currentUser?.uid == user.uid else {
+                errorMessage = String(appLocalized: "Oturum değişti. Hesabını kontrol edip tekrar dene.")
+                return false
+            }
             try await user.delete()
-            GIDSignIn.sharedInstance.signOut()
+            if Auth.auth().currentUser == nil { GIDSignIn.sharedInstance.signOut() }
             return true
         } catch let error as HouseholdError {
             errorMessage = error.message

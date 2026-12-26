@@ -14,12 +14,14 @@ struct NeYesemApp: App {
             RootView()
                 // A language switch rebuilds every screen so all text is read again.
                 .id(services.language.language)
+                .id(services.account.signedInUID)
                 .onboardingGate()
                 .whatsNewOnUpdate()
                 .launchAnimation()
                 .environment(services.store)
                 .environment(services.account)
                 .environment(services.ai)
+                .environment(services.usage)
                 .environment(services.subscriptions)
                 .environment(services.reminders)
                 .environment(services.household)
@@ -41,6 +43,7 @@ struct NeYesemApp: App {
                 .task { await services.subscriptions.start() }
                 .onChange(of: services.account.signedInUID) { oldUID, newUID in
                     if oldUID != nil && oldUID != newUID { services.ai.sharingAllowed = false }
+                    services.usage.selectAccount(newUID)
                     CloudSession.userChanged(from: oldUID, to: newUID, services: services)
                 }
                 .onChange(of: services.settings.analyticsEnabled) { _, enabled in
@@ -138,6 +141,10 @@ final class AppServices {
 enum CloudSession {
     static func userChanged(from oldUID: String?, to newUID: String?, services: AppServices) {
         if let newUID {
+            if let oldUID, oldUID != newUID {
+                services.household.stop()
+                services.store.disconnectCloud(clearingLocalData: true)
+            }
             services.household.start(uid: newUID)
         } else {
             services.household.stop()

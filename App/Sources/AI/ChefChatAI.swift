@@ -210,28 +210,32 @@ extension MockAIService: ChefChatAI {
 // MARK: - Client
 
 extension AIClient {
-    /// Gated like every AI feature; one reply counts as one `chefChat` use.
+    /// Buffer the complete answer so unreviewed fragments never reach the screen or VoiceOver.
     func chefChatReply(
         history: [ChefChatMessage],
-        context: ChefChatContext,
-        onPartial: @escaping @MainActor (String) -> Void = { _ in }
+        context: ChefChatContext
     ) async throws(AIServiceError) -> String {
+        guard let last = history.last, last.role == .user,
+              !last.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { throw .nothingFound }
+        guard !FoodReplyGuard.requiresReview(last.text) else { throw .foodSafety }
         let access = try await checkAccess(.chefChat)
         guard let chat = service as? any ChefChatAI else { throw .notConfigured }
         let reply: String
         do {
-            reply = try await chat.chefChatReplyStream(history: history, context: context) { [weak self] partial in
-                guard self?.canComplete(access) == true else { return }
-                onPartial(partial)
-            }
+            reply = try await chat.chefChatReply(history: history, context: context)
         } catch let error as AIServiceError {
             throw error
         } catch {
             throw .unavailable
         }
         try confirmAccess(access)
-        gate.recordUse(.chefChat)
         guard !reply.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { throw .unavailable }
+        let questions = history.filter { $0.role == .user }.map(\.text)
+        let avoided = FoodReplyGuard.restrictions(context.allergies, questions: questions)
+        let conflicts = AllergyGuard.allergens(inText: reply).intersection(avoided)
+        guard conflicts.isEmpty else { throw .unsafeRecipe(Array(conflicts)) }
+        guard !FoodReplyGuard.requiresReview(reply) else { throw .foodSafety }
+        gate.recordUse(.chefChat)
         return reply
     }
 }

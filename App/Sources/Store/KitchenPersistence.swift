@@ -38,18 +38,46 @@ struct FileKitchenPersistence: KitchenPersistence {
         return base.appendingPathComponent("kitchen.json")
     }
 
-    func load() throws -> KitchenSnapshot {
-        guard FileManager.default.fileExists(atPath: fileURL.path) else { return .empty }
-        let data = try Data(contentsOf: fileURL)
-        do {
-            return try JSONDecoder.kitchen.decode(KitchenSnapshot.self, from: data)
-        } catch {
-            // The next save overwrites this file; keep the unreadable copy so the data is not lost.
-            let backup = fileURL.deletingLastPathComponent()
-                .appendingPathComponent("kitchen.unreadable-\(Int(Date().timeIntervalSince1970)).json")
-            try? data.write(to: backup, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
-            throw error
+    // A failed read must never turn into a successful empty overwrite. Keep the two
+    // files independent. Copies of the value share the same write barriers.
+    private final class ReadBarrier: @unchecked Sendable {
+        private let lock = NSLock()
+        private var blocked = Set<URL>()
+
+        func read<T: Decodable>(_ type: T.Type, at url: URL, empty: T) throws -> T {
+            lock.lock()
+            defer { lock.unlock() }
+            let data: Data
+            do {
+                data = try Data(contentsOf: url)
+            } catch CocoaError.fileReadNoSuchFile {
+                if blocked.contains(url) { throw CocoaError(.fileReadUnknown) }
+                return empty
+            } catch {
+                blocked.insert(url)
+                throw error
+            }
+            do {
+                let result = try JSONDecoder.kitchen.decode(type, from: data)
+                blocked.remove(url)
+                return result
+            } catch {
+                blocked.insert(url)
+                throw error
+            }
         }
+
+        func write(_ data: Data, to url: URL) throws {
+            lock.lock()
+            defer { lock.unlock() }
+            guard !blocked.contains(url) else { throw CocoaError(.fileWriteNoPermission) }
+            try data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        }
+    }
+    private let barrier = ReadBarrier()
+
+    func load() throws -> KitchenSnapshot {
+        try barrier.read(KitchenSnapshot.self, at: fileURL, empty: .empty)
     }
 
     func save(_ snapshot: KitchenSnapshot) throws {
@@ -58,13 +86,11 @@ struct FileKitchenPersistence: KitchenPersistence {
             withIntermediateDirectories: true
         )
         let data = try JSONEncoder.kitchen.encode(snapshot)
-        try data.write(to: fileURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        try barrier.write(data, to: fileURL)
     }
 
     func loadCookLog() throws -> [CookLogEntry] {
-        guard FileManager.default.fileExists(atPath: cookLogURL.path) else { return [] }
-        let data = try Data(contentsOf: cookLogURL)
-        return try JSONDecoder.kitchen.decode([CookLogEntry].self, from: data)
+        try barrier.read([CookLogEntry].self, at: cookLogURL, empty: [])
     }
 
     func saveCookLog(_ entries: [CookLogEntry]) throws {
@@ -73,7 +99,7 @@ struct FileKitchenPersistence: KitchenPersistence {
             withIntermediateDirectories: true
         )
         let data = try JSONEncoder.kitchen.encode(entries)
-        try data.write(to: cookLogURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        try barrier.write(data, to: cookLogURL)
     }
 }
 

@@ -165,6 +165,8 @@ final class PaywallUITests: XCTestCase {
         XCTAssertTrue(close.nyWaitForDisappearance(timeout: UITestTimeout.long))
         XCTAssertTrue(app.navigationBars["Profil"].nyWait())
         XCTAssertTrue(app.navigationBars["Profil"].buttons["Bitti"].isHittable)
-        XCTAssertTrue(app.nyElement(labelContaining: title).nyWaitForDisappearance())
+        // The sheet has already disappeared. Query once after Profile is interactive.
+        // A second predicate wait on the entire tree can time out inside a single query.
+        XCTAssertFalse(app.nyElement(labelContaining: title).exists)
     }
 }

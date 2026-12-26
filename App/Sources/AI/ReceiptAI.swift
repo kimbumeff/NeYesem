@@ -23,8 +23,8 @@ extension AIClient {
             throw .unavailable
         }
         try confirmAccess(access)
-        gate.recordUse(.receiptScan)
         guard !items.isEmpty else { throw .nothingFound }
+        gate.recordUse(.receiptScan)
         return items
     }
 }

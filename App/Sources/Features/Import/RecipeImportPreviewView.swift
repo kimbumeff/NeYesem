@@ -215,6 +215,10 @@ struct RecipeImportPreviewView: View {
                 found[allergen, default: []].append(name)
             }
         }
+        let prose = ([draft.title, draft.summary] + draft.steps.map(\.instruction)).joined(separator: "\n")
+        for allergen in AllergyGuard.allergens(inText: prose).intersection(avoided) {
+            found[allergen, default: []].append(String(appLocalized: "Tarif"))
+        }
         return found
             .map { AllergyConflict(allergen: $0.key, ingredients: $0.value) }
             .sorted { $0.allergen.displayName < $1.allergen.displayName }

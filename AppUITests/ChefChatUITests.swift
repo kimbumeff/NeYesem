@@ -69,6 +69,31 @@ final class ChefChatUITests: XCTestCase {
         snapshot("42-sefe-sor-tarif")
     }
 
+    func test42_unsafeQuestionDoesNotDebitOrDisplayAReply() {
+        app.nyTab("Tarifler").tap()
+        XCTAssertTrue(app.navigationBars["Tarifler"].waitForExistence(timeout: 10))
+        let openChef = app.buttons["open_chef"]
+        XCTAssertTrue(openChef.waitForExistence(timeout: 5))
+        openChef.tap()
+
+        let openChat = app.buttons["chef_open_chat"]
+        XCTAssertTrue(openChat.waitForExistence(timeout: 5))
+        openChat.tap()
+        XCTAssertTrue(app.navigationBars["Şef'e sor"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)["chef_chat_remaining"].exists)
+
+        let meter = app.descendants(matching: .any)["chef_chat_remaining"].firstMatch
+        let before = meter.label
+        let input = app.descendants(matching: .any)["chef_chat_input"].firstMatch
+        input.nyTapWhenHittable()
+        input.typeText("Bozuk yemek")
+        app.buttons["chef_chat_send"].nyTapWhenHittable()
+        XCTAssertTrue(app.nyElement(labelContaining: "gıda güvenliği").waitForExistence(timeout: 15))
+        XCTAssertFalse(app.buttons["chef_chat_retry"].exists)
+        XCTAssertFalse(app.descendants(matching: .any)["chef_chat_streaming"].exists)
+        XCTAssertEqual(meter.label, before)
+    }
+
     // MARK: - Screenshots
 
     private func snapshot(_ name: String) {

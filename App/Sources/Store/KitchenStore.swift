@@ -111,7 +111,7 @@ final class KitchenStore {
             replaceState(with: try persistence.load(), forceRerank: true)
         } catch {
             logger.error("Kitchen load failed: \(String(describing: error), privacy: .private)")
-            userMessage = String(appLocalized: "Kayıtlı verilerin okunamadı. Yeni eklediklerin güvenle kaydedilecek.")
+            userMessage = String(appLocalized: "Kayıtlı verilerin okunamadı. Verilerini korumak için bu dosyaya kayıt durduruldu.")
             rerank()
         }
         do {

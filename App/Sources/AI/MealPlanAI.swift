@@ -121,15 +121,16 @@ extension AIClient {
             throw .unavailable
         }
         try confirmAccess(access)
-        gate.recordUse(.mealPlan)
         do {
-            return try MealPlanRefinement.apply(
+            let validated = try MealPlanRefinement.apply(
                 response,
                 to: plan,
                 request: request,
                 recipes: planner.recipes,
                 allergies: planner.preferences.allergies
             )
+            gate.recordUse(.mealPlan)
+            return validated
         } catch {
             throw .unavailable
         }

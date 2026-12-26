@@ -175,6 +175,7 @@ private struct DeleteAccountSheet: View {
     @Environment(HouseholdService.self) private var household
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(UsageTracker.self) private var usage
     @State private var password = ""
 
     var body: some View {
@@ -182,10 +183,15 @@ private struct DeleteAccountSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.s4) {
                     Kicker(String(appLocalized: "Bu işlem geri alınamaz"), color: .accent)
-                    Text("Hesabın ve kişisel mutfak verilerin silinir. Bu cihazda hesabına bağlı tabak geçmişi de silinir. Aylık AI sayaçları ve eski sürümdeki hesapsız geçmiş kalabilir. Aboneliğini Apple hesabından yönet. \(verifyHint)")
+                    Text("Hesabın ve kişisel mutfak verilerin silinir. Bu cihazda hesabına bağlı tabak geçmişi de silinir. Aylık AI sayaçları ve eski sürümdeki hesapsız geçmiş kalabilir. Hesabı silmek Apple aboneliğini iptal etmez. İptal etmezsen ücret alınmaya devam edebilir. \(verifyHint)")
                         .typeStyle(.reading)
                         .foregroundStyle(Color.ink)
                         .fixedSize(horizontal: false, vertical: true)
+                    if let url = URL(string: "https://apps.apple.com/account/subscriptions") {
+                        Link("Aboneliği yönet", destination: url)
+                            .frame(minHeight: 44)
+                            .accessibilityIdentifier("deletion_manage_subscription")
+                    }
                     if let message = account.errorMessage {
                         Text(message)
                             .typeStyle(.footnote)
@@ -260,11 +266,15 @@ private struct DeleteAccountSheet: View {
             store.disconnectCloud(clearingLocalData: false)
             // Leave (or close) the household first; throws if the owner still has members.
             try await household.prepareForAccountDeletion(uid: uid)
+            guard account.signedInUID == uid else { throw CancellationError() }
             try await FirestoreKitchenSync(uid: uid).deleteAll()
+            guard account.signedInUID == uid else { throw CancellationError() }
             try DishAnalysisHistory.removeOwnedHistory(uid)
         }
         if deleted {
             // Clear the local kitchen and cooking log after Firebase confirms deletion.
+            usage.forgetAccount(uid)
+            guard account.signedInUID == nil || account.signedInUID == uid else { return }
             store.clearLocalData()
             dismiss()
         } else if store.syncStatus == .off, account.signedInUID == uid {

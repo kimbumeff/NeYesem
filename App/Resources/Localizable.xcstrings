@@ -12751,16 +12751,6 @@
         }
       }
     },
-    "Hesabın ve kişisel mutfak verilerin silinir. Bu cihazda hesabına bağlı tabak geçmişi de silinir. Aylık AI sayaçları ve eski sürümdeki hesapsız geçmiş kalabilir. Aboneliğini Apple hesabından yönet. %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your account, personal kitchen data and this device’s dish history for your account will be deleted. Monthly AI counters and older unassigned history may remain. Manage your subscription in your Apple Account. %@"
-          }
-        }
-      }
-    },
     "Geçmiş okunamadı. Kayıtlarını korumak için yeni analizler kaydedilmeyecek.": {
       "localizations": {
         "en": {
@@ -12797,6 +12787,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "This permanently deletes all unassigned analyses and thumbnails saved by earlier versions on this device. This cannot be undone."
+          }
+        }
+      }
+    },
+    "Hesabın ve kişisel mutfak verilerin silinir. Bu cihazda hesabına bağlı tabak geçmişi de silinir. Aylık AI sayaçları ve eski sürümdeki hesapsız geçmiş kalabilir. Hesabı silmek Apple aboneliğini iptal etmez. İptal etmezsen ücret alınmaya devam edebilir. %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account, personal kitchen data and dish history for this account on this device will be deleted. Monthly AI counters and older unassigned history may remain. Deleting your account does not cancel your Apple subscription. You may still be charged until you cancel it. %@"
+          }
+        }
+      }
+    },
+    "Kayıtlı verilerin okunamadı. Verilerini korumak için bu dosyaya kayıt durduruldu.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your saved data could not be read. Saving to this file is paused to protect your data."
+          }
+        }
+      }
+    },
+    "Bu yanıtı gıda güvenliği açısından doğrulayamadık. Başka bir yemek sorabilirsin.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We could not verify the food safety of this answer. Try asking about a different meal."
           }
         }
       }

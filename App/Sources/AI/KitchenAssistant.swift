@@ -13,6 +13,8 @@ final class KitchenAssistant: AIService, ReceiptAI, DishAnalysisAI, RecipeImport
         let language: String
         let consent: String
         let expectedUID: String
+        let requestID: String
+        let allergens: [String]
     }
     struct Reply: Decodable, Sendable {
         let result: String
@@ -20,7 +22,7 @@ final class KitchenAssistant: AIService, ReceiptAI, DishAnalysisAI, RecipeImport
 
     var isAvailable: Bool { true }
 
-    private func answer(_ feature: AIFeature, text: String, images: [Data] = []) async throws -> String {
+    private func answer(_ feature: AIFeature, text: String, images: [Data] = [], allergies: Set<Allergen> = []) async throws -> String {
         guard let user = Auth.auth().currentUser else { throw AIServiceError.signInRequired }
         let revisionKey = AIClient.consentKey + ".revision"
         let revision = UserDefaults.standard.string(forKey: revisionKey)
@@ -36,14 +38,20 @@ final class KitchenAssistant: AIService, ReceiptAI, DishAnalysisAI, RecipeImport
         )
         let payload = Request(feature: feature.rawValue, text: text,
                               images: images.map { $0.base64EncodedString() },
-                              language: ContentLocale.current.rawValue, consent: "openai-v1", expectedUID: user.uid)
+                              language: ContentLocale.current.rawValue, consent: "openai-v1", expectedUID: user.uid, requestID: UUID().uuidString,
+                              allergens: allergies.map(\.rawValue).sorted())
         do {
             let response = try await callable(payload)
             guard !Task.isCancelled, Auth.auth().currentUser?.uid == user.uid,
+                  UserDefaults.standard.string(forKey: revisionKey) == revision,
                   UserDefaults.standard.string(forKey: AIClient.consentKey) == user.uid else {
                 throw AIServiceError.sharingPermissionRequired
             }
             return response.result
+        } catch let error as NSError where error.domain == FunctionsErrorDomain &&
+            error.code == FunctionsErrorCode.failedPrecondition.rawValue &&
+            (error.userInfo[FunctionsErrorDetailsKey] as? [String: String])?["reason"] == "food_safety" {
+            throw AIServiceError.foodSafety
         } catch let error as NSError where error.domain == FunctionsErrorDomain &&
             error.code == FunctionsErrorCode.resourceExhausted.rawValue {
             throw AIServiceError.quotaExceeded(feature)
@@ -66,7 +74,7 @@ final class KitchenAssistant: AIService, ReceiptAI, DishAnalysisAI, RecipeImport
 
     func chefRecipe(for request: ChefRequest) async throws -> Recipe {
         let prompt = GeminiPrompts.chefRequest(request, maxIngredients: 60)
-        let text = try await answer(.chef, text: prompt)
+        let text = try await answer(.chef, text: prompt, allergies: request.allergies)
         let parsed = try AIResponseParser.parseChef(text, pantry: request.ingredients + request.leftovers)
         return parsed.recipe
     }
@@ -91,7 +99,9 @@ final class KitchenAssistant: AIService, ReceiptAI, DishAnalysisAI, RecipeImport
         guard turns.last?.role == .user else { throw AIServiceError.unavailable }
         let lines = turns.map { ($0.role == .user ? "User: " : "Chef: ") + $0.text }
         let input = ([ChefChatPrompts.instruction(for: context)] + lines).joined(separator: "\n")
-        let text = try await answer(.chefChat, text: input)
+        let questions = history.filter { $0.role == .user }.map(\.text)
+        let avoided = FoodReplyGuard.restrictions(context.allergies, questions: questions)
+        let text = try await answer(.chefChat, text: input, allergies: avoided)
         return ChefChatPrompts.cleanedReply(text)
     }
 }

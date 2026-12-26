@@ -238,9 +238,70 @@ public enum AllergyGuard {
     /// STRICT: allergens present in any ingredient, optional ones and substitutes included.
     /// Use this for safety checks of AI-generated recipes and for warnings on the detail screen.
     public static func allergens(in recipe: Recipe) -> Set<Allergen> {
-        recipe.ingredients.flatMap(\.acceptedNames).reduce(into: Set<Allergen>()) { found, name in
+        recipe.ingredients.flatMap(\.acceptedNames).reduce(into: narrativeAllergens(recipe)) { found, name in
             found.formUnion(allergens(inIngredientNamed: name))
         }
+    }
+
+    /// Prose is not a list of interchangeable ingredients. A safe alternative in the
+    /// shopping list must not hide a contradictory sauce, tip or cooking instruction.
+    private static let proseCache = AllergenScanCache()
+
+    private static func narrativeAllergens(_ recipe: Recipe) -> Set<Allergen> {
+        var fields = [recipe.title, recipe.summary] + recipe.steps.map(\.instruction)
+        if let en = recipe.englishText(in: .en) {
+            fields += [en.title, en.summary] + en.steps
+        }
+        for note in recipe.ingredients.compactMap(\.note) {
+            fields.append(note)
+            if let translated = EnglishContent.table(for: .en)?.notes[note] { fields.append(translated) }
+        }
+        let text = fields.joined(separator: "\n")
+        if let cached = proseCache.value(for: text) { return cached }
+        let result = allergens(inText: text)
+        if !recipe.isAiGenerated && text.utf8.count <= 8192 { proseCache.store(result, for: text) }
+        return result
+    }
+
+    // English words are whole tokens. For example, "eggplant" is not an egg.
+    private static let englishWords: [Allergen: Set<String>] = [
+        .gluten: ["gluten","wheat","flour","bread","breadcrumbs","pasta","barley","rye","oats","semolina","noodles","bulgur","couscous"],
+        .sut: ["milk","ayran","yogurt","yoghurt","cheese","butter","cream","whey","dairy","buttermilk","ghee","feta"],
+        .yumurta: ["egg","eggs","yolk","yolks","mayonnaise","mayo"],
+        .kuruyemis: ["nut","nuts","almond","almonds","walnut","walnuts","hazelnut","hazelnuts","pistachio","pistachios","cashew","cashews","peanut","peanuts","pecans"],
+        .balik: ["fish","salmon","tuna","anchovy","anchovies","trout","sardines","cod"],
+        .kabuklu: ["shrimp","prawn","prawns","crab","lobster","shellfish","mussel","mussels","squid","octopus","oysters"],
+        .soya: ["soya","soybean","soybeans","tofu","edamame"],
+        .susam: ["sesame","tahini","tahina"],
+        .yerfistigi: ["peanut","peanuts","groundnut","groundnuts"],
+        .kereviz: ["celery","celeriac"],
+        .hardal: ["mustard","mayonnaise","mayo"],
+        .sulfit: ["sulfite","sulfites","sulphite","sulphites","vinegar","wine"],
+        .acibakla: ["lupin","lupine"],
+        .yumusakca: ["mollusc","mollusk","mussel","mussels","squid","octopus","oyster","oysters","clams","scallops"]
+    ]
+
+    private static func englishAllergens(_ text: String) -> Set<Allergen> {
+        let lower = text.lowercased()
+        var words = Set(lower.split(whereSeparator: { !$0.isLetter }).map(String.init))
+        // "Soy" is also the Turkish instruction to peel a vegetable.
+        if lower == "soy" || lower.contains("soy ") && ["sauce", "milk", "protein", "beans", "flour", "oil"].contains(where: { lower.contains("soy " + $0) }) {
+            words.insert("soya")
+        }
+        return Set(Allergen.allCases.filter { !(englishWords[$0] ?? []).isDisjoint(with: words) })
+    }
+
+    public static func allergens(inText text: String) -> Set<Allergen> {
+        // Do not let "sütsüz" in one sentence exempt actual milk anywhere else.
+        let normalized = TextNormalizer.strippingPunctuation(TextNormalizer.normalize(text))
+            .split(separator: " ").filter { !$0.hasPrefix("balıkesir") }.joined(separator: " ")
+        var found = englishAllergens(text)
+        for allergen in Allergen.allCases where !found.contains(allergen) {
+            let markers = freeFromMarkers[allergen] ?? []
+            let cleaned = normalized.split(separator: " ").filter { !markers.contains(String($0)) }.joined(separator: " ")
+            if AllergenMatcher.contains(allergen, in: cleaned) { found.insert(allergen) }
+        }
+        return found
     }
 
     /// Allergens detected in a single ingredient name (Turkish suffixes, brands and punctuation tolerated).
@@ -257,6 +318,7 @@ public enum AllergyGuard {
     /// cache. Thread-safe; call it off the main thread right after the catalog loads.
     public static func prewarm(_ recipes: [Recipe]) {
         for recipe in recipes {
+            _ = narrativeAllergens(recipe)
             for ingredient in recipe.ingredients {
                 for name in ingredient.acceptedNames {
                     _ = allergens(inIngredientNamed: name)
@@ -273,7 +335,7 @@ public enum AllergyGuard {
         // The canonical form may drop words ("glutensiz makarna" → "makarna"), so free-from
         // markers are read from the raw name and apply to both variants.
         let variants = [raw, TextNormalizer.normalizeIngredient(name)]
-        return Set(Allergen.allCases.filter { allergen in
+        return englishAllergens(name).union(Allergen.allCases.filter { allergen in
             let markers = freeFromMarkers[allergen] ?? []
             if rawTokens.contains(where: { markers.contains($0) }) { return false }
             return variants.contains { AllergenMatcher.contains(allergen, in: $0) }
@@ -284,6 +346,8 @@ public enum AllergyGuard {
     /// (main name or a listed alternative) free of `allergies`. Optional ingredients are ignored.
     public static func isSafe(_ recipe: Recipe, for allergies: Set<Allergen>) -> Bool {
         guard !allergies.isEmpty else { return true }
+        if recipe.isAiGenerated { return allergens(in: recipe).isDisjoint(with: allergies) }
+        guard narrativeAllergens(recipe).isDisjoint(with: allergies) else { return false }
         return recipe.ingredients.allSatisfy { ingredient in
             ingredient.isOptional
                 || ingredient.acceptedNames.contains { allergens(inIngredientNamed: $0).isDisjoint(with: allergies) }

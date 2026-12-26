@@ -5,10 +5,21 @@ on:
 permissions:
   contents: read
 jobs:
+  core:
+    runs-on: ubuntu-latest
+    container: swift:6.0
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Core and bilingual recipe tests
+        working-directory: Packages/NeYesemCore
+        run: swift test
   build:
     if: github.repository == 'kimbumeff/NeYesem' && github.actor == github.repository_owner
     runs-on: xcode-27
-    timeout-minutes: 125
+    timeout-minutes: 185
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -19,6 +30,7 @@ jobs:
           brew install xcodegen
           xcodegen generate
       - name: Build iOS without signing or provider credentials
+        id: compile
         run: |
           set -o pipefail
           xcodebuild build-for-testing -project NeYesem.xcodeproj -scheme NeYesem -destination 'generic/platform=iOS Simulator' -derivedDataPath build/DerivedData -skipPackagePluginValidation -skipMacroValidation CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO ARCHS="$(uname -m)" 2>&1 | tee "$RUNNER_TEMP/build.log" | grep -E 'error:|BUILD |TEST BUILD ' || { tail -15 "$RUNNER_TEMP/build.log"; exit 1; }
@@ -28,6 +40,17 @@ jobs:
         run: |
           set -eo pipefail
           SIM_ID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; devices=json.load(sys.stdin)["devices"]; print(next(d["udid"] for runtime in reversed(list(devices)) for d in devices[runtime] if d["name"].startswith("iPhone 17")))')
+          echo "$SIM_ID" > "$RUNNER_TEMP/qa-phone"
           xcrun simctl bootstatus "$SIM_ID" -b
-          xcodebuild test-without-building -project NeYesem.xcodeproj -scheme NeYesem -destination "id=$SIM_ID" -derivedDataPath build/DerivedData -skipPackagePluginValidation -skipMacroValidation CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO ARCHS="$(uname -m)" -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 300 -only-testing:NeYesemUITests/ImportUITests -only-testing:NeYesemUITests/ChefChatUITests -only-testing:NeYesemUITests/PaywallUITests 2>&1 | tee "$RUNNER_TEMP/checks.log" | grep -E 'error:|Test Case|Executed |TEST EXECUTE'
+          xcodebuild test-without-building -project NeYesem.xcodeproj -scheme NeYesem -destination "id=$SIM_ID" -derivedDataPath build/DerivedData -skipPackagePluginValidation -skipMacroValidation CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO ARCHS="$(uname -m)" -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 300 -only-testing:NeYesemUITests/AllergySearchUITests -only-testing:NeYesemUITests/ScanUITests -only-testing:NeYesemUITests/PlannerUITests -only-testing:NeYesemUITests/ImportUITests -only-testing:NeYesemUITests/ChefChatUITests -only-testing:NeYesemUITests/PaywallUITests 2>&1 | tee "$RUNNER_TEMP/checks.log" | grep -E 'error:|Test Case|Executed |TEST EXECUTE'
           grep -Eq 'Executed [1-9][0-9]* tests?, with 0 failures' "$RUNNER_TEMP/checks.log"
+
+      - name: Check iPad Air StoreKit, consent and dish flows
+        if: ${{ !cancelled() && steps.compile.outcome == 'success' }}
+        run: |
+          set -eo pipefail
+          if [ -s "$RUNNER_TEMP/qa-phone" ]; then xcrun simctl shutdown "$(cat "$RUNNER_TEMP/qa-phone")" || true; fi
+          SIM_ID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; devices=json.load(sys.stdin)["devices"]; print(next(d["udid"] for runtime in reversed(list(devices)) for d in devices[runtime] if d["name"].startswith("iPad Air 11")))')
+          xcrun simctl bootstatus "$SIM_ID" -b
+          xcodebuild test-without-building -project NeYesem.xcodeproj -scheme NeYesem -destination "id=$SIM_ID" -derivedDataPath build/DerivedData -skipPackagePluginValidation -skipMacroValidation CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO ARCHS="$(uname -m)" -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 300 -only-testing:NeYesemUITests/ImportUITests -only-testing:NeYesemUITests/PaywallUITests 2>&1 | tee "$RUNNER_TEMP/ipad.log" | grep -E 'error:|Test Case|Executed |TEST EXECUTE'
+          grep -Eq 'Executed [1-9][0-9]* tests?, with 0 failures' "$RUNNER_TEMP/ipad.log"

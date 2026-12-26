@@ -1242,7 +1242,7 @@
   {
     "id": "bulgur-pilavi",
     "title": "Bulgur Pilavı",
-    "summary": "Soğan, biber ve salçayla kavrulup tane tane pişen bulgur pilavı. Yanına bir kase yoğurt ve turşu yeter.",
+    "summary": "Soğan, biber ve salçayla kavrulup tane tane pişen bulgur pilavı.",
     "category": "ana_yemek",
     "cookingTimeMinutes": 40,
     "difficulty": "easy",
@@ -1353,7 +1353,7 @@
         "timerSeconds": 600
       },
       {
-        "instruction": "Çatalla kabartıp yoğurt ve turşuyla servis et."
+        "instruction": "Çatalla kabartıp turşuyla servis et."
       }
     ],
     "nutrition": {
@@ -1603,7 +1603,7 @@
         "timerSeconds": 300
       },
       {
-        "instruction": "Ocaktan alıp 10 dakika dinlendir. Pirinç pilavı ve cacıkla servis et."
+        "instruction": "Ocaktan alıp 10 dakika dinlendir. Pirinç pilavıyla servis et."
       }
     ],
     "nutrition": {
@@ -1706,7 +1706,7 @@
         "instruction": "Ocağı kapat ve kapağı açmadan tencerede oda sıcaklığına gelene kadar soğumaya bırak; lezzeti bu sırada oturur."
       },
       {
-        "instruction": "Soğuk ya da oda sıcaklığında, yanında ekmek ve yoğurtla servis et."
+        "instruction": "Soğuk ya da oda sıcaklığında, yanında ekmekle servis et."
       }
     ],
     "nutrition": {
@@ -2393,7 +2393,7 @@
         "timerSeconds": 900
       },
       {
-        "instruction": "Fırından çıkar, gerekirse biraz daha tuz serp. Sıcakken yoğurtlu sos ya da ketçapla servis et."
+        "instruction": "Fırından çıkar, gerekirse biraz daha tuz serp. Sıcakken ketçapla servis et."
       }
     ],
     "nutrition": {
@@ -4585,7 +4585,7 @@
         "timerSeconds": 2100
       },
       {
-        "instruction": "Ocaktan alıp 10 dakika dinlendir. Sıcak ya da ılık, yoğurt ve pilavla servis et."
+        "instruction": "Ocaktan alıp 10 dakika dinlendir. Sıcak ya da ılık, pilavla servis et."
       }
     ],
     "nutrition": {
@@ -4833,7 +4833,7 @@
         "timerSeconds": 2400
       },
       {
-        "instruction": "Ocaktan al, kapağı kapalı tencerede soğumaya bırak. Soğuk, limon ve yoğurtla servis et."
+        "instruction": "Ocaktan al, kapağı kapalı tencerede soğumaya bırak. Soğuk, limonla servis et."
       }
     ],
     "nutrition": {
@@ -4946,7 +4946,7 @@
         "instruction": "Kıyılmış dereotunu ekleyip ocağı kapat."
       },
       {
-        "instruction": "Kapağı kapalı 10 dakika dinlendir. Ilık ya da soğuk, yoğurtla servis et."
+        "instruction": "Kapağı kapalı 10 dakika dinlendir. Ilık ya da soğuk servis et."
       }
     ],
     "nutrition": {
@@ -5281,7 +5281,7 @@
         "timerSeconds": 600
       },
       {
-        "instruction": "Karıştırıp yoğurt ve soğan salatasıyla servis et."
+        "instruction": "Karıştırıp soğan salatasıyla servis et."
       }
     ],
     "nutrition": {
@@ -5300,7 +5300,7 @@
   {
     "id": "pisi",
     "title": "Pişi",
-    "summary": "Mayalanıp kabaran hamurun kızgın yağda balon gibi şiştiği, içi yumuşacık kahvaltı hamuru. Peynir ve reçelle harika.",
+    "summary": "Mayalanıp kabaran hamurun kızgın yağda balon gibi şiştiği, içi yumuşacık kahvaltı hamuru.",
     "category": "kahvalti",
     "cookingTimeMinutes": 75,
     "difficulty": "easy",
@@ -5371,7 +5371,7 @@
         "timerSeconds": 120
       },
       {
-        "instruction": "Kağıt havluya alıp yağını süz. Sıcak sıcak beyaz peynir, bal ya da reçelle servis et."
+        "instruction": "Kağıt havluya alıp yağını süz. Sıcak sıcak reçelle servis et."
       }
     ],
     "nutrition": {
@@ -5481,7 +5481,7 @@
         "timerSeconds": 900
       },
       {
-        "instruction": "Yumurta sarısını 1 yemek kaşığı sütle çırpıp poğaçaların üzerine sür; istersen çörek otu ya da susam serp."
+        "instruction": "Yumurta sarısını 1 yemek kaşığı sütle çırpıp poğaçaların üzerine sür; istersen çörek otu serp."
       },
       {
         "instruction": "Fırının orta rafında üzerleri altın rengi olana kadar pişir.",
@@ -9357,7 +9357,7 @@
         "instruction": "Ocaktan almadan kuru naneyi serp, 10 dakika dinlendir."
       },
       {
-        "instruction": "Yoğurt, turşu ve soğan salatasıyla servis et."
+        "instruction": "Turşu ve soğan salatasıyla servis et."
       }
     ],
     "nutrition": {
@@ -9953,7 +9953,7 @@
         "timerSeconds": 600
       },
       {
-        "instruction": "Nazikçe karıştırıp yoğurtla servis et."
+        "instruction": "Nazikçe karıştırıp servis et."
       }
     ],
     "nutrition": {
@@ -11059,7 +11059,7 @@
   {
     "id": "humus",
     "title": "Humus",
-    "summary": "Haşlanmış nohudun tahin, limon ve sarımsakla pürüzsüz bir krema gibi çekildiği, zeytinyağı gezdirilen meze.",
+    "summary": "Haşlanmış nohudun tahin, limon ve sarımsakla pürüzsüz bir kıvama gelene kadar çekildiği, zeytinyağı gezdirilen meze.",
     "category": "atistirmalik",
     "cookingTimeMinutes": 20,
     "difficulty": "easy",
@@ -11131,7 +11131,7 @@
         "instruction": "Kuru nohut kullanıyorsan bir gece ıslatıp çok yumuşak olana kadar haşla; konserve nohudu birkaç dakika sıcak suda kaynat. Sıcak nohut daha pürüzsüz humus yapar."
       },
       {
-        "instruction": "Vaktin varsa nohutların zarlarını parmaklarınla sıyırarak ayıkla; humus çok daha kremamsı olur."
+        "instruction": "Vaktin varsa nohutların zarlarını parmaklarınla sıyırarak ayıkla; humus çok daha pürüzsüz olur."
       },
       {
         "instruction": "Tahin, limon suyu, sarımsak ve tuzu mutfak robotunda 1 dakika çek; karışım açık renkli ve kabarık olmalı."
@@ -11766,7 +11766,7 @@
         "instruction": "Ocaktan alıp tencerede soğumaya bırak."
       },
       {
-        "instruction": "Servis tabağına al, üzerine dövülmüş ceviz serp ve istersen tahin gezdirerek servis et; kaymakla da çok yakışır."
+        "instruction": "Servis tabağına al, üzerine dövülmüş ceviz serp ve istersen tahin gezdirerek servis et."
       }
     ],
     "nutrition": {
@@ -20345,7 +20345,7 @@
   {
     "id": "zeytinyagli-taze-barbunya",
     "title": "Zeytinyağlı Taze Barbunya",
-    "summary": "Taze barbunya ayıklanınca domates ve havuçla kendi suyunda kremamsı kıvama gelir. Yazın ılık ılık, ekmek bandırarak yenir.",
+    "summary": "Taze barbunya ayıklanınca domates ve havuçla kendi suyunda pürüzsüz kıvama gelir. Yazın ılık ılık, ekmek bandırarak yenir.",
     "category": "ana_yemek",
     "cookingTimeMinutes": 65,
     "difficulty": "easy",
@@ -20796,7 +20796,7 @@
         "timerSeconds": 1200
       },
       {
-        "instruction": "Soğuk ya da ılık, limon dilimleriyle servis et; yanına yoğurt da çok yakışır."
+        "instruction": "Soğuk ya da ılık, limon dilimleriyle servis et."
       }
     ],
     "nutrition": {
@@ -20916,7 +20916,7 @@
         "timerSeconds": 2100
       },
       {
-        "instruction": "Ocaktan alıp ılıt, kalan limonun dilimleriyle ılık ya da soğuk servis et; yanına süzme yoğurt çok yakışır."
+        "instruction": "Ocaktan alıp ılıt, kalan limonun dilimleriyle ılık ya da soğuk servis et."
       }
     ],
     "nutrition": {
@@ -21023,7 +21023,7 @@
         "instruction": "Limon suyunu gezdirip ocaktan al, 5 dakika demlendir."
       },
       {
-        "instruction": "Ilık ya da soğuk, kıyılmış maydanozla servis et; yanına yoğurt ve ekmek koyabilirsin."
+        "instruction": "Ilık ya da soğuk, kıyılmış maydanozla servis et."
       }
     ],
     "nutrition": {
@@ -21119,7 +21119,7 @@
         "instruction": "Ocaktan alıp kıyılmış dereotunu ekle, 5 dakika demlendir."
       },
       {
-        "instruction": "Ilık ya da soğuk servis et; üzerine sarımsaklı yoğurt koyarsan çok yakışır."
+        "instruction": "Ilık ya da soğuk servis et."
       }
     ],
     "nutrition": {
@@ -21139,7 +21139,7 @@
   {
     "id": "zeytinyagli-semizotu",
     "title": "Zeytinyağlı Semizotu",
-    "summary": "Ekşimsi, gevrek semizotunun pirinç ve domatesle buluştuğu Ege usulü tencere yemeği. Sarımsaklı yoğurtla bir harika.",
+    "summary": "Ekşimsi, gevrek semizotunun pirinç ve domatesle buluştuğu Ege usulü tencere yemeği.",
     "category": "ana_yemek",
     "cookingTimeMinutes": 35,
     "difficulty": "easy",
@@ -21215,7 +21215,7 @@
         "timerSeconds": 1080
       },
       {
-        "instruction": "Ocaktan alıp 5 dakika demlendir; ılık olarak, yanında sarımsaklı yoğurtla servis et."
+        "instruction": "Ocaktan alıp 5 dakika demlendir; ılık olarak servis et."
       }
     ],
     "nutrition": {
@@ -21332,7 +21332,7 @@
         "timerSeconds": 2100
       },
       {
-        "instruction": "Ocaktan alıp 10 dakika dinlendir; ılık olarak limon dilimleri ve yoğurtla servis et.",
+        "instruction": "Ocaktan alıp 10 dakika dinlendir; ılık olarak limon dilimleriyle servis et.",
         "timerSeconds": 600
       }
     ],
@@ -21434,7 +21434,7 @@
         "timerSeconds": 300
       },
       {
-        "instruction": "Ilık ya da soğuk, yanında yoğurt ve taze ekmekle servis et."
+        "instruction": "Ilık ya da soğuk, yanında taze ekmekle servis et."
       }
     ],
     "nutrition": {
@@ -21648,7 +21648,7 @@
         "timerSeconds": 1200
       },
       {
-        "instruction": "Ocaktan alıp 5 dakika demlendir; sıcak olarak mısır ekmeği ve ayranla servis et."
+        "instruction": "Ocaktan alıp 5 dakika demlendir; sıcak olarak mısır ekmeğiyle servis et."
       }
     ],
     "nutrition": {
@@ -21864,7 +21864,7 @@
   {
     "id": "pirincli-ispanak",
     "title": "Zeytinyağlı Pirinçli Ispanak",
-    "summary": "Ispanağın bir avuç pirinç ve domatesle hafifçe piştiği klasik ev yemeği. Üzerine sarımsaklı yoğurtla tam bir kış sofrası.",
+    "summary": "Ispanağın bir avuç pirinç ve domatesle hafifçe piştiği klasik ev yemeği.",
     "category": "ana_yemek",
     "cookingTimeMinutes": 35,
     "difficulty": "easy",
@@ -21937,7 +21937,7 @@
         "timerSeconds": 1080
       },
       {
-        "instruction": "Ocaktan alıp 5 dakika demlendir; ılık olarak üzerine sarımsaklı yoğurt koyarak servis et."
+        "instruction": "Ocaktan alıp 5 dakika demlendir; ılık olarak servis et."
       }
     ],
     "nutrition": {
@@ -22039,7 +22039,7 @@
         "timerSeconds": 1500
       },
       {
-        "instruction": "Ocaktan alıp 5 dakika demlendir; sıcak olarak yoğurt ve turşuyla servis et."
+        "instruction": "Ocaktan alıp 5 dakika demlendir; sıcak olarak turşuyla servis et."
       }
     ],
     "nutrition": {
@@ -23082,7 +23082,7 @@
         "timerSeconds": 900
       },
       {
-        "instruction": "Ocaktan alıp ılıt; bolca kıyılmış maydanozla ılık ya da soğuk, ekmek ve yoğurtla servis et."
+        "instruction": "Ocaktan alıp ılıt; bolca kıyılmış maydanozla ılık ya da soğuk, ekmekle servis et."
       }
     ],
     "nutrition": {
@@ -23861,7 +23861,7 @@
   {
     "id": "nohutlu-ispanak",
     "title": "Nohutlu Ispanak Yemeği",
-    "summary": "Haşlanmış nohutla zenginleşen, salçalı, sarımsaklı ıspanak yemeği. Etsiz ama doyurucu, yoğurtla bir harika.",
+    "summary": "Haşlanmış nohutla zenginleşen, salçalı, sarımsaklı ıspanak yemeği.",
     "category": "ana_yemek",
     "cookingTimeMinutes": 30,
     "difficulty": "easy",
@@ -23944,7 +23944,7 @@
         "timerSeconds": 720
       },
       {
-        "instruction": "Sıcak ya da ılık, üzerine sarımsaklı yoğurtla servis et."
+        "instruction": "Sıcak ya da ılık servis et."
       }
     ],
     "nutrition": {
@@ -24640,7 +24640,7 @@
         "timerSeconds": 900
       },
       {
-        "instruction": "Ocaktan alıp 10 dakika demlendir; yoğurtla ya da salatayla servis et.",
+        "instruction": "Ocaktan alıp 10 dakika demlendir; salatayla servis et.",
         "timerSeconds": 600
       }
     ],
@@ -24942,7 +24942,7 @@
         "timerSeconds": 300
       },
       {
-        "instruction": "Ilık olarak, limon dilimleri ve süzme yoğurtla servis et."
+        "instruction": "Ilık olarak, limon dilimleriyle servis et."
       }
     ],
     "nutrition": {
@@ -26363,7 +26363,7 @@
         "instruction": "Süzdüğün makarnayı tavaya alıp sosla iyice harmanla; kuru kalırsa kalan sudan ekle."
       },
       {
-        "instruction": "Üzerine kekik serpip sıcak servis et; istersen yanına yoğurt koy."
+        "instruction": "Üzerine kekik serpip sıcak servis et."
       }
     ],
     "nutrition": {
@@ -26476,7 +26476,7 @@
         "timerSeconds": 60
       },
       {
-        "instruction": "Sıcak servis et; vegan olmak zorunda değilse üzerine rendelenmiş peynir de serpebilirsin."
+        "instruction": "Sıcak servis et."
       }
     ],
     "nutrition": {
@@ -27188,7 +27188,7 @@
         "instruction": "Reçeli sıcakken, önceden kaynar suda sterilize edip kuruttuğun kavanozlara ağzına kadar doldur. Kapakları sıkıca kapatıp ters çevir ve tamamen soğumaya bırak."
       },
       {
-        "instruction": "Serin ve karanlık bir yerde sakla. Kahvaltıda kaymak ya da tereyağıyla, sıcak ekmek veya krep üzerinde servis et."
+        "instruction": "Serin ve karanlık bir yerde sakla. Kahvaltıda sıcak ekmek üzerinde servis et."
       }
     ],
     "nutrition": {
@@ -27733,7 +27733,7 @@
         "timerSeconds": 1800
       },
       {
-        "instruction": "Dilimleyip tereyağı, peynir, zeytin ve domatesle kahvaltıda ya da çorbanın yanında servis et."
+        "instruction": "Dilimleyip zeytin ve domatesle kahvaltıda ya da çorbanın yanında servis et."
       }
     ],
     "nutrition": {
@@ -28082,7 +28082,7 @@
   {
     "id": "ev-simidi",
     "title": "Ev Yapımı Simit",
-    "summary": "Pekmezli suya batırılıp susama bulanan, dışı çıtır içi yumuşak İstanbul simidi. Fırından sıcak çıkınca peynir ve çayla eşsiz.",
+    "summary": "Pekmezli suya batırılıp susama bulanan, dışı çıtır içi yumuşak İstanbul simidi.",
     "category": "kahvalti",
     "cookingTimeMinutes": 100,
     "difficulty": "medium",
@@ -28165,7 +28165,7 @@
         "timerSeconds": 1140
       },
       {
-        "instruction": "Sıcak sıcak beyaz peynir, kaşar, domates ve demli çayla servis et."
+        "instruction": "Sıcak sıcak domates ve demli çayla servis et."
       }
     ],
     "nutrition": {
@@ -28966,7 +28966,7 @@
         "instruction": "Cevizden biraz küçük parçalar kopar; ister kalem gibi uzatıp ikiye katla, ister yuvarlayıp çatalla bastır. Tepsiye aralıklı diz."
       },
       {
-        "instruction": "Üzerlerine yumurta sarısı sür; istersen çörek otu ya da susam serp."
+        "instruction": "Üzerlerine yumurta sarısı sür; istersen çörek otu serp."
       },
       {
         "instruction": "Altları hafif pembeleşip üstleri sararmadan pişir.",
@@ -30321,7 +30321,7 @@
         "instruction": "Kızarmış sebzeleri servis tabağına yay, domates sosunu üzerine dök ve nazikçe karıştır."
       },
       {
-        "instruction": "Oda sıcaklığına gelince ya da buzdolabında soğutup servis et; yanına sarımsaklı yoğurt çok yakışır."
+        "instruction": "Oda sıcaklığına gelince ya da buzdolabında soğutup servis et."
       }
     ],
     "nutrition": {
@@ -30495,7 +30495,7 @@
         "timerSeconds": 600
       },
       {
-        "instruction": "Soğuk olarak ana yemeklerin, özellikle balık ve köftenin yanında servis et."
+        "instruction": "Soğuk olarak ana yemeklerin yanında servis et."
       }
     ],
     "nutrition": {
@@ -34426,7 +34426,7 @@
         "instruction": "Ezilmiş patatese yeşillikleri, baharatları, tuzu, galeta ununu ve unu ekleyip yoğur. Ele yapışmayan, şekil alan bir harç olmalı; gerekirse 1 kaşık galeta unu daha ekle."
       },
       {
-        "instruction": "Harçtan yumurta büyüklüğünde parçalar alıp yassı köfteler şekillendir, tepsiye aralıklı diz. Üzerlerine zeytinyağını fırçayla sür."
+        "instruction": "Harçtan yaklaşık 5 cm çapında parçalar alıp yassı köfteler şekillendir, tepsiye aralıklı diz. Üzerlerine zeytinyağını fırçayla sür."
       },
       {
         "instruction": "Fırında, yarısında ters çevirerek, iki yüzü de altın rengini alıp kenarları çıtırlaşana kadar pişir.",
@@ -37288,7 +37288,7 @@
         "instruction": "Fırını 170°C'ye ısıt, tepsiye yağlı kağıt ser."
       },
       {
-        "instruction": "Geniş bir kapta tahin, sıvı yağ ve şekeri şeker kısmen eriyip karışım açık renk ve krema kıvamında olana kadar 2-3 dakika çırp."
+        "instruction": "Geniş bir kapta tahin, sıvı yağ ve şekeri şeker kısmen eriyip karışım açık renk ve pürüzsüz olana kadar 2-3 dakika çırp."
       },
       {
         "instruction": "Unu, kabartma tozunu, vanilyayı ve tarçını eleyerek azar azar ekle, elinle yoğur. Ele yapışmayan, kulak memesi yumuşaklığında bir hamur olunca unu kes; fazla un kurabiyeyi sertleştirir."
@@ -39631,7 +39631,7 @@
   {
     "id": "muzlu-cilekli-ev-dondurmasi",
     "title": "Muzlu Çilekli Ev Dondurması",
-    "summary": "Sadece dondurulmuş muz ve çilekle, şeker eklemeden yapılan kremamsı dondurma. Muzlar önceden dondurulduysa 10 dakikada hazır.",
+    "summary": "Sadece dondurulmuş muz ve çilekle, şeker eklemeden yapılan pürüzsüz dondurma. Muzlar önceden dondurulduysa 10 dakikada hazır.",
     "category": "tatli",
     "cookingTimeMinutes": 15,
     "difficulty": "easy",
@@ -39678,7 +39678,7 @@
         "timerSeconds": 300
       },
       {
-        "instruction": "Muzları mutfak robotuna al ve çalıştır. Önce ufalanır, sonra topaklanır; kenarları spatulayla sıyırarak kremamsı bir kıvam alana kadar devam et.",
+        "instruction": "Muzları mutfak robotuna al ve çalıştır. Önce ufalanır, sonra topaklanır; kenarları spatulayla sıyırarak pürüzsüz bir kıvam alana kadar devam et.",
         "timerSeconds": 150
       },
       {

@@ -75,7 +75,16 @@ for source in (root/"App/Sources").rglob("*.swift"):
     code=source.read_text(encoding="utf8")
     assert not re.search(r"(?:String\(describing: (?:error|\$0)\)|error\.localizedDescription|document\.documentID),\s*privacy:\s*\.public",code),source
 assert calls.count("try confirmAccess(access)") == len(features)
-assert "self?.canComplete(access) == true" in calls
+chat=read("App/Sources/AI/ChefChatAI.swift").split("extension AIClient {")[-1]
+assert "onPartial" not in chat and "chefChatReplyStream" not in chat
+assert chat.index("try confirmAccess(access)") < chat.index("guard conflicts.isEmpty") < chat.index("gate.recordUse(.chefChat)")
+assert "streamingReply" not in read("App/Sources/Features/Chef/ChefChatView.swift")
+chef=read("App/Sources/AI/AIService.swift")
+assert chef.index("guard conflicts.isEmpty") < chef.index("gate.recordUse(.chef)")
+assert "usage.forgetAccount(uid)" in ui and "deletion_manage_subscription" in ui
+assert "services.usage.selectAccount(newUID)" in read("App/Sources/NeYesemApp.swift")
+assert read("App/Sources/AI/KitchenAssistant.swift").count("string(forKey: revisionKey) == revision")==2
+assert "guard !blocked.contains(url)" in read("App/Sources/Store/KitchenPersistence.swift")
 assert "revision == consentRevision" in ai
 print("Public diagnostic and consent revision checks OK")
 
