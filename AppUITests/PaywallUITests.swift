@@ -110,10 +110,13 @@ final class PaywallUITests: XCTestCase {
         // Keep accessibility and test-store queries out of the system checkout transition.
         // Signals only synchronize the processes. StoreKit and the UI must independently agree.
         let started = XCTDarwinNotificationExpectation(notificationName: "com.neyesem.uitest.checkout.started")
+        let returned = XCTDarwinNotificationExpectation(notificationName: "com.neyesem.uitest.checkout.returned")
         let settled = XCTDarwinNotificationExpectation(notificationName: "com.neyesem.uitest.checkout.settled")
         buy.tap()
         XCTAssertEqual(XCTWaiter().wait(for: [started], timeout: 30), .completed, "Checkout tap did not reach the app")
         print("Checkout phase started")
+        XCTAssertEqual(XCTWaiter().wait(for: [returned], timeout: 120), .completed, "StoreKit purchase action did not return")
+        print("Checkout phase StoreKit returned")
         XCTAssertEqual(XCTWaiter().wait(for: [settled], timeout: 120), .completed, "Checkout did not return to the paywall")
         print("Checkout phase settled")
         XCTAssertTrue(session.allTransactions().contains { $0.productIdentifier == id && $0.state == .purchased },

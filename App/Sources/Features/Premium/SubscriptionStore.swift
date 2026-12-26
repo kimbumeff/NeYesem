@@ -62,6 +62,7 @@ final class SubscriptionStore {
     /// Turkish, user-facing result of the last purchase/restore; the UI clears it.
     var message: String?
 
+    @ObservationIgnored private var benefitsTask: Task<Void, Never>?
     @ObservationIgnored private var updatesTask: Task<Void, Never>?
     // Invalidate a foreground snapshot that started before a purchase or refund arrived.
     @ObservationIgnored private var entitlementRevision = 0
@@ -189,6 +190,7 @@ final class SubscriptionStore {
     }
 
     private func applyEntitlement(_ active: Transaction?) {
+        benefitsTask?.cancel()
         expirationTask?.cancel()
         activeProductID = active?.productID
         currentPeriodEnd = active?.expirationDate
@@ -226,6 +228,7 @@ final class SubscriptionStore {
         }
         let remind = isFreeTrial && willAutoRenew == true && !inGracePeriod
         await TrialEndReminder.update(trialEnd: remind ? currentPeriodEnd : nil)
+        guard revision == entitlementRevision, !Task.isCancelled else { return }
         await refreshTrialEligibility()
     }
 
@@ -247,6 +250,7 @@ final class SubscriptionStore {
                 eligible.insert(product.id)
             }
         }
+        guard !Task.isCancelled else { return }
         trialEligibleProductIDs = eligible
     }
 
@@ -282,7 +286,12 @@ final class SubscriptionStore {
         applyEntitlement(transaction)
         await transaction.finish()
         guard revision == entitlementRevision else { return isPremium }
-        await updateBenefits(for: transaction, revision: revision)
+        // Delivery and finish are complete. Renewal metadata, notification settings and
+        // introductory eligibility must not keep the purchase sheet locked.
+        benefitsTask = Task { [weak self] in
+            guard let self, revision == self.entitlementRevision, !Task.isCancelled else { return }
+            await self.updateBenefits(for: transaction, revision: revision)
+        }
         return isPremium
     }
 

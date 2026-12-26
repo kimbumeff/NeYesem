@@ -124,7 +124,12 @@ struct PaywallView: View {
             #if targetEnvironment(simulator)
             defer { signalStoreTest("settled") }
             #endif
-            if await subscriptions.purchase(product, using: { try await purchaseAction($0) }) {
+            if await subscriptions.purchase(product, using: { item in
+                #if targetEnvironment(simulator)
+                defer { signalStoreTest("returned") }
+                #endif
+                return try await purchaseAction(item)
+            }) {
                 analytics.log(.purchaseSucceeded(product: product.id, variant: variant))
             }
         }
