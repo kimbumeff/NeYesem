@@ -185,6 +185,8 @@ test('every catalog entry has aligned translations and respects tagged dietary r
  }
  assert(foodConflict({reply:'Yumurtasız taban yap. Üzerine yumurta ekle.'},['yumurta']));
  assert(foodConflict({reply:'Sütsüz seçeneğe süt ekle.'},['sut']));
+ assert(!foodConflict({reply:'Pirinç unlu süt ve rice flour'},['gluten']));
+ assert(foodConflict({reply:'Rice flour, then add flour.'},['gluten']));
 });
 test('two different accounts cannot both spend the final global budget slot',async()=>{
  const spent=(await total().get()).get('reservedMicros');

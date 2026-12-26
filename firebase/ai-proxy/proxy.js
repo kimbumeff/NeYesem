@@ -135,7 +135,8 @@ function foodConflict(answer,avoid) {
   if(terms.flags.some(phrase=>normalized.includes(phrase))) return true;
   for(const group of avoid) {
     // Remove only the exempt token. A later real ingredient must still be detected.
-    const filtered=normalized.split(' ').filter(word=>
+    const scope=group==='gluten' ? normalized.replace(/\b(?:pirinc (?:unu|unlu|ununu|unuyla)|rice flour)\b/g,' ') : normalized;
+    const filtered=scope.split(' ').filter(word=>
       !(group==='balik' && word.startsWith('balikesir')) &&
       !(group==='yumurta' && word==='yumurtasiz') &&
       !(group==='sut' && word==='sutsuz'));

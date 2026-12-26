@@ -36,6 +36,12 @@ struct RecipeNarrativeTests {
         #expect(AllergyGuard.isSafe(dish("Slice the eggplant. Patatesi soy."), for: [.yumurta, .soya, .susam, .sut]))
     }
 
+    @Test func riceFlourExemptionIsLocal() {
+        #expect(!AllergyGuard.allergens(inText: "Rice flour and milk. Pirinç unlu süt.").contains(.gluten))
+        #expect(AllergyGuard.allergens(inText: "Rice flour, then add flour.").contains(.gluten))
+        #expect(AllergyGuard.allergens(inText: "Pirinç unlu süte buğday unu ekle.").contains(.gluten))
+    }
+
     @Test func noUndeclaredSesameInPastries() throws {
         let pastries = try RecipeCatalog.loadBundled().filter { ["mayali-pogaca", "tuzlu-kurabiye"].contains($0.id) }
         #expect(pastries.count == 2)

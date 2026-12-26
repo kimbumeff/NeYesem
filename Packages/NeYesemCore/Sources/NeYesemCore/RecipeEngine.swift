@@ -214,7 +214,7 @@ public enum AllergyGuard {
 
     /// Phrases that look like an allergen keyword but are not that allergen ("pirinç unu" is gluten-free).
     static let exemptions: [Allergen: [String]] = [
-        .gluten: ["pirinç unu", "mısır unu", "nohut unu", "badem unu", "patates unu", "karabuğday unu",
+        .gluten: ["pirinç unu", "pirinç unlu", "pirinç ununu", "pirinç unuyla", "mısır unu", "nohut unu", "badem unu", "patates unu", "karabuğday unu",
                   "hindistan cevizi unu", "lupin unu", "acı bakla unu"],
         .sut: ["hindistan cevizi sütü", "badem sütü", "soya sütü", "yulaf sütü", "pirinç sütü", "fındık sütü",
                "hindistan cevizi kreması"],
@@ -283,7 +283,11 @@ public enum AllergyGuard {
 
     private static func englishAllergens(_ text: String) -> Set<Allergen> {
         let lower = text.lowercased()
-        var words = Set(lower.split(whereSeparator: { !$0.isLetter }).map(String.init))
+        // Remove only the rice-flour phrase. A second flour mention must still count.
+        let english = lower.contains("flour")
+            ? lower.replacingOccurrences(of: #"\brice[ \t]+flour\b"#, with: " ", options: .regularExpression)
+            : lower
+        var words = Set(english.split(whereSeparator: { !$0.isLetter }).map(String.init))
         // "Soy" is also the Turkish instruction to peel a vegetable.
         if lower == "soy" || lower.contains("soy ") && ["sauce", "milk", "protein", "beans", "flour", "oil"].contains(where: { lower.contains("soy " + $0) }) {
             words.insert("soya")
@@ -291,15 +295,34 @@ public enum AllergyGuard {
         return Set(Allergen.allCases.filter { !(englishWords[$0] ?? []).isDisjoint(with: words) })
     }
 
+    // A conservative index only shortlists groups. The original matcher still
+    // checks each phrase and its exemptions before accepting a match.
+    private static let proseIndex: [String: Set<Allergen>] = {
+        var result: [String: Set<Allergen>] = [:]
+        for group in Allergen.allCases {
+            for phrase in (keywords[group] ?? []) + (exactKeywords[group] ?? []) {
+                if let first = phrase.split(separator: " ").first {
+                    result[String(first.prefix(2)), default: []].insert(group)
+                }
+            }
+        }
+        return result
+    }()
+
     public static func allergens(inText text: String) -> Set<Allergen> {
-        // Do not let "sütsüz" in one sentence exempt actual milk anywhere else.
         let normalized = TextNormalizer.strippingPunctuation(TextNormalizer.normalize(text))
-            .split(separator: " ").filter { !$0.hasPrefix("balıkesir") }.joined(separator: " ")
+        let tokens = normalized.split(separator: " ").filter { !$0.hasPrefix("balıkesir") }.map(String.init)
         var found = englishAllergens(text)
-        for allergen in Allergen.allCases where !found.contains(allergen) {
-            let markers = freeFromMarkers[allergen] ?? []
-            let cleaned = normalized.split(separator: " ").filter { !markers.contains(String($0)) }.joined(separator: " ")
-            if AllergenMatcher.contains(allergen, in: cleaned) { found.insert(allergen) }
+        var groups = Set<Allergen>()
+        for token in tokens {
+            if let candidates = proseIndex[String(token.prefix(2))] { groups.formUnion(candidates) }
+        }
+        let cleanText = tokens.joined(separator: " ")
+        for group in groups where !found.contains(group) {
+            // A free-from marker must never exempt a separate ingredient.
+            let markers = freeFromMarkers[group] ?? []
+            let cleaned = markers.isEmpty ? cleanText : tokens.filter { !markers.contains($0) }.joined(separator: " ")
+            if AllergenMatcher.contains(group, in: cleaned) { found.insert(group) }
         }
         return found
     }

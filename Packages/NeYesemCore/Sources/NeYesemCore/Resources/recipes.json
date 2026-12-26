@@ -2,7 +2,7 @@
   {
     "id": "menemen",
     "title": "Menemen",
-    "summary": "Tereyağında yumuşayan biberler, suyunu salmış domates ve kremamsı pişen yumurta. Yanına taze ekmek şart.",
+    "summary": "Yumuşacık biberler, suyunu salmış domates ve kısık ateşte pişen yumurtayla tavada menemen.",
     "category": "kahvalti",
     "cookingTimeMinutes": 20,
     "difficulty": "easy",
@@ -69,7 +69,7 @@
         "instruction": "Domateslerin kabuğunu soy (üstüne çapraz çizik atıp 1 dakika sıcak suda bekletirsen kolay soyulur), sonra küçük küp doğra. Biberlerin çekirdeklerini ayıklayıp ince halkalar halinde doğra."
       },
       {
-        "instruction": "Geniş bir tavada ya da sahanda 1 yemek kaşığı tereyağını orta ateşte erit."
+        "instruction": "Geniş bir tavada ya da sahanda seçtiğin yağdan 1 yemek kaşığı ısıt. Orta ateşte devam et."
       },
       {
         "instruction": "Biberleri ekle, ara ara karıştırarak yumuşayıp rengi hafif açılana kadar kavur.",

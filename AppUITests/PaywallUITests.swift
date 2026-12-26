@@ -109,7 +109,7 @@ final class PaywallUITests: XCTestCase {
         }, object: nil)
         XCTAssertEqual(XCTWaiter().wait(for: [transaction], timeout: 30), .completed, "StoreKit must record " + id)
         XCTAssertEqual(Set(session.allTransactions().map { $0.productIdentifier }), [id])
-        let active = app.staticTexts["paywall_active"]
+        let active = app.staticTexts.matching(identifier: "paywall_active").firstMatch
         XCTAssertTrue(active.waitForExistence(timeout: 30), "Verified purchase must unlock the active card")
         XCTAssertEqual(active.label, "Premium açık")
         XCTAssertFalse(buy.exists)
