@@ -192,7 +192,16 @@ final class SubscriptionStore {
                 continue
             }
             // StoreKit includes billing grace periods even after the original expiration date.
-            guard isPremiumPlan(transaction) else { continue }
+            guard isPremiumPlan(transaction), let end = transaction.expirationDate else { continue }
+            if end <= Date() {
+                // A past period can be current only during verified billing grace.
+                guard let status = await transaction.subscriptionStatus,
+                      status.state == .inGracePeriod,
+                      case let .verified(current) = status.transaction,
+                      current.id == transaction.id, isPremiumPlan(current),
+                      case let .verified(renewal) = status.renewalInfo,
+                      let graceEnd = renewal.gracePeriodExpirationDate, graceEnd > Date() else { continue }
+            }
             if active == nil || (transaction.expirationDate ?? .distantPast) > (active?.expirationDate ?? .distantPast) {
                 active = transaction
             }
@@ -235,6 +244,13 @@ final class SubscriptionStore {
         guard revision == entitlementRevision, !Task.isCancelled else { return }
         if let status, case let .verified(current) = status.transaction,
            current.id == active?.id, case let .verified(renewal) = status.renewalInfo {
+            // A signed status can supersede an older currentEntitlements snapshot of the same period.
+            if status.state == .expired || status.state == .revoked ||
+                status.state == .inBillingRetryPeriod || !isPremiumPlan(current) {
+                applyEntitlement(nil)
+                await TrialEndReminder.update(trialEnd: nil)
+                return
+            }
             willAutoRenew = renewal.willAutoRenew
             inGracePeriod = status.state == .inGracePeriod
             if inGracePeriod { scheduleRefresh(at: renewal.gracePeriodExpirationDate) }

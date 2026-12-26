@@ -138,7 +138,15 @@ final class PaywallUITests: XCTestCase {
             XCTAssertTrue(app.navigationBars["Profil"].nyWait())
             let restore = app.buttons["premium_restore"]
             // A disabled restore control cannot be required to accept a tap.
-            XCTAssertTrue(app.nyScrollUntilExists(restore))
+            // Closing the paywall returns to the upgrade row, *below* restore.
+            // Move toward the top in small steps without pulling down the profile sheet.
+            for _ in 0..<5 {
+                if restore.exists { break }
+                let point = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.36))
+                point.press(forDuration: 0.05, thenDragTo: point.withOffset(CGVector(dx: 0, dy: 170)),
+                            withVelocity: .slow, thenHoldForDuration: 0.2)
+            }
+            XCTAssertTrue(restore.waitForExistence(timeout: 5))
             XCTAssertTrue(restore.exists && !restore.isEnabled)
             XCTAssertTrue(app.nyScrollTo(app.buttons["premium_upgrade"]))
             XCTAssertTrue(session.allTransactions().isEmpty)
@@ -209,6 +217,11 @@ final class PaywallUITests: XCTestCase {
             planRow.value as? String == "Ücretsiz"
         }, object: nil)
         let freeResult = XCTWaiter().wait(for: [freePlan], timeout: 45)
+        if freeResult != .completed {
+            let value = planRow.value as? String
+            print("Checkout phase expiry valueMissing=\(value == nil) premium=\(value?.contains("Premium") == true) manage=\(app.buttons["premium_manage"].exists) upgrade=\(app.buttons["premium_upgrade"].exists)")
+            nySnapshot("expiry-test")
+        }
         XCTAssertEqual(freeResult, .completed)
         XCTAssertEqual(planRow.value as? String, "Ücretsiz")
         XCTAssertTrue(app.nyScrollTo(app.buttons["premium_restore"]))

@@ -21,6 +21,8 @@ struct PremiumStatusView: View {
                     .typeStyle(subscriptions.isPremium ? .rowTitle : .body)
                     .foregroundStyle(subscriptions.isPremium ? Color.olive : Color.inkSoft)
             }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text("Plan"))
             .accessibilityValue(Text(verbatim: planName))
             .accessibilityIdentifier("premium_plan")
 
