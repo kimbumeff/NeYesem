@@ -61,6 +61,9 @@ final class PaywallUITests: XCTestCase {
 
     private func purchasePlan(_ plan: String, variant: String) throws {
         let url = try XCTUnwrap(Bundle(for: PaywallUITests.self).url(forResource: "NeYesem", withExtension: "storekit"))
+        // Stop the previous app before resetting the shared simulator store.
+        let previous = XCUIApplication()
+        if previous.state != .notRunning { previous.terminate() }
         let session = try SKTestSession(contentsOf: url)
         session.resetToDefaultState()
         session.clearTransactions()
@@ -109,6 +112,7 @@ final class PaywallUITests: XCTestCase {
         }, object: nil)
         XCTAssertEqual(XCTWaiter().wait(for: [transaction], timeout: 30), .completed, "StoreKit must record " + id)
         XCTAssertEqual(Set(session.allTransactions().map { $0.productIdentifier }), [id])
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 15))
         let active = app.staticTexts.matching(identifier: "paywall_active").firstMatch
         XCTAssertTrue(active.waitForExistence(timeout: 30), "Verified purchase must unlock the active card")
         XCTAssertEqual(active.label, "Premium açık")
