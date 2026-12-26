@@ -261,6 +261,9 @@ struct ProfileView: View {
 
     @ViewBuilder
     private var legalLinks: some View {
+        Link("Destek al", destination: PremiumConfig.supportURL)
+            .buttonStyle(TextButtonStyle())
+            .accessibilityIdentifier("profile_support")
         Link("Gizlilik Politikası", destination: PremiumConfig.privacyURL)
             .buttonStyle(TextButtonStyle())
         Link("Kullanım Koşulları", destination: PremiumConfig.termsURL)

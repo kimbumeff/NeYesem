@@ -1,3 +1,4 @@
+import NeYesemCore
 import Foundation
 import Observation
 import os
@@ -16,13 +17,25 @@ enum PremiumConfig {
     /// Public site (GitHub Pages, sources in `site/`, deployed by `.github/workflows/pages.yml`).
     static let websiteURL = URL(string: "https://kimbumeff.github.io/NeYesem/")!
     /// Terms of Use incl. subscription terms; references Apple's standard EULA.
-    static let termsURL = URL(string: "https://kimbumeff.github.io/NeYesem/kosullar.html")!
+    static var termsURL: URL {
+        ContentLocale.current == .en ? websiteURL.appendingPathComponent("en/terms.html")
+            : URL(string: "https://kimbumeff.github.io/NeYesem/kosullar.html")!
+    }
     /// Privacy Policy / KVKK aydınlatma metni. Must match App Store Connect's Privacy Policy URL.
-    static let privacyURL = URL(string: "https://kimbumeff.github.io/NeYesem/gizlilik.html")!
+    static var privacyURL: URL {
+        ContentLocale.current == .en ? websiteURL.appendingPathComponent("en/privacy.html")
+            : URL(string: "https://kimbumeff.github.io/NeYesem/gizlilik.html")!
+    }
     /// Support / FAQ page. Must match App Store Connect's Support URL.
-    static let supportURL = URL(string: "https://kimbumeff.github.io/NeYesem/destek.html")!
+    static var supportURL: URL {
+        ContentLocale.current == .en ? websiteURL.appendingPathComponent("en/support.html")
+            : URL(string: "https://kimbumeff.github.io/NeYesem/destek.html")!
+    }
     /// Public "how to delete your account and data" page.
-    static let accountDeletionURL = URL(string: "https://kimbumeff.github.io/NeYesem/hesap-silme.html")!
+    static var accountDeletionURL: URL {
+        ContentLocale.current == .en ? websiteURL.appendingPathComponent("en/delete-account.html")
+            : URL(string: "https://kimbumeff.github.io/NeYesem/hesap-silme.html")!
+    }
     /// Apple's Standard Licensed Application EULA (applies since no custom EULA is set).
     static let appleEULAURL = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
 }

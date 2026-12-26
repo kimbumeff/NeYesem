@@ -197,3 +197,44 @@ test('two different accounts cannot both spend the final global budget slot',asy
  assert.equal(result.filter(x=>x.status==='fulfilled').length,1);
  assert.equal(result.filter(x=>x.reason?.code==='unavailable').length,1);
 });
+
+const food={name:'Pirinç',normalizedName:'pirinç',quantity:100,unit:'gram',source:'inventory'};
+const step={order:1,instruction:'Pişir.',timerSeconds:60};
+const sample={title:'Pilav',description:'Pilav',category:'ana_yemek',servings:2,cookingTimeMinutes:15,
+  difficulty:'easy',ingredients:[food],steps:[step],missingIngredients:[],warnings:[]};
+for(const feature of ['chef','recipeImport']){
+ test(feature+' enforces client portion, time, quantity and collection bounds',()=>{
+  for(const patch of [{},{servings:12,cookingTimeMinutes:300},{steps:[{...step,timerSeconds:14400}]},
+    {ingredients:[{...food,quantity:null,unit:null}]}]) assert(usable(feature,{...sample,...patch}));
+  for(const patch of [{servings:0},{servings:13},{cookingTimeMinutes:4},{cookingTimeMinutes:301},
+    {steps:Array(21).fill(step)},{ingredients:Array(31).fill(food)},
+    ...[0,-2,14401].map(timerSeconds=>({steps:[{...step,timerSeconds}]})),
+    ...[0,-1,100001,0.1].map(quantity=>({ingredients:[{...food,quantity,unit:null}]}))])
+    assert(!usable(feature,{...sample,...patch}));
+ });
+}
+test('rejected amounts and durations do not spend chef credits',async()=>{
+ const id=randomUUID();
+ for(const patch of [{servings:13},{ingredients:[{...food,quantity:-1}]},{steps:[{...step,timerSeconds:14401}]}]){
+  await assert.rejects(execute(account(id,'chef'),{...opts,send:response({...sample,...patch})}),{code:'unavailable'});
+ }
+ assert.equal((await usage(id).get()).get('chef'),undefined);
+ await execute(account(id,'chef'),{...opts,send:response(sample)});
+ assert.equal((await usage(id).get()).get('chef'),1);
+});
+for(const status of [429,500,503,'timeout']) test('one attempt and no personal debit on '+status,async()=>{
+ const id=randomUUID(),r=account(id);
+ let calls=0;
+ const send=async(_,init)=>{
+  calls++;
+  if(!init.signal) throw Error('missing signal');
+  if(status==='timeout') throw new DOMException('Timeout','TimeoutError');
+  return {ok:false,status};
+ };
+ await assert.rejects(execute(r,{...opts,send}),{code:'unavailable'});
+ await assert.rejects(execute(r,{...opts,send}),{code:'already-exists'});
+ assert.equal(calls,1);
+ const data=(await usage(id).get()).data();
+ assert.equal(data.chefChat,undefined);
+ assert.deepEqual(data.pending,{});
+});

@@ -259,9 +259,12 @@ extension XCTestCase {
         for (key, value) in environment {
             app.launchEnvironment[key] = value
         }
+        let launchStart = ProcessInfo.processInfo.systemUptime
         app.launch()
         if !app.wait(for: .runningForeground, timeout: UITestTimeout.long) {
             XCTFail("App did not reach the foreground", file: file, line: line)
+        } else {
+            print("QA foreground ms", Int((ProcessInfo.processInfo.systemUptime - launchStart) * 1000))
         }
         return app
     }

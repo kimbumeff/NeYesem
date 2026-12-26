@@ -8,6 +8,31 @@ struct KitchenIsolationTests {
         FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
     }
 
+    @Test func oldRecordsStayUntouchedAndAbsentFromGuestAndAccount() throws {
+        let base = temporaryRoot()
+        defer { try? FileManager.default.removeItem(at: base) }
+        let guest = KitchenScope.guest(root: base)
+        let owner = KitchenScope(uid: "guest", root: base)
+        try guest.prepare()
+        try owner.prepare()
+        #expect(!KitchenScope.hasUnassignedFiles(root: base))
+        let legacy = base.appendingPathComponent("kitchen.json")
+        let original = Data("unassigned".utf8)
+        try original.write(to: legacy)
+        #expect(KitchenScope.hasUnassignedFiles(root: base))
+        #expect(guest.directory != owner.directory)
+        for scope in [guest, owner] {
+            let file = FileKitchenPersistence(fileURL: scope.directory.appendingPathComponent("kitchen.json"))
+            let loaded = try file.load()
+            #expect(loaded == .empty)
+            try file.save(.empty)
+        }
+        try owner.erase()
+        let preserved = try Data(contentsOf: legacy)
+        #expect(preserved == original)
+        #expect(FileManager.default.fileExists(atPath: guest.directory.appendingPathComponent("kitchen.json").path))
+    }
+
     @Test func separateOwnersSurviveReopenAndDeletion() throws {
         let base = temporaryRoot()
         defer { try? FileManager.default.removeItem(at: base) }

@@ -141,12 +141,15 @@ final class KitchenStore {
         }
     }
 
-    private func persistLocally() {
+    @discardableResult
+    private func persistLocally(_ candidate: KitchenSnapshot? = nil) -> Bool {
         do {
-            try persistence.save(snapshot)
+            try persistence.save(candidate ?? snapshot)
+            return true
         } catch {
             logger.error("Kitchen save failed: \(String(describing: error), privacy: .private)")
             userMessage = String(appLocalized: "Değişiklik kaydedilemedi. Lütfen tekrar dene.")
+            return false
         }
     }
 
@@ -173,8 +176,8 @@ final class KitchenStore {
             .prunedDeletions(before: date.addingTimeInterval(-Self.tombstoneLifetime))
         let changes = KitchenChanges.between(snapshot, next)
         guard !changes.isEmpty else { return }
+        guard persistLocally(next) else { return }
         replaceState(with: next)
-        persistLocally()
         guard let cloud else { return }
         do {
             try cloud.push(changes)
@@ -199,9 +202,13 @@ final class KitchenStore {
             guard generation == cloudGeneration else { return }
             let lastSync = defaults.object(forKey: Self.lastSyncKey(key)) as? Date
             let merged = SnapshotMerger.merge(local: snapshot, remote: remote, lastSync: lastSync)
+            let saved = merged.prunedDeletions(before: now().addingTimeInterval(-Self.tombstoneLifetime))
+            guard persistLocally(saved) else {
+                syncStatus = .failed
+                return
+            }
+            replaceState(with: saved)
             try newCloud.push(KitchenChanges.between(remote, merged))
-            replaceState(with: merged.prunedDeletions(before: now().addingTimeInterval(-Self.tombstoneLifetime)))
-            persistLocally()
             cloud = newCloud
             cloudKey = key
             hasMergedWithCloud = true
@@ -286,7 +293,11 @@ final class KitchenStore {
             savedRecipes = items.sorted { $0.createdAt < $1.createdAt }
             rerank()
         }
-        persistLocally()
+        guard persistLocally() else {
+            stopCloud()
+            syncStatus = .failed
+            return
+        }
         markSynced()
     }
 

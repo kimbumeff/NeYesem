@@ -12801,6 +12801,26 @@
         }
       }
     },
+    "Destek al": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get support"
+          }
+        }
+      }
+    },
+    "Önceki sürümden kalan kayıtlar cihazda korundu. Kime ait oldukları doğrulanamadığı için ayrı tutuluyor. Uygulamayı silmeden önce Profil’den destek al.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Records from the previous version are still on this device. We keep them separate because we could not verify their owner. Contact support from Profile before deleting the app."
+          }
+        }
+      }
+    },
     "Kayıtlı verilerin okunamadı. Verilerini korumak için bu dosyaya kayıt durduruldu.": {
       "localizations": {
         "en": {

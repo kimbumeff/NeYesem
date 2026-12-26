@@ -11,12 +11,12 @@ final class KitchenSession {
     private(set) var ready: Bool
 
     private static func open(_ uid: String?) -> (KitchenStore, RecipeLibrary, MealPlanStore, Bool) {
-        guard let uid, !uid.isEmpty else {
+        if uid == nil && ProcessInfo.processInfo.arguments.contains("-uiTesting") {
             let store = KitchenStore.makeDefault()
             return (store, RecipeLibrary.makeDefault(store: store), MealPlanStore.makeDefault(), true)
         }
 
-        let scope = KitchenScope(uid: uid)
+        let scope = uid.map { KitchenScope(uid: $0) } ?? KitchenScope.guest()
         do {
             try scope.prepare()
             guard let defaults = UserDefaults(suiteName: scope.suite) else { throw CocoaError(.fileReadUnknown) }
@@ -27,6 +27,12 @@ final class KitchenSession {
                 photos: RecipePhotoStore(directory: scope.directory.appendingPathComponent("RecipePhotos", isDirectory: true)))
             let plans = MealPlanStore(persistence: FileMealPlanPersistence(
                 fileURL: scope.directory.appendingPathComponent("meal-plan.json")))
+            let noticeKey = "kitchen.unassigned.notice.v1"
+            if store.userMessage == nil, KitchenScope.hasUnassignedFiles(),
+               !UserDefaults.standard.bool(forKey: noticeKey) {
+                store.userMessage = String(appLocalized: "Önceki sürümden kalan kayıtlar cihazda korundu. Kime ait oldukları doğrulanamadığı için ayrı tutuluyor. Uygulamayı silmeden önce Profil’den destek al.")
+                UserDefaults.standard.set(true, forKey: noticeKey)
+            }
             return (store, library, plans, true)
         } catch {
             // An unavailable protected folder must never fall back to guest files.

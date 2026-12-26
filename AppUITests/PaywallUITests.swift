@@ -152,6 +152,25 @@ final class PaywallUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Premium aboneliğin geri yüklendi."].exists)
         XCTAssertEqual(session.allTransactions().map { $0.identifier }, transactionIDs)
         XCTAssertEqual(Set(session.allTransactions().map { $0.productIdentifier }), [id])
+        app.alerts.firstMatch.buttons["Tamam"].nyTapWhenHittable()
+        XCTAssertTrue(app.alerts.firstMatch.nyWaitForDisappearance())
+        // End the local entitlement only after all positive checkout and restore checks.
+        if plan == "monthly" {
+            try session.refundTransaction(identifier: XCTUnwrap(transactionIDs.first))
+        } else {
+            try session.expireSubscription(productIdentifier: id)
+        }
+        // Reopen the same profile section to avoid offscreen cells masquerading as absence.
+        app.navigationBars["Profil"].buttons["Bitti"].nyTapWhenHittable()
+        XCTAssertTrue(app.navigationBars["Profil"].nyWaitForDisappearance())
+        app.buttons["Profil ve tercihler"].nyTapWhenHittable(timeout: UITestTimeout.long)
+        XCTAssertTrue(app.navigationBars["Profil"].nyWait())
+        XCTAssertTrue(app.nyScrollTo(app.buttons["premium_restore"]))
+        XCTAssertTrue(app.buttons["premium_upgrade"].waitForExistence(timeout: 45),
+                      "Refunded or expired access must no longer grant Premium")
+        XCTAssertFalse(app.buttons["premium_manage"].exists)
+        XCTAssertEqual(session.allTransactions().map { $0.identifier }, transactionIDs)
+        print("Checkout phase inactive " + plan)
     }
     #endif
 

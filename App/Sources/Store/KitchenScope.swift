@@ -14,6 +14,24 @@ struct KitchenScope {
         suite = "com.neyesem.kitchen." + token
     }
 
+    private init(directory: URL, suite: String) {
+        self.directory = directory
+        self.suite = suite
+    }
+
+    // The pre-isolation root can contain records from several people. Preserve it
+    // in place, never use it as an implicit guest store or infer ownership from login.
+    static func guest(root: URL = FileKitchenPersistence.defaultURL.deletingLastPathComponent()) -> KitchenScope {
+        KitchenScope(directory: root.appendingPathComponent("GuestKitchen-v2", isDirectory: true),
+                     suite: "com.neyesem.guest.v2")
+    }
+
+    static func hasUnassignedFiles(root: URL = FileKitchenPersistence.defaultURL.deletingLastPathComponent()) -> Bool {
+        ["kitchen.json", "cooklog.json", "recipe-library.json", "RecipePhotos", "meal-plan.json"].contains {
+            FileManager.default.fileExists(atPath: root.appendingPathComponent($0).path)
+        }
+    }
+
     func prepare() throws {
         var folder = directory
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
