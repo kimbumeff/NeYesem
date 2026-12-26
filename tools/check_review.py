@@ -95,3 +95,17 @@ for label in labels:
     assert catalog[label]["localizations"]["en"]["stringUnit"]["value"]==translations[label]
 assert translations["adet"]=="pcs" and translations["yemek kaşığı"]=="tbsp"
 print(len(labels),"measurement labels OK")
+
+# Account-scoped writes, truthful camera copy and no success UI on failed saves.
+scope=read("App/Sources/Store/KitchenSession.swift")
+assert "store.disconnectCloud(clearingLocalData: false)" in scope
+for name in ["kitchen.json","recipe-library.json","RecipePhotos","meal-plan.json"]:
+    assert 'scope.directory.appendingPathComponent("'+name+'"' in scope
+library=read("App/Sources/Features/Library/RecipeLibrary.swift").split("private func commit(",1)[1]
+assert library.index("try persistence.save(newSnapshot)") < library.index("snapshot = newSnapshot")
+for view in ["Import/RecipeImportPreviewView","Library/CustomRecipeEditor"]:
+    assert "guard library.saveCustomRecipe" in read("App/Sources/Features/"+view+".swift")
+camera=json.loads(read("App/Resources/InfoPlist.xcstrings"))["strings"]["NSCameraUsageDescription"]["localizations"]
+assert "thumbnail" in camera["en"]["stringUnit"]["value"] and "küçük" in camera["tr"]["stringUnit"]["value"]
+assert camera["tr"]["stringUnit"]["value"] in read("project.yml")
+print("Account files, recipe save and camera purpose checks OK")

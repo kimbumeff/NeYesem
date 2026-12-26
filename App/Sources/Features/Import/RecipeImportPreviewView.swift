@@ -41,6 +41,9 @@ struct RecipeImportPreviewView: View {
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 0) {
                 Rule(.hair)
+                if let problem = library.userMessage {
+                    Text(verbatim: problem).foregroundStyle(Color.accent).screenMargin()
+                }
                 Button("Tariflerime kaydet", action: save)
                     .buttonStyle(PrimaryButtonStyle())
                     .accessibilityIdentifier("import_save")
@@ -231,7 +234,7 @@ struct RecipeImportPreviewView: View {
             withAnimation { showsIssues = true }
             return
         }
-        library.saveCustomRecipe(recipe)
+        guard library.saveCustomRecipe(recipe) else { return }
         onSaved(recipe)
     }
 

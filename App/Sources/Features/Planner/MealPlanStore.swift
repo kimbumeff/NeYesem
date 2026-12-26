@@ -85,6 +85,7 @@ final class MealPlanStore {
     private(set) var hasSavedState = false
 
     /// Recipes already offered per slot by "Değiştir", so repeated taps cycle through alternatives.
+    private var unreadable = false
     private var offered: [MealPlanSlotKey: Set<String>] = [:]
     private let persistence: any MealPlanPersistence
     private let makeSeed: () -> UInt64
@@ -202,14 +203,19 @@ final class MealPlanStore {
             hasSavedState = state != .empty
         } catch {
             logger.error("Meal plan load failed: \(String(describing: error), privacy: .private)")
-            userMessage = String(appLocalized: "Kayıtlı menün okunamadı. Yeni bir menü oluşturabilirsin.")
+            unreadable = true
+            userMessage = String(appLocalized: "Kayıtlı verilerin okunamadı. Verilerini korumak için bu dosyaya kayıt durduruldu.")
         }
     }
 
     private func save() {
-        hasSavedState = true
+        guard !unreadable else {
+            userMessage = String(appLocalized: "Kayıtlı verilerin okunamadı. Verilerini korumak için bu dosyaya kayıt durduruldu.")
+            return
+        }
         do {
             try persistence.save(MealPlanState(options: options, plan: plan))
+            hasSavedState = true
         } catch {
             logger.error("Meal plan save failed: \(String(describing: error), privacy: .private)")
             userMessage = String(appLocalized: "Menün kaydedilemedi. Lütfen tekrar dene.")

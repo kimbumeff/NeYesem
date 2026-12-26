@@ -61,8 +61,8 @@ struct AccountSection: View {
 
     private var signOutMessage: String {
         store.syncStatus == .on
-            ? String(appLocalized: "Verilerin hesabında kalır ve bu cihazdan kaldırılır. Tekrar giriş yapınca geri gelir.")
-            : String(appLocalized: "Senkron tamamlanmadığı için verilerin bu cihazda kalacak.")
+            ? String(appLocalized: "Bu hesap için ayrılan kayıtlar çıkıştan sonra görünmez. Aynı hesapla giriş yapınca yeniden açılır.")
+            : String(appLocalized: "Eşitleme tamamlanmadı. Bu cihazdaki kayıtlara aynı hesapla yeniden giriş yaparak ulaşabilirsin.")
     }
 
     /// "Bu cihazda saklanıyor." + explanation, one VoiceOver element.
@@ -274,8 +274,11 @@ private struct DeleteAccountSheet: View {
         if deleted {
             // Clear the local kitchen and cooking log after Firebase confirms deletion.
             usage.forgetAccount(uid)
-            guard account.signedInUID == nil || account.signedInUID == uid else { return }
-            store.clearLocalData()
+            do {
+                try KitchenScope(uid: uid).erase()
+            } catch {
+                account.errorMessage = String(appLocalized: "Hesap silindi ancak cihazdaki bazı dosyalar kaldı. Destekle iletişime geç.")
+            }
             dismiss()
         } else if store.syncStatus == .off, account.signedInUID == uid {
             // Deletion failed after sync was stopped: resume syncing the still-existing account.

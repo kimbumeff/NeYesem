@@ -1,0 +1,69 @@
+import Foundation
+import Testing
+import NeYesemCore
+
+@Suite("KitchenIsolationTests")
+struct KitchenIsolationTests {
+    private func temporaryRoot() -> URL {
+        FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+    }
+
+    @Test func separateOwnersSurviveReopenAndDeletion() throws {
+        let base = temporaryRoot()
+        defer { try? FileManager.default.removeItem(at: base) }
+        let uid = UUID().uuidString
+        let a = KitchenScope(uid: uid, root: base)
+        let b = KitchenScope(uid: UUID().uuidString, root: base)
+        try a.prepare()
+        try b.prepare()
+        #expect(a.directory != b.directory)
+        #expect(a.suite != b.suite)
+        #expect(!a.directory.path.contains(uid))
+        let fileA = a.directory.appendingPathComponent("kitchen.json")
+        let fileB = b.directory.appendingPathComponent("kitchen.json")
+        let saved = KitchenSnapshot(inventory: [], shopping: [], preferences: UserPreferences(allergies: [.susam]))
+        try FileKitchenPersistence(fileURL: fileA).save(saved)
+        let reopened = KitchenScope(uid: uid, root: base)
+        let reloaded = try FileKitchenPersistence(fileURL: reopened.directory.appendingPathComponent("kitchen.json")).load()
+        #expect(reloaded == saved)
+        let empty = try FileKitchenPersistence(fileURL: fileB).load()
+        #expect(empty == .empty)
+        try FileKitchenPersistence(fileURL: fileB).save(.empty)
+        try a.erase()
+        try a.erase()
+        #expect(!FileManager.default.fileExists(atPath: fileA.path))
+        #expect(FileManager.default.fileExists(atPath: fileB.path))
+    }
+
+    @Test func corruptSnapshotCannotBeOverwrittenByAnEmptySave() throws {
+        let root = temporaryRoot()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let file = root.appendingPathComponent("kitchen.json")
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        let broken = Data("{bad".utf8)
+        try broken.write(to: file)
+        let storage = FileKitchenPersistence(fileURL: file)
+        let copy = storage
+        #expect(throws: (any Error).self) { _ = try storage.load() }
+        #expect(throws: (any Error).self) { try copy.save(.empty) }
+        let after = try Data(contentsOf: file)
+        #expect(after == broken)
+        try copy.saveCookLog([])
+    }
+
+    @Test func brokenCookingLogDoesNotFreezePantry() throws {
+        let root = temporaryRoot()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let file = root.appendingPathComponent("kitchen.json")
+        let log = root.appendingPathComponent("cooklog.json")
+        let storage = FileKitchenPersistence(fileURL: file)
+        try storage.save(.empty)
+        let broken = Data("[bad".utf8)
+        try broken.write(to: log)
+        #expect(throws: (any Error).self) { _ = try storage.loadCookLog() }
+        #expect(throws: (any Error).self) { try storage.saveCookLog([]) }
+        try storage.save(.empty)
+        let after = try Data(contentsOf: log)
+        #expect(after == broken)
+    }
+}

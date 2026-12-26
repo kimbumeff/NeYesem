@@ -1462,5 +1462,8 @@
   "Önceki sürümde bu cihazda tutulan hesapla ilişkisiz tüm analizler ve küçük fotoğraflar silinir. Bu işlem geri alınamaz.": "This permanently deletes all unassigned analyses and thumbnails saved by earlier versions on this device. This cannot be undone.",
   "Hesabın ve kişisel mutfak verilerin silinir. Bu cihazda hesabına bağlı tabak geçmişi de silinir. Aylık AI sayaçları ve eski sürümdeki hesapsız geçmiş kalabilir. Hesabı silmek Apple aboneliğini iptal etmez. İptal etmezsen ücret alınmaya devam edebilir. %@": "Your account, personal kitchen data and dish history for this account on this device will be deleted. Monthly AI counters and older unassigned history may remain. Deleting your account does not cancel your Apple subscription. You may still be charged until you cancel it. %@",
   "Kayıtlı verilerin okunamadı. Verilerini korumak için bu dosyaya kayıt durduruldu.": "Your saved data could not be read. Saving to this file is paused to protect your data.",
-  "Bu yanıtı gıda güvenliği açısından doğrulayamadık. Başka bir yemek sorabilirsin.": "We could not verify the food safety of this answer. Try asking about a different meal."
+  "Bu yanıtı gıda güvenliği açısından doğrulayamadık. Başka bir yemek sorabilirsin.": "We could not verify the food safety of this answer. Try asking about a different meal.",
+  "Bu hesap için ayrılan kayıtlar çıkıştan sonra görünmez. Aynı hesapla giriş yapınca yeniden açılır.": "This account’s records will be hidden after you sign out. Sign in with the same account to access them again.",
+  "Eşitleme tamamlanmadı. Bu cihazdaki kayıtlara aynı hesapla yeniden giriş yaparak ulaşabilirsin.": "Sync is incomplete. Sign back in with the same account to access the records on this device.",
+  "Hesap silindi ancak cihazdaki bazı dosyalar kaldı. Destekle iletişime geç.": "Your account was deleted, but some files remain on this device. Contact support."
 }

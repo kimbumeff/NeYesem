@@ -11,7 +11,22 @@ struct NeYesemApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
+            Group {
+                if services.kitchen.uid != services.account.signedInUID {
+                    ProgressView()
+                } else if services.kitchen.ready {
+                    RootView()
+                } else {
+                    VStack {
+                        Text("Kayıtlı verilerin okunamadı. Verilerini korumak için bu dosyaya kayıt durduruldu.")
+                        Button("Tekrar dene") {
+                            services.changeKitchen(to: services.account.signedInUID)
+                        }
+                        Button("Çıkış yap") { services.account.signOut() }
+                    }
+                    .padding()
+                }
+            }
                 // A language switch rebuilds every screen so all text is read again.
                 .id(services.language.language)
                 .id(services.account.signedInUID)
@@ -57,7 +72,8 @@ struct NeYesemApp: App {
 @MainActor
 final class AppServices {
     let language: LanguageSettings
-    let store: KitchenStore
+    let kitchen: KitchenSession
+    var store: KitchenStore { kitchen.store }
     let account: AccountService
     let subscriptions: SubscriptionStore
     let usage: UsageTracker
@@ -67,8 +83,8 @@ final class AppServices {
     let settings: AppSettings
     let analytics: AppAnalytics
     let flags: RemoteFlags
-    let library: RecipeLibrary
-    let mealPlans: MealPlanStore
+    var library: RecipeLibrary { kitchen.library }
+    var mealPlans: MealPlanStore { kitchen.plans }
     let watchSync: WatchSyncService
     let network: NetworkMonitor
 
@@ -88,14 +104,11 @@ final class AppServices {
         analytics = AppAnalytics(isLive: firebaseReady, isEnabled: settings.analyticsEnabled)
         flags = RemoteFlags(useRemoteConfig: firebaseReady)
         flags.start()
-        store = KitchenStore.makeDefault()
-        library = RecipeLibrary.makeDefault(store: store)
-        mealPlans = MealPlanStore.makeDefault()
+        account = AccountService(isAvailable: firebaseReady)
+        kitchen = KitchenSession(uid: account.signedInUID)
         watchSync = WatchSyncService()
-        watchSync.start(store: store)
         network = NetworkMonitor()
         network.start()
-        account = AccountService(isAvailable: firebaseReady)
         #if DEBUG && targetEnvironment(simulator)
         let testStore = ProcessInfo.processInfo.arguments.contains("-localStoreKitTest")
         subscriptions = SubscriptionStore(isEnabled: !isUITesting || testStore)
@@ -125,10 +138,25 @@ final class AppServices {
             dailyCap: { isUITesting ? 0 : remoteFlags.aiDailyCap },
             defaults: isUITesting ? UserDefaults(suiteName: "NeYesem.MockAI")! : .standard
         )
+        usage.selectAccount(account.signedInUID)
+        if kitchen.ready {
+            watchSync.start(store: store)
+            if let uid = account.signedInUID { household.start(uid: uid) }
+        }
         if isUITesting { ai.sharingAllowed = !ProcessInfo.processInfo.arguments.contains("-testAIConsent") }
     }
 
     /// Applies the analytics/crash-report toggle from `AppSettings` without waiting for a relaunch.
+    func changeKitchen(to uid: String?) {
+        household.stop()
+        kitchen.select(uid)
+        watchSync.replaceStore(store)
+        WidgetSnapshotWriter.shared.update(from: store)
+        guard kitchen.ready else { return }
+        watchSync.start(store: store)
+        if let uid { household.start(uid: uid) }
+    }
+
     func applyAnalyticsConsent(_ enabled: Bool) {
         analytics.setCollectionEnabled(enabled)
         CrashReporter.shared.setCollectionEnabled(enabled)
@@ -140,16 +168,8 @@ final class AppServices {
 @MainActor
 enum CloudSession {
     static func userChanged(from oldUID: String?, to newUID: String?, services: AppServices) {
-        if let newUID {
-            if let oldUID, oldUID != newUID {
-                services.household.stop()
-                services.store.disconnectCloud(clearingLocalData: true)
-            }
-            services.household.start(uid: newUID)
-        } else {
-            services.household.stop()
-            services.store.disconnectCloud(clearingLocalData: oldUID != nil)
-        }
+        guard oldUID != newUID else { return }
+        services.changeKitchen(to: newUID)
     }
 
     /// Attaches the store to `owner`'s kitchen, first dropping the device copy if it belongs elsewhere.
@@ -278,7 +298,7 @@ struct RootView: View {
         // Cooking mode is never open at launch: a timer Live Activity still on the Lock Screen
         // is a leftover from a crash or force quit.
         .task { CookingLiveActivityController.shared.endAll() }
-        .onChange(of: household.kitchenOwner) { _, owner in
+        .onChange(of: household.kitchenOwner, initial: true) { _, owner in
             // nil = not resolved yet (or signed out): never guess which kitchen to merge into.
             guard let owner, let uid = account.signedInUID, uid != account.deletingUID else { return }
             Task { @MainActor in

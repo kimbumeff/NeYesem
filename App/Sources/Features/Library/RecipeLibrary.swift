@@ -130,6 +130,7 @@ final class RecipeLibrary {
     private let persistence: any RecipeLibraryPersistence
     private let photos: RecipePhotoStore
     private let now: () -> Date
+    private var unreadable = false
     private let photoCache = NSCache<NSString, UIImage>()
     private let logger = Logger(subsystem: "com.neyesem.app", category: "RecipeLibrary")
 
@@ -147,7 +148,8 @@ final class RecipeLibrary {
             snapshot = try persistence.load()
         } catch {
             logger.error("Library load failed: \(String(describing: error), privacy: .private)")
-            userMessage = String(appLocalized: "Tarif defterin okunamadı. Yeni eklediklerin güvenle kaydedilecek.")
+            unreadable = true
+            userMessage = String(appLocalized: "Kayıtlı verilerin okunamadı. Verilerini korumak için bu dosyaya kayıt durduruldu.")
         }
     }
 
@@ -225,7 +227,7 @@ final class RecipeLibrary {
             recipeIds: recipe.map { [$0.id] } ?? [],
             at: now()
         ) else { return nil }
-        commit(result.snapshot)
+        guard commit(result.snapshot) else { return nil }
         return result.collection
     }
 
@@ -262,21 +264,23 @@ final class RecipeLibrary {
     // MARK: Custom recipes
 
     /// Saves a new or edited custom recipe. `photo` is JPEG data; pass `removePhoto` to drop it.
-    func saveCustomRecipe(_ recipe: Recipe, photo: Data? = nil, removePhoto: Bool = false) {
-        guard RecipeLibrarySnapshot.isCustomRecipeId(recipe.id) else { return }
-        commit(snapshot.upsertingCustomRecipe(recipe))
+    @discardableResult
+    func saveCustomRecipe(_ recipe: Recipe, photo: Data? = nil, removePhoto: Bool = false) -> Bool {
+        guard RecipeLibrarySnapshot.isCustomRecipeId(recipe.id),
+              commit(snapshot.upsertingCustomRecipe(recipe)) else { return false }
         if let photo {
-            storePhoto(photo, for: recipe.id)
+            return storePhoto(photo, for: recipe.id)
         } else if removePhoto {
-            deletePhoto(for: recipe.id)
+            return deletePhoto(for: recipe.id)
         }
+        return true
     }
 
     /// Deletes the recipe with its photo, note, favorite mark and collection memberships.
     func deleteCustomRecipe(_ recipe: Recipe) {
         guard isCustom(recipe) else { return }
+        guard commit(snapshot.removingCustomRecipe(id: recipe.id)) else { return }
         if store.isFavorite(recipe) { store.toggleFavorite(recipe) }
-        commit(snapshot.removingCustomRecipe(id: recipe.id))
         deletePhoto(for: recipe.id)
     }
 
@@ -292,25 +296,30 @@ final class RecipeLibrary {
         return image
     }
 
-    private func storePhoto(_ jpeg: Data, for recipeId: String) {
+    private func storePhoto(_ jpeg: Data, for recipeId: String) -> Bool {
         do {
             try photos.save(jpeg, for: recipeId)
         } catch {
             logger.error("Photo save failed: \(String(describing: error), privacy: .private)")
             userMessage = String(appLocalized: "Fotoğraf kaydedilemedi. Lütfen tekrar dene.")
+            return false
         }
         photoCache.removeObject(forKey: recipeId as NSString)
         photoRevision += 1
+        return true
     }
 
-    private func deletePhoto(for recipeId: String) {
+    @discardableResult
+    private func deletePhoto(for recipeId: String) -> Bool {
         do {
             try photos.delete(for: recipeId)
         } catch {
-            logger.error("Photo delete failed: \(String(describing: error), privacy: .private)")
+            userMessage = String(appLocalized: "Kayıt silinemedi. Tekrar dene.")
+            return false
         }
         photoCache.removeObject(forKey: recipeId as NSString)
         photoRevision += 1
+        return true
     }
 
     // MARK: Saving
@@ -320,15 +329,22 @@ final class RecipeLibrary {
         commit(newSnapshot)
     }
 
-    /// The only write path: update state, then save on device.
-    private func commit(_ newSnapshot: RecipeLibrarySnapshot) {
-        guard newSnapshot != snapshot else { return }
-        snapshot = newSnapshot
+    /// Publish the new library only when the write has succeeded.
+    @discardableResult
+    private func commit(_ newSnapshot: RecipeLibrarySnapshot) -> Bool {
+        guard !unreadable else {
+            userMessage = String(appLocalized: "Kayıtlı verilerin okunamadı. Verilerini korumak için bu dosyaya kayıt durduruldu.")
+            return false
+        }
+        guard newSnapshot != snapshot else { return true }
         do {
             try persistence.save(newSnapshot)
+            snapshot = newSnapshot
+            return true
         } catch {
             logger.error("Library save failed: \(String(describing: error), privacy: .private)")
             userMessage = String(appLocalized: "Değişiklik kaydedilemedi. Lütfen tekrar dene.")
+            return false
         }
     }
 }

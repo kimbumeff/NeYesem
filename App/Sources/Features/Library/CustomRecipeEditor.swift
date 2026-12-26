@@ -48,6 +48,12 @@ struct CustomRecipeEditor: View {
                 }
             }
             .environment(\.editMode, $stepsEditMode)
+            .safeAreaInset(edge: .bottom) {
+                if let problem = library.userMessage {
+                    Text(verbatim: problem).foregroundStyle(Color.accent).padding()
+                        .background(Color.paper)
+                }
+            }
             .readableContentWidth()
             .paperBackground()
             .navigationTitle(isEditing ? "Tarifi düzenle" : "Yeni tarif")
@@ -228,7 +234,10 @@ struct CustomRecipeEditor: View {
             withAnimation { showsIssues = true }
             return
         }
-        library.saveCustomRecipe(recipe, photo: photoData, removePhoto: removesPhoto && photoData == nil)
+        guard library.saveCustomRecipe(recipe, photo: photoData, removePhoto: removesPhoto && photoData == nil) else {
+            if library.isCustom(recipe) { draft.recipeId = recipe.id }
+            return
+        }
         dismiss()
     }
 

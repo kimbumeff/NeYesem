@@ -12820,6 +12820,36 @@
           }
         }
       }
+    },
+    "Bu hesap için ayrılan kayıtlar çıkıştan sonra görünmez. Aynı hesapla giriş yapınca yeniden açılır.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This account’s records will be hidden after you sign out. Sign in with the same account to access them again."
+          }
+        }
+      }
+    },
+    "Eşitleme tamamlanmadı. Bu cihazdaki kayıtlara aynı hesapla yeniden giriş yaparak ulaşabilirsin.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync is incomplete. Sign back in with the same account to access the records on this device."
+          }
+        }
+      }
+    },
+    "Hesap silindi ancak cihazdaki bazı dosyalar kaldı. Destekle iletişime geç.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account was deleted, but some files remain on this device. Contact support."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

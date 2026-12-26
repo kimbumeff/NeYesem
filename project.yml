@@ -100,7 +100,7 @@ targets:
           - CFBundleURLName: com.neyesem.app.google
             CFBundleURLSchemes: ["$(GOOGLE_REVERSED_CLIENT_ID)"]
         GIDClientID: "$(GOOGLE_CLIENT_ID)"
-        NSCameraUsageDescription: "Dolabındaki ürünleri, barkodları, market fişlerini ve tabağını tanıyabilmemiz için kamerayı kullanıyoruz. Fotoğraflar sadece analiz için gönderilir, saklanmaz."
+        NSCameraUsageDescription: "Kamera ile ürün, barkod, fiş ve tabak tarayabilirsin. AI analizi için fotoğraflar izninle gönderilir. Tabak geçmişinde küçük bir görsel bu cihazda saklanabilir."
         NSMicrophoneUsageDescription: "Sesle ürün eklerken söylediklerini duyabilmek için mikrofonu kullanıyoruz. Kayıt saklanmaz."
         NSSpeechRecognitionUsageDescription: "“İki kilo domates” gibi söylediklerini yazıya çevirip dolabına eklemek için konuşma tanımayı kullanıyoruz. Destekleyen cihazlarda bu işlem telefonunda yapılır."
         # Analytics + Crashlytics start OFF; AppServices enables them at launch only when the

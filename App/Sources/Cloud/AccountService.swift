@@ -53,7 +53,11 @@ final class AccountService {
     private let logger = Logger(subsystem: "com.neyesem.app", category: "Account")
 
     init(isAvailable: Bool) {
-        state = isAvailable ? .signedOut : .unavailable
+        if isAvailable, let user = Auth.auth().currentUser {
+            state = .signedIn(AccountUser(uid: user.uid, displayName: user.displayName, email: user.email))
+        } else {
+            state = isAvailable ? .signedOut : .unavailable
+        }
     }
 
     var signedInUID: String? {

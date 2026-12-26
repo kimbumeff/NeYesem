@@ -114,12 +114,24 @@ final class WatchSyncService {
     // MARK: Private
 
     /// Re-reads `store.shopping` after every change (Observation fires once per registration).
+    @ObservationIgnored private weak var followedStore: KitchenStore?
+
+    func replaceStore(_ store: KitchenStore) {
+        guard isStarted else { return }
+        timers = []
+        onCheckRequest = { [weak store] request in
+            if let store { Self.apply(request, to: store) }
+        }
+        followShopping(of: store)
+    }
+
     private func followShopping(of store: KitchenStore) {
+        followedStore = store
         let items = withObservationTracking {
             store.shopping
         } onChange: { [weak self, weak store] in
             Task { @MainActor [weak self, weak store] in
-                guard let self, let store else { return }
+                guard let self, let store, self.followedStore === store else { return }
                 self.followShopping(of: store)
             }
         }
