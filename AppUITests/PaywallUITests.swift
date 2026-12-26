@@ -45,7 +45,7 @@ final class PaywallUITests: XCTestCase {
         XCTAssertTrue(terms.exists, "Terms of Use link must be on the paywall")
         XCTAssertTrue(app.nyElement(labelContaining: "Gizlilik Politikası").exists, "Privacy Policy link must be on the paywall")
         XCTAssertTrue(app.buttons["premium_redeem_code"].exists, "Offer codes can be redeemed from the paywall")
-        app.nyScrollTo(app.nyElement(labelContaining: Self.titleB), towardsBottom: false)
+        // Close from the terms section using the fixed toolbar, without a sheet-dismiss gesture.
         closePaywall(in: app, title: Self.titleB)
     }
 
@@ -159,15 +159,12 @@ final class PaywallUITests: XCTestCase {
         XCTFail("The paywall sheet did not open from Profil")
     }
 
-    /// Taps "Kapat" (by identifier; the Profil sheet has its own "Kapat", so no label fallback),
-    /// else swipes the sheet down, and checks the paywall is gone.
     private func closePaywall(in app: XCUIApplication, title: String) {
         let close = app.buttons["paywall_close"]
-        if close.nyWait(timeout: UITestTimeout.short) {
-            close.nyTapWhenHittable()
-        } else {
-            app.nyElement(labelContaining: title).swipeDown(velocity: .fast)
-        }
+        close.nyTapWhenHittable()
+        XCTAssertTrue(close.nyWaitForDisappearance(timeout: UITestTimeout.long))
+        XCTAssertTrue(app.navigationBars["Profil"].nyWait())
+        XCTAssertTrue(app.navigationBars["Profil"].buttons["Bitti"].isHittable)
         XCTAssertTrue(app.nyElement(labelContaining: title).nyWaitForDisappearance())
     }
 }
