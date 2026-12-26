@@ -240,7 +240,7 @@ final class PaywallUITests: XCTestCase {
         checkInactiveProfile(app, session: session, transactionIDs: transactionIDs, plan: plan)
     }
 
-    private func checkInactiveProfile(_ app: XCUIApplication, session: SKTestSession, transactionIDs: [Int], plan: String) {
+    private func checkInactiveProfile(_ app: XCUIApplication, session: SKTestSession, transactionIDs: [UInt], plan: String) {
         // Reopen the same profile section to avoid offscreen cells masquerading as absence.
         app.navigationBars["Profil"].buttons["Bitti"].nyTapWhenHittable()
         XCTAssertTrue(app.navigationBars["Profil"].nyWaitForDisappearance())
