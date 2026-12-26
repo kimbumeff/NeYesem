@@ -38,6 +38,17 @@ struct PaywallView: View {
     var body: some View {
         NavigationStack {
             layout
+                .safeAreaInset(edge: .top, spacing: 0) {
+                    if storeBusy && prolongedWait {
+                        Text("Apple’dan yanıt bekleniyor. Bu ekranı kapatabilirsin. Sonucu Profil’den kontrol et.")
+                            .typeStyle(.footnote)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding()
+                            .frame(maxWidth: .infinity)
+                            .background(Color.paper)
+                            .accessibilityIdentifier("store_wait_message")
+                    }
+                }
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
@@ -57,17 +68,6 @@ struct PaywallView: View {
                 )
         }
         .interactiveDismissDisabled(blockDismissal)
-        .safeAreaInset(edge: .top, spacing: 0) {
-            if storeBusy && prolongedWait {
-                Text("Apple’dan yanıt bekleniyor. Bu ekranı kapatabilirsin. Sonucu Profil’den kontrol et.")
-                    .typeStyle(.footnote)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding()
-                    .frame(maxWidth: .infinity)
-                    .background(Color.paper)
-                    .accessibilityIdentifier("store_wait_message")
-            }
-        }
         .task(id: storeBusy) {
             prolongedWait = false
             guard storeBusy else { return }

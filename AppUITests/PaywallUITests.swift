@@ -60,7 +60,7 @@ final class PaywallUITests: XCTestCase {
         try purchasePlan("monthly", variant: "b")
     }
 
-    func test05_delayedCheckoutAllowsExitButNeverUnlocksOrRecharges() throws {
+    func test00_delayedCheckoutAllowsExitButNeverUnlocksOrRecharges() throws {
         try purchasePlan("yearly", variant: "a", delayed: true)
     }
 
@@ -125,13 +125,16 @@ final class PaywallUITests: XCTestCase {
             XCTAssertTrue(visible && notice.isHittable)
             XCTAssertTrue(buy.label.contains("Apple"))
             XCTAssertTrue(buy.exists && !buy.isEnabled)
-            XCTAssertTrue(close.isEnabled)
-            close.nyTapWhenHittable()
+            XCTAssertTrue(close.isEnabled && close.isHittable)
+            XCTAssertFalse(close.frame.intersects(notice.frame))
+            close.tap()
+            XCTAssertTrue(close.nyWaitForDisappearance())
             XCTAssertTrue(app.navigationBars["Profil"].nyWait())
             let restore = app.buttons["premium_restore"]
-            XCTAssertTrue(app.nyScrollTo(restore))
-            XCTAssertFalse(restore.isEnabled)
-            XCTAssertTrue(app.buttons["premium_upgrade"].exists)
+            // A disabled restore control cannot be required to accept a tap.
+            XCTAssertTrue(app.nyScrollUntilExists(restore))
+            XCTAssertTrue(restore.exists && !restore.isEnabled)
+            XCTAssertTrue(app.nyScrollTo(app.buttons["premium_upgrade"]))
             XCTAssertTrue(session.allTransactions().isEmpty)
             return
         }
@@ -191,8 +194,14 @@ final class PaywallUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Profil"].nyWaitForDisappearance())
         app.buttons["Profil ve tercihler"].nyTapWhenHittable(timeout: UITestTimeout.long)
         XCTAssertTrue(app.navigationBars["Profil"].nyWait())
+        let planRow = app.descendants(matching: .any).matching(identifier: "premium_plan").firstMatch
+        XCTAssertTrue(app.nyScrollUntilExists(planRow))
+        let freePlan = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            planRow.value as? String == "Ücretsiz"
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter().wait(for: [freePlan], timeout: 45), .completed)
         XCTAssertTrue(app.nyScrollTo(app.buttons["premium_restore"]))
-        XCTAssertTrue(app.buttons["premium_upgrade"].waitForExistence(timeout: 45),
+        XCTAssertTrue(app.nyScrollTo(app.buttons["premium_upgrade"]),
                       "Refunded or expired access must no longer grant Premium")
         XCTAssertFalse(app.buttons["premium_manage"].exists)
         XCTAssertEqual(session.allTransactions().map { $0.identifier }, transactionIDs)
