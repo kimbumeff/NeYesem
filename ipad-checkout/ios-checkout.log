@@ -1,0 +1,741 @@
+Command line invocation:
+    /Applications/Xcode_27.2.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project NeYesem.xcodeproj -scheme NeYesem -derivedDataPath build/DerivedData -clonedSourcePackagesDirPath SourcePackages -skipPackagePluginValidation -skipMacroValidation -destination id=B2B45ECA-B121-42D8-86CA-3F787C0C0D54 -resultBundlePath build/ResultsCheckout.xcresult "-only-testing:NeYesemUITests/PaywallUITests" -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 300 CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO ONLY_ACTIVE_ARCH=YES
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+    COMPILER_INDEX_STORE_ENABLE = NO
+    ONLY_ACTIVE_ARCH = YES
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  abseil: https://github.com/google/abseil-cpp-binary.git @ 1.2025051202.0
+  GTMSessionFetcher: https://github.com/google/gtm-session-fetcher.git @ 5.3.1
+  AppCheck: https://github.com/google/app-check.git @ 12.1.0
+  gRPC: https://github.com/google/grpc-binary.git @ 1.83.1
+  GoogleUtilities: https://github.com/google/GoogleUtilities.git @ 8.1.6
+  GoogleAppMeasurement: https://github.com/google/GoogleAppMeasurement.git @ 13.2.0
+  GoogleDataTransport: https://github.com/google/GoogleDataTransport.git @ 10.1.1
+  NeYesemCore: /Users/runner/work/NeYesem/NeYesem/Packages/NeYesemCore
+  leveldb: https://github.com/firebase/leveldb.git @ 1.22.5
+  Firebase: https://github.com/firebase/firebase-ios-sdk @ 13.2.0
+  GoogleAdsOnDeviceConversion: https://github.com/googleads/google-ads-on-device-conversion-ios-sdk @ 3.8.0
+  AppAuth: https://github.com/openid/AppAuth-iOS.git @ 3.1.0
+  Promises: https://github.com/google/promises.git @ 2.4.1
+  GoogleSignIn: https://github.com/google/GoogleSignIn-iOS @ 10.1.0
+  InteropForGoogle: https://github.com/google/interop-ios-for-google-sdks.git @ 101.0.0
+  nanopb: https://github.com/firebase/nanopb.git @ 2.30910.1
+  GTMAppAuth: https://github.com/google/GTMAppAuth.git @ 6.0.0
+
+Writing result bundle at path:
+	/Users/runner/work/NeYesem/NeYesem/build/ResultsCheckout.xcresult
+
+2026-12-26 06:16:15.067635+0000 NeYesemUITests-Runner[37275:102744] [Default] Running tests...
+2026-12-26 06:16:15.510158+0000 NeYesemUITests-Runner[37275:102744] [UIKit App Config] Update the Info.plist: Launch screens will soon be required.
+objc[37275]: Class UIAccessibilityLoaderWebShared is implemented in both /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.6fAJKK/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x106138310) and /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.6fAJKK/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x10618c398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-26 06:16:36.879.
+Test Suite 'NeYesemUITests.xctest' started at 2026-12-26 06:16:36.882.
+Test Suite 'PaywallUITests' started at 2026-12-26 06:16:36.882.
+Test Case '-[NeYesemUITests.PaywallUITests test01_variantAShowsCalmLayout]' started.
+    t =     0.01s Start Test at 2026-12-26 06:16:36.891
+    t =     1.24s Set Up
+    t =     1.28s Open com.neyesem.app
+    t =     1.28s     Launch com.neyesem.app
+2026-12-26 06:16:39.713 xcodebuild[35532:98127] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-26 06:16:39.713 xcodebuild[35532:98127] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    10.39s         Setting up automation session
+    t =    20.63s         Wait for com.neyesem.app to idle
+    t =    29.77s Wait for com.neyesem.app to become Running Foreground
+    t =    30.86s Checking `Expect predicate `exists == 1 AND hittable == 1` for object "Profil ve tercihler" Button`
+    t =    30.86s     Checking existence of `"Profil ve tercihler" Button`
+    t =    31.72s     Find the "Profil ve tercihler" Button
+    t =    31.97s Tap "home_profile" Button
+    t =    31.97s     Wait for com.neyesem.app to idle
+    t =    31.98s     Find the "home_profile" Button
+    t =    32.13s     Check for interrupting elements affecting "home_profile" Button
+    t =    32.34s         Wait for com.apple.springboard to idle
+    t =    32.59s     Synthesize event
+    t =    33.08s     Wait for com.neyesem.app to idle
+    t =    34.52s Waiting 10.0s for "Profil" NavigationBar to exist
+    t =    35.52s     Checking `Expect predicate `existsNoRetry == 1` for object "Profil" NavigationBar`
+    t =    35.53s         Checking existence of `"Profil" NavigationBar`
+    t =    36.24s Checking existence of `"premium_upgrade" Button`
+    t =    36.49s Swipe up Target Application 'com.neyesem.app'
+    t =    36.49s     Wait for com.neyesem.app to idle
+    t =    36.49s     Find the Target Application 'com.neyesem.app'
+    t =    36.67s     Check for interrupting elements affecting "Ne Yesem?" Application
+    t =    36.90s         Wait for com.apple.springboard to idle
+    t =    36.93s     Synthesize event
+    t =    37.37s     Wait for com.neyesem.app to idle
+    t =    39.84s Checking existence of `"premium_upgrade" Button`
+    t =    40.26s Find the "premium_upgrade" Button
+    t =    40.81s Checking existence of `"premium_upgrade" Button`
+    t =    41.04s Find the "premium_upgrade" Button
+    t =    41.35s Find the "premium_upgrade" Button
+    t =    41.60s Find the "Profil" NavigationBar
+    t =    41.83s Press Target Application 'com.neyesem.app'[0.50, 0.50] for 0.1 seconds, then drag to Target Application 'com.neyesem.app'[0.50, 0.50] -> (0.0, 220.0) with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    41.83s     Wait for com.neyesem.app to idle
+    t =    41.84s     Find the Target Application 'com.neyesem.app'
+    t =    42.06s     Check for interrupting elements affecting "Ne Yesem?" Application
+    t =    42.29s         Wait for com.apple.springboard to idle
+    t =    42.32s     Synthesize event
+    t =    42.33s         Find the Target Application 'com.neyesem.app'
+    t =    42.56s         Find the Target Application 'com.neyesem.app'
+    t =    42.75s         Find the Target Application 'com.neyesem.app'
+    t =    42.91s         Find the Target Application 'com.neyesem.app'
+    t =    43.10s         Find the Target Application 'com.neyesem.app'
+    t =    44.08s     Wait for com.neyesem.app to idle
+    t =    45.16s Checking `Expect predicate `exists == 1 AND hittable == 1` for object "premium_upgrade" Button`
+    t =    45.16s     Checking existence of `"premium_upgrade" Button`
+    t =    45.40s     Find the "premium_upgrade" Button
+    t =    45.68s Tap "premium_upgrade" Button
+    t =    45.69s     Wait for com.neyesem.app to idle
+    t =    45.69s     Find the "premium_upgrade" Button
+    t =    45.94s     Check for interrupting elements affecting "premium_upgrade" Button
+    t =    46.18s         Wait for com.apple.springboard to idle
+    t =    46.22s     Synthesize event
+    t =    46.53s     Wait for com.neyesem.app to idle
+    t =    46.79s Waiting 10.0s for "paywall_close" Button to exist
+    t =    47.84s     Checking `Expect predicate `existsNoRetry == 1` for object "paywall_close" Button`
+    t =    47.84s         Checking existence of `"paywall_close" Button`
+    t =    48.27s Waiting 10.0s for Any (First Match) to exist
+    t =    49.31s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    49.31s         Checking existence of `Any (First Match)`
+    t =    50.41s Added attachment named 'paywall-a'
+    t =    51.44s Checking `Expect predicate `exists == 1 AND hittable == 1` for object "paywall_close" Button`
+    t =    51.44s     Checking existence of `"paywall_close" Button`
+    t =    51.74s     Find the "paywall_close" Button
+    t =    52.10s Tap "paywall_close" Button
+    t =    52.10s     Wait for com.neyesem.app to idle
+    t =    52.10s     Find the "paywall_close" Button
+    t =    52.45s     Check for interrupting elements affecting "paywall_close" Button
+    t =    52.74s         Wait for com.apple.springboard to idle
+    t =    52.77s     Synthesize event
+    t =    53.10s     Wait for com.neyesem.app to idle
+    t =    54.95s Checking `Expect predicate `exists == 0` for object "paywall_close" Button`
+    t =    54.95s     Checking existence of `"paywall_close" Button`
+    t =    55.23s Waiting 10.0s for "Profil" NavigationBar to exist
+    t =    56.26s     Checking `Expect predicate `existsNoRetry == 1` for object "Profil" NavigationBar`
+    t =    56.26s         Checking existence of `"Profil" NavigationBar`
+    t =    56.50s Find the "Bitti" Button
+    t =    56.99s Checking existence of `Any (First Match)`
+    t =    58.38s Tear Down
+Test Case '-[NeYesemUITests.PaywallUITests test01_variantAShowsCalmLayout]' passed (58.749 seconds).
+Test Case '-[NeYesemUITests.PaywallUITests test02_variantBShowsIllustratedLayoutWithAllFeatures]' started.
+    t =     0.00s Start Test at 2026-12-26 06:17:35.642
+    t =     0.04s Set Up
+    t =     0.04s Open com.neyesem.app
+    t =     0.04s     Launch com.neyesem.app
+    t =     0.04s         Terminate com.neyesem.app:38297
+2026-12-26 06:18:13.015 xcodebuild[35532:98127] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-26 06:18:13.015 xcodebuild[35532:98127] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    38.90s         Setting up automation session
+    t =    46.31s         Wait for com.neyesem.app to idle
+    t =    51.98s Wait for com.neyesem.app to become Running Foreground
+    t =    53.01s Checking `Expect predicate `exists == 1 AND hittable == 1` for object "Profil ve tercihler" Button`
+    t =    53.01s     Checking existence of `"Profil ve tercihler" Button`
+    t =    53.85s     Find the "Profil ve tercihler" Button
+    t =    54.09s Tap "home_profile" Button
+    t =    54.09s     Wait for com.neyesem.app to idle
+    t =    54.09s     Find the "home_profile" Button
+    t =    54.34s     Check for interrupting elements affecting "home_profile" Button
+    t =    54.48s         Wait for com.apple.springboard to idle
+    t =    54.52s     Synthesize event
+    t =    54.89s     Wait for com.neyesem.app to idle
+    t =    56.02s Waiting 10.0s for "Profil" NavigationBar to exist
+    t =    57.08s     Checking `Expect predicate `existsNoRetry == 1` for object "Profil" NavigationBar`
+    t =    57.09s         Checking existence of `"Profil" NavigationBar`
+    t =    57.69s Checking existence of `"premium_upgrade" Button`
+    t =    57.94s Swipe up Target Application 'com.neyesem.app'
+    t =    57.94s     Wait for com.neyesem.app to idle
+    t =    57.94s     Find the Target Application 'com.neyesem.app'
+    t =    58.14s     Check for interrupting elements affecting "Ne Yesem?" Application
+    t =    58.36s         Wait for com.apple.springboard to idle
+    t =    58.38s     Synthesize event
+    t =    58.83s     Wait for com.neyesem.app to idle
+    t =    61.40s Checking existence of `"premium_upgrade" Button`
+    t =    61.66s Find the "premium_upgrade" Button
+    t =    62.38s Checking existence of `"premium_upgrade" Button`
+    t =    62.64s Find the "premium_upgrade" Button
+    t =    62.97s Find the "premium_upgrade" Button
+    t =    63.28s Find the "Profil" NavigationBar
+    t =    63.59s Press Target Application 'com.neyesem.app'[0.50, 0.50] for 0.1 seconds, then drag to Target Application 'com.neyesem.app'[0.50, 0.50] -> (0.0, 220.0) with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    63.59s     Wait for com.neyesem.app to idle
+    t =    63.59s     Find the Target Application 'com.neyesem.app'
+    t =    63.75s     Check for interrupting elements affecting "Ne Yesem?" Application
+    t =    63.97s         Wait for com.apple.springboard to idle
+    t =    64.00s     Synthesize event
+    t =    64.01s         Find the Target Application 'com.neyesem.app'
+    t =    64.14s         Find the Target Application 'com.neyesem.app'
+    t =    64.35s         Find the Target Application 'com.neyesem.app'
+    t =    64.54s         Find the Target Application 'com.neyesem.app'
+    t =    64.68s         Find the Target Application 'com.neyesem.app'
+    t =    65.62s     Wait for com.neyesem.app to idle
+    t =    68.48s Checking `Expect predicate `exists == 1 AND hittable == 1` for object "premium_upgrade" Button`
+    t =    68.48s     Checking existence of `"premium_upgrade" Button`
+    t =    68.87s     Find the "premium_upgrade" Button
+    t =    69.15s Tap "premium_upgrade" Button
+    t =    69.15s     Wait for com.neyesem.app to idle
+    t =    69.16s     Find the "premium_upgrade" Button
+    t =    69.45s     Check for interrupting elements affecting "premium_upgrade" Button
+    t =    69.74s         Wait for com.apple.springboard to idle
+    t =    69.79s     Synthesize event
+    t =    70.12s     Wait for com.neyesem.app to idle
+    t =    70.50s Waiting 10.0s for "paywall_close" Button to exist
+    t =    71.55s     Checking `Expect predicate `existsNoRetry == 1` for object "paywall_close" Button`
+    t =    71.55s         Checking existence of `"paywall_close" Button`
+    t =    71.93s Waiting 10.0s for Any (First Match) to exist
+    t =    72.95s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    72.95s         Checking existence of `Any (First Match)`
+    t =    73.86s Added attachment named 'paywall-b'
+    t =    73.87s Checking existence of `Any (First Match)`
+    t =    74.35s Find the Any (First Match)
+    t =    75.06s Swipe up Target Application 'com.neyesem.app'
+    t =    75.06s     Wait for com.neyesem.app to idle
+    t =    75.06s     Find the Target Application 'com.neyesem.app'
+    t =    75.34s     Check for interrupting elements affecting "Ne Yesem?" Application
+    t =    75.66s         Wait for com.apple.springboard to idle
+    t =    75.70s     Synthesize event
+    t =    76.18s     Wait for com.neyesem.app to idle
+    t =    78.57s Checking existence of `"Satın alma bu sürümde kapalı." StaticText`
+    t =    79.00s Find the "Satın alma bu sürümde kapalı." StaticText
+    t =    79.68s Checking existence of `"Satın alma bu sürümde kapalı." StaticText`
+    t =    80.13s Find the "Satın alma bu sürümde kapalı." StaticText
+    t =    80.61s Waiting 10.0s for "Satın alma bu sürümde kapalı." StaticText to exist
+    t =    81.62s     Checking `Expect predicate `existsNoRetry == 1` for object "Satın alma bu sürümde kapalı." StaticText`
+    t =    81.62s         Checking existence of `"Satın alma bu sürümde kapalı." StaticText`
+    t =    82.10s Checking existence of `Any (First Match)`
+    t =    82.73s Find the Any (First Match)
+    t =    83.42s Swipe up Target Application 'com.neyesem.app'
+    t =    83.42s     Wait for com.neyesem.app to idle
+    t =    83.43s     Find the Target Application 'com.neyesem.app'
+    t =    83.66s     Check for interrupting elements affecting "Ne Yesem?" Application
+    t =    83.90s         Wait for com.apple.springboard to idle
+    t =    83.92s     Synthesize event
+    t =    84.37s     Wait for com.neyesem.app to idle
+    t =    85.60s Checking existence of `"Tabak analizi, Tabağının fotoğrafını çek, besin değerlerine ve benzer tariflere göz at., Ücretsiz: ayda 5 · Premium: ayda 35" StaticText`
+    t =    86.21s Find the "Tabak analizi, Tabağının fotoğrafını çek, besin değerlerine ve benzer tariflere göz at., Ücretsiz: ayda 5 · Premium: ayda 35" StaticText
+    t =    87.84s Checking existence of `"Tabak analizi, Tabağının fotoğrafını çek, besin değerlerine ve benzer tariflere göz at., Ücretsiz: ayda 5 · Premium: ayda 35" StaticText`
+    t =    89.04s Find the "Tabak analizi, Tabağının fotoğrafını çek, besin değerlerine ve benzer tariflere göz at., Ücretsiz: ayda 5 · Premium: ayda 35" StaticText
+    t =    90.30s Checking existence of `"Tabak analizi, Tabağının fotoğrafını çek, besin değerlerine ve benzer tariflere göz at., Ücretsiz: ayda 5 · Premium: ayda 35" StaticText`
+    t =    91.77s Added attachment named 'paywall-b-ozellikler'
+    t =    91.77s Checking existence of `Any (First Match)`
+    t =    92.80s Find the Any (First Match)
+    t =    93.62s Checking existence of `"Kullanım Koşulları" Link`
+    t =    94.09s Find the "Kullanım Koşulları" Link
+    t =    94.65s Checking existence of `"Kullanım Koşulları" Link`
+    t =    95.05s Checking existence of `Any (First Match)`
+    t =    95.39s Checking existence of `"premium_redeem_code" Button`
+    t =    96.74s Checking `Expect predicate `exists == 1 AND hittable == 1` for object "paywall_close" Button`
+    t =    96.74s     Checking existence of `"paywall_close" Button`
+    t =    97.06s     Find the "paywall_close" Button
+    t =    97.42s Tap "paywall_close" Button
+    t =    97.42s     Wait for com.neyesem.app to idle
+    t =    97.43s     Find the "paywall_close" Button
+    t =    97.72s     Check for interrupting elements affecting "paywall_close" Button
+    t =    98.00s         Wait for com.apple.springboard to idle
+    t =    98.03s     Synthesize event
+    t =    98.35s     Wait for com.neyesem.app to idle
+    t =   100.32s Checking `Expect predicate `exists == 0` for object "paywall_close" Button`
+    t =   100.32s     Checking existence of `"paywall_close" Button`
+    t =   100.63s Waiting 10.0s for "Profil" NavigationBar to exist
+    t =   101.68s     Checking `Expect predicate `existsNoRetry == 1` for object "Profil" NavigationBar`
+    t =   101.68s         Checking existence of `"Profil" NavigationBar`
+    t =   101.93s Find the "Bitti" Button
+    t =   102.20s Checking existence of `Any (First Match)`
+    t =   102.95s Tear Down
+Test Case '-[NeYesemUITests.PaywallUITests test02_variantBShowsIllustratedLayoutWithAllFeatures]' passed (103.225 seconds).
+Test Case '-[NeYesemUITests.PaywallUITests test03_yearlyPurchaseUnlocksPremium]' started.
+    t =     0.00s Start Test at 2026-12-26 06:19:18.868
+    t =     0.05s Set Up
+    t =     2.96s Open com.neyesem.app
+    t =     2.96s     Launch com.neyesem.app
+    t =     2.96s         Terminate com.neyesem.app:41946
+2026-12-26 06:19:24.883377+0000 NeYesemUITests-Runner[37275:114807] [Default] [deda8873_SK1] Error updating Storefront: StoreKitServiceError(error: StoreKit.StoreKitServiceError.ErrorType.system(StoreKit.StoreKitInternalError.unknown), environment: Optional("Sandbox"), storefront: Optional("USA"))
+2026-12-26 06:19:25.393 xcodebuild[35532:98127] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-26 06:19:25.393 xcodebuild[35532:98127] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    11.44s         Setting up automation session
+    t =    19.45s         Wait for com.neyesem.app to idle
+    t =    26.57s Wait for com.neyesem.app to become Running Foreground
+    t =    27.61s Checking `Expect predicate `exists == 1 AND hittable == 1` for object "Profil ve tercihler" Button`
+    t =    27.61s     Checking existence of `"Profil ve tercihler" Button`
+    t =    29.64s     Find the "Profil ve tercihler" Button
+    t =    30.18s Tap "home_profile" Button
+    t =    30.18s     Wait for com.neyesem.app to idle
+    t =    30.19s     Find the "home_profile" Button
+    t =    30.56s     Check for interrupting elements affecting "home_profile" Button
+    t =    30.74s         Wait for com.apple.springboard to idle
+    t =    30.80s     Synthesize event
+    t =    31.17s     Wait for com.neyesem.app to idle
+    t =    32.69s Waiting 10.0s for "Profil" NavigationBar to exist
+    t =    33.72s     Checking `Expect predicate `existsNoRetry == 1` for object "Profil" NavigationBar`
+    t =    33.73s         Checking existence of `"Profil" NavigationBar`
+    t =    34.42s Checking existence of `"premium_upgrade" Button`
+    t =    34.70s Swipe up Target Application 'com.neyesem.app'
+    t =    34.70s     Wait for com.neyesem.app to idle
+    t =    34.72s     Find the Target Application 'com.neyesem.app'
+    t =    34.98s     Check for interrupting elements affecting "Ne Yesem?" Application
+    t =    35.21s         Wait for com.apple.springboard to idle
+    t =    35.25s     Synthesize event
+    t =    35.73s     Wait for com.neyesem.app to idle
+    t =    38.34s Checking existence of `"premium_upgrade" Button`
+    t =    38.85s Find the "premium_upgrade" Button
+    t =    39.39s Checking existence of `"premium_upgrade" Button`
+    t =    39.75s Find the "premium_upgrade" Button
+    t =    40.09s Find the "premium_upgrade" Button
+    t =    40.38s Find the "Profil" NavigationBar
+    t =    40.66s Press Target Application 'com.neyesem.app'[0.50, 0.50] for 0.1 seconds, then drag to Target Application 'com.neyesem.app'[0.50, 0.50] -> (0.0, 220.0) with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    40.66s     Wait for com.neyesem.app to idle
+    t =    40.66s     Find the Target Application 'com.neyesem.app'
+    t =    40.93s     Check for interrupting elements affecting "Ne Yesem?" Application
+    t =    41.25s         Wait for com.apple.springboard to idle
+    t =    41.33s     Synthesize event
+    t =    41.34s         Find the Target Application 'com.neyesem.app'
+    t =    41.69s         Find the Target Application 'com.neyesem.app'
+    t =    42.01s         Find the Target Application 'com.neyesem.app'
+    t =    42.39s         Find the Target Application 'com.neyesem.app'
+    t =    42.67s         Find the Target Application 'com.neyesem.app'
+    t =    43.69s     Wait for com.neyesem.app to idle
+    t =    46.54s Checking `Expect predicate `exists == 1 AND hittable == 1` for object "premium_upgrade" Button`
+    t =    46.54s     Checking existence of `"premium_upgrade" Button`
+    t =    46.88s     Find the "premium_upgrade" Button
+    t =    47.21s Tap "premium_upgrade" Button
+    t =    47.21s     Wait for com.neyesem.app to idle
+    t =    47.22s     Find the "premium_upgrade" Button
+    t =    47.55s     Check for interrupting elements affecting "premium_upgrade" Button
+    t =    47.79s         Wait for com.apple.springboard to idle
+    t =    47.83s     Synthesize event
+    t =    48.14s     Wait for com.neyesem.app to idle
+    t =    48.46s Waiting 10.0s for "paywall_close" Button to exist
+    t =    49.52s     Checking `Expect predicate `existsNoRetry == 1` for object "paywall_close" Button`
+    t =    49.53s         Checking existence of `"paywall_close" Button`
+    t =    50.01s Waiting 20.0s for "paywall_purchase" Button to exist
+    t =    51.06s     Checking `Expect predicate `existsNoRetry == 1` for object "paywall_purchase" Button`
+    t =    51.06s         Checking existence of `"paywall_purchase" Button`
+    t =    51.47s Waiting 10.0s for "paywall_price_disclosure" StaticText to exist
+    t =    52.48s     Checking `Expect predicate `existsNoRetry == 1` for object "paywall_price_disclosure" StaticText`
+    t =    52.48s         Checking existence of `"paywall_price_disclosure" StaticText`
+    t =    52.86s Find the "paywall_close" Button
+    t =    53.24s Find the "paywall_price_disclosure" StaticText
+    t =    53.55s Checking existence of `"paywall_plan_com.neyesem.premium.yearly" Button`
+    t =    53.78s Find the "paywall_plan_com.neyesem.premium.yearly" Button
+    t =    54.08s Checking existence of `"paywall_plan_com.neyesem.premium.yearly" Button`
+    t =    54.34s Find the "paywall_plan_com.neyesem.premium.yearly" Button
+    t =    54.66s Find the "paywall_plan_com.neyesem.premium.yearly" Button
+    t =    55.00s Find the "paywall_purchase" Button
+    t =    55.34s Press Target Application 'com.neyesem.app'[0.00, 0.00] -> (410.0, 642.5) for 0.1 seconds, then drag to Target Application 'com.neyesem.app'[0.00, 0.00] -> (410.0, 642.5) -> (0.0, -175.0) with velocity of 250.00 pixels per second, and then hold for 0.2 seconds 
+    t =    55.34s     Wait for com.neyesem.app to idle
+    t =    55.35s     Find the Target Application 'com.neyesem.app'
+    t =    55.65s     Check for interrupting elements affecting "Ne Yesem?" Application
+    t =    56.02s         Wait for com.apple.springboard to idle
+    t =    56.08s     Synthesize event
+    t =    56.09s         Find the Target Application 'com.neyesem.app'
+    t =    56.47s         Find the Target Application 'com.neyesem.app'
+    t =    56.73s         Find the Target Application 'com.neyesem.app'
+    t =    56.99s         Find the Target Application 'com.neyesem.app'
+    t =    57.33s         Find the Target Application 'com.neyesem.app'
+    t =    58.70s     Wait for com.neyesem.app to idle
+    t =    58.71s Find the "paywall_close" Button
+    t =    59.09s Find the "paywall_price_disclosure" StaticText
+    t =    59.47s Checking existence of `"paywall_plan_com.neyesem.premium.yearly" Button`
+    t =    59.97s Find the "paywall_plan_com.neyesem.premium.yearly" Button
+    t =    60.35s Checking existence of `"paywall_plan_com.neyesem.premium.yearly" Button`
+    t =    60.78s Find the "paywall_plan_com.neyesem.premium.yearly" Button
+    t =    61.22s Find the "paywall_plan_com.neyesem.premium.yearly" Button
+    t =    61.60s Find the "paywall_purchase" Button
+    t =    62.00s Press Target Application 'com.neyesem.app'[0.00, 0.00] -> (410.0, 642.5) for 0.1 seconds, then drag to Target Application 'com.neyesem.app'[0.00, 0.00] -> (410.0, 642.5) -> (0.0, -175.0) with velocity of 250.00 pixels per second, and then hold for 0.2 seconds 
+    t =    62.00s     Wait for com.neyesem.app to idle
+    t =    62.01s     Find the Target Application 'com.neyesem.app'
+    t =    62.48s     Check for interrupting elements affecting "Ne Yesem?" Application
+    t =    62.90s         Wait for com.apple.springboard to idle
+    t =    62.95s     Synthesize event
+    t =    62.95s         Find the Target Application 'com.neyesem.app'
+    t =    63.27s         Find the Target Application 'com.neyesem.app'
+    t =    63.66s         Find the Target Application 'com.neyesem.app'
+    t =    64.02s         Find the Target Application 'com.neyesem.app'
+    t =    64.33s         Find the Target Application 'com.neyesem.app'
+    t =    65.76s     Wait for com.neyesem.app to idle
+    t =    65.77s Find the "paywall_close" Button
+    t =    66.11s Find the "paywall_price_disclosure" StaticText
+    t =    66.47s Checking existence of `"paywall_plan_com.neyesem.premium.yearly" Button`
+    t =    67.09s Find the "paywall_plan_com.neyesem.premium.yearly" Button
+    t =    67.46s Checking existence of `"paywall_plan_com.neyesem.premium.yearly" Button`
+    t =    67.79s Find the "paywall_plan_com.neyesem.premium.yearly" Button
+    t =    68.23s Find the "paywall_plan_com.neyesem.premium.yearly" Button
+    t =    68.66s Find the "paywall_purchase" Button
+    t =    69.04s Press Target Application 'com.neyesem.app'[0.00, 0.00] -> (410.0, 642.5) for 0.1 seconds, then drag to Target Application 'com.neyesem.app'[0.00, 0.00] -> (410.0, 642.5) -> (0.0, -175.0) with velocity of 250.00 pixels per second, and then hold for 0.2 seconds 
+    t =    69.04s     Wait for com.neyesem.app to idle
+    t =    69.04s     Find the Target Application 'com.neyesem.app'
+    t =    69.34s     Check for interrupting elements affecting "Ne Yesem?" Application
+    t =    69.68s         Wait for com.apple.springboard to idle
+    t =    69.72s     Synthesize event
+    t =    69.73s         Find the Target Application 'com.neyesem.app'
+    t =    69.93s         Find the Target Application 'com.neyesem.app'
+    t =    70.12s         Find the Target Application 'com.neyesem.app'
+    t =    70.34s         Find the Target Application 'com.neyesem.app'
+    t =    70.62s         Find the Target Application 'com.neyesem.app'
+    t =    72.10s     Wait for com.neyesem.app to idle
+    t =    72.14s Find the "paywall_close" Button
+    t =    72.51s Find the "paywall_price_disclosure" StaticText
+    t =    72.87s Checking existence of `"paywall_plan_com.neyesem.premium.yearly" Button`
+    t =    73.13s Find the "paywall_plan_com.neyesem.premium.yearly" Button
+    t =    73.58s Checking existence of `"paywall_plan_com.neyesem.premium.yearly" Button`
+    t =    73.92s Find the "paywall_plan_com.neyesem.premium.yearly" Button
+    t =    74.29s Find the "paywall_plan_com.neyesem.premium.yearly" Button
+    t =    74.58s Find the "paywall_purchase" Button
+    t =    74.89s Press Target Application 'com.neyesem.app'[0.00, 0.00] -> (410.0, 642.5) for 0.1 seconds, then drag to Target Application 'com.neyesem.app'[0.00, 0.00] -> (410.0, 642.5) -> (0.0, -175.0) with velocity of 250.00 pixels per second, and then hold for 0.2 seconds 
+    t =    74.89s     Wait for com.neyesem.app to idle
+    t =    74.89s     Find the Target Application 'com.neyesem.app'
+    t =    75.13s     Check for interrupting elements affecting "Ne Yesem?" Application
+    t =    75.45s         Wait for com.apple.springboard to idle
+    t =    75.49s     Synthesize event
+    t =    75.50s         Find the Target Application 'com.neyesem.app'
+    t =    75.74s         Find the Target Application 'com.neyesem.app'
+    t =    75.95s         Find the Target Application 'com.neyesem.app'
+    t =    76.15s         Find the Target Application 'com.neyesem.app'
+    t =    76.37s         Find the Target Application 'com.neyesem.app'
+    t =    77.75s     Wait for com.neyesem.app to idle
+    t =    77.77s Find the "paywall_close" Button
+    t =    78.07s Find the "paywall_price_disclosure" StaticText
+    t =    78.34s Checking existence of `"paywall_plan_com.neyesem.premium.yearly" Button`
+    t =    78.65s Find the "paywall_plan_com.neyesem.premium.yearly" Button
+    t =    79.08s Find the "paywall_plan_com.neyesem.premium.yearly" Button
+    t =    79.41s Find the "paywall_plan_com.neyesem.premium.yearly" Button
+    t =    79.79s Checking existence of `"paywall_plan_com.neyesem.premium.yearly" Button`
+    t =    80.06s Find the "paywall_plan_com.neyesem.premium.yearly" Button
+    t =    80.33s Find the "paywall_plan_com.neyesem.premium.yearly" Button
+    t =    80.95s Find the "paywall_purchase" Button
+    t =    81.32s Press Target Application 'com.neyesem.app'[0.00, 0.00] -> (410.0, 642.5) for 0.1 seconds, then drag to Target Application 'com.neyesem.app'[0.00, 0.00] -> (410.0, 642.5) -> (0.0, -175.0) with velocity of 250.00 pixels per second, and then hold for 0.2 seconds 
+    t =    81.32s     Wait for com.neyesem.app to idle
+    t =    81.32s     Find the Target Application 'com.neyesem.app'
+    t =    81.53s     Check for interrupting elements affecting "Ne Yesem?" Application
+    t =    81.77s         Wait for com.apple.springboard to idle
+    t =    81.81s     Synthesize event
+    t =    81.82s         Find the Target Application 'com.neyesem.app'
+    t =    82.05s         Find the Target Application 'com.neyesem.app'
+    t =    82.42s         Find the Target Application 'com.neyesem.app'
+    t =    82.65s         Find the Target Application 'com.neyesem.app'
+    t =    82.90s         Find the Target Application 'com.neyesem.app'
+    t =    84.32s     Wait for com.neyesem.app to idle
+    t =    84.36s Find the "paywall_close" Button
+    t =    84.65s Find the "paywall_price_disclosure" StaticText
+    t =    85.05s Checking existence of `"paywall_plan_com.neyesem.premium.yearly" Button`
+    t =    85.42s Find the "paywall_plan_com.neyesem.premium.yearly" Button
+    t =    85.74s Find the "paywall_plan_com.neyesem.premium.yearly" Button
+    t =    86.02s Find the "paywall_plan_com.neyesem.premium.yearly" Button
+    t =    86.35s Find the "paywall_plan_com.neyesem.premium.yearly" Button
+    t =    86.82s Find the "paywall_plan_com.neyesem.premium.yearly" Button
+    t =    87.16s Find the "paywall_close" Button
+    t =    87.45s Find the "paywall_plan_com.neyesem.premium.yearly" Button
+    t =    87.85s Find the "paywall_price_disclosure" StaticText
+    t =    88.18s Find the "paywall_plan_com.neyesem.premium.yearly" Button
+    t =    88.55s Find the "paywall_plan_com.neyesem.premium.yearly" Button
+    t =    89.36s Added attachment named 'premium-yearly'
+    t =    90.46s Checking `Expect predicate `exists == 1 AND hittable == 1` for object "paywall_purchase" Button`
+    t =    90.46s     Checking existence of `"paywall_purchase" Button`
+    t =    90.82s     Find the "paywall_purchase" Button
+    t =    91.56s Tap "paywall_purchase" Button
+    t =    91.56s     Wait for com.neyesem.app to idle
+    t =    91.61s     Find the "paywall_purchase" Button
+    t =    91.96s     Check for interrupting elements affecting "paywall_purchase" Button
+    t =    92.25s         Wait for com.apple.springboard to idle
+    t =    92.31s     Synthesize event
+    t =    92.69s     Wait for com.neyesem.app to idle
+    t =    94.06s Waiting 30.0s for "paywall_active" StaticText to exist
+    t =    95.09s     Checking `Expect predicate `existsNoRetry == 1` for object "paywall_active" StaticText`
+    t =    95.09s         Checking existence of `"paywall_active" StaticText`
+    t =    95.40s Find the "paywall_active" StaticText
+    t =    95.82s Checking existence of `"paywall_purchase" Button`
+    t =    96.53s Added attachment named 'premium-active-yearly'
+    t =    97.55s Checking `Expect predicate `exists == 1 AND hittable == 1` for object "paywall_close" Button`
+    t =    97.55s     Checking existence of `"paywall_close" Button`
+    t =    97.80s     Find the "paywall_close" Button
+    t =    98.68s Tap "paywall_close" Button
+    t =    98.68s     Wait for com.neyesem.app to idle
+    t =    98.69s     Find the "paywall_close" Button
+    t =    98.97s     Check for interrupting elements affecting "paywall_close" Button
+    t =    99.15s         Wait for com.apple.springboard to idle
+    t =    99.18s     Synthesize event
+    t =    99.50s     Wait for com.neyesem.app to idle
+    t =   100.19s Waiting 10.0s for "Profil" NavigationBar to exist
+    t =   101.22s     Checking `Expect predicate `existsNoRetry == 1` for object "Profil" NavigationBar`
+    t =   101.22s         Checking existence of `"Profil" NavigationBar`
+    t =   102.46s Checking `Expect predicate `exists == 1 AND hittable == 1` for object "Bitti" Button`
+    t =   102.46s     Checking existence of `"Bitti" Button`
+    t =   102.72s     Find the "Bitti" Button
+    t =   102.98s Tap "Bitti" Button
+    t =   102.98s     Wait for com.neyesem.app to idle
+    t =   102.98s     Find the "Bitti" Button
+    t =   103.17s     Check for interrupting elements affecting "Bitti" Button
+    t =   103.34s         Wait for com.apple.springboard to idle
+    t =   103.37s     Synthesize event
+    t =   103.69s     Wait for com.neyesem.app to idle
+    t =   105.72s Checking `Expect predicate `exists == 0` for object "Profil" NavigationBar`
+    t =   105.72s     Checking existence of `"Profil" NavigationBar`
+    t =   106.89s Checking `Expect predicate `exists == 1 AND hittable == 1` for object "Profil ve tercihler" Button`
+    t =   106.89s     Checking existence of `"Profil ve tercihler" Button`
+    t =   107.06s     Find the "Profil ve tercihler" Button
+    t =   107.30s Tap "home_profile" Button
+    t =   107.30s     Wait for com.neyesem.app to idle
+    t =   107.30s     Find the "home_profile" Button
+    t =   107.49s     Check for interrupting elements affecting "home_profile" Button
+    t =   107.63s         Wait for com.apple.springboard to idle
+    t =   107.66s     Synthesize event
+    t =   108.01s     Wait for com.neyesem.app to idle
+    t =   108.91s Waiting 10.0s for "Profil" NavigationBar to exist
+    t =   109.92s     Checking `Expect predicate `existsNoRetry == 1` for object "Profil" NavigationBar`
+    t =   109.92s         Checking existence of `"Profil" NavigationBar`
+    t =   110.17s Checking existence of `"premium_restore" Button`
+    t =   110.35s Find the "premium_restore" Button
+    t =   110.61s Checking existence of `"premium_restore" Button`
+    t =   110.87s Find the "premium_restore" Button
+    t =   111.09s Waiting 8.0s for "premium_renewal_status" StaticText to exist
+    t =   112.14s     Checking `Expect predicate `existsNoRetry == 1` for object "premium_renewal_status" StaticText`
+    t =   112.14s         Checking existence of `"premium_renewal_status" StaticText`
+    t =   113.05s Added attachment named 'premium-profile-yearly'
+    t =   114.10s Checking `Expect predicate `exists == 1 AND hittable == 1` for object "premium_restore" Button`
+    t =   114.10s     Checking existence of `"premium_restore" Button`
+    t =   114.39s     Find the "premium_restore" Button
+    t =   114.64s Tap "premium_restore" Button
+    t =   114.64s     Wait for com.neyesem.app to idle
+    t =   114.64s     Find the "premium_restore" Button
+    t =   114.84s     Check for interrupting elements affecting "premium_restore" Button
+    t =   115.02s         Wait for com.apple.springboard to idle
+    t =   115.07s     Synthesize event
+    t =   115.42s     Wait for com.neyesem.app to idle
+    t =   115.50s Waiting 25.0s for Alert (First Match) to exist
+    t =   116.55s     Checking `Expect predicate `existsNoRetry == 1` for object Alert (First Match)`
+    t =   116.56s         Checking existence of `Alert (First Match)`
+    t =   116.72s Checking existence of `"Premium aboneliğin geri yüklendi." StaticText`
+    t =   117.06s Terminate com.neyesem.app:44094
+    t =   118.11s Tear Down
+Test Case '-[NeYesemUITests.PaywallUITests test03_yearlyPurchaseUnlocksPremium]' passed (118.520 seconds).
+Test Case '-[NeYesemUITests.PaywallUITests test04_monthlyPurchaseUnlocksPremium]' started.
+    t =     0.00s Start Test at 2026-12-26 06:21:17.388
+    t =     0.04s Set Up
+    t =     0.07s Open com.neyesem.app
+    t =     0.07s     Launch com.neyesem.app
+2026-12-26 06:21:17.461 xcodebuild[35532:98127] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-26 06:21:17.461 xcodebuild[35532:98127] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     4.99s         Setting up automation session
+    t =    12.80s         Wait for com.neyesem.app to idle
+    t =    19.55s Wait for com.neyesem.app to become Running Foreground
+    t =    20.60s Checking `Expect predicate `exists == 1 AND hittable == 1` for object "Profil ve tercihler" Button`
+    t =    20.61s     Checking existence of `"Profil ve tercihler" Button`
+    t =    22.34s     Find the "Profil ve tercihler" Button
+    t =    22.78s Tap "home_profile" Button
+    t =    22.78s     Wait for com.neyesem.app to idle
+    t =    22.78s     Find the "home_profile" Button
+    t =    23.45s     Check for interrupting elements affecting "home_profile" Button
+    t =    23.85s         Wait for com.apple.springboard to idle
+    t =    23.90s     Synthesize event
+    t =    24.40s     Wait for com.neyesem.app to idle
+    t =    25.56s Waiting 10.0s for "Profil" NavigationBar to exist
+    t =    26.61s     Checking `Expect predicate `existsNoRetry == 1` for object "Profil" NavigationBar`
+    t =    26.61s         Checking existence of `"Profil" NavigationBar`
+    t =    27.49s Checking existence of `"premium_upgrade" Button`
+    t =    27.83s Swipe up Target Application 'com.neyesem.app'
+    t =    27.83s     Wait for com.neyesem.app to idle
+    t =    27.83s     Find the Target Application 'com.neyesem.app'
+    t =    28.05s     Check for interrupting elements affecting "Ne Yesem?" Application
+    t =    28.36s         Wait for com.apple.springboard to idle
+    t =    28.38s     Synthesize event
+    t =    28.90s     Wait for com.neyesem.app to idle
+    t =    31.35s Checking existence of `"premium_upgrade" Button`
+    t =    31.89s Find the "premium_upgrade" Button
+    t =    32.66s Checking existence of `"premium_upgrade" Button`
+    t =    33.14s Find the "premium_upgrade" Button
+    t =    33.75s Find the "premium_upgrade" Button
+    t =    34.16s Find the "Profil" NavigationBar
+    t =    34.59s Press Target Application 'com.neyesem.app'[0.50, 0.50] for 0.1 seconds, then drag to Target Application 'com.neyesem.app'[0.50, 0.50] -> (0.0, 220.0) with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    34.59s     Wait for com.neyesem.app to idle
+    t =    34.62s     Find the Target Application 'com.neyesem.app'
+    t =    34.89s     Check for interrupting elements affecting "Ne Yesem?" Application
+    t =    35.48s         Wait for com.apple.springboard to idle
+    t =    35.52s     Synthesize event
+    t =    35.55s         Find the Target Application 'com.neyesem.app'
+    t =    35.92s         Find the Target Application 'com.neyesem.app'
+    t =    36.23s         Find the Target Application 'com.neyesem.app'
+    t =    36.53s         Find the Target Application 'com.neyesem.app'
+    t =    36.88s         Find the Target Application 'com.neyesem.app'
+    t =    37.96s     Wait for com.neyesem.app to idle
+    t =    40.82s Checking `Expect predicate `exists == 1 AND hittable == 1` for object "premium_upgrade" Button`
+    t =    40.83s     Checking existence of `"premium_upgrade" Button`
+    t =    41.14s     Find the "premium_upgrade" Button
+    t =    41.43s Tap "premium_upgrade" Button
+    t =    41.43s     Wait for com.neyesem.app to idle
+    t =    41.43s     Find the "premium_upgrade" Button
+    t =    41.73s     Check for interrupting elements affecting "premium_upgrade" Button
+    t =    41.99s         Wait for com.apple.springboard to idle
+    t =    42.02s     Synthesize event
+    t =    42.38s     Wait for com.neyesem.app to idle
+    t =    42.92s Waiting 10.0s for "paywall_close" Button to exist
+    t =    43.95s     Checking `Expect predicate `existsNoRetry == 1` for object "paywall_close" Button`
+    t =    43.96s         Checking existence of `"paywall_close" Button`
+    t =    44.55s Waiting 20.0s for "paywall_purchase" Button to exist
+    t =    45.57s     Checking `Expect predicate `existsNoRetry == 1` for object "paywall_purchase" Button`
+    t =    45.57s         Checking existence of `"paywall_purchase" Button`
+    t =    45.88s Waiting 10.0s for "paywall_price_disclosure" StaticText to exist
+    t =    46.90s     Checking `Expect predicate `existsNoRetry == 1` for object "paywall_price_disclosure" StaticText`
+    t =    46.90s         Checking existence of `"paywall_price_disclosure" StaticText`
+    t =    47.30s Find the "paywall_close" Button
+    t =    47.75s Find the "paywall_price_disclosure" StaticText
+    t =    48.14s Checking existence of `"paywall_plan_com.neyesem.premium.monthly" Button`
+    t =    48.52s Find the "paywall_plan_com.neyesem.premium.monthly" Button
+    t =    48.88s Checking existence of `"paywall_plan_com.neyesem.premium.monthly" Button`
+    t =    49.22s Find the "paywall_plan_com.neyesem.premium.monthly" Button
+    t =    49.52s Find the "paywall_plan_com.neyesem.premium.monthly" Button
+    t =    49.84s Find the "paywall_purchase" Button
+    t =    50.17s Press Target Application 'com.neyesem.app'[0.00, 0.00] -> (410.0, 642.5) for 0.1 seconds, then drag to Target Application 'com.neyesem.app'[0.00, 0.00] -> (410.0, 642.5) -> (0.0, -175.0) with velocity of 250.00 pixels per second, and then hold for 0.2 seconds 
+    t =    50.17s     Wait for com.neyesem.app to idle
+    t =    50.18s     Find the Target Application 'com.neyesem.app'
+    t =    50.41s     Check for interrupting elements affecting "Ne Yesem?" Application
+    t =    50.71s         Wait for com.apple.springboard to idle
+    t =    50.74s     Synthesize event
+    t =    50.75s         Find the Target Application 'com.neyesem.app'
+    t =    50.95s         Find the Target Application 'com.neyesem.app'
+    t =    51.20s         Find the Target Application 'com.neyesem.app'
+    t =    51.50s         Find the Target Application 'com.neyesem.app'
+    t =    51.73s         Find the Target Application 'com.neyesem.app'
+    t =    53.22s     Wait for com.neyesem.app to idle
+    t =    53.34s Find the "paywall_close" Button
+    t =    53.72s Find the "paywall_price_disclosure" StaticText
+    t =    54.10s Checking existence of `"paywall_plan_com.neyesem.premium.monthly" Button`
+    t =    54.73s Find the "paywall_plan_com.neyesem.premium.monthly" Button
+    t =    55.14s Checking existence of `"paywall_plan_com.neyesem.premium.monthly" Button`
+    t =    55.49s Find the "paywall_plan_com.neyesem.premium.monthly" Button
+    t =    55.81s Find the "paywall_plan_com.neyesem.premium.monthly" Button
+    t =    56.16s Find the "paywall_purchase" Button
+    t =    56.52s Press Target Application 'com.neyesem.app'[0.00, 0.00] -> (410.0, 642.5) for 0.1 seconds, then drag to Target Application 'com.neyesem.app'[0.00, 0.00] -> (410.0, 642.5) -> (0.0, -175.0) with velocity of 250.00 pixels per second, and then hold for 0.2 seconds 
+    t =    56.52s     Wait for com.neyesem.app to idle
+    t =    56.52s     Find the Target Application 'com.neyesem.app'
+    t =    56.80s     Check for interrupting elements affecting "Ne Yesem?" Application
+    t =    57.09s         Wait for com.apple.springboard to idle
+    t =    57.12s     Synthesize event
+    t =    57.14s         Find the Target Application 'com.neyesem.app'
+    t =    57.35s         Find the Target Application 'com.neyesem.app'
+    t =    57.64s         Find the Target Application 'com.neyesem.app'
+    t =    57.90s         Find the Target Application 'com.neyesem.app'
+    t =    58.13s         Find the Target Application 'com.neyesem.app'
+    t =    59.57s     Wait for com.neyesem.app to idle
+    t =    59.63s Find the "paywall_close" Button
+    t =    59.97s Find the "paywall_price_disclosure" StaticText
+    t =    60.36s Checking existence of `"paywall_plan_com.neyesem.premium.monthly" Button`
+    t =    60.84s Find the "paywall_plan_com.neyesem.premium.monthly" Button
+    t =    61.26s Find the "paywall_plan_com.neyesem.premium.monthly" Button
+    t =    61.61s Find the "paywall_plan_com.neyesem.premium.monthly" Button
+    t =    61.90s Find the "paywall_plan_com.neyesem.premium.monthly" Button
+    t =    62.27s Find the "paywall_plan_com.neyesem.premium.monthly" Button
+    t =    62.63s Find the "paywall_close" Button
+    t =    62.93s Find the "paywall_plan_com.neyesem.premium.monthly" Button
+    t =    63.25s Find the "paywall_price_disclosure" StaticText
+    t =    63.69s Find the "paywall_plan_com.neyesem.premium.monthly" Button
+    t =    65.04s Checking `Expect predicate `exists == 1 AND hittable == 1` for object "paywall_plan_com.neyesem.premium.monthly" Button`
+    t =    65.04s     Checking existence of `"paywall_plan_com.neyesem.premium.monthly" Button`
+    t =    65.34s     Find the "paywall_plan_com.neyesem.premium.monthly" Button
+    t =    65.76s Tap "paywall_plan_com.neyesem.premium.monthly" Button
+    t =    65.76s     Wait for com.neyesem.app to idle
+    t =    65.77s     Find the "paywall_plan_com.neyesem.premium.monthly" Button
+    t =    66.11s     Check for interrupting elements affecting "paywall_plan_com.neyesem.premium.monthly" Button
+    t =    66.41s         Wait for com.apple.springboard to idle
+    t =    66.45s     Synthesize event
+    t =    66.79s     Wait for com.neyesem.app to idle
+    t =    66.79s Find the "paywall_plan_com.neyesem.premium.monthly" Button
+    t =    68.10s Added attachment named 'premium-monthly'
+    t =    69.14s Checking `Expect predicate `exists == 1 AND hittable == 1` for object "paywall_purchase" Button`
+    t =    69.14s     Checking existence of `"paywall_purchase" Button`
+    t =    69.61s     Find the "paywall_purchase" Button
+    t =    70.02s Tap "paywall_purchase" Button
+    t =    70.02s     Wait for com.neyesem.app to idle
+    t =    70.04s     Find the "paywall_purchase" Button
+    t =    70.41s     Check for interrupting elements affecting "paywall_purchase" Button
+    t =    70.73s         Wait for com.apple.springboard to idle
+    t =    70.76s     Synthesize event
+    t =    71.31s     Wait for com.neyesem.app to idle
+    t =    72.35s Waiting 30.0s for "paywall_active" StaticText to exist
+    t =    73.40s     Checking `Expect predicate `existsNoRetry == 1` for object "paywall_active" StaticText`
+    t =    73.40s         Checking existence of `"paywall_active" StaticText`
+    t =    73.73s Find the "paywall_active" StaticText
+    t =    74.03s Checking existence of `"paywall_purchase" Button`
+    t =    74.91s Added attachment named 'premium-active-monthly'
+    t =    75.99s Checking `Expect predicate `exists == 1 AND hittable == 1` for object "paywall_close" Button`
+    t =    75.99s     Checking existence of `"paywall_close" Button`
+    t =    76.35s     Find the "paywall_close" Button
+    t =    76.70s Tap "paywall_close" Button
+    t =    76.70s     Wait for com.neyesem.app to idle
+    t =    76.70s     Find the "paywall_close" Button
+    t =    77.00s     Check for interrupting elements affecting "paywall_close" Button
+    t =    77.23s         Wait for com.apple.springboard to idle
+    t =    77.28s     Synthesize event
+    t =    77.60s     Wait for com.neyesem.app to idle
+    t =    78.45s Waiting 10.0s for "Profil" NavigationBar to exist
+    t =    79.49s     Checking `Expect predicate `existsNoRetry == 1` for object "Profil" NavigationBar`
+    t =    79.49s         Checking existence of `"Profil" NavigationBar`
+    t =    80.75s Checking `Expect predicate `exists == 1 AND hittable == 1` for object "Bitti" Button`
+    t =    80.75s     Checking existence of `"Bitti" Button`
+    t =    81.01s     Find the "Bitti" Button
+    t =    81.30s Tap "Bitti" Button
+    t =    81.30s     Wait for com.neyesem.app to idle
+    t =    81.31s     Find the "Bitti" Button
+    t =    81.60s     Check for interrupting elements affecting "Bitti" Button
+    t =    81.83s         Wait for com.apple.springboard to idle
+    t =    81.87s     Synthesize event
+    t =    82.21s     Wait for com.neyesem.app to idle
+    t =    84.18s Checking `Expect predicate `exists == 0` for object "Profil" NavigationBar`
+    t =    84.18s     Checking existence of `"Profil" NavigationBar`
+    t =    85.42s Checking `Expect predicate `exists == 1 AND hittable == 1` for object "Profil ve tercihler" Button`
+    t =    85.43s     Checking existence of `"Profil ve tercihler" Button`
+    t =    85.63s     Find the "Profil ve tercihler" Button
+    t =    85.93s Tap "home_profile" Button
+    t =    85.93s     Wait for com.neyesem.app to idle
+    t =    85.93s     Find the "home_profile" Button
+    t =    86.14s     Check for interrupting elements affecting "home_profile" Button
+    t =    86.30s         Wait for com.apple.springboard to idle
+    t =    86.35s     Synthesize event
+    t =    86.72s     Wait for com.neyesem.app to idle
+    t =    87.96s Waiting 10.0s for "Profil" NavigationBar to exist
+    t =    89.00s     Checking `Expect predicate `existsNoRetry == 1` for object "Profil" NavigationBar`
+    t =    89.00s         Checking existence of `"Profil" NavigationBar`
+    t =    89.33s Checking existence of `"premium_restore" Button`
+    t =    89.56s Find the "premium_restore" Button
+    t =    89.80s Checking existence of `"premium_restore" Button`
+    t =    90.00s Find the "premium_restore" Button
+    t =    90.27s Waiting 8.0s for "premium_renewal_status" StaticText to exist
+    t =    91.29s     Checking `Expect predicate `existsNoRetry == 1` for object "premium_renewal_status" StaticText`
+    t =    91.29s         Checking existence of `"premium_renewal_status" StaticText`
+    t =    92.41s Added attachment named 'premium-profile-monthly'
+    t =    93.44s Checking `Expect predicate `exists == 1 AND hittable == 1` for object "premium_restore" Button`
+    t =    93.44s     Checking existence of `"premium_restore" Button`
+    t =    93.71s     Find the "premium_restore" Button
+    t =    94.06s Tap "premium_restore" Button
+    t =    94.06s     Wait for com.neyesem.app to idle
+    t =    94.08s     Find the "premium_restore" Button
+    t =    94.36s     Check for interrupting elements affecting "premium_restore" Button
+    t =    94.59s         Wait for com.apple.springboard to idle
+    t =    94.66s     Synthesize event
+    t =    95.01s     Wait for com.neyesem.app to idle
+    t =    95.11s Waiting 25.0s for Alert (First Match) to exist
+    t =    96.15s     Checking `Expect predicate `existsNoRetry == 1` for object Alert (First Match)`
+    t =    96.15s         Checking existence of `Alert (First Match)`
+    t =    96.40s Checking existence of `"Premium aboneliğin geri yüklendi." StaticText`
+    t =    96.81s Terminate com.neyesem.app:47086
+    t =    97.85s Tear Down
+Test Case '-[NeYesemUITests.PaywallUITests test04_monthlyPurchaseUnlocksPremium]' passed (98.036 seconds).
+Test Suite 'PaywallUITests' passed at 2026-12-26 06:22:55.426.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 378.529 (378.544) seconds
+Test Suite 'NeYesemUITests.xctest' passed at 2026-12-26 06:22:55.442.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 378.529 (378.560) seconds
+Test Suite 'Selected tests' passed at 2026-12-26 06:22:55.443.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 378.529 (378.564) seconds
+2026-12-26 06:22:58.598 xcodebuild[35532:98127] [MT] IDETestOperationsObserverDebug: 439.020 elapsed -- Testing started completed.
+2026-12-26 06:22:58.599 xcodebuild[35532:98127] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-26 06:22:58.599 xcodebuild[35532:98127] [MT] IDETestOperationsObserverDebug: 439.020 sec, +439.020 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/NeYesem/NeYesem/build/ResultsCheckout.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

@@ -1,0 +1,6 @@
+passed   ImportUITests/testImportRequiresGeminiPermission()   1m 16s
+passed   PaywallUITests/test01_variantAShowsCalmLayout()   32s
+passed   PaywallUITests/test02_variantBShowsIllustratedLayoutWithAllFeatures()   51s
+passed   PaywallUITests/test03_yearlyPurchaseUnlocksPremium()   3m 9s
+passed   PaywallUITests/test04_monthlyPurchaseUnlocksPremium()   1m 28s
+# total 5, passed 5, failed 0, skipped 0, other 0

@@ -1,0 +1,5 @@
+passed   PaywallUITests/test01_variantAShowsCalmLayout()   58s
+passed   PaywallUITests/test02_variantBShowsIllustratedLayoutWithAllFeatures()   1m 43s
+passed   PaywallUITests/test03_yearlyPurchaseUnlocksPremium()   1m 58s
+passed   PaywallUITests/test04_monthlyPurchaseUnlocksPremium()   1m 38s
+# total 4, passed 4, failed 0, skipped 0, other 0
