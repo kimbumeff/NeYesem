@@ -471,9 +471,13 @@ struct PaywallCTA: View {
                     purchase(product)
                 }
             } label: {
-                Text(PaywallCopy.purchaseTitle(for: product, trial: trial))
+                if subscriptions.isPurchasing {
+                    Text("Apple’dan yanıt bekleniyor")
+                } else {
+                    Text(PaywallCopy.purchaseTitle(for: product, trial: trial))
+                }
             }
-            .buttonStyle(PrimaryButtonStyle(isLoading: subscriptions.isPurchasing))
+            .buttonStyle(PrimaryButtonStyle())
             .disabled(product == nil || subscriptions.isPurchasing || subscriptions.isRestoring)
             .accessibilityIdentifier("paywall_purchase")
         }

@@ -17,7 +17,7 @@ final class PaywallUITests: XCTestCase {
         let app = nyLaunchApp(arguments: ["-paywallVariant", "a"])
         openPaywall(in: app)
 
-        // Titles are checked by text: identifiers inside the sheet may be shadowed by "paywall_view".
+        // Check the visible headline as well as the variant layout.
         XCTAssertTrue(app.nyElement(labelContaining: Self.titleA).nyWait())
         nySnapshot("paywall-a")
         closePaywall(in: app, title: Self.titleA)
@@ -115,8 +115,15 @@ final class PaywallUITests: XCTestCase {
         // Keep accessibility and test-store queries out of the system checkout transition.
         // Signals only synchronize the processes. StoreKit and the UI must independently agree.
         if delayed {
+            let waiting = XCTDarwinNotificationExpectation(notificationName: "com.neyesem.uitest.checkout.waiting")
             buy.tap()
-            XCTAssertTrue(app.staticTexts["store_wait_message"].waitForExistence(timeout: 45))
+            let outcome = XCTWaiter().wait(for: [waiting], timeout: 45)
+            let notice = app.nyElement(labelContaining: "Bu ekranı kapatabilirsin")
+            let visible = notice.waitForExistence(timeout: 15)
+            nySnapshot("delayed-test")
+            XCTAssertEqual(outcome, .completed)
+            XCTAssertTrue(visible && notice.isHittable)
+            XCTAssertTrue(buy.label.contains("Apple"))
             XCTAssertTrue(buy.exists && !buy.isEnabled)
             XCTAssertTrue(close.isEnabled)
             close.nyTapWhenHittable()

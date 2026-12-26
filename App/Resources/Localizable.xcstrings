@@ -12821,6 +12821,16 @@
         }
       }
     },
+    "Apple’dan yanıt bekleniyor": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for Apple"
+          }
+        }
+      }
+    },
     "Destek al": {
       "localizations": {
         "en": {

@@ -54,6 +54,7 @@ jobs:
         run: |
           set -eo pipefail
           SIM_ID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; devices=json.load(sys.stdin)["devices"]; print(next(d["udid"] for runtime in reversed(list(devices)) for d in devices[runtime] if d["name"].startswith("iPhone 17")))')
+          export TEST_RUNNER_SCREENSHOT_DIR="$RUNNER_TEMP/ny-phone"
           echo "$SIM_ID" > "$RUNNER_TEMP/qa-phone"
           xcrun simctl list devices available | awk -v id="$SIM_ID" '/^-- / {runtime=$0} index($0,id) {print "QA device",runtime,$0}'
           xcrun simctl bootstatus "$SIM_ID" -b
@@ -79,11 +80,14 @@ jobs:
           export TEST_RUNNER_SCREENSHOT_DIR="$RUNNER_TEMP/ny-ipad"
           xcodebuild test-without-building -project NeYesem.xcodeproj -scheme NeYesem -destination "id=$SIM_ID" -derivedDataPath build/DerivedData -skipPackagePluginValidation -skipMacroValidation CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO ARCHS="$(uname -m)" -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 600 -only-testing:NeYesemUITests/CoreLoopUITests/test01_homeShowsCookableRecipes -only-testing:NeYesemUITests/ImportUITests -only-testing:NeYesemUITests/PaywallUITests 2>&1 | tee "$RUNNER_TEMP/ipad.log" | grep -E 'error:|Test Case|Executed |TEST EXECUTE|Tap "paywall_purchase"|QA foreground ms|Checkout phase|premium_restore|paywall_active|Waiting .*Alert|Failed to get matching snapshots'
           grep -Eq 'Executed 9 tests?, with 0 failures' "$RUNNER_TEMP/ipad.log"
-      - name: Keep only the seeded iPad home screen
+      - name: Keep only seeded home and simulated delay screens
         if: ${{ !cancelled() && steps.compile.outcome == 'success' }}
         uses: actions/upload-artifact@v4
         with:
-          name: seeded-ipad-home
-          path: ${{ runner.temp }}/ny-ipad/01-ana-sayfa.png
+          name: seeded-screens
+          path: |
+            ${{ runner.temp }}/ny-ipad/01-ana-sayfa.png
+            ${{ runner.temp }}/ny-ipad/delayed-test.png
+            ${{ runner.temp }}/ny-phone/delayed-test.png
           if-no-files-found: error
           retention-days: 3

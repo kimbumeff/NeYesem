@@ -75,8 +75,10 @@ struct PaywallView: View {
             guard storeBusy, !Task.isCancelled else { return }
             // Allow leaving our sheet, never cancel, grant or resubmit a transaction.
             prolongedWait = true
+            #if targetEnvironment(simulator)
+            signalStoreTest("waiting")
+            #endif
         }
-        .accessibilityIdentifier("paywall_view")
         .sensoryFeedback(.success, trigger: subscriptions.isPremium) { _, isPremium in isPremium }
         .task {
             if shownVariant == nil {
