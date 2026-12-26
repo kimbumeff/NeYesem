@@ -116,9 +116,14 @@ final class PaywallUITests: XCTestCase {
         nySnapshot("premium-active-" + plan)
         app.buttons["paywall_close"].nyTapWhenHittable()
         XCTAssertTrue(app.navigationBars["Profil"].nyWait())
+        // Re-enter through Home like a returning subscriber. A fast downward swipe
+        // can dismiss the sheet when the shorter active section replaces the upgrade card.
+        app.navigationBars["Profil"].buttons["Bitti"].nyTapWhenHittable()
+        XCTAssertTrue(app.navigationBars["Profil"].nyWaitForDisappearance())
+        app.buttons["Profil ve tercihler"].nyTapWhenHittable(timeout: UITestTimeout.long)
+        XCTAssertTrue(app.navigationBars["Profil"].nyWait())
         let restore = app.buttons["premium_restore"]
-        app.swipeDown(velocity: .fast)
-        XCTAssertTrue(app.nyDragIntoView(restore))
+        XCTAssertTrue(app.nyScrollTo(restore))
         XCTAssertTrue(app.staticTexts["premium_renewal_status"].waitForExistence(timeout: 8))
         nySnapshot("premium-profile-" + plan)
         let transactionIDs = session.allTransactions().map { $0.identifier }
