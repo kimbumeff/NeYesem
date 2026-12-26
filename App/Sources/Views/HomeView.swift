@@ -13,6 +13,7 @@ struct HomeView: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var isProfilePresented = false
     @State private var isChefPresented = false
+    @Environment(\.dynamicTypeSize) private var homeTypeSize
     @State private var screenWidth: CGFloat = 0
     /// "Başka öner": how many times the user asked for another cookable dish.
     @State private var heroShuffle = 0
@@ -23,7 +24,7 @@ struct HomeView: View {
     private static let spreadCookListLimit = 8
 
     private var isSpread: Bool {
-        SpreadLayout.isSpread(sizeClass: horizontalSizeClass, width: screenWidth)
+        !homeTypeSize.isAccessibilitySize && SpreadLayout.isSpread(sizeClass: horizontalSizeClass, width: screenWidth)
     }
 
     var body: some View {
@@ -247,12 +248,12 @@ struct HomeView: View {
             : String(appLocalized: "Bir malzemeyle")
         if featured.tier == .canCookNow {
             NavigationLink(value: featured.recipe) {
-                HomeMastheadDish(match: featured, leadIn: leadIn)
+                HomeMastheadDish(match: featured, leadIn: leadIn, isSpread: isSpread)
             }
             .buttonStyle(PressableRowStyle())
         } else {
             Button(action: onShowRecipes) {
-                HomeMastheadDish(match: featured, leadIn: leadIn)
+                HomeMastheadDish(match: featured, leadIn: leadIn, isSpread: isSpread)
             }
             .buttonStyle(PressableRowStyle())
         }
@@ -427,6 +428,7 @@ private enum HomeMastheadText {
 private struct HomeMastheadDish: View {
     let match: RecipeMatch
     let leadIn: String
+    let isSpread: Bool
 
     @Environment(KitchenStore.self) private var store
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -489,7 +491,10 @@ private struct HomeMastheadDish: View {
     private var stage: some View {
         ZStack(alignment: .bottomLeading) {
             PlateImage(recipe: match.recipe, size: .hero)
-                .containerRelativeFrame(.horizontal) { width, _ in width * HomeLayout.plateShare }
+                .containerRelativeFrame(.horizontal) { width, _ in
+                    // The nearest scroll view spans both pages.
+                    (isSpread ? width / 2 : width) * HomeLayout.plateShare
+                }
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 .offset(x: HomeLayout.plateBleed)
                 .opacity(isPlateVisible ? 1 : 0)
@@ -685,11 +690,18 @@ private struct HomeCookListHeader: View {
         VStack(alignment: .leading, spacing: Space.s3) {
             Rule(.heavy)
             HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
-                Text("Dolabındakilerle yapabileceklerin")
-                    .typeStyle(.title2)
-                    .foregroundStyle(Color.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
+                ViewThatFits(in: .horizontal) {
+                    Text("Dolabındakilerle yapabileceklerin")
+                        .typeStyle(.title2)
+                        .fixedSize()
+                    Text("Dolabına göre")
+                        .typeStyle(.title2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .foregroundStyle(Color.ink)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text("Dolabındakilerle yapabileceklerin"))
+                .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: Space.s2)
                 Button(action: onShowAll) {
                     HStack(spacing: Space.s1) {

@@ -12801,6 +12801,16 @@
         }
       }
     },
+    "Dolabına göre": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From your pantry"
+          }
+        }
+      }
+    },
     "Destek al": {
       "localizations": {
         "en": {
