@@ -7,7 +7,7 @@ permissions:
 concurrency: neyesem-internal-132
 jobs:
   internal:
-    if: github.repository == 'kimbumeff/NeYesem' && github.actor == github.repository_owner && github.run_attempt == 1 && github.event.before == 'abbaeb7a5b22cd64bf08a4bae485d7bffc9c40a6'
+    if: github.repository == 'kimbumeff/NeYesem' && github.actor == github.repository_owner && github.run_attempt == 1 && github.event.before == 'f9d95af9f7f958fe2acf3a5c3f295efe56c21496'
     runs-on: macos-26-intel
     timeout-minutes: 65
     steps:
@@ -24,7 +24,7 @@ jobs:
           xcodebuild -help > "$RUNNER_TEMP/help" 2>&1
           grep -q testFlightInternalTestingOnly "$RUNNER_TEMP/help"
           test ! -e App/Resources/GoogleService-Info.plist
-          brew install xcodegen
+          HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
           python3 - <<'PY'
           from pathlib import Path
           import plistlib
@@ -113,7 +113,7 @@ jobs:
               record=plistlib.loads((path/'Info.plist').read_bytes())
               bid='com.neyesem.app'+ext
               assert record['CFBundleIdentifier']==bid and record['CFBundleVersion']=='132' and record['CFBundleShortVersionString']=='1.0.0'
-              sp.check_call(['lipo','-verify_arch','arm64',str(path/record['CFBundleExecutable'])])
+              sp.check_call(['lipo',str(path/record['CFBundleExecutable']),'-verify_arch','arm64'])
               ent=plistlib.loads(sp.check_output(['codesign','-d','--entitlements',':-',str(path)],stderr=sp.DEVNULL))
               assert ent['application-identifier']=='C4VK6K2BT8.'+bid
               assert ent['com.apple.security.application-groups']==['group.com.neyesem.app']
