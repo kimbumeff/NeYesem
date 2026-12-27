@@ -22,15 +22,22 @@ jobs:
           grep -Eq 'Test run with [1-9][0-9]* tests( in [1-9][0-9]* suites?)? passed' "$RUNNER_TEMP/core.log"
   build:
     if: github.repository == 'kimbumeff/NeYesem' && github.actor == github.repository_owner
-    runs-on: xcode-27
+    runs-on: ${{ contains(github.event.head_commit.message, '[compare26]') && 'macos-26' || 'xcode-27' }}
     timeout-minutes: 185
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
       - name: Configure simulator build
+        env:
+          COMPARE_26: ${{ contains(github.event.head_commit.message, '[compare26]') }}
         run: |
-          sudo xcode-select -s /Applications/Xcode_27.2.app
+          if [[ "$COMPARE_26" == "true" ]]; then
+            sudo xcode-select -s /Applications/Xcode_26.6.app
+          else
+            sudo xcode-select -s /Applications/Xcode_27.2.app
+          fi
+          xcodebuild -version
           brew install xcodegen
           xcodegen generate
       - name: Build iOS without signing or provider credentials
@@ -82,7 +89,7 @@ jobs:
           export TEST_RUNNER_SCREENSHOT_DIR="$RUNNER_TEMP/ny-ipad"
           xcodebuild test-without-building -project NeYesem.xcodeproj -scheme NeYesem -destination "id=$SIM_ID" -derivedDataPath build/DerivedData -skipPackagePluginValidation -skipMacroValidation CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO ARCHS="$(uname -m)" -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 600 -only-testing:NeYesemUITests/CoreLoopUITests/test01_homeShowsCookableRecipes -only-testing:NeYesemUITests/ImportUITests -only-testing:NeYesemUITests/PaywallUITests 2>&1 | tee "$RUNNER_TEMP/ipad.log" | grep -E 'error:|Test Case|Executed |TEST EXECUTE|Tap "paywall_purchase"|QA foreground ms|Checkout phase|premium_restore|paywall_active|Waiting .*Alert|Failed to get matching snapshots'
           grep -Eq 'Executed 9 tests?, with 0 failures' "$RUNNER_TEMP/ipad.log"
-      - name: CraveCue language and annual lifecycle on iPhone
+      - name: Annual lifecycle on iPhone
         if: ${{ contains(github.event.head_commit.message, '[annual-qa]') && !cancelled() && steps.compile.outcome == 'success' }}
         run: |
           set -eo pipefail
