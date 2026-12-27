@@ -7,9 +7,9 @@ permissions:
 concurrency: neyesem-internal-132
 jobs:
   internal:
-    if: github.repository == 'kimbumeff/NeYesem' && github.actor == github.repository_owner && github.run_attempt == 1 && github.event.before == '73752d322ff46aa50abd2f89931c2899c4671276'
+    if: github.repository == 'kimbumeff/NeYesem' && github.actor == github.repository_owner && github.run_attempt == 1 && github.event.before == '8aa582857cfd377c9fd649358e4d1acac0d50d5b'
     runs-on: macos-26-intel
-    timeout-minutes: 65
+    timeout-minutes: 85
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -24,6 +24,10 @@ jobs:
           xcodebuild -help > "$RUNNER_TEMP/help" 2>&1
           grep -q testFlightInternalTestingOnly "$RUNNER_TEMP/help"
           test ! -e App/Resources/GoogleService-Info.plist
+      - name: Install XcodeGen and generate the manual signing project
+        timeout-minutes: 16
+        run: |
+          set -euo pipefail
           HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
           python3 - <<'PY'
           from pathlib import Path
@@ -42,7 +46,11 @@ jobs:
           Path('internal.plist').write_bytes(plistlib.dumps(options))
           PY
           xcodegen generate
-          xcodebuild -resolvePackageDependencies -project NeYesem.xcodeproj -scheme NeYesem -derivedDataPath build/DD > "$RUNNER_TEMP/deps" 2>&1
+      - name: Resolve Swift dependencies
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          xcodebuild -resolvePackageDependencies -project NeYesem.xcodeproj -scheme NeYesem -derivedDataPath build/DD > "$RUNNER_TEMP/deps" 2>&1 || { grep -Eio "failed to clone|checksum|timed out|could not resolve|network connection|unable to resolve|unable to download|package resolution failed" "$RUNNER_TEMP/deps" | sort -u; exit 1; }
       - name: Verify predecessor and audience
         env:
           NY_KEY: ${{ secrets.NY_INTERNAL_DISTRIBUTION_V1 }}
