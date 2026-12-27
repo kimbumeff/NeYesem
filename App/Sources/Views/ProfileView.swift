@@ -9,6 +9,7 @@ struct ProfileView: View {
     @Environment(SubscriptionStore.self) private var subscriptions
     @State private var isPaywallPresented = false
     @State private var isManagingSubscription = false
+    @State private var managementReturns = 0
     @Environment(AIClient.self) private var ai
     @Environment(AccountService.self) private var account
     @Environment(KitchenStore.self) private var store
@@ -55,9 +56,18 @@ struct ProfileView: View {
             }
             .manageSubscriptionsSheet(isPresented: $isManagingSubscription)
             .onChange(of: isManagingSubscription) { _, isPresented in
-                // Cancellations/plan changes made in the sheet: refresh right away.
-                if !isPresented {
-                    Task { await subscriptions.refreshEntitlements() }
+                if !isPresented { managementReturns += 1 }
+            }
+            .task(id: isManagingSubscription ? -1 : managementReturns) {
+                guard !isManagingSubscription, managementReturns > 0 else { return }
+                await subscriptions.refreshAfterManagement()
+            }
+            .task {
+                guard subscriptions.isEnabled else { return }
+                // A status event is only a hint. Access still requires verified StoreKit data.
+                for await _ in Product.SubscriptionInfo.Status.updates {
+                    guard !Task.isCancelled else { return }
+                    await subscriptions.renewalStatusChanged()
                 }
             }
             .onAppear {

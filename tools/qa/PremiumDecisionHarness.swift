@@ -87,6 +87,80 @@ extension String { init(appLocalized: String) { self = appLocalized } }
             if !value { failed.append(name) }
             print(value ? "PASS" : "FAIL", name)
         }
+        if CommandLine.arguments.contains("--renewal") {
+            let origin = Date(timeIntervalSince1970: 2_000_000_000)
+            let managed = Store()
+            let testPlan = Transaction(11, "annual", origin + 100)
+            Transaction.records = [.verified(testPlan)]
+            await managed.refreshEntitlements()
+            var delays = [Int]()
+            await managed.refreshAfterManagement { delay in
+                delays.append(delay)
+                testPlan.renewal.willAutoRenew = false
+            }
+            check("delayed-cancellation", delays == [2] && managed.isPremium && managed.willAutoRenew == false
+                  && managed.currentPeriodEnd == origin + 100)
+            delays = []
+            await managed.refreshAfterManagement { delays.append($0) }
+            check("unchanged-bounded", delays == [2, 5] && managed.willAutoRenew == false)
+            delays = []
+            testPlan.renewal.willAutoRenew = true
+            await managed.refreshAfterManagement { delays.append($0) }
+            check("immediate-resubscribe", delays.isEmpty && managed.willAutoRenew == true)
+            await managed.refreshAfterManagement { _ in managed.now = origin + 101 }
+            check("expired-during-recheck", !managed.isPremium)
+            managed.now = origin
+            await managed.refreshEntitlements()
+            testPlan.renewal.willAutoRenew = false
+            await managed.renewalStatusChanged()
+            check("status-signal-rechecks-renewal", managed.isPremium && managed.willAutoRenew == false)
+            managed.isRestoring = true
+            testPlan.renewal.willAutoRenew = true
+            let before = managed.entitlementRevision
+            await managed.renewalStatusChanged()
+            check("listener-does-not-interrupt-restore", before == managed.entitlementRevision)
+            managed.isRestoring = false
+            await managed.refreshEntitlements()
+            delays = []
+            await managed.refreshAfterManagement { seconds in
+                delays.append(seconds)
+                testPlan.renewal.willAutoRenew = false
+                await managed.renewalStatusChanged()
+            }
+            check("listener-wins-race", delays == [2] && managed.willAutoRenew == false)
+            delays = []
+            let alternate = Transaction(12, "monthly", origin + 200)
+            await managed.refreshAfterManagement { seconds in
+                delays.append(seconds)
+                Transaction.records = [.verified(alternate)]
+                await managed.refreshEntitlements()
+            }
+            check("changed-plan-stops-retry", delays == [2] && managed.activeProductID == "monthly")
+            managed.now = origin + 101
+            Transaction.records = [.verified(testPlan), .verified(alternate)]
+            await managed.renewalStatusChanged()
+            check("valid-monthly-survives", managed.isPremium && managed.activeProductID == "monthly")
+            managed.now = origin + 201
+            await managed.refreshEntitlements()
+            check("foreground-after-expiration", !managed.isPremium && managed.activeProductID == nil)
+            managed.now = origin
+            Transaction.records = [.verified(testPlan)]
+            await managed.refreshEntitlements()
+            Transaction.records = [.unverified]
+            await managed.renewalStatusChanged()
+            check("signal-cannot-grant-unverified", !managed.isPremium)
+            Transaction.records = [.verified(testPlan)]
+            await managed.refreshEntitlements()
+            delays = []
+            await managed.refreshAfterManagement { seconds in
+                delays.append(seconds)
+                throw CancellationError()
+            }
+            check("stop-on-dismissal", delays == [2] && managed.isPremium)
+            print("Renewal cases: \(total), failures: \(failed.count)")
+            precondition(total == 12 && failed.isEmpty)
+            return
+        }
         let s = Store()
         let origin = s.now
         let annual = Transaction(1, "annual", origin + 500)

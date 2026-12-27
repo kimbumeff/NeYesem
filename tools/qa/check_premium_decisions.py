@@ -29,6 +29,7 @@ def assemble(code):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--baseline', help='path to the original SubscriptionStore.swift')
+    parser.add_argument('--renewal', action='store_true')
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as folder:
         for path in [args.baseline, source]:
@@ -40,4 +41,4 @@ if __name__ == '__main__':
             unit.write_text(assemble(Path(path).read_text(encoding='utf8')), encoding='utf8')
             exe = Path(folder, 'PremiumDecisions')
             subprocess.run(['swiftc', '-swift-version', '5', '-parse-as-library', unit, '-o', exe], check=True)
-            subprocess.run([exe, *(['--baseline'] if old else [])], check=True, timeout=30)
+            subprocess.run([exe, *(['--baseline'] if old else ['--renewal'] if args.renewal else [])], check=True, timeout=30)

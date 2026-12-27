@@ -180,6 +180,34 @@ final class SubscriptionStore {
             : String(appLocalized: "Bu Apple hesabında etkin bir Premium abonelik bulamadık.")
     }
 
+    // This is a signal, not proof of a grant. Re-query signed current transactions.
+    func renewalStatusChanged() async {
+        guard isEnabled, isPremium, !isPurchasing, !isRestoring, !Task.isCancelled else { return }
+        await refreshEntitlements()
+    }
+
+    // Apple can publish a renewal change after the management sheet closes.
+    // A retry only re-reads signed state. Never sync, buy, or infer cancellation here.
+    func refreshAfterManagement(
+        wait: (Int) async throws -> Void = { try await Task.sleep(for: .seconds($0)) }
+    ) async {
+        guard isEnabled, !isPurchasing, !isRestoring, !Task.isCancelled else { return }
+        let originalPlan = activeProductID
+        let originalRenewal = willAutoRenew
+        func needsCheck() -> Bool {
+            isPremium && activeProductID == originalPlan &&
+                (willAutoRenew == originalRenewal || willAutoRenew == nil) &&
+                !isPurchasing && !isRestoring && !Task.isCancelled
+        }
+        await refreshEntitlements()
+        for delay in [2, 5] {
+            guard needsCheck() else { return }
+            do { try await wait(delay) } catch { return }
+            guard needsCheck() else { return }
+            await refreshEntitlements()
+        }
+    }
+
     /// Recomputes `isPremium` from the verified current entitlements.
     func refreshEntitlements() async {
         guard isEnabled else { return }
