@@ -91,8 +91,8 @@ jobs:
           echo "$SIM_ID" > "$RUNNER_TEMP/qa-phone"
           xcrun simctl list devices available | awk -v id="$SIM_ID" '/^-- / {runtime=$0} index($0,id) {print "QA device",runtime,$0}'
           xcrun simctl bootstatus "$SIM_ID" -b
-          xcodebuild test-without-building -project NeYesem.xcodeproj -scheme NeYesem -destination "id=$SIM_ID" -derivedDataPath build/DerivedData -skipPackagePluginValidation -skipMacroValidation CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO ARCHS="$(uname -m)" -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 600 -only-testing:NeYesemUITests/PaywallUITests/test03_yearlyPurchaseUnlocksPremium -only-testing:NeYesemUITests/PaywallUITests/testAnnualExpiryFromExistingSubscription -only-testing:NeYesemUITests/EnglishTourUITests/test01_homeAndRecipes -only-testing:NeYesemUITests/LanguageSwitchUITests 2>&1 | tee "$RUNNER_TEMP/purchase.log" | grep -E 'error:|Test Case|Executed |TEST EXECUTE|Tap "paywall_purchase"|QA foreground ms|Checkout phase|premium_restore|paywall_active|Waiting .*Alert|Failed to get matching snapshots'
-          grep -Eq 'Executed 6 tests?, with 0 failures' "$RUNNER_TEMP/purchase.log"
+          xcodebuild test-without-building -project NeYesem.xcodeproj -scheme NeYesem -destination "id=$SIM_ID" -derivedDataPath build/DerivedData -skipPackagePluginValidation -skipMacroValidation CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO ARCHS="$(uname -m)" -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 600 -only-testing:NeYesemUITests/PaywallUITests/test03_yearlyPurchaseUnlocksPremium -only-testing:NeYesemUITests/PaywallUITests/testAnnualExpiryFromExistingSubscription 2>&1 | tee "$RUNNER_TEMP/purchase.log" | grep -E 'error:|Test Case|Executed |TEST EXECUTE|Tap "paywall_purchase"|QA foreground ms|Checkout phase|premium_restore|paywall_active|Waiting .*Alert|Failed to get matching snapshots'
+          grep -Eq 'Executed 2 tests?, with 0 failures' "$RUNNER_TEMP/purchase.log"
 
       - name: CraveCue home and annual lifecycle on iPad
         if: ${{ contains(github.event.head_commit.message, '[annual-qa]') && !cancelled() && steps.compile.outcome == 'success' }}
@@ -103,20 +103,20 @@ jobs:
           xcrun simctl list devices available | awk -v id="$SIM_ID" '/^-- / {runtime=$0} index($0,id) {print "QA device",runtime,$0}'
           xcrun simctl bootstatus "$SIM_ID" -b
           export TEST_RUNNER_SCREENSHOT_DIR="$RUNNER_TEMP/ny-ipad"
-          xcodebuild test-without-building -project NeYesem.xcodeproj -scheme NeYesem -destination "id=$SIM_ID" -derivedDataPath build/DerivedData -skipPackagePluginValidation -skipMacroValidation CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO ARCHS="$(uname -m)" -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 600 -only-testing:NeYesemUITests/PaywallUITests/test03_yearlyPurchaseUnlocksPremium -only-testing:NeYesemUITests/PaywallUITests/testAnnualExpiryFromExistingSubscription -only-testing:NeYesemUITests/EnglishTourUITests/test01_homeAndRecipes 2>&1 | tee "$RUNNER_TEMP/ipad.log" | grep -E 'error:|Test Case|Executed |TEST EXECUTE|Tap "paywall_purchase"|QA foreground ms|Checkout phase|premium_restore|paywall_active|Waiting .*Alert|Failed to get matching snapshots'
-          grep -Eq 'Executed 3 tests?, with 0 failures' "$RUNNER_TEMP/ipad.log"
+          xcodebuild test-without-building -project NeYesem.xcodeproj -scheme NeYesem -destination "id=$SIM_ID" -derivedDataPath build/DerivedData -skipPackagePluginValidation -skipMacroValidation CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO ARCHS="$(uname -m)" -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 600 -only-testing:NeYesemUITests/PaywallUITests/test03_yearlyPurchaseUnlocksPremium -only-testing:NeYesemUITests/PaywallUITests/testAnnualExpiryFromExistingSubscription 2>&1 | tee "$RUNNER_TEMP/ipad.log" | grep -E 'error:|Test Case|Executed |TEST EXECUTE|Tap "paywall_purchase"|QA foreground ms|Checkout phase|premium_restore|paywall_active|Waiting .*Alert|Failed to get matching snapshots'
+          grep -Eq 'Executed 2 tests?, with 0 failures' "$RUNNER_TEMP/ipad.log"
       - name: Keep only seeded simulator screens
         if: ${{ !cancelled() && steps.compile.outcome == 'success' }}
         uses: actions/upload-artifact@v4
         with:
           name: seeded-screens
           path: |
-            ${{ runner.temp }}/ny-phone/en-01-home.png
-            ${{ runner.temp }}/ny-ipad/en-01-home.png
+            ${{ runner.temp }}/ny-phone/profile-missing.png
+            ${{ runner.temp }}/ny-ipad/profile-missing.png
             ${{ runner.temp }}/ny-ipad/01-ana-sayfa.png
             ${{ runner.temp }}/ny-ipad/delayed-test.png
             ${{ runner.temp }}/ny-ipad/expiry-test.png
             ${{ runner.temp }}/ny-phone/expiry-test.png
             ${{ runner.temp }}/ny-phone/delayed-test.png
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 3

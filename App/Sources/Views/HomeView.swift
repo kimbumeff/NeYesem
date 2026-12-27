@@ -53,7 +53,7 @@ struct HomeView: View {
                         Image(systemName: "person.crop.circle")
                     }
                     .buttonStyle(IconButtonStyle())
-                    .accessibilityLabel("Profil ve tercihler")
+                    .accessibilityLabel(Text(verbatim: String(appLocalized: "Profil ve tercihler")))
                     .accessibilityIdentifier("home_profile")
                 }
             }

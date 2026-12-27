@@ -72,7 +72,7 @@ final class PaywallUITests: XCTestCase {
         XCTAssertEqual(transactionIDs.count, 1)
         let app = nyLaunchApp(arguments: ["-localStoreKitTest"])
         defer { app.terminate() }
-        app.buttons["Profil ve tercihler"].nyTapWhenHittable(timeout: UITestTimeout.long)
+        tapProfile(app)
         let row = app.descendants(matching: .any).matching(identifier: "premium_plan").firstMatch
         XCTAssertTrue(app.nyScrollUntilExists(row))
         let active = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value BEGINSWITH %@", "Premium"), object: row)
@@ -212,7 +212,7 @@ final class PaywallUITests: XCTestCase {
         // can dismiss the sheet when the shorter active section replaces the upgrade card.
         app.navigationBars["Profil"].buttons["Bitti"].nyTapWhenHittable()
         XCTAssertTrue(app.navigationBars["Profil"].nyWaitForDisappearance())
-        app.buttons["Profil ve tercihler"].nyTapWhenHittable(timeout: UITestTimeout.long)
+        tapProfile(app)
         XCTAssertTrue(app.navigationBars["Profil"].nyWait())
         let restore = app.buttons["premium_restore"]
         XCTAssertTrue(app.nyScrollTo(restore))
@@ -244,7 +244,7 @@ final class PaywallUITests: XCTestCase {
         // Reopen the same profile section to avoid offscreen cells masquerading as absence.
         app.navigationBars["Profil"].buttons["Bitti"].nyTapWhenHittable()
         XCTAssertTrue(app.navigationBars["Profil"].nyWaitForDisappearance())
-        app.buttons["Profil ve tercihler"].nyTapWhenHittable(timeout: UITestTimeout.long)
+        tapProfile(app)
         XCTAssertTrue(app.navigationBars["Profil"].nyWait())
         let planRow = app.descendants(matching: .any).matching(identifier: "premium_plan").firstMatch
         XCTAssertTrue(app.nyScrollUntilExists(planRow))
@@ -270,8 +270,19 @@ final class PaywallUITests: XCTestCase {
 
     // MARK: - Helpers
 
+    private func tapProfile(_ app: XCUIApplication) {
+        let button = app.buttons["home_profile"]
+        if !button.waitForExistence(timeout: UITestTimeout.long) {
+            nySnapshot("profile-missing")
+            return XCTFail("Profile button missing")
+        }
+        print("Checkout phase profile label Turkish=\(button.label == "Profil ve tercihler")")
+        XCTAssertEqual(button.label, "Profil ve tercihler")
+        button.nyTapWhenHittable()
+    }
+
     private func openPaywall(in app: XCUIApplication) {
-        app.buttons["Profil ve tercihler"].nyTapWhenHittable(timeout: UITestTimeout.long)
+        tapProfile(app)
         XCTAssertTrue(app.navigationBars["Profil"].nyWait())
         let upgrade = app.buttons["premium_upgrade"]
         // On the iPad form sheet the swipe can park the card under the Profil navigation bar: it
