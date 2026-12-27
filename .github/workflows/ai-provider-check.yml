@@ -5,7 +5,7 @@ on:
 permissions: {}
 jobs:
   readiness:
-    if: github.repository == 'kimbumeff/NeYesem' && github.actor == github.repository_owner && github.run_attempt == 1 && github.event.before == 'b8a22d40fa95e3f9e95e859d066e0c36b62f2e78'
+    if: github.repository == 'kimbumeff/NeYesem' && github.actor == github.repository_owner && github.run_attempt == 1 && github.event.before == '8b667945ae8d5a2398153090b6524916c7cd6802'
     runs-on: ubuntu-24.04
     timeout-minutes: 4
     steps:
@@ -43,20 +43,34 @@ jobs:
             const store=certs.data.filter(c=>['DISTRIBUTION','IOS_DISTRIBUTION'].includes(c.attributes.certificateType)&&Date.parse(c.attributes.expirationDate)>Date.now())
             const profiles=await get('list','profiles?limit=200&fields[profiles]=profileType,profileState,expirationDate')
             check(!profiles.links?.next&&profiles.data.length<=50)
+            const bundles=await get('all bundles','bundleIds?limit=200&fields[bundleIds]=identifier')
+            check(!bundles.links?.next&&bundles.data.length<=40)
+            const mapping=new Map()
+            for(const b of bundles.data){
+              check(/^[a-zA-Z0-9_-]+$/.test(b.id))
+              const local=await get('per bundle','bundleIds/'+b.id+'/profiles?limit=200&fields[profiles]=profileType,profileState,expirationDate,certificates&include=certificates&fields[certificates]=certificateType,expirationDate')
+              const result=local??await get('fallback','bundleIds/'+b.id+'/profiles?limit=200&fields[profiles]=profileType,profileState,expirationDate')
+              check(!result.links?.next)
+              for(const profile of result.data){
+                mapping.set(profile.id,b.attributes.identifier)
+                if(!profiles.data.some(x=>x.id===profile.id))profiles.data.push(profile)
+              }
+            }
+            console.log('QA metadata bundles checked',bundles.data.length,'aggregated profiles',profiles.data.length)
             let known=0, related=0, other=0,unknown=0, active=0
             const ids=[new Set(),new Set()]
             for(const p of profiles.data){
               check(/^[a-zA-Z0-9_-]+$/.test(p.id))
               const r=await get('profile metadata','profiles/'+p.id+'?include=bundleId,certificates&fields[profiles]=bundleId,certificates,profileType,profileState&fields[bundleIds]=identifier&fields[certificates]=certificateType,expirationDate')
               const linked=r?.data?.relationships?.certificates
-              let list=linked?.data
+              let list=linked?.data??p.relationships?.certificates?.data
               if(!Array.isArray(list)||linked?.links?.next||linked?.meta?.paging?.total>list.length){
                 const rel=await get('relationship','profiles/'+p.id+'/relationships/certificates?limit=200')
                 if(!Array.isArray(rel?.data)||rel.links?.next)continue
                 list=rel.data
               }
               known++
-              const bid=r?.included?.find(c=>c.type==='bundleIds')?.attributes?.identifier
+              const bid=mapping.get(p.id)??r?.included?.find(c=>c.type==='bundleIds')?.attributes?.identifier
               const index=['com.neyesem.app','com.neyesem.app.widgets'].indexOf(bid)
               if(list.some(c=>c.id===dev[0].id)){
                 related++
