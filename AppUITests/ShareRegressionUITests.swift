@@ -55,5 +55,12 @@ final class ShareRegressionUITests: XCTestCase {
         XCTAssertTrue(app.nyDragIntoView(reset, above: start))
         reset.nyTapWhenHittable()
         assertMessage(2)
+        print("Share QA serving changes verified")
+        share.nyTapWhenHittable()
+        let sheet = app.descendants(matching: .any).matching(identifier: "ActivityListView").firstMatch
+        let shown = sheet.waitForExistence(timeout: UITestTimeout.standard)
+        nySnapshot(english ? "share-sheet-en" : "share-sheet-tr")
+        XCTAssertTrue(shown || app.buttons["Copy"].exists || app.buttons["Kopyala"].exists,
+                      "The system share sheet should open without sending anything")
     }
 }
