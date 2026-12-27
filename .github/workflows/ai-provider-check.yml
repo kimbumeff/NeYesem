@@ -5,7 +5,7 @@ on:
 permissions: {}
 jobs:
   readiness:
-    if: github.repository == 'kimbumeff/NeYesem' && github.actor == github.repository_owner && github.run_attempt == 1 && github.event.before == 'b406b78d53bd6eb4357616eb66381c9d0fd10992'
+    if: github.repository == 'kimbumeff/NeYesem' && github.actor == github.repository_owner && github.run_attempt == 1 && github.event.before == 'b8a22d40fa95e3f9e95e859d066e0c36b62f2e78'
     runs-on: ubuntu-24.04
     timeout-minutes: 4
     steps:
@@ -36,13 +36,40 @@ jobs:
             const app=await get('app','apps/6800510968?fields[apps]=bundleId')
             check(app?.data?.attributes.bundleId==='com.neyesem.app')
             console.log('QA metadata app matched')
-            const certs=await get('development slots','certificates?limit=200&fields[certificates]=certificateType,expirationDate,name')
+            const certs=await get('metadata','certificates?limit=200&fields[certificates]=certificateType,expirationDate,name')
             check(!certs.links?.next)
-            const dev=certs.data.filter(c=>c.attributes.certificateType==='DEVELOPMENT'&&Date.parse(c.attributes.expirationDate)>Date.now())
-            const api=dev.filter(c=>c.attributes.name.includes('Created via API'))
-            const matching=api.filter(c=>Date.parse(c.attributes.expirationDate)>=Date.parse('2027-12-27T19:46:52Z')&&Date.parse(c.attributes.expirationDate)<=Date.parse('2027-12-27T20:00:24Z'))
-            console.log('QA metadata active development',dev.length,'API created',api.length,'archive window plus one year',matching.length)
-            for(const c of api)console.log('QA metadata development expiry',new Date(c.attributes.expirationDate).toISOString())
+            const dev=certs.data.filter(c=>c.attributes.certificateType==='DEVELOPMENT'&&c.attributes.name.includes('Created via API')&&Date.parse(c.attributes.expirationDate)===Date.parse('2027-12-27T19:37:46Z'))
+            check(dev.length===1)
+            const store=certs.data.filter(c=>['DISTRIBUTION','IOS_DISTRIBUTION'].includes(c.attributes.certificateType)&&Date.parse(c.attributes.expirationDate)>Date.now())
+            const profiles=await get('list','profiles?limit=200&fields[profiles]=profileType,profileState,expirationDate')
+            check(!profiles.links?.next&&profiles.data.length<=50)
+            let known=0, related=0, other=0,unknown=0, active=0
+            const ids=[new Set(),new Set()]
+            for(const p of profiles.data){
+              check(/^[a-zA-Z0-9_-]+$/.test(p.id))
+              const r=await get('profile metadata','profiles/'+p.id+'?include=bundleId,certificates&fields[profiles]=bundleId,certificates,profileType,profileState&fields[bundleIds]=identifier&fields[certificates]=certificateType,expirationDate')
+              const linked=r?.data?.relationships?.certificates
+              let list=linked?.data
+              if(!Array.isArray(list)||linked?.links?.next||linked?.meta?.paging?.total>list.length){
+                const rel=await get('relationship','profiles/'+p.id+'/relationships/certificates?limit=200')
+                if(!Array.isArray(rel?.data)||rel.links?.next)continue
+                list=rel.data
+              }
+              known++
+              const bid=r?.included?.find(c=>c.type==='bundleIds')?.attributes?.identifier
+              const index=['com.neyesem.app','com.neyesem.app.widgets'].indexOf(bid)
+              if(list.some(c=>c.id===dev[0].id)){
+                related++
+                if(!bid)unknown++
+                else if(index<0)other++
+                if(p.attributes.profileState==='ACTIVE')active++
+              }
+              if(index>=0&&p.attributes.profileType==='IOS_APP_STORE'&&p.attributes.profileState==='ACTIVE'){
+                for(const c of list)if(store.some(s=>s.id===c.id))ids[index].add(c.id)
+              }
+            }
+            console.log('QA metadata profiles total',profiles.data.length,'resolved',known,'dev related',related,'active',active,'other',other,'unresolved bundle',unknown)
+            console.log('QA metadata distribution valid',store.length,'app linked',ids[0].size,'widget linked',ids[1].size,'common',[...ids[0]].some(x=>ids[1].has(x)))
           }
           main().catch(()=>{ console.log('QA metadata failed at',stage);process.exitCode=1 })
           NODE
