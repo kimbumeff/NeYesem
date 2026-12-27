@@ -5,9 +5,9 @@ on:
 permissions: {}
 jobs:
   readiness:
-    if: github.repository == 'kimbumeff/NeYesem' && github.actor == github.repository_owner && github.run_attempt == 1 && github.event.before == '4533aecd7171476ca28404aa6b76ce7c2d346e10'
+    if: github.repository == 'kimbumeff/NeYesem' && github.actor == github.repository_owner && github.run_attempt == 1 && github.event.before == '1e28f915cbb7e4d151e4390ebc94f69300e1286b'
     runs-on: ubuntu-24.04
-    timeout-minutes: 4
+    timeout-minutes: 24
     steps:
       - name: Existing Apple API read-only metadata checks
         env:
@@ -26,7 +26,7 @@ jobs:
             const key=createPrivateKey(P8.includes('BEGIN PRIVATE KEY')?P8:Buffer.from(P8,'base64'))
             const iat=Math.floor(Date.now()/1000)-5
             const msg=b64({alg:'ES256',kid,typ:'JWT'})+'.'+b64({iss,iat,exp:iat+500,aud:'appstoreconnect-v1'})
-            const token=msg+'.'+sign('sha256',Buffer.from(msg),{key,dsaEncoding:'ieee-p1363'}).toString('base64url')
+            let token=msg+'.'+sign('sha256',Buffer.from(msg),{key,dsaEncoding:'ieee-p1363'}).toString('base64url')
             async function get(label,path){
               stage=label
               const response=await fetch('https://api.appstoreconnect.apple.com/v1/'+path,{method:'GET',redirect:'error',signal:AbortSignal.timeout(15000),headers:{Authorization:'Bearer '+token}})
@@ -36,8 +36,15 @@ jobs:
             const app=await get('app','apps/6800510968?fields[apps]=bundleId')
             check(app?.data?.attributes.bundleId==='com.neyesem.app')
             console.log('QA metadata app matched')
+            for(let i=0;i<21;i++){
+            const fresh=Math.floor(Date.now()/1000)-5
+            const part=b64({alg:'ES256',kid,typ:'JWT'})+'.'+b64({iss,iat:fresh,exp:fresh+500,aud:'appstoreconnect-v1'})
+            token=part+'.'+sign('sha256',Buffer.from(part),{key,dsaEncoding:'ieee-p1363'}).toString('base64url')
             const up=await get('delivery','apps/6800510968/buildUploads?filter[cfBundleVersion]=132&fields[buildUploads]=cfBundleVersion,state')
             for(const u of up?.data||[])console.log('QA metadata upload',u.attributes.cfBundleVersion,u.attributes.state?.state)
+            if(up?.data?.[0]?.attributes.state?.state!=='PROCESSING')break
+            await new Promise(r=>setTimeout(r,60000))
+            }
             const latest=await get('latest','builds?filter[app]=6800510968&filter[buildAudienceType]=INTERNAL_ONLY&sort=-uploadedDate&limit=3&fields[builds]=version,processingState,buildAudienceType')
             for(const x of latest.data)console.log('QA metadata recent',x.attributes.version,x.attributes.processingState,x.attributes.buildAudienceType)
             const result=await get('build status','builds?filter[app]=6800510968&filter[buildAudienceType]=INTERNAL_ONLY&filter[version]=132&include=preReleaseVersion,buildBetaDetail&fields[builds]=version,processingState,expired,buildAudienceType,preReleaseVersion,buildBetaDetail&fields[preReleaseVersions]=version,platform&fields[buildBetaDetails]=internalBuildState,externalBuildState')
@@ -49,7 +56,7 @@ jobs:
             const internal=groups.data.filter(x=>x.attributes.isInternalGroup)
             check(!groups.links?.next&&internal.length===1)
             const g=internal[0]
-            const list=await get('group builds','betaGroups/'+g.id+'/builds?limit=200&filter[buildAudienceType]=INTERNAL_ONLY&fields[builds]=version')
+            const list=await get('group builds','betaGroups/'+g.id+'/builds?limit=200&fields[builds]=version')
             const testers=await get('availability','betaGroups/'+g.id+'/relationships/betaTesters?limit=1')
             console.log('QA metadata unique internal group all builds',g.attributes.hasAccessToAllBuilds,'explicit 132',list?.data?.some(x=>x.id===b.id),'tester present',testers?.data?.length>0)
             check(b.attributes.processingState==='VALID'&&b.attributes.buildAudienceType==='INTERNAL_ONLY'&&!b.attributes.expired&&v.version==='1.0.0'&&v.platform==='IOS'&&(g.attributes.hasAccessToAllBuilds||list?.data?.some(x=>x.id===b.id)))
