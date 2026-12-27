@@ -77,7 +77,6 @@ final class SubscriptionStore {
 
     @ObservationIgnored private var benefitsTask: Task<Void, Never>?
     @ObservationIgnored private var updatesTask: Task<Void, Never>?
-    @ObservationIgnored private var statusTask: Task<Void, Never>?
     // Invalidate a foreground snapshot that started before a purchase or refund arrived.
     @ObservationIgnored private var entitlementRevision = 0
     @ObservationIgnored private var hasStarted = false
@@ -88,26 +87,7 @@ final class SubscriptionStore {
         if isEnabled {
             // Start immediately so renewals, refunds and Ask to Buy approvals are never missed.
             updatesTask = listenForTransactionUpdates()
-            // Renewal state may change without a new purchase transaction. Re-evaluate
-            // all verified entitlements so a different valid plan or grace period survives.
-            statusTask = Task { [weak self] in
-                for await status in Product.SubscriptionInfo.Status.updates {
-                    guard let self, !Task.isCancelled else { return }
-                    guard case let .verified(transaction) = status.transaction,
-                          PremiumConfig.productIDs.contains(transaction.productID),
-                          case .verified = status.renewalInfo else { continue }
-                    self.traceSubscription("update \(status.state)")
-                    if status.state == .expired || status.state == .revoked || status.state == .inBillingRetryPeriod {
-                        await self.refreshEntitlements()
-                    }
-                }
-            }
         }
-    }
-
-    deinit {
-        statusTask?.cancel()
-        updatesTask?.cancel()
     }
 
     private func traceSubscription(_ line: String) {
@@ -290,6 +270,7 @@ final class SubscriptionStore {
         await TrialEndReminder.update(trialEnd: remind ? currentPeriodEnd : nil)
         guard revision == entitlementRevision, !Task.isCancelled else { return }
         await refreshTrialEligibility()
+        traceSubscription("benefits complete")
     }
 
     /// The free trial to advertise for `product`: only when the product has one in App Store
