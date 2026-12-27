@@ -109,7 +109,10 @@ final class PaywallUITests: XCTestCase {
             session.clearTransactions()
             session.resetToDefaultState()
         }
-        let app = nyLaunchApp(arguments: ["-paywallVariant", variant, "-localStoreKitTest"]
+        let route = ProcessInfo.processInfo.environment["CHECKOUT_ROUTE"] ?? ""
+        let traceArgs = route.isEmpty ? [] : ["-traceCheckout"] + (route == "scene" ? ["-explicitPurchaseScene"] : [])
+        print("Checkout phase route " + route)
+        let app = nyLaunchApp(arguments: ["-paywallVariant", variant, "-localStoreKitTest"] + traceArgs
                               + (delayed ? ["-simulateDelayedCheckout"] : []))
         defer { app.terminate() }
         openPaywall(in: app)
@@ -190,7 +193,13 @@ final class PaywallUITests: XCTestCase {
         buy.tap()
         XCTAssertEqual(XCTWaiter().wait(for: [started], timeout: 30), .completed, "Checkout tap did not reach the app")
         print("Checkout phase started")
-        XCTAssertEqual(XCTWaiter().wait(for: [returned], timeout: 120), .completed, "StoreKit purchase action did not return")
+        let actionResult = XCTWaiter().wait(for: [returned], timeout: 120)
+        if actionResult != .completed {
+            nySnapshot("checkout-" + route)
+            let records = session.allTransactions()
+            print("Checkout phase timeout records=\(records.count) purchased=\(records.filter { $0.state == .purchased }.count)")
+        }
+        XCTAssertEqual(actionResult, .completed, "StoreKit purchase action did not return")
         print("Checkout phase StoreKit returned")
         XCTAssertEqual(XCTWaiter().wait(for: [settled], timeout: 120), .completed, "Checkout did not return to the paywall")
         print("Checkout phase settled")
