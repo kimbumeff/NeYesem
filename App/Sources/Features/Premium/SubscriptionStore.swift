@@ -111,7 +111,7 @@ final class SubscriptionStore {
     }
 
     private func traceSubscription(_ line: String) {
-        #if DEBUG && targetEnvironment(simulator)
+        #if DEBUG && targetEnvironment(simulator) && NY_CATALOG_QA
         guard ProcessInfo.processInfo.arguments.contains("-localStoreKitTest"),
               let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first?.appendingPathComponent("qa-status") else { return }
         let previous = (try? String(contentsOf: url, encoding: .utf8)) ?? ""

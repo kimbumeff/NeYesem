@@ -271,7 +271,7 @@ struct PaywallPlanList: View {
                 .disabled(subscriptions.isPurchasing || subscriptions.isRestoring)
                 .accessibilityAddTraits(product.id == selectedProductID ? .isSelected : [])
                 .accessibilityIdentifier("paywall_plan_\(product.id)")
-                #if DEBUG && targetEnvironment(simulator)
+                #if DEBUG && targetEnvironment(simulator) && NY_CATALOG_QA
                 .accessibilityValue(Text(verbatim: product.displayName.hasPrefix("NYQA-") ? "NYQA-local" : ""))
                 #endif
             }

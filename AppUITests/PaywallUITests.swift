@@ -51,16 +51,22 @@ final class PaywallUITests: XCTestCase {
     }
 
     #if targetEnvironment(simulator)
-    // Real StoreKit APIs, local StoreKitTest transactions only. Keep Firebase disabled.
-    @MainActor
-    func testAnnualExpiryFromExistingSubscription() async throws {
+    // On a fresh iOS 27 simulator, configuring StoreKitTest before the target
+    // has run can return notEntitled and leave the app outside the local catalog.
+    private func registerStoreKitTarget() {
+        let previous = XCUIApplication()
+        if previous.state != .notRunning { previous.terminate() }
         if #available(iOS 27.0, *) {
             let bootstrap = nyLaunchApp()
             bootstrap.terminate()
             XCTAssertTrue(bootstrap.wait(for: .notRunning, timeout: 20))
         }
-        let previous = XCUIApplication()
-        if previous.state != .notRunning { previous.terminate() }
+    }
+
+    // Real StoreKit APIs, local StoreKitTest transactions only. Keep Firebase disabled.
+    @MainActor
+    func testAnnualExpiryFromExistingSubscription() async throws {
+        registerStoreKitTarget()
         let url = try XCTUnwrap(Bundle(for: PaywallUITests.self).url(forResource: "NeYesem", withExtension: "storekit"))
         let session = try SKTestSession(contentsOf: url)
         session.resetToDefaultState()
@@ -104,13 +110,7 @@ final class PaywallUITests: XCTestCase {
     private func purchasePlan(_ plan: String, variant: String, delayed: Bool = false) throws {
         let url = try XCTUnwrap(Bundle(for: PaywallUITests.self).url(forResource: "NeYesem", withExtension: "storekit"))
         // Stop the previous app before resetting the shared simulator store.
-        if #available(iOS 27.0, *) {
-            let bootstrap = nyLaunchApp()
-            bootstrap.terminate()
-            XCTAssertTrue(bootstrap.wait(for: .notRunning, timeout: 20))
-        }
-        let previous = XCUIApplication()
-        if previous.state != .notRunning { previous.terminate() }
+        registerStoreKitTarget()
         let session = try SKTestSession(contentsOf: url)
         session.resetToDefaultState()
         session.clearTransactions()
@@ -228,11 +228,13 @@ final class PaywallUITests: XCTestCase {
         XCTAssertEqual(session.allTransactions().count, 1, "Only one purchase is expected")
         XCTAssertEqual(XCTWaiter().wait(for: [card], timeout: 30), .completed, "Active card must appear after delivery")
         print("Checkout phase card appeared")
-        let active = app.staticTexts["paywall_active"]
+        // The accessibility hierarchy is replaced as the purchase sheet closes.
+        // Capture the frame first, then resolve only the first matching active label.
+        nySnapshot("premium-active-" + plan)
+        let active = app.staticTexts.matching(identifier: "paywall_active").firstMatch
         XCTAssertTrue(active.waitForExistence(timeout: 90), "Verified purchase must unlock the active card")
         XCTAssertEqual(active.label, "Premium açık")
-        XCTAssertFalse(buy.exists)
-        nySnapshot("premium-active-" + plan)
+        XCTAssertFalse(app.buttons.matching(identifier: "paywall_purchase").firstMatch.exists)
         app.buttons["paywall_close"].nyTapWhenHittable()
         XCTAssertTrue(app.navigationBars["Profil"].nyWait())
         // Re-enter through Home like a returning subscriber. A fast downward swipe

@@ -44,6 +44,8 @@ jobs:
           if [[ "$CATALOG" == true ]]; then
             python3 - <<'PY'
           import json,pathlib
+          spec=pathlib.Path("project.yml")
+          spec.write_text(spec.read_text().replace('SWIFT_VERSION: "5.0"', 'SWIFT_VERSION: "5.0"\n    OTHER_SWIFT_FLAGS: "$(inherited) -DNY_CATALOG_QA"'))
           p=pathlib.Path("App/NeYesem.storekit")
           data=json.loads(p.read_text())
           data["settings"]["_disableDialogs"]=True
@@ -180,6 +182,8 @@ jobs:
           path: |
             ${{ runner.temp }}/ny-ipad/checkout-blocked.png
             ${{ runner.temp }}/ny-ipad/catalog-missing.png
+            ${{ runner.temp }}/ny-phone/premium-active-yearly.png
+            ${{ runner.temp }}/ny-ipad/premium-active-yearly.png
             ${{ runner.temp }}/ny-phone/checkout-blocked.png
             ${{ runner.temp }}/ny-phone/catalog-missing.png
             ${{ runner.temp }}/ny-phone/profile-missing.png
