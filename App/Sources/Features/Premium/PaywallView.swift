@@ -1,9 +1,6 @@
 import NeYesemCore
 import StoreKit
 import SwiftUI
-#if targetEnvironment(simulator)
-import UIKit
-#endif
 
 /// Honest paywall: what Premium adds, what stays free, real App Store prices (and the free
 /// trial when the Apple ID can still redeem it), restore and the auto-renewal disclosure.
@@ -135,10 +132,6 @@ struct PaywallView: View {
     // A signal, never an entitlement. No account, product or transaction data leaves the app.
     private func signalStoreTest(_ phase: String) {
         guard ProcessInfo.processInfo.arguments.contains("-localStoreKitTest") else { return }
-        if ProcessInfo.processInfo.arguments.contains("-traceCheckout"),
-           let trace = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first?.appendingPathComponent("qa-phase") {
-            try? Data(phase.utf8).write(to: trace, options: .atomic)
-        }
         let name = "com.neyesem.uitest.checkout." + phase
         CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(),
                                              CFNotificationName(rawValue: name as CFString), nil, nil, true)
@@ -158,17 +151,6 @@ struct PaywallView: View {
             if await subscriptions.purchase(product, using: { item in
                 #if targetEnvironment(simulator)
                 defer { signalStoreTest("returned") }
-                if ProcessInfo.processInfo.arguments.contains("-localStoreKitTest"),
-                   ProcessInfo.processInfo.arguments.contains("-uiTesting"),
-                   ProcessInfo.processInfo.arguments.contains("-explicitPurchaseScene") {
-                    guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene })
-                        .first(where: { $0.activationState == .foregroundActive && $0.keyWindow != nil }) else {
-                        throw CancellationError()
-                    }
-                    signalStoreTest("scene")
-                    return try await item.purchase(confirmIn: scene)
-                }
-                signalStoreTest("swiftui")
                 if ProcessInfo.processInfo.arguments.contains("-localStoreKitTest"),
                    ProcessInfo.processInfo.arguments.contains("-uiTesting"),
                    ProcessInfo.processInfo.arguments.contains("-simulateDelayedCheckout") {

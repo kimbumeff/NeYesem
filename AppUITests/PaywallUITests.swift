@@ -109,10 +109,7 @@ final class PaywallUITests: XCTestCase {
             session.clearTransactions()
             session.resetToDefaultState()
         }
-        let route = ProcessInfo.processInfo.environment["CHECKOUT_ROUTE"] ?? ""
-        let traceArgs = route.isEmpty ? [] : ["-traceCheckout"] + (route == "scene" ? ["-explicitPurchaseScene"] : [])
-        print("Checkout phase route " + route)
-        let app = nyLaunchApp(arguments: ["-paywallVariant", variant, "-localStoreKitTest"] + traceArgs
+        let app = nyLaunchApp(arguments: ["-paywallVariant", variant, "-localStoreKitTest"]
                               + (delayed ? ["-simulateDelayedCheckout"] : []))
         defer { app.terminate() }
         openPaywall(in: app)
@@ -144,6 +141,16 @@ final class PaywallUITests: XCTestCase {
         if !option.isSelected { option.nyTapWhenHittable() }
         XCTAssertTrue(option.isSelected)
         XCTAssertTrue(session.allTransactions().isEmpty, "Choosing a plan must not initiate a purchase")
+        if ProcessInfo.processInfo.environment["CHECK_CATALOG"] == "1" {
+            let foundLocal = option.value as? String == "NYQA-local"
+            print("Checkout phase catalog local=\(foundLocal) dialogsOff=\(session.disableDialogs)")
+            guard foundLocal else {
+                nySnapshot("catalog-missing")
+                return XCTFail("App did not receive the marked local StoreKit catalog. Purchase blocked.")
+            }
+            session.disableDialogs = true
+            XCTAssertTrue(session.disableDialogs)
+        }
         nySnapshot("premium-" + plan)
         XCTAssertTrue(buy.isEnabled && buy.isHittable)
         // Keep accessibility and test-store queries out of the system checkout transition.
@@ -193,13 +200,12 @@ final class PaywallUITests: XCTestCase {
         buy.tap()
         XCTAssertEqual(XCTWaiter().wait(for: [started], timeout: 30), .completed, "Checkout tap did not reach the app")
         print("Checkout phase started")
-        let actionResult = XCTWaiter().wait(for: [returned], timeout: 120)
-        if actionResult != .completed {
-            nySnapshot("checkout-" + route)
-            let records = session.allTransactions()
-            print("Checkout phase timeout records=\(records.count) purchased=\(records.filter { $0.state == .purchased }.count)")
+        let outcome = XCTWaiter().wait(for: [returned], timeout: 120)
+        if outcome != .completed {
+            nySnapshot("checkout-blocked")
+            print("Checkout phase timeout records=\(session.allTransactions().count)")
         }
-        XCTAssertEqual(actionResult, .completed, "StoreKit purchase action did not return")
+        XCTAssertEqual(outcome, .completed, "StoreKit purchase action did not return")
         print("Checkout phase StoreKit returned")
         XCTAssertEqual(XCTWaiter().wait(for: [settled], timeout: 120), .completed, "Checkout did not return to the paywall")
         print("Checkout phase settled")
