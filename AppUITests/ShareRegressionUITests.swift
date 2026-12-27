@@ -25,7 +25,15 @@ final class ShareRegressionUITests: XCTestCase {
         let share = app.buttons["recipe_share"]
         let control = app.descendants(matching: .any)["servings_value"].firstMatch
         let start = app.buttons["start_cooking"]
-        XCTAssertTrue(share.waitForExistence(timeout: UITestTimeout.long))
+        let detail = start.waitForExistence(timeout: UITestTimeout.long)
+        let ready = detail && share.waitForExistence(timeout: UITestTimeout.long)
+        nySnapshot(english ? "share-en" : "share-tr")
+        if !ready {
+            let controls = app.buttons.allElementsBoundByIndex.prefix(12).map { $0.identifier }
+            print("Share QA detail=\(detail) controls=\(controls)")
+        }
+        XCTAssertTrue(detail, "Recipe detail must open")
+        XCTAssertTrue(ready, "Share action must be available")
         XCTAssertEqual(share.label, english ? "Share recipe" : "Tarifi paylaş")
 
         func assertMessage(_ count: Int) {
