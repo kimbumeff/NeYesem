@@ -77,7 +77,6 @@ final class SubscriptionStore {
 
     @ObservationIgnored private var benefitsTask: Task<Void, Never>?
     @ObservationIgnored private var updatesTask: Task<Void, Never>?
-    @ObservationIgnored private var statusTask: Task<Void, Never>?
     // Invalidate a foreground snapshot that started before a purchase or refund arrived.
     @ObservationIgnored private var entitlementRevision = 0
     @ObservationIgnored private var hasStarted = false
@@ -88,35 +87,7 @@ final class SubscriptionStore {
         if isEnabled {
             // Start immediately so renewals, refunds and Ask to Buy approvals are never missed.
             updatesTask = listenForTransactionUpdates()
-            // Renewal state may change without a new purchase transaction. Re-evaluate
-            // all verified entitlements so a different valid plan or grace period survives.
-            statusTask = Task { [weak self] in
-                for await status in Product.SubscriptionInfo.Status.updates {
-                    guard let self, !Task.isCancelled else { return }
-                    guard case let .verified(transaction) = status.transaction,
-                          PremiumConfig.productIDs.contains(transaction.productID),
-                          case .verified = status.renewalInfo else { continue }
-                    self.traceQA("updated state=\(status.state.rawValue) elapsed=\((transaction.expirationDate ?? .distantPast) <= Date())")
-                    if status.state == .expired || status.state == .revoked || status.state == .inBillingRetryPeriod {
-                        await self.refreshEntitlements()
-                    }
-                }
-            }
         }
-    }
-
-    deinit {
-        statusTask?.cancel()
-        updatesTask?.cancel()
-    }
-
-    private func traceQA(_ value: @autoclosure () -> String) {
-        #if DEBUG && targetEnvironment(simulator) && NY_CATALOG_QA
-        guard ProcessInfo.processInfo.arguments.contains("-localStoreKitTest"),
-              let file = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first?.appendingPathComponent("qa-events") else { return }
-        let history = (try? String(contentsOf: file, encoding: .utf8)) ?? ""
-        try? (history + "QA event " + value() + "\n").write(to: file, atomically: true, encoding: .utf8)
-        #endif
     }
 
     var activeProduct: Product? {
@@ -197,9 +168,7 @@ final class SubscriptionStore {
         isRestoring = true
         defer { isRestoring = false }
         do {
-            traceQA("sync")
             try await AppStore.sync()
-            traceQA("synced")
         } catch {
             if let storeError = error as? StoreKitError, case .userCancelled = storeError { return nil }
             logger.error("AppStore.sync failed: \(error.localizedDescription, privacy: .private)")
@@ -216,36 +185,55 @@ final class SubscriptionStore {
         guard isEnabled else { return }
         entitlementRevision += 1
         let revision = entitlementRevision
-        var active: Transaction?
+        var candidates: [AccessPeriod] = []
         for await verification in Transaction.currentEntitlements {
+            guard revision == entitlementRevision, !Task.isCancelled else { return }
             guard case let .verified(transaction) = verification else {
                 logUnverified(verification)
                 continue
             }
-            // StoreKit includes billing grace periods even after the original expiration date.
-            guard isPremiumPlan(transaction), let end = transaction.expirationDate else { continue }
-            if end <= Date() {
-                // A past period can be current only during verified billing grace.
-                guard let status = await transaction.subscriptionStatus,
-                      status.state == .inGracePeriod,
-                      case let .verified(current) = status.transaction,
-                      current.id == transaction.id, isPremiumPlan(current),
-                      case let .verified(renewal) = status.renewalInfo,
-                      let graceEnd = renewal.gracePeriodExpirationDate, graceEnd > Date() else { continue }
-            }
-            if active == nil || (transaction.expirationDate ?? .distantPast) > (active?.expirationDate ?? .distantPast) {
-                active = transaction
-            }
+            if let period = await accessPeriod(for: transaction) { candidates.append(period) }
         }
         guard revision == entitlementRevision, !Task.isCancelled else { return }
-        applyEntitlement(active)
-        await updateBenefits(for: active, revision: revision)
+        // Recheck the clock after the final await. An expired candidate must not hide
+        // another active plan, and a late response must never publish a stale grant.
+        let now = Date()
+        let best = candidates.filter { $0.until > now }.max { $0.until < $1.until }
+        applyEntitlement(best?.transaction)
+        await applyBenefits(best, revision: revision)
+    }
+
+    private struct AccessPeriod {
+        let transaction: Transaction
+        let until: Date
+        let autoRenew: Bool?
+        let grace: Bool
+    }
+
+    // Called only with a StoreKit-verified transaction. A missing status cannot
+    // extend its signed period. Grace needs matching verified renewal information.
+    private func accessPeriod(for transaction: Transaction) async -> AccessPeriod? {
+        guard isPremiumPlan(transaction), let end = transaction.expirationDate else { return nil }
+        let status = await transaction.subscriptionStatus
+        guard let status, case let .verified(current) = status.transaction,
+              current.id == transaction.id, current.productID == transaction.productID,
+              case let .verified(renewal) = status.renewalInfo else {
+            return AccessPeriod(transaction: transaction, until: end, autoRenew: nil, grace: false)
+        }
+        guard isPremiumPlan(current), let currentEnd = current.expirationDate,
+              status.state != .expired, status.state != .revoked,
+              status.state != .inBillingRetryPeriod else { return nil }
+        if status.state == .inGracePeriod {
+            guard let deadline = renewal.gracePeriodExpirationDate else { return nil }
+            return AccessPeriod(transaction: transaction, until: deadline, autoRenew: renewal.willAutoRenew, grace: true)
+        }
+        return AccessPeriod(transaction: transaction, until: min(end, currentEnd),
+                            autoRenew: renewal.willAutoRenew, grace: false)
     }
 
     private func applyEntitlement(_ active: Transaction?) {
         benefitsTask?.cancel()
         expirationTask?.cancel()
-        traceQA("apply active=\(active != nil)")
         activeProductID = active?.productID
         currentPeriodEnd = active?.expirationDate
         isPremium = active != nil
@@ -271,22 +259,12 @@ final class SubscriptionStore {
         }
     }
 
-    private func updateBenefits(for active: Transaction?, revision: Int) async {
-        let status = await active?.subscriptionStatus
+    private func applyBenefits(_ period: AccessPeriod?, revision: Int) async {
         guard revision == entitlementRevision, !Task.isCancelled else { return }
-        if let status, case let .verified(current) = status.transaction,
-           current.id == active?.id, case let .verified(renewal) = status.renewalInfo {
-            traceQA("verified state=\(status.state.rawValue) elapsed=\((current.expirationDate ?? .distantPast) <= Date())")
-            // A signed status can supersede an older currentEntitlements snapshot of the same period.
-            if status.state == .expired || status.state == .revoked ||
-                status.state == .inBillingRetryPeriod || !isPremiumPlan(current) {
-                applyEntitlement(nil)
-                await TrialEndReminder.update(trialEnd: nil)
-                return
-            }
-            willAutoRenew = renewal.willAutoRenew
-            inGracePeriod = status.state == .inGracePeriod
-            if inGracePeriod { scheduleRefresh(at: renewal.gracePeriodExpirationDate) }
+        willAutoRenew = period?.autoRenew
+        inGracePeriod = period?.grace ?? false
+        if let period, period.grace || period.until != period.transaction.expirationDate {
+            scheduleRefresh(at: period.until)
         }
         let remind = isFreeTrial && willAutoRenew == true && !inGracePeriod
         await TrialEndReminder.update(trialEnd: remind ? currentPeriodEnd : nil)
@@ -352,7 +330,15 @@ final class SubscriptionStore {
         // introductory eligibility must not keep the purchase sheet locked.
         benefitsTask = Task { [weak self] in
             guard let self, revision == self.entitlementRevision, !Task.isCancelled else { return }
-            await self.updateBenefits(for: transaction, revision: revision)
+            let period = await self.accessPeriod(for: transaction)
+            guard revision == self.entitlementRevision, !Task.isCancelled else { return }
+            if let period, period.until > Date() {
+                await self.applyBenefits(period, revision: revision)
+            } else {
+                // The signed purchase was superseded. Reconcile any other valid plan.
+                self.benefitsTask = nil
+                await self.refreshEntitlements()
+            }
         }
         return isPremium
     }
