@@ -221,11 +221,7 @@ final class PaywallUITests: XCTestCase {
         print("Checkout phase StoreKit returned")
         XCTAssertEqual(XCTWaiter().wait(for: [settled], timeout: 120), .completed, "Checkout did not return to the paywall")
         print("Checkout phase settled")
-        XCTAssertTrue(session.allTransactions().contains { $0.productIdentifier == id && $0.state == .purchased },
-                      "StoreKit must record a completed purchase")
-        XCTAssertEqual(Set(session.allTransactions().map { $0.productIdentifier }), [id])
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 15))
-        XCTAssertEqual(session.allTransactions().count, 1, "Only one purchase is expected")
         XCTAssertEqual(XCTWaiter().wait(for: [card], timeout: 30), .completed, "Active card must appear after delivery")
         print("Checkout phase card appeared")
         // The accessibility hierarchy is replaced as the purchase sheet closes.
@@ -235,6 +231,11 @@ final class PaywallUITests: XCTestCase {
         XCTAssertTrue(active.waitForExistence(timeout: 90), "Verified purchase must unlock the active card")
         XCTAssertEqual(active.label, "Premium açık")
         XCTAssertFalse(app.buttons.matching(identifier: "paywall_purchase").firstMatch.exists)
+        let completed = session.allTransactions()
+        XCTAssertEqual(completed.count, 1, "Only one purchase is expected")
+        XCTAssertEqual(completed.map { $0.productIdentifier }, [id])
+        XCTAssertTrue(completed.first?.state == .purchased)
+        print("Checkout phase active label and single purchase verified")
         app.buttons["paywall_close"].nyTapWhenHittable()
         XCTAssertTrue(app.navigationBars["Profil"].nyWait())
         // Re-enter through Home like a returning subscriber. A fast downward swipe
@@ -250,7 +251,8 @@ final class PaywallUITests: XCTestCase {
         XCTAssertTrue(app.nyScrollTo(restore))
         XCTAssertTrue(app.staticTexts["premium_renewal_status"].waitForExistence(timeout: 8))
         nySnapshot("premium-profile-" + plan)
-        let transactionIDs = session.allTransactions().map { $0.identifier }
+        let transactionIDs = completed.map { $0.identifier }
+        XCTAssertEqual(session.allTransactions().map { $0.identifier }, transactionIDs)
         // The profile can appear before the asynchronous StoreKit status refresh finishes.
         let enabled = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
             restore.isEnabled && restore.isHittable
@@ -268,7 +270,7 @@ final class PaywallUITests: XCTestCase {
             try session.refundTransaction(identifier: XCTUnwrap(transactionIDs.first))
         } else {
             try session.expireSubscription(productIdentifier: id)
-            print("Checkout phase expired records=\(session.allTransactions().count)")
+            print("Checkout phase expiry requested")
         }
         checkInactiveProfile(app, session: session, transactionIDs: transactionIDs, plan: plan)
     }

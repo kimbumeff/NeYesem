@@ -77,6 +77,7 @@ final class SubscriptionStore {
 
     @ObservationIgnored private var benefitsTask: Task<Void, Never>?
     @ObservationIgnored private var updatesTask: Task<Void, Never>?
+    @ObservationIgnored private var statusTask: Task<Void, Never>?
     // Invalidate a foreground snapshot that started before a purchase or refund arrived.
     @ObservationIgnored private var entitlementRevision = 0
     @ObservationIgnored private var hasStarted = false
@@ -87,16 +88,25 @@ final class SubscriptionStore {
         if isEnabled {
             // Start immediately so renewals, refunds and Ask to Buy approvals are never missed.
             updatesTask = listenForTransactionUpdates()
+            // Renewal state may change without a new purchase transaction. Re-evaluate
+            // all verified entitlements so a different valid plan or grace period survives.
+            statusTask = Task { [weak self] in
+                for await status in Product.SubscriptionInfo.Status.updates {
+                    guard let self, !Task.isCancelled else { return }
+                    guard case let .verified(transaction) = status.transaction,
+                          PremiumConfig.productIDs.contains(transaction.productID),
+                          case .verified = status.renewalInfo else { continue }
+                    if status.state == .expired || status.state == .revoked || status.state == .inBillingRetryPeriod {
+                        await self.refreshEntitlements()
+                    }
+                }
+            }
         }
     }
 
-    private func traceSubscription(_ line: String) {
-        #if DEBUG && targetEnvironment(simulator) && NY_CATALOG_QA
-        guard ProcessInfo.processInfo.arguments.contains("-localStoreKitTest"),
-              let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first?.appendingPathComponent("qa-status") else { return }
-        let previous = (try? String(contentsOf: url, encoding: .utf8)) ?? ""
-        try? (previous + "QA state " + line + "\n").write(to: url, atomically: true, encoding: .utf8)
-        #endif
+    deinit {
+        statusTask?.cancel()
+        updatesTask?.cancel()
     }
 
     var activeProduct: Product? {
@@ -223,7 +233,6 @@ final class SubscriptionStore {
     private func applyEntitlement(_ active: Transaction?) {
         benefitsTask?.cancel()
         expirationTask?.cancel()
-        traceSubscription("apply active=\(active != nil)")
         activeProductID = active?.productID
         currentPeriodEnd = active?.expirationDate
         isPremium = active != nil
@@ -251,7 +260,6 @@ final class SubscriptionStore {
 
     private func updateBenefits(for active: Transaction?, revision: Int) async {
         let status = await active?.subscriptionStatus
-        traceSubscription("benefit \(String(describing: status?.state))")
         guard revision == entitlementRevision, !Task.isCancelled else { return }
         if let status, case let .verified(current) = status.transaction,
            current.id == active?.id, case let .verified(renewal) = status.renewalInfo {
@@ -270,7 +278,6 @@ final class SubscriptionStore {
         await TrialEndReminder.update(trialEnd: remind ? currentPeriodEnd : nil)
         guard revision == entitlementRevision, !Task.isCancelled else { return }
         await refreshTrialEligibility()
-        traceSubscription("benefits complete")
     }
 
     /// The free trial to advertise for `product`: only when the product has one in App Store
