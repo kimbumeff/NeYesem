@@ -5,7 +5,7 @@ on:
 permissions: {}
 jobs:
   readiness:
-    if: github.repository == 'kimbumeff/NeYesem' && github.actor == github.repository_owner && github.run_attempt == 1 && github.event.before == '598297288b5bd6d60aa8c136dcedfb2b124924ea'
+    if: github.repository == 'kimbumeff/NeYesem' && github.actor == github.repository_owner && github.run_attempt == 1 && github.event.before == '9afc163e61d47c42ae23ff99a67984c907db6426'
     runs-on: ubuntu-24.04
     timeout-minutes: 4
     steps:
@@ -36,29 +36,20 @@ jobs:
             const app=await get('app','apps/6800510968?fields[apps]=bundleId')
             check(app?.data?.attributes.bundleId==='com.neyesem.app')
             console.log('QA metadata app matched')
-            const builds=await get('builds','builds?filter[app]=6800510968&sort=-uploadedDate&limit=50&include=preReleaseVersion&fields[preReleaseVersions]=version,platform&fields[builds]=version,processingState,expired,preReleaseVersion')
-            if(builds){
-              const ios=builds.data.filter(b=>builds.included?.find(x=>x.id===b.relationships?.preReleaseVersion?.data?.id)?.attributes.platform==='IOS')
-              const b=ios[0]
-              if(b){
-                const v=builds.included.find(x=>x.id===b.relationships.preReleaseVersion.data.id).attributes.version
-                check(/^[0-9.]+$/.test(v)&&/^[0-9.]+$/.test(b.attributes.version))
-                console.log('QA metadata latest iOS',v,b.attributes.version,'valid',b.attributes.processingState==='VALID','expired',!!b.attributes.expired,'paginated',!!builds.links?.next)
-              } else console.log('QA metadata iOS unknown')
+            const certs=await get('certificate status','certificates?limit=200&fields[certificates]=certificateType,expirationDate')
+            if(certs){
+              const dist=certs.data.filter(c=>['DISTRIBUTION','IOS_DISTRIBUTION'].includes(c.attributes.certificateType))
+              console.log('QA metadata distribution unexpired',dist.some(c=>Date.parse(c.attributes.expirationDate)>Date.now()),'over 90 days',dist.some(c=>Date.parse(c.attributes.expirationDate)>Date.now()+90*86400000))
             }
-            const groups=await get('groups','betaGroups?filter[app]=6800510968&limit=200&fields[betaGroups]=isInternalGroup,hasAccessToAllBuilds')
-            if(groups){
-              const internal=groups.data.filter(g=>g.attributes.isInternalGroup===true)
-              console.log('QA metadata internal present',internal.length>0,'unique',internal.length===1&&!groups.links?.next,'all builds',internal.some(g=>g.attributes.hasAccessToAllBuilds))
-            }
-            const profiles=await get('profiles','profiles?limit=200&include=bundleId,certificates&fields[profiles]=profileState,profileType,expirationDate,bundleId,certificates&fields[bundleIds]=identifier&fields[certificates]=certificateType,expirationDate')
-            if(profiles){
-              for(const [target,bundle] of [['app','com.neyesem.app'],['widget','com.neyesem.app.widgets']]){
-                const bid=profiles.included?.find(x=>x.type==='bundleIds'&&x.attributes.identifier===bundle)
-                const valid=profiles.data.filter(p=>bid&&p.relationships?.bundleId?.data?.id===bid.id&&p.attributes.profileState==='ACTIVE'&&p.attributes.profileType==='IOS_APP_STORE'&&Date.parse(p.attributes.expirationDate)>Date.now())
-                const linked=valid.some(p=>p.relationships?.certificates?.data?.some(c=>profiles.included?.some(x=>x.type==='certificates'&&x.id===c.id&&Date.parse(x.attributes.expirationDate)>Date.now())))
-                console.log('QA metadata',target,'active store profile',valid.length>0,'unexpired linked certificate',linked,'paginated',!!profiles.links?.next)
-              }
+            for (const [target,bundle] of [['app','com.neyesem.app'],['widget','com.neyesem.app.widgets']]){
+              const ids=await get(target,'bundleIds?filter[identifier]='+bundle+'&fields[bundleIds]=identifier')
+              const id=ids?.data?.find(b=>b.attributes.identifier===bundle)?.id
+              console.log('QA metadata',target,'registered',!!id)
+              if(!id||!/^\w+$/.test(id))continue
+              const profiles=await get(target+' profiles','bundleIds/'+id+'/profiles?limit=200&fields[profiles]=profileState,profileType,expirationDate')
+              if(!profiles)continue
+              const active=profiles.data.filter(p=>p.attributes.profileState==='ACTIVE'&&Date.parse(p.attributes.expirationDate)>Date.now())
+              console.log('QA metadata',target,'profiles exist',!!profiles.data.length,'active store',active.some(p=>p.attributes.profileType==='IOS_APP_STORE'),'active dev',active.some(p=>p.attributes.profileType==='IOS_APP_DEVELOPMENT'),'other active',active.some(p=>!['IOS_APP_DEVELOPMENT','IOS_APP_STORE'].includes(p.attributes.profileType)),'paginated',!!profiles.links?.next)
             }
           }
           main().catch(()=>{ console.log('QA metadata failed at',stage);process.exitCode=1 })
