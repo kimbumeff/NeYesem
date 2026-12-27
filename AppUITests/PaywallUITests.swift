@@ -83,7 +83,27 @@ final class PaywallUITests: XCTestCase {
         checkInactiveProfile(app, session: session, transactionIDs: transactionIDs, plan: "yearly")
     }
 
-    func test03_yearlyPurchaseUnlocksPremium() throws {
+    @MainActor
+    func test03_yearlyPurchaseUnlocksPremium() async throws {
+        if ProcessInfo.processInfo.environment["CHECK_CATALOG"] == "1" {
+            let app = XCUIApplication()
+            if app.state != .notRunning { app.terminate() }
+            let url = try XCTUnwrap(Bundle(for: PaywallUITests.self).url(forResource: "NeYesem", withExtension: "storekit"))
+            XCTAssertTrue(try String(contentsOf: url, encoding: .utf8).contains("NYQA-"))
+            let store = try SKTestSession(contentsOf: url)
+            store.clearTransactions()
+            store.disableDialogs = true
+            print("Checkout phase before prime dialogsOff=\(store.disableDialogs)")
+            defer { store.clearTransactions() }
+            try await store.buyProduct(identifier: "com.neyesem.premium.yearly")
+            XCTAssertEqual(store.allTransactions().count, 1)
+            store.clearTransactions()
+            store.disableDialogs = true
+            XCTAssertTrue(store.allTransactions().isEmpty)
+            print("Checkout phase after prime dialogsOff=\(store.disableDialogs) cleared=true")
+            try purchasePlan("yearly", variant: "a", prepared: store)
+            return
+        }
         try purchasePlan("yearly", variant: "a")
     }
 
@@ -95,13 +115,13 @@ final class PaywallUITests: XCTestCase {
         try purchasePlan("yearly", variant: "a", delayed: true)
     }
 
-    private func purchasePlan(_ plan: String, variant: String, delayed: Bool = false) throws {
+    private func purchasePlan(_ plan: String, variant: String, delayed: Bool = false, prepared: SKTestSession? = nil) throws {
         let url = try XCTUnwrap(Bundle(for: PaywallUITests.self).url(forResource: "NeYesem", withExtension: "storekit"))
         // Stop the previous app before resetting the shared simulator store.
         let previous = XCUIApplication()
         if previous.state != .notRunning { previous.terminate() }
-        let session = try SKTestSession(contentsOf: url)
-        session.resetToDefaultState()
+        let session = try prepared ?? SKTestSession(contentsOf: url)
+        if prepared == nil { session.resetToDefaultState() }
         session.clearTransactions()
         session.disableDialogs = true
         session.timeRate = .realTime
