@@ -86,12 +86,16 @@ struct HouseholdDetailView: View {
             .profileRow(separator: false)
 
             HStack(spacing: Space.s5) {
-                if !isExpired {
-                    ShareLink(item: info.shareMessage) {
-                        Text("Kodu paylaş")
+                if let expiry = info.inviteExpiresAt {
+                    TimelineView(.explicit([Date.distantPast, expiry])) { context in
+                        if !info.isInviteExpired(now: max(Date(), context.date)) {
+                            ShareLink(item: info.shareMessage) {
+                                Text("Kodu paylaş")
+                            }
+                            .buttonStyle(TextButtonStyle())
+                            .accessibilityIdentifier("household_share")
+                        }
                     }
-                    .buttonStyle(TextButtonStyle())
-                    .accessibilityIdentifier("household_share")
                 }
                 if info.isOwner {
                     Button("Yeni kod oluştur") { isConfirmingRotate = true }

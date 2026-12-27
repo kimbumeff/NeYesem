@@ -91,4 +91,44 @@ struct KitchenIsolationTests {
         let after = try Data(contentsOf: log)
         #expect(after == broken)
     }
+
+    @Test func failedClearCannotCommitNewOwnerOnRetry() {
+        var owner = "personal"
+        var attempts = 0
+        func transition(_ target: String, move: Bool, canWrite: Bool) -> Bool {
+            guard KitchenScope.prepareTransition(previous: owner, next: target, moving: move, discard: {
+                attempts += 1
+                return canWrite
+            }) else { return false }
+            owner = target
+            return true
+        }
+        #expect(!transition("home", move: false, canWrite: false))
+        #expect(owner == "personal")
+        #expect(transition("home", move: false, canWrite: true))
+        #expect(transition("home", move: false, canWrite: false))
+        #expect(!transition("personal", move: false, canWrite: false))
+        #expect(owner == "home")
+        #expect(attempts == 3)
+    }
+
+    @Test func confirmationIsRequiredForEveryWriteAndSession() {
+        var barrier = KitchenWriteBarrier()
+        barrier.begin()
+        barrier.begin()
+        let old = barrier.generation
+        let first = barrier.accepted(old)
+        #expect(!first)
+        barrier.invalidate()
+        barrier.begin()
+        let late = barrier.accepted(old)
+        #expect(!late)
+        #expect(barrier.outstanding == 1)
+        let current = barrier.generation
+        barrier.begin()
+        let partial = barrier.accepted(current)
+        let complete = barrier.accepted(current)
+        #expect(!partial && complete)
+        #expect(barrier.outstanding == 0)
+    }
 }

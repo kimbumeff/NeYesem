@@ -179,9 +179,7 @@ enum CloudSession {
         store: KitchenStore,
         household: HouseholdService
     ) async {
-        if household.shouldDiscardLocalKitchen(for: owner) {
-            store.discardLocalKitchen()
-        }
+        guard household.prepareLocalKitchen(for: owner, uid: uid, discard: store.discardLocalKitchen) else { return }
         await store.connectCloud(FirestoreKitchenSync(uid: uid, owner: owner), key: key(for: owner))
     }
 

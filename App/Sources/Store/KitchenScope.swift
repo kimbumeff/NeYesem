@@ -32,6 +32,12 @@ struct KitchenScope {
         }
     }
 
+    static func prepareTransition<Owner: Equatable>(previous: Owner?, next: Owner, moving: Bool,
+                                                      discard: () -> Bool) -> Bool {
+        guard let previous, previous != next, !moving else { return true }
+        return discard()
+    }
+
     func prepare() throws {
         var folder = directory
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -45,5 +51,21 @@ struct KitchenScope {
             try FileManager.default.removeItem(at: directory)
         }
         UserDefaults.standard.removePersistentDomain(forName: suite)
+    }
+}
+
+/// Never let a listener advance the sync marker over unacknowledged device edits.
+struct KitchenWriteBarrier {
+    private(set) var outstanding = 0
+    private(set) var generation = 0
+    mutating func begin() { outstanding += 1 }
+    mutating func accepted(_ ticket: Int) -> Bool {
+        guard ticket == generation, outstanding > 0 else { return false }
+        outstanding -= 1
+        return outstanding == 0
+    }
+    mutating func invalidate() {
+        generation += 1
+        outstanding = 0
     }
 }

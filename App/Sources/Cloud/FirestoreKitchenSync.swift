@@ -24,7 +24,6 @@ final class FirestoreKitchenSync: KitchenCloudSync {
     private let userRef: DocumentReference
     private let kitchenRef: DocumentReference
     private var listeners: [ListenerRegistration] = []
-    private var onError: (@MainActor (Error) -> Void)?
 
     init(uid: String, owner: KitchenOwner? = nil, db: Firestore = Firestore.firestore()) {
         self.db = db
@@ -40,6 +39,8 @@ final class FirestoreKitchenSync: KitchenCloudSync {
     private var recipesRef: CollectionReference { kitchenRef.collection("recipes") }
     private var preferencesRef: DocumentReference { userRef.collection("settings").document("preferences") }
 
+    private enum SyncReadError: Error { case pendingWrites }
+
     // MARK: Read
 
     func fetch() async throws -> KitchenSnapshot {
@@ -49,6 +50,11 @@ final class FirestoreKitchenSync: KitchenCloudSync {
         let shopping = try await shoppingRef.getDocuments(source: .server)
         let recipes = try await recipesRef.getDocuments(source: .server)
         let preferences = try await preferencesRef.getDocument(source: .server)
+        // Server reads can still include this device's unacknowledged Firestore overlay.
+        guard !inventory.metadata.hasPendingWrites, !shopping.metadata.hasPendingWrites,
+              !recipes.metadata.hasPendingWrites, !preferences.metadata.hasPendingWrites else {
+            throw SyncReadError.pendingWrites
+        }
         return KitchenSnapshot(
             inventory: Self.decodeAll(inventory, as: InventoryItem.self),
             shopping: Self.decodeAll(shopping, as: ShoppingItem.self),
@@ -62,21 +68,24 @@ final class FirestoreKitchenSync: KitchenCloudSync {
         onError: @escaping @MainActor (Error) -> Void
     ) {
         stopListening()
-        self.onError = onError
         listeners = [
-            inventoryRef.addSnapshotListener { snapshot, error in
+            inventoryRef.addSnapshotListener(includeMetadataChanges: true) { snapshot, error in
+                if let snapshot, error == nil, snapshot.metadata.isFromCache || snapshot.metadata.hasPendingWrites { return }
                 let update = snapshot.map { CloudUpdate.inventory(Self.decodeAll($0, as: InventoryItem.self)) }
                 Self.deliver(update, error, onUpdate, onError)
             },
-            shoppingRef.addSnapshotListener { snapshot, error in
+            shoppingRef.addSnapshotListener(includeMetadataChanges: true) { snapshot, error in
+                if let snapshot, error == nil, snapshot.metadata.isFromCache || snapshot.metadata.hasPendingWrites { return }
                 let update = snapshot.map { CloudUpdate.shopping(Self.decodeAll($0, as: ShoppingItem.self)) }
                 Self.deliver(update, error, onUpdate, onError)
             },
-            recipesRef.addSnapshotListener { snapshot, error in
+            recipesRef.addSnapshotListener(includeMetadataChanges: true) { snapshot, error in
+                if let snapshot, error == nil, snapshot.metadata.isFromCache || snapshot.metadata.hasPendingWrites { return }
                 let update = snapshot.map { CloudUpdate.savedRecipes(Self.decodeAll($0, as: SavedRecipe.self)) }
                 Self.deliver(update, error, onUpdate, onError)
             },
-            preferencesRef.addSnapshotListener { snapshot, error in
+            preferencesRef.addSnapshotListener(includeMetadataChanges: true) { snapshot, error in
+                if let snapshot, error == nil, snapshot.metadata.isFromCache || snapshot.metadata.hasPendingWrites { return }
                 // An unreadable document must never wipe the user's allergies: skip it instead.
                 let update = snapshot.flatMap(Self.decodePreferences).map(CloudUpdate.preferences)
                 Self.deliver(update, error, onUpdate, onError)
@@ -87,13 +96,12 @@ final class FirestoreKitchenSync: KitchenCloudSync {
     func stopListening() {
         listeners.forEach { $0.remove() }
         listeners = []
-        onError = nil
     }
 
     // MARK: Write
 
-    func push(_ changes: KitchenChanges) throws {
-        guard !changes.isEmpty else { return }
+    func push(_ changes: KitchenChanges, completion: @escaping @MainActor (Error?) -> Void) throws {
+        guard !changes.isEmpty else { completion(nil); return }
         let encoder = Firestore.Encoder()
         var writes: [(WriteBatch) -> Void] = []
 
@@ -130,18 +138,29 @@ final class FirestoreKitchenSync: KitchenCloudSync {
             writes.append { $0.setData(data, forDocument: ref) }
         }
 
-        for chunk in writes.chunked(into: Self.batchLimit) {
+        let batches = writes.chunked(into: Self.batchLimit)
+        let result = BatchResult(remaining: batches.count, completion: completion)
+        for chunk in batches {
             let batch = db.batch()
             chunk.forEach { $0(batch) }
-            // The completion only runs once the server accepts or rejects the write;
-            // offline, the change is already visible locally and is retried automatically.
-            // `onError` is read when the answer arrives, not now: the first upload in
-            // `connectCloud` is pushed before `startListening` installs the handler.
-            batch.commit { [weak self] error in
-                guard let error else { return }
-                Self.logger.error("Batch commit failed: \(error.localizedDescription, privacy: .private)")
-                Task { @MainActor in self?.onError?(error) }
+            batch.commit { error in
+                Task { @MainActor in result.receive(error) }
             }
+        }
+    }
+
+    @MainActor
+    private final class BatchResult {
+        var remaining: Int
+        let completion: @MainActor (Error?) -> Void
+        init(remaining: Int, completion: @escaping @MainActor (Error?) -> Void) {
+            self.remaining = remaining
+            self.completion = completion
+        }
+        func receive(_ error: Error?) {
+            guard remaining > 0 else { return }
+            remaining = error == nil ? remaining - 1 : 0
+            if remaining == 0 { completion(error) }
         }
     }
 

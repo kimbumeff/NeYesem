@@ -658,7 +658,7 @@ enum ShoppingShareText {
     }
 
     private static func line(_ item: ShoppingItem) -> String {
-        let name = item.displayName.lowercased(with: Locale(identifier: "tr_TR"))
+        let name = IngredientNames.displayStored(item.displayName)
         guard let amount = item.quantityText else { return "• \(name)" }
         return "• \(amount) \(name)"
     }

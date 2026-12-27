@@ -151,7 +151,7 @@ struct RecipeDetailView: View {
             RecipeLibraryToolbarItems(recipe: recipe)
         }
         ToolbarItem(placement: .topBarTrailing) {
-            RecipeShareButton(recipe: recipe)
+            RecipeShareButton(recipe: scaledRecipe)
         }
         if store.isSaved(recipe) {
             ToolbarItem(placement: .topBarTrailing) {

@@ -16,7 +16,7 @@ protocol KitchenCloudSync: AnyObject {
     /// Everything currently stored for the user (empty snapshot when nothing is stored yet).
     func fetch() async throws -> KitchenSnapshot
     /// Queues writes. Applied to the local cache immediately and sent when online.
-    func push(_ changes: KitchenChanges) throws
+    func push(_ changes: KitchenChanges, completion: @escaping @MainActor (Error?) -> Void) throws
     func startListening(
         onUpdate: @escaping @MainActor (CloudUpdate) -> Void,
         onError: @escaping @MainActor (Error) -> Void

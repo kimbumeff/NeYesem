@@ -33,7 +33,12 @@ struct HouseholdInfo: Equatable, Sendable {
     var isOwner: Bool { ownerId == currentUID }
     var hasOtherMembers: Bool { members.contains { $0.uid != currentUID } }
     var formattedInviteCode: String { InviteCode.formatted(inviteCode) }
-    var shareMessage: String { InviteCode.shareMessage(for: inviteCode) }
+    var shareMessage: String {
+        if ContentLocale.current == .en {
+            return "Join my " + String(appLocalized: "Ne Yesem?") + " household: " + formattedInviteCode
+        }
+        return InviteCode.shareMessage(for: inviteCode)
+    }
 
     func isInviteExpired(now: Date = Date()) -> Bool {
         guard let inviteExpiresAt else { return false }
@@ -149,20 +154,17 @@ final class HouseholdService {
         start(uid: current)
     }
 
-    /// Call when `kitchenOwner` becomes non-nil, before connecting the store to that kitchen.
-    /// True when the device's local pantry/shopping/recipes belong to a different kitchen and must
-    /// be discarded instead of merged (KitchenStore.connectCloud merges local data into the target).
-    /// False when merging is right: same kitchen as last time, nothing known yet (first launch), or
-    /// the user chose "Dolabımı da eve taşı" (which copies — the personal cloud copy stays intact).
-    func shouldDiscardLocalKitchen(for next: KitchenOwner) -> Bool {
-        let moving = movePantryRequested
+    /// Commit ownership only after the old local kitchen has been safely detached.
+    func prepareLocalKitchen(for next: KitchenOwner, uid expected: String, discard: () -> Bool) -> Bool {
+        guard let uid, uid == expected, kitchenOwner == next else { return false }
+        let moving: Bool
+        if case .household = next { moving = movePantryRequested } else { moving = false }
+        guard KitchenScope.prepareTransition(previous: lastConnectedOwner, next: next,
+                                               moving: moving, discard: discard) else { return false }
         movePantryRequested = false
-        let previous = lastConnectedOwner
         lastConnectedOwner = next
-        if let uid { Self.saveLastOwner(next, uid: uid, defaults: defaults) }
-        if moving, case .household = next { return false }
-        guard let previous else { return false }
-        return previous != next
+        Self.saveLastOwner(next, uid: uid, defaults: defaults)
+        return true
     }
 
     // MARK: Actions

@@ -36,6 +36,7 @@ final class KitchenStore {
     private var hasMergedWithCloud = false
     /// Bumped on every connect/disconnect so a slow, outdated connect attempt cannot win.
     private var cloudGeneration = 0
+    private var writes = KitchenWriteBarrier()
     /// Records deleted on this device, with when (saved with the kitchen, never uploaded): the
     /// next merge with the cloud copy keeps them deleted even if the deletion was made offline.
     private var deletions: [UUID: Date] = [:]
@@ -178,13 +179,7 @@ final class KitchenStore {
         guard !changes.isEmpty else { return }
         guard persistLocally(next) else { return }
         replaceState(with: next)
-        guard let cloud else { return }
-        do {
-            try cloud.push(changes)
-            markSynced()
-        } catch {
-            cloudFailed(error)
-        }
+        enqueue(changes)
     }
 
     // MARK: Cloud sync
@@ -208,16 +203,10 @@ final class KitchenStore {
                 return
             }
             replaceState(with: saved)
-            try newCloud.push(KitchenChanges.between(remote, merged))
             cloud = newCloud
             cloudKey = key
             hasMergedWithCloud = true
-            markSynced()
-            newCloud.startListening(
-                onUpdate: { [weak self] update in self?.applyRemote(update, generation: generation) },
-                onError: { [weak self] error in self?.cloudFailed(error) }
-            )
-            syncStatus = .on
+            enqueue(KitchenChanges.between(remote, merged))
         } catch {
             guard generation == cloudGeneration else { return }
             logger.error("Cloud connect failed: \(String(describing: error), privacy: .private)")
@@ -242,11 +231,16 @@ final class KitchenStore {
 
     /// Drops this device's kitchen before attaching to a different one (joining or leaving a
     /// household without moving the pantry). Personal preferences stay.
-    func discardLocalKitchen() {
+    func discardLocalKitchen() -> Bool {
         stopCloud()
+        let cleared = KitchenSnapshot(inventory: [], shopping: [], preferences: preferences, savedRecipes: [])
+        guard persistLocally(cleared) else {
+            syncStatus = .failed
+            return false
+        }
         syncStatus = .off
-        replaceState(with: KitchenSnapshot(inventory: [], shopping: [], preferences: preferences, savedRecipes: []))
-        persistLocally()
+        replaceState(with: cleared)
+        return true
     }
 
     /// Removes everything stored on this device (after sign-out or account deletion).
@@ -262,7 +256,45 @@ final class KitchenStore {
     /// Reconnect after a failed start (offline launch, expired session) when the app becomes active.
     var needsCloudRetry: Bool { syncStatus == .failed || (syncStatus == .off && cloud == nil && hasMergedWithCloud) }
 
+    private func enqueue(_ changes: KitchenChanges) {
+        guard let cloud else { return }
+        if writes.outstanding == 0 {
+            cloudGeneration += 1
+            cloud.stopListening()
+        }
+        writes.begin()
+        let ticket = writes.generation
+        syncStatus = .connecting
+        do {
+            try cloud.push(changes) { [weak self] error in
+                guard let self, ticket == self.writes.generation else { return }
+                if let error {
+                    self.cloudFailed(error)
+                } else if self.writes.accepted(ticket) {
+                    self.listenAfterConfirmation()
+                }
+            }
+        } catch {
+            cloudFailed(error)
+        }
+    }
+
+    private func listenAfterConfirmation() {
+        guard let cloud else { return }
+        let generation = cloudGeneration
+        markSynced()
+        cloud.startListening(
+            onUpdate: { [weak self] update in self?.applyRemote(update, generation: generation) },
+            onError: { [weak self] error in
+                guard let self, generation == self.cloudGeneration else { return }
+                self.cloudFailed(error)
+            }
+        )
+        syncStatus = .on
+    }
+
     private func stopCloud() {
+        writes.invalidate()
         cloudGeneration += 1
         cloud?.stopListening()
         cloud = nil
@@ -301,9 +333,9 @@ final class KitchenStore {
         markSynced()
     }
 
-    /// A rejected write is rolled back by Firestore and the listener then removes the item, so the
-    /// user has to hear about it. Only the first failure alerts; repeats stay in the sync status.
+    /// Keep the persisted device copy intact when a batch fails or is rolled back.
     private func cloudFailed(_ error: Error) {
+        stopCloud()
         logger.error("Cloud sync error: \(String(describing: error), privacy: .private)")
         if syncStatus != .failed {
             userMessage = String(appLocalized: "Son değişikliğin buluta kaydedilemedi. Bağlantını kontrol edip tekrar dene; sorun sürerse Profil'deki hesap bölümüne bak.")

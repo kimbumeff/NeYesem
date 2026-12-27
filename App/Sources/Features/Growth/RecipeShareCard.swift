@@ -59,6 +59,7 @@ struct RecipeShareCard: View {
         .frame(width: Self.size.width, height: Self.size.height, alignment: .topLeading)
         .background(Palette.paper)
         .environment(\.colorScheme, .light)
+        .environment(\.locale, AppLocale.locale)
     }
 
     /// v3 type at a fixed size: New York (serif) for the big words, SF semibold for the rest.
@@ -127,7 +128,7 @@ struct RecipeShareCard: View {
 
     private var ingredientsLine: some View {
         let required = recipe.ingredients.filter { !$0.isOptional }
-        let names = required.prefix(Self.maxIngredients).map(\.displayName)
+        let names = required.prefix(Self.maxIngredients).map(\.localizedName)
         let extra = required.count - names.count
         let list = names.joined(separator: " · ") + (extra > 0 ? "  +\(extra)" : "")
         return Text(verbatim: list)
@@ -140,7 +141,7 @@ struct RecipeShareCard: View {
         VStack(alignment: .leading, spacing: 20) {
             hairline
             HStack(alignment: .firstTextBaseline, spacing: 16) {
-                Text("Tarifin tamamı uygulamada")
+                Text(verbatim: String(appLocalized: "Tarifin tamamı uygulamada"))
                     .font(.system(size: 30, weight: .semibold))
                     .foregroundStyle(Palette.inkSoft)
                 Spacer(minLength: 0)
