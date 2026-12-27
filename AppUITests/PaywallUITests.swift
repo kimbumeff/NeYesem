@@ -67,7 +67,7 @@ final class PaywallUITests: XCTestCase {
         session.clearTransactions()
         session.disableDialogs = true
         session.timeRate = .realTime
-        print("Checkout phase prepared dialogsOff=\(session.disableDialogs)")
+        XCTAssertTrue(session.disableDialogs, "StoreKitTest requires a registered simulator target")
         defer {
             session.clearTransactions()
             session.resetToDefaultState()
@@ -116,7 +116,7 @@ final class PaywallUITests: XCTestCase {
         session.clearTransactions()
         session.disableDialogs = true
         session.timeRate = .realTime
-        print("Checkout phase prepared dialogsOff=\(session.disableDialogs)")
+        XCTAssertTrue(session.disableDialogs, "StoreKitTest requires a registered simulator target")
         defer {
             session.clearTransactions()
             session.resetToDefaultState()
@@ -266,6 +266,7 @@ final class PaywallUITests: XCTestCase {
             try session.refundTransaction(identifier: XCTUnwrap(transactionIDs.first))
         } else {
             try session.expireSubscription(productIdentifier: id)
+            print("Checkout phase expired records=\(session.allTransactions().count)")
         }
         checkInactiveProfile(app, session: session, transactionIDs: transactionIDs, plan: plan)
     }
