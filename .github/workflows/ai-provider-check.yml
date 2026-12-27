@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   core:
-    if: ${{ !contains(github.event.head_commit.message, '[share-qa]') && !contains(github.event.head_commit.message, '[annual-qa]') }}
+    if: ${{ !contains(github.event.head_commit.message, '[share-qa]') && !contains(github.event.head_commit.message, '[annual-qa]') && !contains(github.event.head_commit.message, '[archive-only]') }}
     runs-on: ubuntu-latest
     container: swift:6.0
     timeout-minutes: 20
@@ -28,7 +28,8 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Configure simulator build
+      - name: Configure Xcode project
+        id: configure
         env:
           COMPARE_26: ${{ contains(github.event.head_commit.message, '[compare26]') }}
         run: |
@@ -42,13 +43,14 @@ jobs:
           xcodegen generate
       - name: Build iOS without signing or provider credentials
         id: compile
+        if: ${{ !contains(github.event.head_commit.message, '[archive-only]') }}
         run: |
           set -o pipefail
           xcodebuild build-for-testing -project NeYesem.xcodeproj -scheme NeYesem -destination 'generic/platform=iOS Simulator' -derivedDataPath build/DerivedData -skipPackagePluginValidation -skipMacroValidation CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO ARCHS="$(uname -m)" 2>&1 | tee "$RUNNER_TEMP/build.log" | grep -E 'error:|BUILD |TEST BUILD ' || { tail -15 "$RUNNER_TEMP/build.log"; exit 1; }
           grep -q 'BUILD SUCCEEDED' "$RUNNER_TEMP/build.log"
 
       - name: Run isolated file and account tests in a temporary macOS package
-        if: ${{ !contains(github.event.head_commit.message, '[annual-qa]') }}
+        if: ${{ !contains(github.event.head_commit.message, '[annual-qa]') && !contains(github.event.head_commit.message, '[archive-only]') }}
         run: |
           set -eo pipefail
           QA="$RUNNER_TEMP/KitchenQA"
@@ -59,7 +61,7 @@ jobs:
           swift test --package-path "$QA" --filter KitchenIsolationTests 2>&1 | tee "$RUNNER_TEMP/local-storage.log"
           grep -Eq 'Test run with 6 tests( in 1 suite)? passed' "$RUNNER_TEMP/local-storage.log"
       - name: Check both local StoreKit purchases and a delayed response on iPhone
-        if: ${{ !contains(github.event.head_commit.message, '[share-qa]') && !contains(github.event.head_commit.message, '[annual-qa]') && !cancelled() && steps.compile.outcome == 'success' }}
+        if: ${{ !contains(github.event.head_commit.message, '[share-qa]') && !contains(github.event.head_commit.message, '[annual-qa]') && !contains(github.event.head_commit.message, '[archive-only]') && !cancelled() && steps.compile.outcome == 'success' }}
         run: |
           set -eo pipefail
           SIM_ID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; devices=json.load(sys.stdin)["devices"]; print(next(d["udid"] for runtime in reversed(list(devices)) for d in devices[runtime] if d["name"].startswith("iPhone 17")))')
@@ -71,7 +73,7 @@ jobs:
           grep -Eq 'Executed 3 tests?, with 0 failures' "$RUNNER_TEMP/purchase.log"
 
       - name: Check consent, dish history, chat and paywall layouts with UI fixtures
-        if: ${{ !contains(github.event.head_commit.message, '[share-qa]') && !contains(github.event.head_commit.message, '[annual-qa]') && !cancelled() && steps.compile.outcome == 'success' }}
+        if: ${{ !contains(github.event.head_commit.message, '[share-qa]') && !contains(github.event.head_commit.message, '[annual-qa]') && !contains(github.event.head_commit.message, '[archive-only]') && !cancelled() && steps.compile.outcome == 'success' }}
         run: |
           set -eo pipefail
           SIM_ID=$(cat "$RUNNER_TEMP/qa-phone")
@@ -79,7 +81,7 @@ jobs:
           grep -Eq 'Executed 13 tests?, with 0 failures' "$RUNNER_TEMP/checks.log"
 
       - name: Check iPad Air StoreKit, consent and dish flows
-        if: ${{ !contains(github.event.head_commit.message, '[share-qa]') && !contains(github.event.head_commit.message, '[annual-qa]') && !cancelled() && steps.compile.outcome == 'success' }}
+        if: ${{ !contains(github.event.head_commit.message, '[share-qa]') && !contains(github.event.head_commit.message, '[annual-qa]') && !contains(github.event.head_commit.message, '[archive-only]') && !cancelled() && steps.compile.outcome == 'success' }}
         run: |
           set -eo pipefail
           if [ -s "$RUNNER_TEMP/qa-phone" ]; then xcrun simctl shutdown "$(cat "$RUNNER_TEMP/qa-phone")" || true; fi
@@ -154,10 +156,13 @@ jobs:
           retention-days: 3
 
       - name: Check unsigned device archive without provisioning or export
-        if: ${{ contains(github.event.head_commit.message, '[archive-qa]') && !cancelled() && steps.compile.outcome == 'success' }}
+        if: ${{ !cancelled() && ((contains(github.event.head_commit.message, '[archive-only]') && steps.configure.outcome == 'success') || (contains(github.event.head_commit.message, '[archive-qa]') && steps.compile.outcome == 'success')) }}
         run: |
           set -eo pipefail
           test ! -e App/Resources/GoogleService-Info.plist
+          if [[ ! -f NeYesem.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved ]]; then
+            xcodebuild -resolvePackageDependencies -project NeYesem.xcodeproj -scheme NeYesem -derivedDataPath build/DerivedData > "$RUNNER_TEMP/resolve.log"
+          fi
           out="$RUNNER_TEMP/Local.xcarchive"
           xcodebuild archive -configuration Release -project NeYesem.xcodeproj -scheme NeYesem -destination 'generic/platform=iOS' -derivedDataPath build/DerivedData -archivePath "$out" -disableAutomaticPackageResolution CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO > "$RUNNER_TEMP/archive.log" 2>&1 || { grep -E 'error:|ARCHIVE FAILED' "$RUNNER_TEMP/archive.log" | tail -20; exit 1; }
           grep 'ARCHIVE SUCCEEDED' "$RUNNER_TEMP/archive.log"
@@ -165,7 +170,9 @@ jobs:
           widget="$app/PlugIns/NeYesemWidgets.appex"
           for path in "$app" "$widget"; do
             /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$path/Info.plist"
-            lipo -verify_arch arm64 "$path/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$path/Info.plist")"
+            binary="$path/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$path/Info.plist")"
+            lipo "$binary" -verify_arch arm64
+            echo "QA verified arm64"
             test ! -e "$path/embedded.mobileprovision"
           done
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")" = com.neyesem.app
@@ -173,4 +180,10 @@ jobs:
           plutil -lint "$app/PrivacyInfo.xcprivacy"
           test ! -e "$app/GoogleService-Info.plist"
           test -z "$(find "$app" -name '*.storekit' -print -quit)"
+          python3 - <<'PY'
+          import json, pathlib
+          lock = pathlib.Path("NeYesem.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved")
+          for pin in json.loads(lock.read_text())["pins"]:
+              print("QA package", pin["identity"], pin["state"].get("version",""),pin["state"]["revision"])
+          PY
           echo "QA unsigned Release app and widget verified"
