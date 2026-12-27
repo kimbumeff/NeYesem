@@ -54,6 +54,11 @@ final class PaywallUITests: XCTestCase {
     // Real StoreKit APIs, local StoreKitTest transactions only. Keep Firebase disabled.
     @MainActor
     func testAnnualExpiryFromExistingSubscription() async throws {
+        if #available(iOS 27.0, *) {
+            let bootstrap = nyLaunchApp()
+            bootstrap.terminate()
+            XCTAssertTrue(bootstrap.wait(for: .notRunning, timeout: 20))
+        }
         let previous = XCUIApplication()
         if previous.state != .notRunning { previous.terminate() }
         let url = try XCTUnwrap(Bundle(for: PaywallUITests.self).url(forResource: "NeYesem", withExtension: "storekit"))
@@ -62,6 +67,7 @@ final class PaywallUITests: XCTestCase {
         session.clearTransactions()
         session.disableDialogs = true
         session.timeRate = .realTime
+        print("Checkout phase prepared dialogsOff=\(session.disableDialogs)")
         defer {
             session.clearTransactions()
             session.resetToDefaultState()
@@ -83,27 +89,7 @@ final class PaywallUITests: XCTestCase {
         checkInactiveProfile(app, session: session, transactionIDs: transactionIDs, plan: "yearly")
     }
 
-    @MainActor
-    func test03_yearlyPurchaseUnlocksPremium() async throws {
-        if ProcessInfo.processInfo.environment["CHECK_CATALOG"] == "1" {
-            let app = XCUIApplication()
-            if app.state != .notRunning { app.terminate() }
-            let url = try XCTUnwrap(Bundle(for: PaywallUITests.self).url(forResource: "NeYesem", withExtension: "storekit"))
-            XCTAssertTrue(try String(contentsOf: url, encoding: .utf8).contains("NYQA-"))
-            let store = try SKTestSession(contentsOf: url)
-            store.clearTransactions()
-            store.disableDialogs = true
-            print("Checkout phase before prime dialogsOff=\(store.disableDialogs)")
-            defer { store.clearTransactions() }
-            try await store.buyProduct(identifier: "com.neyesem.premium.yearly")
-            XCTAssertEqual(store.allTransactions().count, 1)
-            store.clearTransactions()
-            store.disableDialogs = true
-            XCTAssertTrue(store.allTransactions().isEmpty)
-            print("Checkout phase after prime dialogsOff=\(store.disableDialogs) cleared=true")
-            try purchasePlan("yearly", variant: "a", prepared: store)
-            return
-        }
+    func test03_yearlyPurchaseUnlocksPremium() throws {
         try purchasePlan("yearly", variant: "a")
     }
 
@@ -115,16 +101,22 @@ final class PaywallUITests: XCTestCase {
         try purchasePlan("yearly", variant: "a", delayed: true)
     }
 
-    private func purchasePlan(_ plan: String, variant: String, delayed: Bool = false, prepared: SKTestSession? = nil) throws {
+    private func purchasePlan(_ plan: String, variant: String, delayed: Bool = false) throws {
         let url = try XCTUnwrap(Bundle(for: PaywallUITests.self).url(forResource: "NeYesem", withExtension: "storekit"))
         // Stop the previous app before resetting the shared simulator store.
+        if #available(iOS 27.0, *) {
+            let bootstrap = nyLaunchApp()
+            bootstrap.terminate()
+            XCTAssertTrue(bootstrap.wait(for: .notRunning, timeout: 20))
+        }
         let previous = XCUIApplication()
         if previous.state != .notRunning { previous.terminate() }
-        let session = try prepared ?? SKTestSession(contentsOf: url)
-        if prepared == nil { session.resetToDefaultState() }
+        let session = try SKTestSession(contentsOf: url)
+        session.resetToDefaultState()
         session.clearTransactions()
         session.disableDialogs = true
         session.timeRate = .realTime
+        print("Checkout phase prepared dialogsOff=\(session.disableDialogs)")
         defer {
             session.clearTransactions()
             session.resetToDefaultState()

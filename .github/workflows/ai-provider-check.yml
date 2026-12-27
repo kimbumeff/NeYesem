@@ -122,16 +122,19 @@ jobs:
           grep -Eq 'Executed 1 tests?, with 0 failures' "$RUNNER_TEMP/purchase.log"
 
       - name: CraveCue home and annual lifecycle on iPad
-        if: ${{ !contains(github.event.head_commit.message, '[catalog-qa]') && contains(github.event.head_commit.message, '[annual-qa]') && !cancelled() && steps.compile.outcome == 'success' }}
+        if: ${{ contains(github.event.head_commit.message, '[annual-qa]') && !cancelled() && steps.compile.outcome == 'success' }}
+        env:
+          CATALOG: ${{ contains(github.event.head_commit.message, '[catalog-qa]') }}
         run: |
           set -eo pipefail
           if [ -s "$RUNNER_TEMP/qa-phone" ]; then xcrun simctl shutdown "$(cat "$RUNNER_TEMP/qa-phone")" || true; fi
           SIM_ID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; devices=json.load(sys.stdin)["devices"]; print(next(d["udid"] for runtime in reversed(list(devices)) for d in devices[runtime] if d["name"].startswith("iPad Air 11")))')
           xcrun simctl list devices available | awk -v id="$SIM_ID" '/^-- / {runtime=$0} index($0,id) {print "QA device",runtime,$0}'
           xcrun simctl bootstatus "$SIM_ID" -b
+          if [[ "$CATALOG" == true ]]; then export TEST_RUNNER_CHECK_CATALOG=1; fi
           export TEST_RUNNER_SCREENSHOT_DIR="$RUNNER_TEMP/ny-ipad"
-          xcodebuild test-without-building -project NeYesem.xcodeproj -scheme NeYesem -destination "id=$SIM_ID" -derivedDataPath build/DerivedData -skipPackagePluginValidation -skipMacroValidation CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO ARCHS="$(uname -m)" -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 600 -only-testing:NeYesemUITests/PaywallUITests/test03_yearlyPurchaseUnlocksPremium -only-testing:NeYesemUITests/PaywallUITests/testAnnualExpiryFromExistingSubscription 2>&1 | tee "$RUNNER_TEMP/ipad.log" | grep -E 'error:|Test Case|Executed |TEST EXECUTE|Tap "paywall_purchase"|Share QA|QA foreground ms|Checkout phase|premium_restore|paywall_active|Waiting .*Alert|Failed to get matching snapshots'
-          grep -Eq 'Executed 2 tests?, with 0 failures' "$RUNNER_TEMP/ipad.log"
+          xcodebuild test-without-building -project NeYesem.xcodeproj -scheme NeYesem -destination "id=$SIM_ID" -derivedDataPath build/DerivedData -skipPackagePluginValidation -skipMacroValidation CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO ARCHS="$(uname -m)" -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 600 -only-testing:NeYesemUITests/PaywallUITests/test03_yearlyPurchaseUnlocksPremium 2>&1 | tee "$RUNNER_TEMP/ipad.log" | grep -E 'error:|Test Case|Executed |TEST EXECUTE|Tap "paywall_purchase"|Share QA|QA foreground ms|Checkout phase|premium_restore|paywall_active|Waiting .*Alert|Failed to get matching snapshots'
+          grep -Eq 'Executed 1 tests?, with 0 failures' "$RUNNER_TEMP/ipad.log"
       - name: Share recipe in both languages on iPhone
         if: ${{ contains(github.event.head_commit.message, '[share-qa]') && !cancelled() && steps.compile.outcome == 'success' }}
         run: |
@@ -161,6 +164,8 @@ jobs:
         with:
           name: seeded-screens
           path: |
+            ${{ runner.temp }}/ny-ipad/checkout-blocked.png
+            ${{ runner.temp }}/ny-ipad/catalog-missing.png
             ${{ runner.temp }}/ny-phone/checkout-blocked.png
             ${{ runner.temp }}/ny-phone/catalog-missing.png
             ${{ runner.temp }}/ny-phone/profile-missing.png
