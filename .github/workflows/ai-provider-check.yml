@@ -5,7 +5,7 @@ on:
 permissions: {}
 jobs:
   readiness:
-    if: github.repository == 'kimbumeff/NeYesem' && github.actor == github.repository_owner && github.run_attempt == 1 && github.event.before == '2897cab5515e25cb141b5f527849c0dd80f95e66'
+    if: github.repository == 'kimbumeff/NeYesem' && github.actor == github.repository_owner && github.run_attempt == 1 && github.event.before == '4533aecd7171476ca28404aa6b76ce7c2d346e10'
     runs-on: ubuntu-24.04
     timeout-minutes: 4
     steps:
@@ -36,9 +36,11 @@ jobs:
             const app=await get('app','apps/6800510968?fields[apps]=bundleId')
             check(app?.data?.attributes.bundleId==='com.neyesem.app')
             console.log('QA metadata app matched')
-            const latest=await get('latest','builds?filter[app]=6800510968&sort=-uploadedDate&limit=3&fields[builds]=version,processingState,buildAudienceType')
+            const up=await get('delivery','apps/6800510968/buildUploads?filter[cfBundleVersion]=132&fields[buildUploads]=cfBundleVersion,state')
+            for(const u of up?.data||[])console.log('QA metadata upload',u.attributes.cfBundleVersion,u.attributes.state?.state)
+            const latest=await get('latest','builds?filter[app]=6800510968&filter[buildAudienceType]=INTERNAL_ONLY&sort=-uploadedDate&limit=3&fields[builds]=version,processingState,buildAudienceType')
             for(const x of latest.data)console.log('QA metadata recent',x.attributes.version,x.attributes.processingState,x.attributes.buildAudienceType)
-            const result=await get('build status','builds?filter[app]=6800510968&filter[version]=132&include=preReleaseVersion,buildBetaDetail&fields[builds]=version,processingState,expired,buildAudienceType,preReleaseVersion,buildBetaDetail&fields[preReleaseVersions]=version,platform&fields[buildBetaDetails]=internalBuildState,externalBuildState')
+            const result=await get('build status','builds?filter[app]=6800510968&filter[buildAudienceType]=INTERNAL_ONLY&filter[version]=132&include=preReleaseVersion,buildBetaDetail&fields[builds]=version,processingState,expired,buildAudienceType,preReleaseVersion,buildBetaDetail&fields[preReleaseVersions]=version,platform&fields[buildBetaDetails]=internalBuildState,externalBuildState')
             check(result.data.length===1)
             const b=result.data[0],v=result.included.find(x=>x.type==='preReleaseVersions').attributes
             const state=result.included.find(x=>x.type==='buildBetaDetails')?.attributes
@@ -47,7 +49,7 @@ jobs:
             const internal=groups.data.filter(x=>x.attributes.isInternalGroup)
             check(!groups.links?.next&&internal.length===1)
             const g=internal[0]
-            const list=await get('group builds','betaGroups/'+g.id+'/builds?limit=200&fields[builds]=version')
+            const list=await get('group builds','betaGroups/'+g.id+'/builds?limit=200&filter[buildAudienceType]=INTERNAL_ONLY&fields[builds]=version')
             const testers=await get('availability','betaGroups/'+g.id+'/relationships/betaTesters?limit=1')
             console.log('QA metadata unique internal group all builds',g.attributes.hasAccessToAllBuilds,'explicit 132',list?.data?.some(x=>x.id===b.id),'tester present',testers?.data?.length>0)
             check(b.attributes.processingState==='VALID'&&b.attributes.buildAudienceType==='INTERNAL_ONLY'&&!b.attributes.expired&&v.version==='1.0.0'&&v.platform==='IOS'&&(g.attributes.hasAccessToAllBuilds||list?.data?.some(x=>x.id===b.id)))
