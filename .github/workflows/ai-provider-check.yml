@@ -1,15 +1,49 @@
-name: One time Ne Yesem distribution provisioning
+name: Isolated TestFlight 132
 on:
   push:
     branches: [local/ai-provider]
-permissions: {}
+permissions:
+  contents: read
+concurrency: neyesem-internal-132
 jobs:
-  readiness:
-    if: github.repository == 'kimbumeff/NeYesem' && github.actor == github.repository_owner && github.run_attempt == 1 && github.event.before == 'a0e4dd55ee475b6a5e11575255e0ad31804c0533'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 4
+  internal:
+    if: github.repository == 'kimbumeff/NeYesem' && github.actor == github.repository_owner && github.run_attempt == 1 && github.event.before == '73752d322ff46aa50abd2f89931c2899c4671276'
+    runs-on: macos-26-intel
+    timeout-minutes: 65
     steps:
-      - name: Verify encrypted signing key then provision app and widget
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: 598297288b5bd6d60aa8c136dcedfb2b124924ea
+      - name: Prepare isolated source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 598297288b5bd6d60aa8c136dcedfb2b124924ea
+          sudo xcode-select -s /Applications/Xcode_26.6.app
+          xcodebuild -version
+          xcodebuild -help > "$RUNNER_TEMP/help" 2>&1
+          grep -q testFlightInternalTestingOnly "$RUNNER_TEMP/help"
+          test ! -e App/Resources/GoogleService-Info.plist
+          HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
+          python3 - <<'PY'
+          from pathlib import Path
+          import plistlib
+          p=Path("project.yml")
+          t=p.read_text()
+          t=t[:t.index("          # Google Sign-In callback:")]+t[t.index("        NSCameraUsageDescription:"):]
+          assert t.count('CURRENT_PROJECT_VERSION: "3"')==1
+          profiles={'com.neyesem.app':'NeYesem Internal App V1','com.neyesem.app.widgets':'NeYesem Internal Widget V1'}
+          for bid,profile in profiles.items():
+              line='        PRODUCT_BUNDLE_IDENTIFIER: '+bid+'\n'
+              assert t.count(line)==1
+              t=t.replace(line,line+'        CODE_SIGN_STYLE: Manual\n        CODE_SIGN_IDENTITY: "Apple Distribution"\n        PROVISIONING_PROFILE_SPECIFIER: "'+profile+'"\n')
+          p.write_text(t.replace('CURRENT_PROJECT_VERSION: "3"','CURRENT_PROJECT_VERSION: "132"'))
+          options=dict(method='app-store-connect',destination='upload',signingStyle='manual',signingCertificate='Apple Distribution',provisioningProfiles=profiles,teamID='C4VK6K2BT8',manageAppVersionAndBuildNumber=False,testFlightInternalTestingOnly=True,uploadSymbols=False)
+          Path('internal.plist').write_bytes(plistlib.dumps(options))
+          PY
+          xcodegen generate
+          xcodebuild -resolvePackageDependencies -project NeYesem.xcodeproj -scheme NeYesem -derivedDataPath build/DD > "$RUNNER_TEMP/deps" 2>&1
+      - name: Verify predecessor and audience
         env:
           NY_KEY: ${{ secrets.NY_INTERNAL_DISTRIBUTION_V1 }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
@@ -17,8 +51,12 @@ jobs:
           P8: ${{ secrets.ASC_KEY_P8_BASE64 }}
         run: |
           set +x
+          set -euo pipefail
+          umask 077
+          mkdir -m 700 "$RUNNER_TEMP/ny132"
+          trap 'rm -f "$RUNNER_TEMP/ny132/key.pem" "$RUNNER_TEMP/ny132/identity.p12"' EXIT
           node --input-type=module <<'NODE'
-          import {createPrivateKey,sign,createPublicKey,X509Certificate} from 'node:crypto'
+          import {createPrivateKey,sign} from 'node:crypto'
           let stage='configuration'
           const check=x=>{if(!x)throw Error()}
           const b64=x=>Buffer.from(JSON.stringify(x)).toString('base64url')
@@ -37,50 +75,197 @@ jobs:
             const app=await get('app','apps/6800510968?fields[apps]=bundleId')
             check(app?.data?.attributes.bundleId==='com.neyesem.app')
             console.log('QA metadata app matched')
-            const key2=createPrivateKey({key:Buffer.from(process.env.NY_KEY,'base64'),format:'der',type:'pkcs8'})
-            const pub=createPublicKey(key2)
-            check(pub.export({type:'spki',format:'der'}).toString('base64')==='MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEApnQpiX2gDSTaYa6no7zg8dwqHAODQOvZzSW8g1XdobiszF68s88eyryIk3buxKIqm/lslb+6BmqGGtSGIAxVrS/ie3DJrnuJdl4QzQ4ND2uylJJmvcRvCHJQGHRkeqPjCxWhHEwqxAp9FE/y5+ESPDdT99BkFP2Ui5JM7OTcbpZZRoehv1bj77zYIxsoXxXf4cA+BDsU69MkGjsuoQCsh6sOqVyLaovyfq/8clAnajzJUf0NoRxfRn2i2ijE6NMpFV81YkkT+ThpOBkbp4osVOzMlMoMgNDByYOa8OGdlC2KNfsKN9BKmRe/s9S9Ss4yYevflDa/2Wfvs522NMWEvwIDAQAB')
-            console.log("QA metadata encrypted key matches public request")
-            const names=['com.neyesem.app','com.neyesem.app.widgets']
-            const records=[]
-            for(const id of names){
-              const response=await get('bundle','bundleIds?filter[identifier]='+id+'&fields[bundleIds]=identifier')
-              const matched=response.data.filter(b=>b.attributes.identifier===id)
-              console.log('QA metadata exact bundle matches',id,matched.length)
-              check(!response.links?.next&&matched.length===1)
-              const bid=matched[0].id
-              const profiles=await get('profile list','bundleIds/'+bid+'/profiles?limit=200&fields[profiles]=name,profileType,profileState')
-              check(!profiles.links?.next)
-              const name=id.endsWith('widgets')?'NeYesem Internal Widget V1':'NeYesem Internal App V1'
-              check(profiles.data.every(x=>x.attributes.name!==name))
-              records.push({name,bid})
+            const groups=await get('groups','betaGroups?filter[app]=6800510968&limit=200&fields[betaGroups]=isInternalGroup,hasAccessToAllBuilds')
+            const internal=groups.data.filter(x=>x.attributes.isInternalGroup)
+            check(!groups.links?.next&&internal.length===1&&internal[0].attributes.hasAccessToAllBuilds)
+            const b=await get('builds','builds?filter[app]=6800510968&sort=-uploadedDate&limit=1&fields[builds]=version,processingState,expired')
+            check(b.data[0].attributes.version==='131'&&b.data[0].attributes.processingState==='VALID'&&!b.data[0].attributes.expired)
+            console.log('Internal group and predecessor verified')
+            const fs=await import('node:fs')
+            const crypto=await import('node:crypto')
+            const priv=crypto.createPrivateKey({key:Buffer.from(process.env.NY_KEY,'base64'),format:'der',type:'pkcs8'})
+            const root=process.env.RUNNER_TEMP+'/ny132/'
+            const write=(f,v)=>fs.writeFileSync(root+f,v,{mode:0o600,flag:'wx'})
+            const found=await get('profiles','profiles?limit=200&fields[profiles]=name,profileType,profileState,expirationDate')
+            check(!found.links?.next)
+            for(const target of ['App','Widget']){
+              const name='NeYesem Internal '+target+' V1'
+              const list=found.data.filter(p=>p.attributes.name===name&&p.attributes.profileType==='IOS_APP_STORE'&&p.attributes.profileState==='ACTIVE'&&Date.parse(p.attributes.expirationDate)>Date.now())
+              check(list.length===1&&/^[a-zA-Z0-9_-]+$/.test(list[0].id))
+              const r=await get('fetch '+target,'profiles/'+list[0].id+'?fields[profiles]=profileContent')
+              write(target+'.mobileprovision',Buffer.from(r.data.attributes.profileContent,'base64'))
             }
-            const certs=await get('certificate list','certificates?limit=200&fields[certificates]=certificateType,expirationDate')
-            check(!certs.links?.next)
-            const ds=certs.data.filter(x=>['DISTRIBUTION','IOS_DISTRIBUTION'].includes(x.attributes.certificateType))
-            console.log('QA metadata previous distribution count',ds.length)
-            check(ds.length===1)
-            async function create(path,data){
-              stage=path
-              const r=await fetch('https://api.appstoreconnect.apple.com/v1/'+path,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},redirect:'error',signal:AbortSignal.timeout(45000),body:JSON.stringify({data})})
-              const j=await r.json()
-              if(r.status!==201){
-                const err=j.errors?.[0]||{}
-                const code=String(err.code||'').replace(/[^A-Z_\.]/g,'').slice(0,70)
-                console.log('QA metadata rejected',path,r.status,code,'capacity',/limit|maximum|too many/i.test(err.detail||''))
-                throw Error()
-              }
-              return j.data
-            }
-            const cert=await create('certificates',{type:'certificates',attributes:{certificateType:'DISTRIBUTION',csrContent:Buffer.from('LS0tLS1CRUdJTiBDRVJUSUZJQ0FURSBSRVFVRVNULS0tLS0KTUlJQ2FEQ0NBVkFDQVFBd0l6RWhNQjhHQTFVRUF3d1lUbVVnV1dWelpXMGdRMGtnUkdsemRISnBZblYwYVc5dQpNSUlCSWpBTkJna3Foa2lHOXcwQkFRRUZBQU9DQVE4QU1JSUJDZ0tDQVFFQXBuUXBpWDJnRFNUYVlhNm5vN3pnCjhkd3FIQU9EUU92WnpTVzhnMVhkb2Jpc3pGNjhzODhleXJ5SWszYnV4S0lxbS9sc2xiKzZCbXFHR3RTR0lBeFYKclMvaWUzREpybnVKZGw0UXpRNE5EMnV5bEpKbXZjUnZDSEpRR0hSa2VxUGpDeFdoSEV3cXhBcDlGRS95NStFUwpQRGRUOTlCa0ZQMlVpNUpNN09UY2JwWlpSb2VodjFiajc3ellJeHNvWHhYZjRjQStCRHNVNjlNa0dqc3VvUUNzCmg2c09xVnlMYW92eWZxLzhjbEFuYWp6SlVmME5vUnhmUm4yaTJpakU2Tk1wRlY4MVlra1QrVGhwT0JrYnA0b3MKVk96TWxNb01nTkRCeVlPYThPR2RsQzJLTmZzS045QkttUmUvczlTOVNzNHlZZXZmbERhLzJXZnZzNTIyTk1XRQp2d0lEQVFBQm9BQXdEUVlKS29aSWh2Y05BUUVMQlFBRGdnRUJBRks4UVhqeDA4OU1BTld4T2I0V3JSZm5QcTBqCmtBUXhYLzhvaFVZSjBSaE9GQnBNam4wUFUxQlRIbTNxMUtYdWt2UzJYL2ltWXVSMHhUcGE2eElGcE5DMmt1QXUKWE9hVnpMSHdNZ1VQMi93SEdGWXZtQzBISThCQXdCbUZRWlVianREbnRkRXYyUkRFNFBWZXNqNWJtN1B6bjBaaApvd2JSWFpuOGxobXVTTlJxVFJINDJFTS91OEtxdFNYNld4WnZVb1puRk1uZVc2dTRuRUN5T0l1TkF3Qk15dmNqCnpFMXZQTHAyMk9DQllYU3lzV3RKT25MTmhpSC9MSWFIWmE5cGJYS09XTEV5QldHSzNHdUdGblh0QkYyT2ttUGsKcEQraWVzMFlUTmxEYmpXaXplMzhYR2RVdzNKU21NMGQxTG9USjZmZUFlUjJZN3QwWGdJUU5oTEhjWms9Ci0tLS0tRU5EIENFUlRJRklDQVRFIFJFUVVFU1QtLS0tLQo=','base64').toString()}})
-            const x=new X509Certificate(Buffer.from(cert.attributes.certificateContent,'base64'))
-            check(cert.attributes.certificateType==='DISTRIBUTION'&&x.publicKey.equals(pub)&&x.subject.includes('OU=C4VK6K2BT8')&&Date.parse(x.validTo)>Date.now())
-            console.log('QA metadata distribution key and team verified')
-            for(const {name,bid} of records){
-              const profile=await create('profiles',{type:'profiles',attributes:{name,profileType:'IOS_APP_STORE'},relationships:{bundleId:{data:{type:'bundleIds',id:bid}},certificates:{data:[{type:'certificates',id:cert.id}]}}})
-              check(profile.attributes.profileState==='ACTIVE'&&profile.attributes.profileType==='IOS_APP_STORE')
-              console.log('QA metadata new active store profile',name)
-            }
+            const all=await get('distribution','certificates?filter[certificateType]=DISTRIBUTION&limit=200&fields[certificates]=certificateType,expirationDate,certificateContent')
+            check(!all.links?.next)
+            const matches=all.data.filter(c=>c.attributes.certificateType==='DISTRIBUTION'&&Date.parse(c.attributes.expirationDate)>Date.now()).map(c=>new crypto.X509Certificate(Buffer.from(c.attributes.certificateContent,'base64'))).filter(c=>c.checkPrivateKey(priv))
+            check(matches.length===1&&matches[0].subject.includes('OU=C4VK6K2BT8'))
+            write('signer.pem',matches[0].toString())
+            write('signer.der',matches[0].raw)
+            write('key.pem',priv.export({type:'pkcs8',format:'pem'}))
+            console.log('QA verified existing signing material')
           }
           main().catch(()=>{ console.log('QA metadata failed at',stage);process.exitCode=1 })
           NODE
+          unset NY_KEY P8 ASC_KEY_ID ASC_ISSUER_ID
+          cd "$RUNNER_TEMP/ny132"
+          for target in App Widget; do
+            security cms -D -i "$target.mobileprovision" -o "$target.plist" 2>/dev/null
+          done
+          python3 - <<'PY'
+          import pathlib,plistlib,shutil,re
+          P=pathlib.Path
+          root=P.home()/'Library/Developer/Xcode/UserData/Provisioning Profiles'
+          root.mkdir(mode=0o700,parents=True,exist_ok=True)
+          for target,ext in [('App',''),('Widget','.widgets')]:
+              d=plistlib.loads(P(target+'.plist').read_bytes())
+              e=d['Entitlements']
+              assert d['Name']=='NeYesem Internal '+target+' V1'
+              assert d['TeamIdentifier']==['C4VK6K2BT8']
+              assert d['DeveloperCertificates']==[P('signer.der').read_bytes()]
+              assert 'ProvisionedDevices' not in d and not d.get('ProvisionsAllDevices')
+              assert e['application-identifier']=='C4VK6K2BT8.com.neyesem.app'+ext
+              assert not e.get('get-task-allow') and e.get('beta-reports-active')
+              assert 'group.com.neyesem.app' in e['com.apple.security.application-groups']
+              if not ext:
+                  assert 'Default' in e['com.apple.developer.applesignin']
+                  assert any(x in e['com.apple.developer.devicecheck.appattest-environment'] for x in ('production','*'))
+              assert re.fullmatch('[A-Fa-f0-9-]{36}',d['UUID'])
+              dest=root/(d['UUID']+'.mobileprovision')
+              assert not dest.exists()
+              shutil.copyfile(target+'.mobileprovision',dest)
+              print('QA verified distribution profile',target)
+          PY
+          kc="$RUNNER_TEMP/ny132/isolated.keychain-db"
+          pass=$(openssl rand -hex 28)
+          echo "::add-mask::$pass"
+          ssl="$(brew --prefix openssl@3)/bin/openssl"
+          "$ssl" pkcs12 -export -inkey key.pem -in signer.pem -out identity.p12 -keypbe PBE-SHA1-3DES -certpbe PBE-SHA1-3DES -macalg sha1 -passout "pass:$pass"
+          security create-keychain -p "$pass" "$kc"
+          security set-keychain-settings -lut 4800 "$kc"
+          security unlock-keychain -p "$pass" "$kc"
+          security import identity.p12 -f pkcs12 -k "$kc" -P "$pass" -T /usr/bin/codesign >/dev/null
+          rm -f key.pem identity.p12
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$pass" "$kc" >/dev/null
+          security list-keychains -d user -s "$kc" "$HOME/Library/Keychains/login.keychain-db"
+          security find-identity -p codesigning -v "$kc" | grep -q '1 valid identities found'
+          printf 'int main(void){return 0;}\n' | xcrun clang -x c - -o ./signprobe
+          codesign -f --sign "Apple Distribution" --timestamp=none ./signprobe 2>/dev/null
+          codesign --verify --strict ./signprobe
+          echo "QA local signing probe passed"
+      - name: Archive using existing profiles without provisioning changes
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/Internal.xcarchive"
+          diagnose(){
+            for term in 'maximum number' 'certificate limit' 'revoke' 'No profiles' 'No signing certificate' 'authentication' 'permission' 'provisioning profile' 'Cloud signing' 'entitlement' 'Invalid bundle' 'Invalid URL' 'duplicate' 'timed out' 'network connection' 'requires a development team' 'No Accounts' 'requires a provisioning profile' 'no devices' 'compile failed' 'already has' 'signing certificate' 'unable to process'; do
+              if grep -iq "$term" "$1"; then echo "Diagnostic: $term"; fi
+            done
+            grep -Eo '(ITMS-[0-9]+|[A-Z][a-zA-Z]+ErrorDomain Code=[0-9-]+)' "$1" | sort -u || true
+            exit 1
+          }
+          xcodebuild archive -project NeYesem.xcodeproj -scheme NeYesem -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build/DD -disableAutomaticPackageResolution -archivePath "$out" COMPILER_INDEX_STORE_ENABLE=NO > "$RUNNER_TEMP/archive" 2>&1 || diagnose "$RUNNER_TEMP/archive"
+          grep -q 'ARCHIVE SUCCEEDED' "$RUNNER_TEMP/archive"
+      - name: Verify signatures entitlements versions and isolation
+        run: |
+          set -euo pipefail
+          app="$RUNNER_TEMP/Internal.xcarchive/Products/Applications/NeYesem.app"
+          test -z "$(find "$app" \( -iname 'GoogleService-Info*.plist' -o -iname '*.storekit' -o -iname '*.p8' \) -print -quit)"
+          codesign --verify --deep --strict "$app"
+          python3 - "$app" <<'PY'
+          from pathlib import Path
+          import sys,subprocess as sp,plistlib
+          app=Path(sys.argv[1])
+          assert len(list(app.rglob("*.appex")))==1
+          for path,ext in [(app,''),(app/'PlugIns/NeYesemWidgets.appex','.widgets')]:
+              record=plistlib.loads((path/'Info.plist').read_bytes())
+              bid='com.neyesem.app'+ext
+              assert record['CFBundleIdentifier']==bid and record['CFBundleVersion']=='132' and record['CFBundleShortVersionString']=='1.0.0'
+              sp.check_call(['lipo',str(path/record['CFBundleExecutable']),'-verify_arch','arm64'])
+              ent=plistlib.loads(sp.check_output(['codesign','-d','--entitlements',':-',str(path)],stderr=sp.DEVNULL))
+              assert not ent.get('get-task-allow') and ent.get('beta-reports-active')
+              assert (path/'embedded.mobileprovision').read_bytes()==(Path(__import__('os').environ['RUNNER_TEMP'])/'ny132'/('Widget.mobileprovision' if ext else 'App.mobileprovision')).read_bytes()
+              assert ent['application-identifier']=='C4VK6K2BT8.'+bid
+              assert ent['com.apple.security.application-groups']==['group.com.neyesem.app']
+              if not ext:
+                  assert ent['com.apple.developer.applesignin']==['Default']
+                  assert ent['com.apple.developer.devicecheck.appattest-environment'] =='production'
+                  assert record['CFBundleURLTypes'][0]['CFBundleURLSchemes']==['neyesem'] and len(record['CFBundleURLTypes'])==1
+                  plistlib.loads((app/'PrivacyInfo.xcprivacy').read_bytes())
+              print("Verified signed ARM64",bid,"1.0.0 (132)")
+          PY
+      - name: Upload strictly internal build
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8_BASE64 }}
+        run: |
+          set +x
+          set -euo pipefail
+          umask 077
+          key="$RUNNER_TEMP/AuthKey_${ASC_KEY_ID}.p8"
+          trap 'rm -f "$key"' EXIT
+          if [[ "$P8" == *"BEGIN PRIVATE KEY"* ]]; then printf '%s\n' "$P8" > "$key"; else printf '%s' "$P8" | base64 -D > "$key"; fi
+          unset P8
+          opts=(-authenticationKeyPath "$key" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          out="$RUNNER_TEMP/Internal.xcarchive"
+          diagnose(){
+            for term in 'maximum number' 'certificate limit' 'revoke' 'No profiles' 'No signing certificate' 'authentication' 'permission' 'provisioning profile' 'Cloud signing' 'entitlement' 'Invalid bundle' 'Invalid URL' 'duplicate' 'timed out' 'network connection' 'requires a development team' 'No Accounts' 'requires a provisioning profile' 'no devices' 'compile failed' 'already has' 'signing certificate' 'unable to process'; do
+              if grep -iq "$term" "$1"; then echo "Diagnostic: $term"; fi
+            done
+            grep -Eo '(ITMS-[0-9]+|[A-Z][a-zA-Z]+ErrorDomain Code=[0-9-]+)' "$1" | sort -u || true
+            exit 1
+          }
+          test "$(plutil -extract testFlightInternalTestingOnly raw internal.plist)" = true
+          test "$(plutil -extract manageAppVersionAndBuildNumber raw internal.plist)" = false
+          xcodebuild -exportArchive -archivePath "$out" -exportOptionsPlist internal.plist -exportPath "$RUNNER_TEMP/export" "${opts[@]}" > "$RUNNER_TEMP/export-log" 2>&1 || diagnose "$RUNNER_TEMP/export-log"
+          grep -Eq 'EXPORT SUCCEEDED|Upload succeeded' "$RUNNER_TEMP/export-log"
+          echo "Upload accepted by Xcode"
+      - name: Verify Apple processing and audience
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8_BASE64 }}
+        run: |
+          set +x
+          node --input-type=module <<'NODE'
+          import {createPrivateKey,sign} from 'node:crypto'
+          let stage='configuration'
+          const check=x=>{if(!x)throw Error()}
+          const b64=x=>Buffer.from(JSON.stringify(x)).toString('base64url')
+          async function main(){
+            const {ASC_KEY_ID:kid,ASC_ISSUER_ID:iss,P8}=process.env
+            const key=createPrivateKey(P8.includes('BEGIN PRIVATE KEY')?P8:Buffer.from(P8,'base64'))
+            const iat=Math.floor(Date.now()/1000)-5
+            const msg=b64({alg:'ES256',kid,typ:'JWT'})+'.'+b64({iss,iat,exp:iat+500,aud:'appstoreconnect-v1'})
+            const token=msg+'.'+sign('sha256',Buffer.from(msg),{key,dsaEncoding:'ieee-p1363'}).toString('base64url')
+            async function get(label,path){
+              stage=label
+              const response=await fetch('https://api.appstoreconnect.apple.com/v1/'+path,{method:'GET',redirect:'error',signal:AbortSignal.timeout(15000),headers:{Authorization:'Bearer '+token}})
+              if(!response.ok){ console.log('QA metadata',label,'HTTP',response.status);return null }
+              return await response.json()
+            }
+            const app=await get('app','apps/6800510968?fields[apps]=bundleId')
+            check(app?.data?.attributes.bundleId==='com.neyesem.app')
+            console.log('QA metadata app matched')
+            for(let i=0;i<36;i++){
+              const result=await get('processing','builds?filter[app]=6800510968&filter[version]=132&fields[builds]=version,processingState,expired,buildAudienceType')
+              const b=result?.data?.[0]?.attributes
+              if(b){
+                console.log('Build 132',b.processingState,'internal only',b.buildAudienceType==='INTERNAL_ONLY')
+                check(!b.expired&&['VALID','PROCESSING'].includes(b.processingState))
+                if(b.processingState==='VALID'){
+                  check(b.buildAudienceType==='INTERNAL_ONLY')
+                  return
+                }
+              }
+              await new Promise(r=>setTimeout(r,15000))
+            }
+            throw Error()
+          }
+          main().catch(()=>{ console.log('QA metadata failed at',stage);process.exitCode=1 })
+          NODE
+      - name: Remove temporary signing environment
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/ny132/isolated.keychain-db" 2>/dev/null || true
+          rm -f "$RUNNER_TEMP/ny132/"*.pem "$RUNNER_TEMP/ny132/"*.p12 "$RUNNER_TEMP/ny132/"*.mobileprovision "$RUNNER_TEMP/ny132/"*.der "$RUNNER_TEMP/ny132/"*.plist
