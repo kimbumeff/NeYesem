@@ -271,6 +271,8 @@ final class PaywallUITests: XCTestCase {
         } else {
             try session.expireSubscription(productIdentifier: id)
             print("Checkout phase expiry requested")
+            let testEnd = session.allTransactions().first?.expirationDate
+            print("Checkout phase test end exists=\(testEnd != nil) elapsed=\((testEnd ?? .distantFuture) <= Date()) dialogsOff=\(session.disableDialogs)")
         }
         checkInactiveProfile(app, session: session, transactionIDs: transactionIDs, plan: plan)
     }
@@ -294,6 +296,9 @@ final class PaywallUITests: XCTestCase {
             let value = planRow.value as? String
             print("Checkout phase expiry valueMissing=\(value == nil) premium=\(value?.contains("Premium") == true) manage=\(app.buttons["premium_manage"].exists) upgrade=\(app.buttons["premium_upgrade"].exists)")
             nySnapshot("expiry-test")
+            let remaining = session.allTransactions()
+            let ended = remaining.filter { ($0.expirationDate ?? .distantFuture) <= Date() }
+            print("Checkout phase after timeout records=\(remaining.count) elapsed=\(ended.count)")
         }
         XCTAssertEqual(freeResult, .completed)
         XCTAssertEqual(planRow.value as? String, "Ücretsiz")

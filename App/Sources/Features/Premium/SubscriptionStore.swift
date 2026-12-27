@@ -96,6 +96,7 @@ final class SubscriptionStore {
                     guard case let .verified(transaction) = status.transaction,
                           PremiumConfig.productIDs.contains(transaction.productID),
                           case .verified = status.renewalInfo else { continue }
+                    self.traceQA("updated state=\(status.state.rawValue) elapsed=\((transaction.expirationDate ?? .distantPast) <= Date())")
                     if status.state == .expired || status.state == .revoked || status.state == .inBillingRetryPeriod {
                         await self.refreshEntitlements()
                     }
@@ -107,6 +108,15 @@ final class SubscriptionStore {
     deinit {
         statusTask?.cancel()
         updatesTask?.cancel()
+    }
+
+    private func traceQA(_ value: @autoclosure () -> String) {
+        #if DEBUG && targetEnvironment(simulator) && NY_CATALOG_QA
+        guard ProcessInfo.processInfo.arguments.contains("-localStoreKitTest"),
+              let file = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first?.appendingPathComponent("qa-events") else { return }
+        let history = (try? String(contentsOf: file, encoding: .utf8)) ?? ""
+        try? (history + "QA event " + value() + "\n").write(to: file, atomically: true, encoding: .utf8)
+        #endif
     }
 
     var activeProduct: Product? {
@@ -187,7 +197,9 @@ final class SubscriptionStore {
         isRestoring = true
         defer { isRestoring = false }
         do {
+            traceQA("sync")
             try await AppStore.sync()
+            traceQA("synced")
         } catch {
             if let storeError = error as? StoreKitError, case .userCancelled = storeError { return nil }
             logger.error("AppStore.sync failed: \(error.localizedDescription, privacy: .private)")
@@ -233,6 +245,7 @@ final class SubscriptionStore {
     private func applyEntitlement(_ active: Transaction?) {
         benefitsTask?.cancel()
         expirationTask?.cancel()
+        traceQA("apply active=\(active != nil)")
         activeProductID = active?.productID
         currentPeriodEnd = active?.expirationDate
         isPremium = active != nil
@@ -263,6 +276,7 @@ final class SubscriptionStore {
         guard revision == entitlementRevision, !Task.isCancelled else { return }
         if let status, case let .verified(current) = status.transaction,
            current.id == active?.id, case let .verified(renewal) = status.renewalInfo {
+            traceQA("verified state=\(status.state.rawValue) elapsed=\((current.expirationDate ?? .distantPast) <= Date())")
             // A signed status can supersede an older currentEntitlements snapshot of the same period.
             if status.state == .expired || status.state == .revoked ||
                 status.state == .inBillingRetryPeriod || !isPremiumPlan(current) {
