@@ -5,7 +5,7 @@ on:
 permissions: {}
 jobs:
   readiness:
-    if: github.repository == 'kimbumeff/NeYesem' && github.actor == github.repository_owner && github.run_attempt == 1 && github.event.before == '7d940643175f1913892a8981b461fa395c7fea73'
+    if: github.repository == 'kimbumeff/NeYesem' && github.actor == github.repository_owner && github.run_attempt == 1 && github.event.before == 'a0e4dd55ee475b6a5e11575255e0ad31804c0533'
     runs-on: ubuntu-24.04
     timeout-minutes: 4
     steps:
@@ -45,8 +45,10 @@ jobs:
             const records=[]
             for(const id of names){
               const response=await get('bundle','bundleIds?filter[identifier]='+id+'&fields[bundleIds]=identifier')
-              check(response.data.length===1&&response.data[0].attributes.identifier===id)
-              const bid=response.data[0].id
+              const matched=response.data.filter(b=>b.attributes.identifier===id)
+              console.log('QA metadata exact bundle matches',id,matched.length)
+              check(!response.links?.next&&matched.length===1)
+              const bid=matched[0].id
               const profiles=await get('profile list','bundleIds/'+bid+'/profiles?limit=200&fields[profiles]=name,profileType,profileState')
               check(!profiles.links?.next)
               const name=id.endsWith('widgets')?'NeYesem Internal Widget V1':'NeYesem Internal App V1'
