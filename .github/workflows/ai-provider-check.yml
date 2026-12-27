@@ -37,7 +37,7 @@ jobs:
           grep -Eq 'Test run with [1-9][0-9]* tests( in [1-9][0-9]* suites?)? passed' "$RUNNER_TEMP/core.log"
   build:
     if: github.repository == 'kimbumeff/NeYesem' && github.actor == github.repository_owner
-    runs-on: ${{ contains(github.event.head_commit.message, '[compare26]') && 'macos-26' || 'xcode-27' }}
+    runs-on: ${{ contains(github.event.head_commit.message, '[intel-qa]') && 'macos-26-intel' || contains(github.event.head_commit.message, '[compare26]') && 'macos-26' || 'xcode-27' }}
     timeout-minutes: 185
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -50,11 +50,22 @@ jobs:
           COMPARE_26: ${{ contains(github.event.head_commit.message, '[compare26]') }}
         run: |
           if [[ "$COMPARE_26" == "true" ]]; then
-            sudo xcode-select -s /Applications/Xcode_26.6.app
+            xc=/Applications/Xcode_26.6.app
+            if [[ ! -d "$xc" ]]; then
+              xc=$(ls -d /Applications/Xcode_26.*.app | sort -V | tail -1)
+            fi
+            test -d "$xc"
+            sudo xcode-select -s "$xc"
           else
             sudo xcode-select -s /Applications/Xcode_27.2.app
           fi
           xcodebuild -version
+          uname -m
+          echo "QA preinstalled valid signing identity count $(security find-identity -v -p codesigning | awk '/valid identities found/ {print $1}')"
+          python3 - <<'PY'
+          import pathlib
+          print("QA preinstalled profile count",sum(len(list((pathlib.Path.home()/d).glob('*.mobileprovision'))) for d in ('Library/Developer/Xcode/UserData/Provisioning Profiles','Library/MobileDevice/Provisioning Profiles')))
+          PY
           brew install xcodegen
           if [[ "$CATALOG" == true ]]; then
             python3 - <<'PY'
@@ -96,7 +107,7 @@ jobs:
         if: ${{ contains(github.event.head_commit.message, '[internal-qa]') && !cancelled() && steps.compile.outcome == 'success' }}
         run: |
           set -eo pipefail
-          SIM_ID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; devices=json.load(sys.stdin)["devices"]; print(next(d["udid"] for runtime in reversed(list(devices)) for d in devices[runtime] if d["name"].startswith("iPhone 17")))')
+          SIM_ID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; devices=json.load(sys.stdin)["devices"]; print(next(d["udid"] for runtime in reversed(list(devices)) for d in devices[runtime] if d["name"].startswith("iPhone") and "iOS-26" in runtime))')
           export TEST_RUNNER_SCREENSHOT_DIR="$RUNNER_TEMP/ny-phone"
           echo "$SIM_ID" > "$RUNNER_TEMP/qa-phone"
           xcrun simctl list devices available | awk -v id="$SIM_ID" '/^-- / {runtime=$0} index($0,id) {print "QA device",runtime,$0}'
