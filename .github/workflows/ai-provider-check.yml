@@ -21,7 +21,7 @@ jobs:
           git show 6b1fc63af6b9851c34b4f2a29c122313878d854b:App/Sources/Features/Premium/SubscriptionStore.swift > "$RUNNER_TEMP/baseline.swift"
           python3 -I -B tools/qa/check_premium_decisions.py --baseline "$RUNNER_TEMP/baseline.swift"
   core:
-    if: ${{ !contains(github.event.head_commit.message, '[decision-qa]') && !contains(github.event.head_commit.message, '[monthly-qa]') && !contains(github.event.head_commit.message, '[share-qa]') && !contains(github.event.head_commit.message, '[annual-qa]') && !contains(github.event.head_commit.message, '[archive-only]') }}
+    if: ${{ !contains(github.event.head_commit.message, '[internal-qa]') && !contains(github.event.head_commit.message, '[decision-qa]') && !contains(github.event.head_commit.message, '[monthly-qa]') && !contains(github.event.head_commit.message, '[share-qa]') && !contains(github.event.head_commit.message, '[annual-qa]') && !contains(github.event.head_commit.message, '[archive-only]') }}
     runs-on: ubuntu-latest
     container: swift:6.0
     timeout-minutes: 20
@@ -82,7 +82,7 @@ jobs:
           grep -q 'BUILD SUCCEEDED' "$RUNNER_TEMP/build.log"
 
       - name: Run isolated file and account tests in a temporary macOS package
-        if: ${{ !contains(github.event.head_commit.message, '[decision-qa]') && !contains(github.event.head_commit.message, '[annual-qa]') && !contains(github.event.head_commit.message, '[archive-only]') }}
+        if: ${{ !contains(github.event.head_commit.message, '[internal-qa]') && !contains(github.event.head_commit.message, '[decision-qa]') && !contains(github.event.head_commit.message, '[annual-qa]') && !contains(github.event.head_commit.message, '[archive-only]') }}
         run: |
           set -eo pipefail
           QA="$RUNNER_TEMP/KitchenQA"
@@ -92,6 +92,18 @@ jobs:
           cp App/Sources/Store/{KitchenPersistence,KitchenScope}.swift tools/qa/KitchenIsolationTests.swift "$QA/Tests/NeYesemCoreTests/"
           swift test --package-path "$QA" --filter KitchenIsolationTests 2>&1 | tee "$RUNNER_TEMP/local-storage.log"
           grep -Eq 'Test run with 6 tests( in 1 suite)? passed' "$RUNNER_TEMP/local-storage.log"
+      - name: Verify internal TR and EN names and fallback on iPhone
+        if: ${{ contains(github.event.head_commit.message, '[internal-qa]') && !cancelled() && steps.compile.outcome == 'success' }}
+        run: |
+          set -eo pipefail
+          SIM_ID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; devices=json.load(sys.stdin)["devices"]; print(next(d["udid"] for runtime in reversed(list(devices)) for d in devices[runtime] if d["name"].startswith("iPhone 17")))')
+          export TEST_RUNNER_SCREENSHOT_DIR="$RUNNER_TEMP/ny-phone"
+          echo "$SIM_ID" > "$RUNNER_TEMP/qa-phone"
+          xcrun simctl list devices available | awk -v id="$SIM_ID" '/^-- / {runtime=$0} index($0,id) {print "QA device",runtime,$0}'
+          xcrun simctl bootstatus "$SIM_ID" -b
+          xcodebuild test-without-building -project NeYesem.xcodeproj -scheme NeYesem -destination "id=$SIM_ID" -derivedDataPath build/DerivedData -skipPackagePluginValidation -skipMacroValidation CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO ARCHS="$(uname -m)" -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 600 -only-testing:NeYesemUITests/LanguageSwitchUITests/testTurkishBrandOutsideTurkey -only-testing:NeYesemUITests/LanguageSwitchUITests/testEnglishInternalDisplayName -only-testing:NeYesemUITests/LanguageSwitchUITests/testUnsupportedLanguageUsesEnglishBrandEvenInTurkey 2>&1 | tee "$RUNNER_TEMP/purchase.log" | grep -E 'error:|Test Case|Executed |TEST EXECUTE|Tap "paywall_purchase"|Share QA|QA foreground ms|Checkout phase|premium_restore|paywall_active|Waiting .*Alert|Failed to get matching snapshots'
+          grep -Eq 'Executed 3 tests?, with 0 failures' "$RUNNER_TEMP/purchase.log"
+
       - name: Monthly purchase, restore and refund on iPhone
         if: ${{ contains(github.event.head_commit.message, '[monthly-qa]') && contains(github.event.head_commit.message, '[catalog-qa]') && !cancelled() && steps.compile.outcome == 'success' }}
         run: |
@@ -106,7 +118,7 @@ jobs:
           grep -Eq 'Executed 1 tests?, with 0 failures' "$RUNNER_TEMP/purchase.log"
 
       - name: Check both local StoreKit purchases and a delayed response on iPhone
-        if: ${{ !contains(github.event.head_commit.message, '[decision-qa]') && !contains(github.event.head_commit.message, '[monthly-qa]') && !contains(github.event.head_commit.message, '[share-qa]') && !contains(github.event.head_commit.message, '[annual-qa]') && !contains(github.event.head_commit.message, '[archive-only]') && !cancelled() && steps.compile.outcome == 'success' }}
+        if: ${{ !contains(github.event.head_commit.message, '[internal-qa]') && !contains(github.event.head_commit.message, '[decision-qa]') && !contains(github.event.head_commit.message, '[monthly-qa]') && !contains(github.event.head_commit.message, '[share-qa]') && !contains(github.event.head_commit.message, '[annual-qa]') && !contains(github.event.head_commit.message, '[archive-only]') && !cancelled() && steps.compile.outcome == 'success' }}
         run: |
           set -eo pipefail
           SIM_ID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; devices=json.load(sys.stdin)["devices"]; print(next(d["udid"] for runtime in reversed(list(devices)) for d in devices[runtime] if d["name"].startswith("iPhone 17")))')
@@ -118,7 +130,7 @@ jobs:
           grep -Eq 'Executed 3 tests?, with 0 failures' "$RUNNER_TEMP/purchase.log"
 
       - name: Check consent, dish history, chat and paywall layouts with UI fixtures
-        if: ${{ !contains(github.event.head_commit.message, '[decision-qa]') && !contains(github.event.head_commit.message, '[monthly-qa]') && !contains(github.event.head_commit.message, '[share-qa]') && !contains(github.event.head_commit.message, '[annual-qa]') && !contains(github.event.head_commit.message, '[archive-only]') && !cancelled() && steps.compile.outcome == 'success' }}
+        if: ${{ !contains(github.event.head_commit.message, '[internal-qa]') && !contains(github.event.head_commit.message, '[decision-qa]') && !contains(github.event.head_commit.message, '[monthly-qa]') && !contains(github.event.head_commit.message, '[share-qa]') && !contains(github.event.head_commit.message, '[annual-qa]') && !contains(github.event.head_commit.message, '[archive-only]') && !cancelled() && steps.compile.outcome == 'success' }}
         run: |
           set -eo pipefail
           SIM_ID=$(cat "$RUNNER_TEMP/qa-phone")
@@ -126,7 +138,7 @@ jobs:
           grep -Eq 'Executed 13 tests?, with 0 failures' "$RUNNER_TEMP/checks.log"
 
       - name: Check iPad Air StoreKit, consent and dish flows
-        if: ${{ !contains(github.event.head_commit.message, '[decision-qa]') && !contains(github.event.head_commit.message, '[monthly-qa]') && !contains(github.event.head_commit.message, '[share-qa]') && !contains(github.event.head_commit.message, '[annual-qa]') && !contains(github.event.head_commit.message, '[archive-only]') && !cancelled() && steps.compile.outcome == 'success' }}
+        if: ${{ !contains(github.event.head_commit.message, '[internal-qa]') && !contains(github.event.head_commit.message, '[decision-qa]') && !contains(github.event.head_commit.message, '[monthly-qa]') && !contains(github.event.head_commit.message, '[share-qa]') && !contains(github.event.head_commit.message, '[annual-qa]') && !contains(github.event.head_commit.message, '[archive-only]') && !cancelled() && steps.compile.outcome == 'success' }}
         run: |
           set -eo pipefail
           if [ -s "$RUNNER_TEMP/qa-phone" ]; then xcrun simctl shutdown "$(cat "$RUNNER_TEMP/qa-phone")" || true; fi
@@ -196,6 +208,7 @@ jobs:
           path: |
             ${{ runner.temp }}/ny-ipad/checkout-blocked.png
             ${{ runner.temp }}/ny-ipad/catalog-missing.png
+            ${{ runner.temp }}/ny-phone/internal-*.png
             ${{ runner.temp }}/ny-phone/premium-active-monthly.png
             ${{ runner.temp }}/ny-phone/premium-active-yearly.png
             ${{ runner.temp }}/ny-ipad/premium-active-yearly.png
@@ -215,6 +228,8 @@ jobs:
 
       - name: Check unsigned device archive without provisioning or export
         if: ${{ !cancelled() && ((contains(github.event.head_commit.message, '[archive-only]') && steps.configure.outcome == 'success') || (contains(github.event.head_commit.message, '[archive-qa]') && steps.compile.outcome == 'success')) }}
+        env:
+          INTERNAL: ${{ contains(github.event.head_commit.message, '[internal-qa]') }}
         run: |
           set -eo pipefail
           test ! -e App/Resources/GoogleService-Info.plist
@@ -237,7 +252,24 @@ jobs:
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$widget/Info.plist")" = com.neyesem.app.widgets
           plutil -lint "$app/PrivacyInfo.xcprivacy"
           test ! -e "$app/GoogleService-Info.plist"
+          test -z "$(find "$app" -iname 'GoogleService-Info*.plist' -print -quit)"
+          echo "QA no bundled Firebase configuration"
+          if [[ "$INTERNAL" == true ]]; then
+            for path in "$app" "$widget"; do
+              test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$path/Info.plist")" = 'Ne Yesem?'
+              for lang in en tr; do
+                names="$path/$lang.lproj/InfoPlist.strings"
+                if [[ -f "$names" ]]; then
+                  test "$(plutil -extract CFBundleDisplayName raw "$names")" = 'Ne Yesem?'
+                  echo "QA $(basename "$path") $lang localized name Ne Yesem?"
+                else
+                  echo "QA $(basename "$path") $lang inherited base name Ne Yesem?"
+                fi
+              done
+            done
+          fi
           test -z "$(find "$app" -name '*.storekit' -print -quit)"
+          echo "QA no StoreKit test configuration"
           python3 - <<'PY'
           import json, pathlib
           lock = pathlib.Path("NeYesem.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved")

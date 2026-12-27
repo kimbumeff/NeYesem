@@ -64,7 +64,7 @@ targets:
     info:
       path: App/Info.plist
       properties:
-        CFBundleDisplayName: "CraveCue"
+        CFBundleDisplayName: "Ne Yesem?"
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         CFBundleDevelopmentRegion: en
@@ -189,7 +189,7 @@ targets:
     info:
       path: Widgets/Info.plist
       properties:
-        CFBundleDisplayName: "CraveCue"
+        CFBundleDisplayName: "Ne Yesem?"
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         CFBundleDevelopmentRegion: en
@@ -220,7 +220,7 @@ targets:
     info:
       path: WatchApp/Info.plist
       properties:
-        CFBundleDisplayName: "CraveCue"
+        CFBundleDisplayName: "Ne Yesem?"
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         CFBundleDevelopmentRegion: en

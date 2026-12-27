@@ -3250,7 +3250,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No more \"what's for dinner?\" 🍲 CraveCue shows recipes you can make with what's in your pantry and adds what's missing to your shopping list. I think you'll love it:"
+            "value": "No more \"what's for dinner?\" 🍲 Ne Yesem? shows recipes you can make with what's in your pantry and adds what's missing to your shopping list. I think you'll love it:"
           }
         },
         "tr": {
@@ -10562,7 +10562,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "To get reminders, allow notifications for CraveCue in Settings."
+            "value": "To get reminders, allow notifications for Ne Yesem? in Settings."
           }
         },
         "tr": {
@@ -11362,7 +11362,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Camera access may be off. Allow it in Settings > CraveCue, or type the barcode below."
+            "value": "Camera access may be off. Allow it in Settings > Ne Yesem?, or type the barcode below."
           }
         },
         "tr": {
@@ -11378,7 +11378,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Camera access is off. You can allow it in Settings > CraveCue, or pick a photo from your library."
+            "value": "Camera access is off. You can allow it in Settings > Ne Yesem?, or pick a photo from your library."
           }
         },
         "tr": {
@@ -13170,7 +13170,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Microphone and speech recognition access is needed. You can turn them on in Settings > CraveCue."
+            "value": "Microphone and speech recognition access is needed. You can turn them on in Settings > Ne Yesem?"
           }
         },
         "tr": {
@@ -13186,7 +13186,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Microphone or speech access is off. Turn it on in Settings > CraveCue, or type below."
+            "value": "Microphone or speech access is off. Turn it on in Settings > Ne Yesem?, or type below."
           }
         },
         "tr": {
@@ -13426,7 +13426,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Know someone who's always wondering what to eat? Share CraveCue with them."
+            "value": "Know someone who's always wondering what to eat? Share Ne Yesem? with them."
           }
         },
         "tr": {
@@ -13602,7 +13602,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "CraveCue"
+            "value": "Ne Yesem?"
           }
         },
         "tr": {
@@ -13618,7 +13618,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "What's new in CraveCue %@"
+            "value": "What's new in Ne Yesem? %@"
           }
         },
         "tr": {
@@ -13634,7 +13634,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cook with what's in your pantry using CraveCue 🍳"
+            "value": "Cook with what's in your pantry using Ne Yesem? 🍳"
           }
         },
         "tr": {
@@ -13650,7 +13650,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "CRAVECUE PREMIUM"
+            "value": "NE YESEM? PREMIUM"
           }
         },
         "tr": {
@@ -13666,7 +13666,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "CraveCue stays free. Premium is for those who want to use AI features all month without a second thought."
+            "value": "Ne Yesem? stays free. Premium is for those who want to use AI features all month without a second thought."
           }
         },
         "tr": {
@@ -13682,7 +13682,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "CraveCue is free. Premium gives you higher monthly limits for scanning, Chef, weekly menus and plate analysis."
+            "value": "Ne Yesem? is free. Premium gives you higher monthly limits for scanning, Chef, weekly menus and plate analysis."
           }
         },
         "tr": {
@@ -13698,7 +13698,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Welcome to CraveCue"
+            "value": "Welcome to Ne Yesem?"
           }
         },
         "tr": {
@@ -19926,7 +19926,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verify your identity with Apple to continue. If the link remains after deletion, open Settings → your name → Sign in with Apple, select CraveCue and tap Delete."
+            "value": "Verify your identity with Apple to continue. If the link remains after deletion, open Settings → your name → Sign in with Apple, select Ne Yesem? and tap Delete."
           }
         },
         "tr": {
