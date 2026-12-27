@@ -213,7 +213,10 @@ final class PaywallUITests: XCTestCase {
         app.navigationBars["Profil"].buttons["Bitti"].nyTapWhenHittable()
         XCTAssertTrue(app.navigationBars["Profil"].nyWaitForDisappearance())
         tapProfile(app)
-        XCTAssertTrue(app.navigationBars["Profil"].nyWait())
+        if !app.navigationBars["Profil"].nyWait() {
+            nySnapshot("profile-missing")
+            return XCTFail("Turkish profile title missing")
+        }
         let restore = app.buttons["premium_restore"]
         XCTAssertTrue(app.nyScrollTo(restore))
         XCTAssertTrue(app.staticTexts["premium_renewal_status"].waitForExistence(timeout: 8))
@@ -245,7 +248,10 @@ final class PaywallUITests: XCTestCase {
         app.navigationBars["Profil"].buttons["Bitti"].nyTapWhenHittable()
         XCTAssertTrue(app.navigationBars["Profil"].nyWaitForDisappearance())
         tapProfile(app)
-        XCTAssertTrue(app.navigationBars["Profil"].nyWait())
+        if !app.navigationBars["Profil"].nyWait() {
+            nySnapshot("profile-missing")
+            return XCTFail("Turkish profile title missing")
+        }
         let planRow = app.descendants(matching: .any).matching(identifier: "premium_plan").firstMatch
         XCTAssertTrue(app.nyScrollUntilExists(planRow))
         let freePlan = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
@@ -283,7 +289,10 @@ final class PaywallUITests: XCTestCase {
 
     private func openPaywall(in app: XCUIApplication) {
         tapProfile(app)
-        XCTAssertTrue(app.navigationBars["Profil"].nyWait())
+        if !app.navigationBars["Profil"].nyWait() {
+            nySnapshot("profile-missing")
+            return XCTFail("Turkish profile title missing")
+        }
         let upgrade = app.buttons["premium_upgrade"]
         // On the iPad form sheet the swipe can park the card under the Profil navigation bar: it
         // still reports hittable, but the tap lands on the bar. Drag it back into the open first;

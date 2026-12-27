@@ -8,6 +8,12 @@
             "state": "translated",
             "value": "Mark %@ as bought"
           }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ alındı olarak işaretle"
+          }
         }
       }
     },
@@ -17,6 +23,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld min"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld dk"
           }
         }
       }
@@ -40,6 +52,12 @@
               }
             }
           }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ürün alınacak"
+          }
         }
       }
     },
@@ -62,6 +80,12 @@
               }
             }
           }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld ürün daha"
+          }
         }
       }
     },
@@ -71,6 +95,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "What to buy, checked off with a single tap."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alınacaklar ve tek dokunuşla işaretleme."
           }
         }
       }
@@ -82,6 +112,12 @@
             "state": "translated",
             "value": "Shopping List"
           }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alışveriş listesi"
+          }
         }
       }
     },
@@ -91,6 +127,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Done"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bitti"
           }
         }
       }
@@ -102,6 +144,12 @@
             "state": "translated",
             "value": "Expiring Soon"
           }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bozulmak üzere"
+          }
         }
       }
     },
@@ -111,6 +159,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "What Should I Cook Today?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bugün ne pişirsem?"
           }
         }
       }
@@ -122,6 +176,12 @@
             "state": "translated",
             "value": "A recipe idea you can make with what's in your pantry."
           }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolabındakilerle pişirebileceğin bir tarif önerisi."
+          }
         }
       }
     },
@@ -132,6 +192,12 @@
             "state": "translated",
             "value": "The three items closest to their expiry date."
           }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son kullanma tarihi en yakın üç ürün."
+          }
         }
       }
     },
@@ -141,6 +207,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mark as Bought"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ürünü aldım"
           }
         }
       }

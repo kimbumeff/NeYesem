@@ -475,6 +475,9 @@ def build_catalog(keys, translations, existing: dict) -> dict:
             prev_en = existing.get("strings", {}).get(key, {}).get("localizations", {}).get("en")
             if prev_en:  # keep a translation added directly in Xcode
                 entry["localizations"] = {"en": prev_en}
+        # Bundle fallback is English. Ship the actual Turkish source strings too,
+        # including system-hosted controls that do not use LocalizedBundle.
+        entry.setdefault("localizations", {})["tr"] = localization(key)
         strings[key] = entry
     return {"sourceLanguage": "tr", "strings": strings, "version": "1.0"}
 
