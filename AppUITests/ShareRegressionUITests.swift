@@ -26,22 +26,25 @@ final class ShareRegressionUITests: XCTestCase {
         let control = app.descendants(matching: .any)["servings_value"].firstMatch
         let start = app.buttons["start_cooking"]
         let detail = start.waitForExistence(timeout: UITestTimeout.long)
-        let ready = detail && share.waitForExistence(timeout: UITestTimeout.long)
-        nySnapshot(english ? "share-en" : "share-tr")
-        if !ready {
-            let controls = app.buttons.allElementsBoundByIndex.prefix(12).map { $0.identifier }
-            print("Share QA detail=\(detail) controls=\(controls)")
-        }
         XCTAssertTrue(detail, "Recipe detail must open")
-        XCTAssertTrue(ready, "Share action must be available")
-        XCTAssertEqual(share.label, english ? "Share recipe" : "Tarifi paylaş")
+        let overflow = app.buttons["OverflowBarButtonItem"].firstMatch
 
         func assertMessage(_ count: Int) {
+            let inMenu = !share.exists && overflow.exists
+            if inMenu { overflow.nyTapWhenHittable() }
+            let found = share.waitForExistence(timeout: UITestTimeout.standard)
+            if inMenu { nySnapshot(english ? "share-en" : "share-tr") }
+            XCTAssertTrue(found, "Share action must be available")
+            XCTAssertEqual(share.label, english ? "Share recipe" : "Tarifi paylaş")
             let suffix = english ? "serves \(count)." : "\(count) kişilik."
             let expected = NSPredicate(format: "value CONTAINS %@ AND value ENDSWITH %@", "Menemen", suffix)
             let ready = XCTNSPredicateExpectation(predicate: expected, object: share)
             XCTAssertEqual(XCTWaiter().wait(for: [ready], timeout: UITestTimeout.standard), .completed,
                            "Share text must use the visible serving count and language")
+            if inMenu {
+                app.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0.35)).tap()
+                XCTAssertTrue(share.nyWaitForDisappearance())
+            }
         }
 
         XCTAssertTrue(app.nyDragIntoView(control, above: start))
