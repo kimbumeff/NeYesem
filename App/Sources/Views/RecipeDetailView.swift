@@ -146,12 +146,13 @@ struct RecipeDetailView: View {
 
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
-        ToolbarItem(placement: .topBarTrailing) {
-            // Favorite + collection buttons (Library feature).
-            RecipeLibraryToolbarItems(recipe: recipe)
-        }
-        ToolbarItem(placement: .topBarTrailing) {
-            RecipeShareButton(recipe: scaledRecipe)
+        if !usesInlineActions {
+            ToolbarItem(placement: .topBarTrailing) {
+                RecipeLibraryToolbarItems(recipe: recipe)
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                RecipeShareButton(recipe: scaledRecipe)
+            }
         }
         if store.isSaved(recipe) {
             ToolbarItem(placement: .topBarTrailing) {
@@ -187,14 +188,43 @@ struct RecipeDetailView: View {
 
     // MARK: Header
 
+    // iPad's tab bar can collapse custom toolbar content into an unusable overflow menu.
+    private var usesInlineActions: Bool { UIDevice.current.userInterfaceIdiom == .pad }
+
+    private var categoryLabels: some View {
+        HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
+            Kicker(kickerText)
+            if recipe.isAiGenerated {
+                Kicker(String(appLocalized: "AI tarifi"), color: .cobalt)
+            }
+        }
+    }
+
+    private var inlineActions: some View {
+        HStack(spacing: Space.s2) {
+            RecipeLibraryToolbarItems(recipe: recipe)
+            RecipeShareButton(recipe: scaledRecipe)
+                .buttonStyle(IconButtonStyle())
+        }
+    }
+
     /// ② kicker, ③ title, ④ summary, ⑤ fact line.
     private var header: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
-            HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
-                Kicker(kickerText)
-                if recipe.isAiGenerated {
-                    Kicker(String(appLocalized: "AI tarifi"), color: .cobalt)
+            if usesInlineActions {
+                ViewThatFits(in: .horizontal) {
+                    HStack {
+                        categoryLabels.fixedSize(horizontal: true, vertical: false)
+                        Spacer(minLength: Space.s2)
+                        inlineActions
+                    }
+                    VStack(alignment: .leading) {
+                        categoryLabels
+                        inlineActions
+                    }
                 }
+            } else {
+                categoryLabels
             }
             Text(verbatim: recipe.displayTitle)
                 .typeStyle(.display)

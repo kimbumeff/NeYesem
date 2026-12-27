@@ -27,13 +27,11 @@ final class ShareRegressionUITests: XCTestCase {
         let start = app.buttons["start_cooking"]
         let detail = start.waitForExistence(timeout: UITestTimeout.long)
         XCTAssertTrue(detail, "Recipe detail must open")
-        let overflow = app.buttons["OverflowBarButtonItem"].firstMatch
+
 
         func assertMessage(_ count: Int) {
-            let inMenu = !share.exists && overflow.exists
-            if inMenu { overflow.nyTapWhenHittable() }
             let found = share.waitForExistence(timeout: UITestTimeout.standard)
-            if inMenu { nySnapshot(english ? "share-en" : "share-tr") }
+            if count == 3 || !found { nySnapshot(english ? "share-en" : "share-tr") }
             XCTAssertTrue(found, "Share action must be available")
             XCTAssertEqual(share.label, english ? "Share recipe" : "Tarifi paylaş")
             let suffix = english ? "serves \(count)." : "\(count) kişilik."
@@ -41,10 +39,6 @@ final class ShareRegressionUITests: XCTestCase {
             let ready = XCTNSPredicateExpectation(predicate: expected, object: share)
             XCTAssertEqual(XCTWaiter().wait(for: [ready], timeout: UITestTimeout.standard), .completed,
                            "Share text must use the visible serving count and language")
-            if inMenu {
-                app.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0.35)).tap()
-                XCTAssertTrue(share.nyWaitForDisappearance())
-            }
         }
 
         XCTAssertTrue(app.nyDragIntoView(control, above: start))
@@ -56,6 +50,8 @@ final class ShareRegressionUITests: XCTestCase {
         let reset = app.buttons["servings_reset"]
         XCTAssertTrue(reset.waitForExistence(timeout: UITestTimeout.standard))
         assertMessage(3)
+        XCTAssertTrue(app.buttons["favorite_toggle"].exists)
+        XCTAssertTrue(app.buttons["add_to_collection"].exists)
         XCTAssertTrue(app.nyDragIntoView(reset, above: start))
         reset.nyTapWhenHittable()
         assertMessage(2)
