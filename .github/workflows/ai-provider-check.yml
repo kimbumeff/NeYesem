@@ -1,290 +1,88 @@
-name: Kitchen assistant integration checks
+name: Targeted AX5 iPhone recipes
 on:
   push:
     branches: [local/ai-provider]
 permissions:
   contents: read
 jobs:
-  decisions:
-    if: ${{ contains(github.event.head_commit.message, '[decision-qa]') }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+  integrated:
+    if: github.repository == 'kimbumeff/NeYesem' && github.actor == github.repository_owner && github.run_attempt == 1 && github.event.before == 'd3658f642974ebb165febb9552c1d92aca590e9d'
+    runs-on: macos-26
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-          fetch-depth: 32
-      - name: Compare old and new Premium decisions in isolation
+      - name: Select native Xcode and install bottled generator
+        timeout-minutes: 6
         run: |
           set -euo pipefail
-          swiftc --version
-          git show 6b1fc63af6b9851c34b4f2a29c122313878d854b:App/Sources/Features/Premium/SubscriptionStore.swift > "$RUNNER_TEMP/baseline.swift"
-          python3 -I -B tools/qa/check_premium_decisions.py --baseline "$RUNNER_TEMP/baseline.swift"
-  core:
-    if: ${{ !contains(github.event.head_commit.message, '[internal-qa]') && !contains(github.event.head_commit.message, '[decision-qa]') && !contains(github.event.head_commit.message, '[monthly-qa]') && !contains(github.event.head_commit.message, '[share-qa]') && !contains(github.event.head_commit.message, '[annual-qa]') && !contains(github.event.head_commit.message, '[archive-only]') }}
-    runs-on: ubuntu-latest
-    container: swift:6.0
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          persist-credentials: false
-      - name: Core and bilingual recipe tests
-        working-directory: Packages/NeYesemCore
-        run: |
-          swift test > "$RUNNER_TEMP/core.log" 2>&1 || { cat "$RUNNER_TEMP/core.log"; exit 1; }
-          cat "$RUNNER_TEMP/core.log"
-          grep -Eq 'Test run with [1-9][0-9]* tests( in [1-9][0-9]* suites?)? passed' "$RUNNER_TEMP/core.log"
-  build:
-    if: github.repository == 'kimbumeff/NeYesem' && github.actor == github.repository_owner
-    runs-on: ${{ contains(github.event.head_commit.message, '[intel-qa]') && 'macos-26-intel' || contains(github.event.head_commit.message, '[compare26]') && 'macos-26' || 'xcode-27' }}
-    timeout-minutes: 185
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          persist-credentials: false
-      - name: Configure Xcode project
-        id: configure
-        env:
-          CATALOG: ${{ contains(github.event.head_commit.message, '[catalog-qa]') }}
-          COMPARE_26: ${{ contains(github.event.head_commit.message, '[compare26]') }}
-        run: |
-          if [[ "$COMPARE_26" == "true" ]]; then
-            xc=/Applications/Xcode_26.6.app
-            if [[ ! -d "$xc" ]]; then
-              xc=$(ls -d /Applications/Xcode_26.*.app | sort -V | tail -1)
-            fi
-            test -d "$xc"
-            sudo xcode-select -s "$xc"
-          else
-            sudo xcode-select -s /Applications/Xcode_27.2.app
-          fi
-          xcodebuild -version
-          uname -m
-          echo "QA preinstalled valid signing identity count $(security find-identity -v -p codesigning | awk '/valid identities found/ {print $1}')"
-          python3 - <<'PY'
-          import pathlib
-          print("QA preinstalled profile count",sum(len(list((pathlib.Path.home()/d).glob('*.mobileprovision'))) for d in ('Library/Developer/Xcode/UserData/Provisioning Profiles','Library/MobileDevice/Provisioning Profiles')))
-          PY
-          brew install xcodegen
-          if [[ "$CATALOG" == true ]]; then
-            python3 - <<'PY'
-          import json,pathlib
-          spec=pathlib.Path("project.yml")
-          spec.write_text(spec.read_text().replace('SWIFT_VERSION: "5.0"', 'SWIFT_VERSION: "5.0"\n    OTHER_SWIFT_FLAGS: "$(inherited) -DNY_CATALOG_QA"'))
-          p=pathlib.Path("App/NeYesem.storekit")
-          data=json.loads(p.read_text())
-          data["settings"]["_disableDialogs"]=True
-          for g in data["subscriptionGroups"]:
-              for item in g["subscriptions"]:
-                  for lang in item["localizations"]:
-                      lang["displayName"]="NYQA-"+lang["displayName"]
-          p.write_text(json.dumps(data,ensure_ascii=False))
-          PY
-          fi
-          xcodegen generate
-          grep StoreKitConfigurationFileReference NeYesem.xcodeproj/xcshareddata/xcschemes/NeYesem.xcscheme -A 1
-      - name: Build iOS without signing or provider credentials
-        id: compile
-        if: ${{ !contains(github.event.head_commit.message, '[archive-only]') }}
-        run: |
-          set -o pipefail
-          xcodebuild build-for-testing -project NeYesem.xcodeproj -scheme NeYesem -destination 'generic/platform=iOS Simulator' -derivedDataPath build/DerivedData -skipPackagePluginValidation -skipMacroValidation CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO ARCHS="$(uname -m)" 2>&1 | tee "$RUNNER_TEMP/build.log" | grep -E 'error:|BUILD |TEST BUILD ' || { tail -15 "$RUNNER_TEMP/build.log"; exit 1; }
-          grep -q 'BUILD SUCCEEDED' "$RUNNER_TEMP/build.log"
-
-      - name: Run isolated file and account tests in a temporary macOS package
-        if: ${{ !contains(github.event.head_commit.message, '[internal-qa]') && !contains(github.event.head_commit.message, '[decision-qa]') && !contains(github.event.head_commit.message, '[annual-qa]') && !contains(github.event.head_commit.message, '[archive-only]') }}
-        run: |
-          set -eo pipefail
-          QA="$RUNNER_TEMP/KitchenQA"
-          mkdir -p "$QA/Tests/NeYesemCoreTests"
-          cp Packages/NeYesemCore/Package.swift "$QA/"
-          cp -R Packages/NeYesemCore/Sources "$QA/"
-          cp App/Sources/Store/{KitchenPersistence,KitchenScope}.swift tools/qa/KitchenIsolationTests.swift "$QA/Tests/NeYesemCoreTests/"
-          swift test --package-path "$QA" --filter KitchenIsolationTests 2>&1 | tee "$RUNNER_TEMP/local-storage.log"
-          grep -Eq 'Test run with 6 tests( in 1 suite)? passed' "$RUNNER_TEMP/local-storage.log"
-      - name: Verify internal TR and EN names and fallback on iPhone
-        if: ${{ contains(github.event.head_commit.message, '[internal-qa]') && !cancelled() && steps.compile.outcome == 'success' }}
-        run: |
-          set -eo pipefail
-          SIM_ID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; devices=json.load(sys.stdin)["devices"]; print(next(d["udid"] for runtime in reversed(list(devices)) for d in devices[runtime] if d["name"].startswith("iPhone") and "iOS-26" in runtime))')
-          export TEST_RUNNER_SCREENSHOT_DIR="$RUNNER_TEMP/ny-phone"
-          echo "$SIM_ID" > "$RUNNER_TEMP/qa-phone"
-          xcrun simctl list devices available | awk -v id="$SIM_ID" '/^-- / {runtime=$0} index($0,id) {print "QA device",runtime,$0}'
-          xcrun simctl bootstatus "$SIM_ID" -b
-          xcodebuild test-without-building -project NeYesem.xcodeproj -scheme NeYesem -destination "id=$SIM_ID" -derivedDataPath build/DerivedData -skipPackagePluginValidation -skipMacroValidation CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO ARCHS="$(uname -m)" -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 600 -only-testing:NeYesemUITests/LanguageSwitchUITests/testTurkishBrandOutsideTurkey -only-testing:NeYesemUITests/LanguageSwitchUITests/testEnglishInternalDisplayName -only-testing:NeYesemUITests/LanguageSwitchUITests/testUnsupportedLanguageUsesEnglishBrandEvenInTurkey 2>&1 | tee "$RUNNER_TEMP/purchase.log" | grep -E 'error:|Test Case|Executed |TEST EXECUTE|Tap "paywall_purchase"|Share QA|QA foreground ms|Checkout phase|premium_restore|paywall_active|Waiting .*Alert|Failed to get matching snapshots'
-          grep -Eq 'Executed 3 tests?, with 0 failures' "$RUNNER_TEMP/purchase.log"
-
-      - name: Monthly purchase, restore and refund on iPhone
-        if: ${{ contains(github.event.head_commit.message, '[monthly-qa]') && contains(github.event.head_commit.message, '[catalog-qa]') && !cancelled() && steps.compile.outcome == 'success' }}
-        run: |
-          set -eo pipefail
-          SIM_ID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; devices=json.load(sys.stdin)["devices"]; print(next(d["udid"] for runtime in reversed(list(devices)) for d in devices[runtime] if d["name"].startswith("iPhone 17")))')
-          export TEST_RUNNER_CHECK_CATALOG=1
-          export TEST_RUNNER_SCREENSHOT_DIR="$RUNNER_TEMP/ny-phone"
-          echo "$SIM_ID" > "$RUNNER_TEMP/qa-phone"
-          xcrun simctl list devices available | awk -v id="$SIM_ID" '/^-- / {runtime=$0} index($0,id) {print "QA device",runtime,$0}'
-          xcrun simctl bootstatus "$SIM_ID" -b
-          xcodebuild test-without-building -project NeYesem.xcodeproj -scheme NeYesem -destination "id=$SIM_ID" -derivedDataPath build/DerivedData -skipPackagePluginValidation -skipMacroValidation CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO ARCHS="$(uname -m)" -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 600 -only-testing:NeYesemUITests/PaywallUITests/test04_monthlyPurchaseUnlocksPremium 2>&1 | tee "$RUNNER_TEMP/purchase.log" | grep -E 'error:|Test Case|Executed |TEST EXECUTE|Tap "paywall_purchase"|Share QA|QA foreground ms|Checkout phase|premium_restore|paywall_active|Waiting .*Alert|Failed to get matching snapshots'
-          grep -Eq 'Executed 1 tests?, with 0 failures' "$RUNNER_TEMP/purchase.log"
-
-      - name: Check both local StoreKit purchases and a delayed response on iPhone
-        if: ${{ !contains(github.event.head_commit.message, '[internal-qa]') && !contains(github.event.head_commit.message, '[decision-qa]') && !contains(github.event.head_commit.message, '[monthly-qa]') && !contains(github.event.head_commit.message, '[share-qa]') && !contains(github.event.head_commit.message, '[annual-qa]') && !contains(github.event.head_commit.message, '[archive-only]') && !cancelled() && steps.compile.outcome == 'success' }}
-        run: |
-          set -eo pipefail
-          SIM_ID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; devices=json.load(sys.stdin)["devices"]; print(next(d["udid"] for runtime in reversed(list(devices)) for d in devices[runtime] if d["name"].startswith("iPhone 17")))')
-          export TEST_RUNNER_SCREENSHOT_DIR="$RUNNER_TEMP/ny-phone"
-          echo "$SIM_ID" > "$RUNNER_TEMP/qa-phone"
-          xcrun simctl list devices available | awk -v id="$SIM_ID" '/^-- / {runtime=$0} index($0,id) {print "QA device",runtime,$0}'
-          xcrun simctl bootstatus "$SIM_ID" -b
-          xcodebuild test-without-building -project NeYesem.xcodeproj -scheme NeYesem -destination "id=$SIM_ID" -derivedDataPath build/DerivedData -skipPackagePluginValidation -skipMacroValidation CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO ARCHS="$(uname -m)" -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 600 -only-testing:NeYesemUITests/PaywallUITests/test03_yearlyPurchaseUnlocksPremium -only-testing:NeYesemUITests/PaywallUITests/test04_monthlyPurchaseUnlocksPremium -only-testing:NeYesemUITests/PaywallUITests/test00_delayedCheckoutAllowsExitButNeverUnlocksOrRecharges 2>&1 | tee "$RUNNER_TEMP/purchase.log" | grep -E 'error:|Test Case|Executed |TEST EXECUTE|Tap "paywall_purchase"|Share QA|QA foreground ms|Checkout phase|premium_restore|paywall_active|Waiting .*Alert|Failed to get matching snapshots'
-          grep -Eq 'Executed 3 tests?, with 0 failures' "$RUNNER_TEMP/purchase.log"
-
-      - name: Check consent, dish history, chat and paywall layouts with UI fixtures
-        if: ${{ !contains(github.event.head_commit.message, '[internal-qa]') && !contains(github.event.head_commit.message, '[decision-qa]') && !contains(github.event.head_commit.message, '[monthly-qa]') && !contains(github.event.head_commit.message, '[share-qa]') && !contains(github.event.head_commit.message, '[annual-qa]') && !contains(github.event.head_commit.message, '[archive-only]') && !cancelled() && steps.compile.outcome == 'success' }}
-        run: |
-          set -eo pipefail
-          SIM_ID=$(cat "$RUNNER_TEMP/qa-phone")
-          xcodebuild test-without-building -project NeYesem.xcodeproj -scheme NeYesem -destination "id=$SIM_ID" -derivedDataPath build/DerivedData -skipPackagePluginValidation -skipMacroValidation CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO ARCHS="$(uname -m)" -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 300 -only-testing:NeYesemUITests/LibraryUITests -only-testing:NeYesemUITests/CoreLoopUITests/test03_missingIngredientsGoToShoppingList -only-testing:NeYesemUITests/PlannerUITests -only-testing:NeYesemUITests/ImportUITests -only-testing:NeYesemUITests/ChefChatUITests -only-testing:NeYesemUITests/PaywallUITests/test01_variantAShowsCalmLayout -only-testing:NeYesemUITests/PaywallUITests/test02_variantBShowsIllustratedLayoutWithAllFeatures 2>&1 | tee "$RUNNER_TEMP/checks.log" | grep -E 'error:|Test Case|Executed |TEST EXECUTE|Tap "paywall_purchase"|Share QA|QA foreground ms|Checkout phase|premium_restore|paywall_active|Waiting .*Alert|Failed to get matching snapshots'
-          grep -Eq 'Executed 13 tests?, with 0 failures' "$RUNNER_TEMP/checks.log"
-
-      - name: Check iPad Air StoreKit, consent and dish flows
-        if: ${{ !contains(github.event.head_commit.message, '[internal-qa]') && !contains(github.event.head_commit.message, '[decision-qa]') && !contains(github.event.head_commit.message, '[monthly-qa]') && !contains(github.event.head_commit.message, '[share-qa]') && !contains(github.event.head_commit.message, '[annual-qa]') && !contains(github.event.head_commit.message, '[archive-only]') && !cancelled() && steps.compile.outcome == 'success' }}
-        run: |
-          set -eo pipefail
-          if [ -s "$RUNNER_TEMP/qa-phone" ]; then xcrun simctl shutdown "$(cat "$RUNNER_TEMP/qa-phone")" || true; fi
-          SIM_ID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; devices=json.load(sys.stdin)["devices"]; print(next(d["udid"] for runtime in reversed(list(devices)) for d in devices[runtime] if d["name"].startswith("iPad Air 11")))')
-          xcrun simctl list devices available | awk -v id="$SIM_ID" '/^-- / {runtime=$0} index($0,id) {print "QA device",runtime,$0}'
-          xcrun simctl bootstatus "$SIM_ID" -b
-          export TEST_RUNNER_SCREENSHOT_DIR="$RUNNER_TEMP/ny-ipad"
-          xcodebuild test-without-building -project NeYesem.xcodeproj -scheme NeYesem -destination "id=$SIM_ID" -derivedDataPath build/DerivedData -skipPackagePluginValidation -skipMacroValidation CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO ARCHS="$(uname -m)" -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 600 -only-testing:NeYesemUITests/CoreLoopUITests/test01_homeShowsCookableRecipes -only-testing:NeYesemUITests/ImportUITests -only-testing:NeYesemUITests/PaywallUITests 2>&1 | tee "$RUNNER_TEMP/ipad.log" | grep -E 'error:|Test Case|Executed |TEST EXECUTE|Tap "paywall_purchase"|Share QA|QA foreground ms|Checkout phase|premium_restore|paywall_active|Waiting .*Alert|Failed to get matching snapshots'
-          grep -Eq 'Executed 9 tests?, with 0 failures' "$RUNNER_TEMP/ipad.log"
-      - name: Annual lifecycle on iPhone
-        if: ${{ contains(github.event.head_commit.message, '[annual-qa]') && !cancelled() && steps.compile.outcome == 'success' }}
-        env:
-          CATALOG: ${{ contains(github.event.head_commit.message, '[catalog-qa]') }}
-        run: |
-          set -eo pipefail
-          SIM_ID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; devices=json.load(sys.stdin)["devices"]; print(next(d["udid"] for runtime in reversed(list(devices)) for d in devices[runtime] if d["name"].startswith("iPhone 17")))')
-          if [[ "$CATALOG" == true ]]; then export TEST_RUNNER_CHECK_CATALOG=1; fi
-          export TEST_RUNNER_SCREENSHOT_DIR="$RUNNER_TEMP/ny-phone"
-          echo "$SIM_ID" > "$RUNNER_TEMP/qa-phone"
-          xcrun simctl list devices available | awk -v id="$SIM_ID" '/^-- / {runtime=$0} index($0,id) {print "QA device",runtime,$0}'
-          xcrun simctl bootstatus "$SIM_ID" -b
-          xcodebuild test-without-building -project NeYesem.xcodeproj -scheme NeYesem -destination "id=$SIM_ID" -derivedDataPath build/DerivedData -skipPackagePluginValidation -skipMacroValidation CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO ARCHS="$(uname -m)" -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 600 -only-testing:NeYesemUITests/PaywallUITests/test03_yearlyPurchaseUnlocksPremium -only-testing:NeYesemUITests/PaywallUITests/testAnnualExpiryFromExistingSubscription 2>&1 | tee "$RUNNER_TEMP/purchase.log" | grep -E 'error:|Test Case|Executed |TEST EXECUTE|Tap "paywall_purchase"|Share QA|QA foreground ms|Checkout phase|premium_restore|paywall_active|Waiting .*Alert|Failed to get matching snapshots'
-          grep -Eq 'Executed 2 tests?, with 0 failures' "$RUNNER_TEMP/purchase.log"
-
-      - name: Annual lifecycle on iPad
-        if: ${{ contains(github.event.head_commit.message, '[annual-qa]') && !cancelled() && steps.compile.outcome == 'success' }}
-        env:
-          CATALOG: ${{ contains(github.event.head_commit.message, '[catalog-qa]') }}
-        run: |
-          set -eo pipefail
-          if [ -s "$RUNNER_TEMP/qa-phone" ]; then xcrun simctl shutdown "$(cat "$RUNNER_TEMP/qa-phone")" || true; fi
-          SIM_ID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; devices=json.load(sys.stdin)["devices"]; print(next(d["udid"] for runtime in reversed(list(devices)) for d in devices[runtime] if d["name"].startswith("iPad Air 11")))')
-          xcrun simctl list devices available | awk -v id="$SIM_ID" '/^-- / {runtime=$0} index($0,id) {print "QA device",runtime,$0}'
-          xcrun simctl bootstatus "$SIM_ID" -b
-          if [[ "$CATALOG" == true ]]; then export TEST_RUNNER_CHECK_CATALOG=1; fi
-          export TEST_RUNNER_SCREENSHOT_DIR="$RUNNER_TEMP/ny-ipad"
-          xcodebuild test-without-building -project NeYesem.xcodeproj -scheme NeYesem -destination "id=$SIM_ID" -derivedDataPath build/DerivedData -skipPackagePluginValidation -skipMacroValidation CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO ARCHS="$(uname -m)" -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 600 -only-testing:NeYesemUITests/PaywallUITests/test03_yearlyPurchaseUnlocksPremium -only-testing:NeYesemUITests/PaywallUITests/testAnnualExpiryFromExistingSubscription 2>&1 | tee "$RUNNER_TEMP/ipad.log" | grep -E 'error:|Test Case|Executed |TEST EXECUTE|Tap "paywall_purchase"|Share QA|QA foreground ms|Checkout phase|premium_restore|paywall_active|Waiting .*Alert|Failed to get matching snapshots'
-          grep -Eq 'Executed 2 tests?, with 0 failures' "$RUNNER_TEMP/ipad.log"
-      - name: Share recipe in both languages on iPhone
-        if: ${{ contains(github.event.head_commit.message, '[share-qa]') && !cancelled() && steps.compile.outcome == 'success' }}
-        run: |
-          set -eo pipefail
-          SIM_ID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; devices=json.load(sys.stdin)["devices"]; print(next(d["udid"] for runtime in reversed(list(devices)) for d in devices[runtime] if d["name"].startswith("iPhone 17")))')
-          export TEST_RUNNER_SCREENSHOT_DIR="$RUNNER_TEMP/ny-phone"
-          echo "$SIM_ID" > "$RUNNER_TEMP/qa-phone"
-          xcrun simctl list devices available | awk -v id="$SIM_ID" '/^-- / {runtime=$0} index($0,id) {print "QA device",runtime,$0}'
-          xcrun simctl bootstatus "$SIM_ID" -b
-          xcodebuild test-without-building -project NeYesem.xcodeproj -scheme NeYesem -destination "id=$SIM_ID" -derivedDataPath build/DerivedData -skipPackagePluginValidation -skipMacroValidation CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO ARCHS="$(uname -m)" -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 600 -only-testing:NeYesemUITests/ShareRegressionUITests 2>&1 | tee "$RUNNER_TEMP/purchase.log" | grep -E 'error:|Test Case|Executed |TEST EXECUTE|Tap "paywall_purchase"|QA foreground ms|Checkout phase|premium_restore|paywall_active|Waiting .*Alert|Failed to get matching snapshots'
-          grep -Eq 'Executed 2 tests?, with 0 failures' "$RUNNER_TEMP/purchase.log"
-
-      - name: Share recipe in both languages on iPad
-        if: ${{ contains(github.event.head_commit.message, '[share-qa]') && !cancelled() && steps.compile.outcome == 'success' }}
-        run: |
-          set -eo pipefail
-          if [ -s "$RUNNER_TEMP/qa-phone" ]; then xcrun simctl shutdown "$(cat "$RUNNER_TEMP/qa-phone")" || true; fi
-          SIM_ID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; devices=json.load(sys.stdin)["devices"]; print(next(d["udid"] for runtime in reversed(list(devices)) for d in devices[runtime] if d["name"].startswith("iPad Air 11")))')
-          xcrun simctl list devices available | awk -v id="$SIM_ID" '/^-- / {runtime=$0} index($0,id) {print "QA device",runtime,$0}'
-          xcrun simctl bootstatus "$SIM_ID" -b
-          export TEST_RUNNER_SCREENSHOT_DIR="$RUNNER_TEMP/ny-ipad"
-          xcodebuild test-without-building -project NeYesem.xcodeproj -scheme NeYesem -destination "id=$SIM_ID" -derivedDataPath build/DerivedData -skipPackagePluginValidation -skipMacroValidation CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO ARCHS="$(uname -m)" -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 600 -only-testing:NeYesemUITests/ShareRegressionUITests 2>&1 | tee "$RUNNER_TEMP/ipad.log" | grep -E 'error:|Test Case|Executed |TEST EXECUTE|Tap "paywall_purchase"|Share QA|QA foreground ms|Checkout phase|premium_restore|paywall_active|Waiting .*Alert|Failed to get matching snapshots'
-          grep -Eq 'Executed 2 tests?, with 0 failures' "$RUNNER_TEMP/ipad.log"
-      - name: Keep only seeded simulator screens
-        if: ${{ !contains(github.event.head_commit.message, '[decision-qa]') && !cancelled() && steps.compile.outcome == 'success' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: seeded-screens
-          path: |
-            ${{ runner.temp }}/ny-ipad/checkout-blocked.png
-            ${{ runner.temp }}/ny-ipad/catalog-missing.png
-            ${{ runner.temp }}/ny-phone/internal-*.png
-            ${{ runner.temp }}/ny-phone/premium-active-monthly.png
-            ${{ runner.temp }}/ny-phone/premium-active-yearly.png
-            ${{ runner.temp }}/ny-ipad/premium-active-yearly.png
-            ${{ runner.temp }}/ny-phone/checkout-blocked.png
-            ${{ runner.temp }}/ny-phone/catalog-missing.png
-            ${{ runner.temp }}/ny-phone/profile-missing.png
-            ${{ runner.temp }}/ny-phone/share-*.png
-            ${{ runner.temp }}/ny-ipad/share-*.png
-            ${{ runner.temp }}/ny-ipad/profile-missing.png
-            ${{ runner.temp }}/ny-ipad/01-ana-sayfa.png
-            ${{ runner.temp }}/ny-ipad/delayed-test.png
-            ${{ runner.temp }}/ny-ipad/expiry-test.png
-            ${{ runner.temp }}/ny-phone/expiry-test.png
-            ${{ runner.temp }}/ny-phone/delayed-test.png
-          if-no-files-found: warn
-          retention-days: 3
-
-      - name: Check unsigned device archive without provisioning or export
-        if: ${{ !cancelled() && ((contains(github.event.head_commit.message, '[archive-only]') && steps.configure.outcome == 'success') || (contains(github.event.head_commit.message, '[archive-qa]') && steps.compile.outcome == 'success')) }}
-        env:
-          INTERNAL: ${{ contains(github.event.head_commit.message, '[internal-qa]') }}
-        run: |
-          set -eo pipefail
+          test "$(uname -m)" = arm64
           test ! -e App/Resources/GoogleService-Info.plist
-          if [[ ! -f NeYesem.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved ]]; then
-            xcodebuild -resolvePackageDependencies -project NeYesem.xcodeproj -scheme NeYesem -derivedDataPath build/DerivedData > "$RUNNER_TEMP/resolve.log"
-          fi
-          out="$RUNNER_TEMP/Local.xcarchive"
-          xcodebuild archive -configuration Release -project NeYesem.xcodeproj -scheme NeYesem -destination 'generic/platform=iOS' -derivedDataPath build/DerivedData -archivePath "$out" -disableAutomaticPackageResolution CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO > "$RUNNER_TEMP/archive.log" 2>&1 || { grep -E 'error:|ARCHIVE FAILED' "$RUNNER_TEMP/archive.log" | tail -20; exit 1; }
-          grep 'ARCHIVE SUCCEEDED' "$RUNNER_TEMP/archive.log"
-          app="$out/Products/Applications/NeYesem.app"
-          widget="$app/PlugIns/NeYesemWidgets.appex"
-          for path in "$app" "$widget"; do
-            /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$path/Info.plist"
-            binary="$path/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$path/Info.plist")"
-            lipo "$binary" -verify_arch arm64
-            echo "QA verified arm64"
-            test ! -e "$path/embedded.mobileprovision"
+          xc=/Applications/Xcode_26.6.app
+          if [[ ! -d "$xc" ]]; then xc=$(ls -d /Applications/Xcode_26.*.app | sort -V | tail -1); fi
+          sudo xcode-select -s "$xc"
+          xcodebuild -version
+          HOMEBREW_NO_AUTO_UPDATE=1 brew install --force-bottle xcodegen
+          command -v xcodegen
+      - name: Generate project and install reviewed lock
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          xcodegen generate
+          dst=NeYesem.xcodeproj/project.xcworkspace/xcshareddata/swiftpm
+          mkdir -p "$dst"
+          cp ci/Package.resolved "$dst/Package.resolved"
+      - name: Diagnose package resolution and verify all revisions
+        id: packages
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          args=(-resolvePackageDependencies -project NeYesem.xcodeproj -scheme NeYesem -derivedDataPath build/DD)
+          for mode in locked diagnostic; do
+            flags=(-onlyUsePackageVersionsFromResolvedFile)
+            if [[ "$mode" == diagnostic ]]; then flags=(-scmProvider system); fi
+            if xcodebuild "${args[@]}" "${flags[@]}" > "$RUNNER_TEMP/resolve" 2>&1; then
+              echo "Resolution succeeded $mode"
+              break
+            fi
+            tail -55 "$RUNNER_TEMP/resolve" | sed -E 's/\?[^ ]+/<query>/g'
+            if [[ "$mode" == diagnostic ]]; then exit 1; fi
           done
-          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")" = com.neyesem.app
-          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$widget/Info.plist")" = com.neyesem.app.widgets
-          plutil -lint "$app/PrivacyInfo.xcprivacy"
-          test ! -e "$app/GoogleService-Info.plist"
-          test -z "$(find "$app" -iname 'GoogleService-Info*.plist' -print -quit)"
-          echo "QA no bundled Firebase configuration"
-          if [[ "$INTERNAL" == true ]]; then
-            for path in "$app" "$widget"; do
-              test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$path/Info.plist")" = 'Ne Yesem?'
-              for lang in en tr; do
-                names="$path/$lang.lproj/InfoPlist.strings"
-                if [[ -f "$names" ]]; then
-                  test "$(plutil -extract CFBundleDisplayName raw "$names")" = 'Ne Yesem?'
-                  echo "QA $(basename "$path") $lang localized name Ne Yesem?"
-                else
-                  echo "QA $(basename "$path") $lang inherited base name Ne Yesem?"
-                fi
-              done
-            done
-          fi
-          test -z "$(find "$app" -name '*.storekit' -print -quit)"
-          echo "QA no StoreKit test configuration"
           python3 - <<'PY'
-          import json, pathlib
-          lock = pathlib.Path("NeYesem.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved")
-          for pin in json.loads(lock.read_text())["pins"]:
-              print("QA package", pin["identity"], pin["state"].get("version",""),pin["state"]["revision"])
+          import json,pathlib
+          pins={p['identity']:p['state']['revision'] for p in json.load(open('ci/Package.resolved'))['pins']}
+          import subprocess
+          got={p.name.lower():subprocess.check_output(['git','-C',str(p),'rev-parse','HEAD'],text=True).strip() for p in pathlib.Path('build/DD/SourcePackages/checkouts').iterdir() if p.is_dir()}
+          print('Pinned',len(pins),'resolved',len(got),'changed',[i for i in pins if pins[i]!=got.get(i)])
+          assert len(pins)==16 and pins==got
           PY
-          echo "QA unsigned Release app and widget verified"
+      - name: Build simulator app widget and test targets
+        id: built
+        run: |
+          set -euo pipefail
+          xcodebuild build-for-testing -project NeYesem.xcodeproj -scheme NeYesem -destination 'generic/platform=iOS Simulator' -derivedDataPath build/DD -disableAutomaticPackageResolution CODE_SIGNING_ALLOWED=NO ARCHS="$(uname -m)" COMPILER_INDEX_STORE_ENABLE=NO > "$RUNNER_TEMP/compile" 2>&1 || { tail -40 "$RUNNER_TEMP/compile"; grep 'error:' "$RUNNER_TEMP/compile" | tail -20; exit 1; }
+          echo 'Simulator targets built'
+      - name: Check only AX5 recipes and read result bundle
+        if: always() && !cancelled() && steps.built.outcome == 'success'
+        timeout-minutes: 17
+        run: |
+          set -euo pipefail
+          sim=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; a=[x for r in reversed(list(d)) if "iOS-26" in r for x in d[r] if x["name"].startswith("iPhone")]; print(next((x["udid"] for x in a if x["name"].startswith("iPhone 17 Pro")),a[0]["udid"]))')
+          trap 'xcrun simctl shutdown "$sim" || true' EXIT
+          xcrun simctl bootstatus "$sim" -b
+          log="$RUNNER_TEMP/iPhone.log"
+          result="$RUNNER_TEMP/ax5.xcresult"
+          xcrun simctl list devices available | awk -v id="$sim" '/^-- / {runtime=$0} index($0,id){print "AX5 device",runtime,$0}'
+          rc=0
+          xcodebuild test-without-building -scheme NeYesem -project NeYesem.xcodeproj -destination "id=$sim" -derivedDataPath build/DD -disableAutomaticPackageResolution CODE_SIGNING_ALLOWED=NO ARCHS=arm64 COMPILER_INDEX_STORE_ENABLE=NO -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 240 -only-testing:NeYesemUITests/AccessibilitySizeUITests/test02_recipesAtLargestSize -resultBundlePath "$result" > "$log" 2>&1 || rc=$?
+          grep -E 'AX5 phase|AX5 frame|QA foreground|Test Case |error:|Timed out|Executed |TEST EXECUTE|discovery_mode|Wait for .*Tarifler|Tap .*Tarifler' "$log" | tail -50 || true
+          xcrun xcresulttool get test-results summary --path "$result" > "$RUNNER_TEMP/summary.json"
+          python3 - "$RUNNER_TEMP/summary.json" <<'PY'
+          import json,sys
+          d=json.load(open(sys.argv[1]))
+          print("AX5 summary", {key:d.get(key) for key in ["result","totalTestCount","passedTests","failedTests","skippedTests"]})
+          for t in d.get("testFailures",[]): print("AX5 issue",t.get("testName"),str(t.get("failureText"))[:300])
+          assert d["totalTestCount"]==1 and d["passedTests"]==1 and d["failedTests"]==0
+          PY
+          exit "$rc"
