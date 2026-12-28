@@ -36,7 +36,6 @@ enum PaywallVariant: String, CaseIterable, Sendable {
 ///
 /// Read flags from SwiftUI with `@Environment(RemoteFlags.self) private var flags` and e.g.
 /// `if flags.isMealPlannerEnabled { ... }`. Views re-render once fresh values are activated.
-/// `AIModelConfig` (used by `GeminiAIService`) is a typealias of this class.
 @MainActor
 @Observable
 final class RemoteFlags {

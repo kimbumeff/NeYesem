@@ -23,7 +23,11 @@ def assemble(code):
     actual = actual.replace('Date()', 'self.now')
     assert 'case let .verified(transaction)' in actual and 'entitlementRevision' in actual
     assert 'await AppStore.sync()' in actual and 'transaction.finish()' in actual
-    return harness.read_text(encoding='utf8').replace('// INSERT_PRODUCTION', actual)
+    tests = harness.read_text(encoding='utf8')
+    if 'func refreshAfterManagement(' not in code:
+        start = tests.index('        if CommandLine.arguments.contains("--renewal")')
+        tests = tests[:start] + tests[tests.index('        let s = Store()',start):]
+    return tests.replace('// INSERT_PRODUCTION', actual)
 
 
 if __name__ == '__main__':

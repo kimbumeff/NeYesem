@@ -49,8 +49,7 @@ enum AIServiceError: Error, Equatable {
     }
 }
 
-/// Provider-facing AI calls. Implementations: `GeminiAIService` (Firebase AI Logic) and
-/// `MockAIService` (UI tests, previews, builds without Firebase).
+/// The cloud adapter, offline fallback and UI mock implement this protocol.
 @MainActor
 protocol AIService: AnyObject {
     var isAvailable: Bool { get }

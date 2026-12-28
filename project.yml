@@ -19,11 +19,10 @@ packages:
     path: Packages/NeYesemCore
   Firebase:
     url: https://github.com/firebase/firebase-ios-sdk
-    from: "13.2.0"
+    exactVersion: "13.3.0"
   GoogleSignIn:
     url: https://github.com/google/GoogleSignIn-iOS
-    minVersion: "9.0.0"
-    maxVersion: "11.0.0"
+    exactVersion: "10.1.0"
 
 targets:
   NeYesem:
@@ -49,8 +48,6 @@ targets:
         product: FirebaseFirestore
       - package: Firebase
         product: FirebaseFunctions
-      - package: Firebase
-        product: FirebaseAILogic
       - package: Firebase
         product: FirebaseAppCheck
       - package: Firebase

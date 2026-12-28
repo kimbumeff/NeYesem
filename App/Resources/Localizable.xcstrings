@@ -5485,6 +5485,22 @@
         }
       }
     },
+    "Apple abonelik durumunu doğrulayamadık. Lütfen biraz sonra tekrar dene.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We couldn’t verify your Apple subscription status. Please try again shortly."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple abonelik durumunu doğrulayamadık. Lütfen biraz sonra tekrar dene."
+          }
+        }
+      }
+    },
     "Bu Apple hesabında etkin bir Premium abonelik bulamadık.": {
       "localizations": {
         "en": {

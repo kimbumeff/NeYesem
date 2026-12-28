@@ -245,6 +245,18 @@ extension String { init(appLocalized: String) { self = appLocalized } }
         Transaction.records = []
         await s.refreshEntitlements()
         check("empty-store", !s.isPremium)
+        let empty = await s.restorePurchases()
+        check("restore-confirmed-empty", empty == "Bu Apple hesabında etkin bir Premium abonelik bulamadık." && !s.isPremium)
+        Transaction.records = [.unverified]
+        let uncertain = await s.restorePurchases()
+        check("restore-unverified", uncertain == "Apple abonelik durumunu doğrulayamadık. Lütfen biraz sonra tekrar dene." && !s.isPremium)
+        Transaction.records = [.verified(annual)]
+        annual.onRead = {
+            Transaction.records = []
+            await s.refreshEntitlements()
+        }
+        let replaced = await s.restorePurchases()
+        check("restore-superseded", replaced == uncertain && !s.isPremium)
         print("Decision cases: \(total), failures: \(failed.count)")
         if CommandLine.arguments.contains("--baseline") {
             precondition(failed.contains("expired-does-not-mask-monthly"))

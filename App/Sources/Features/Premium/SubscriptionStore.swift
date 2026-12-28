@@ -174,7 +174,9 @@ final class SubscriptionStore {
             logger.error("AppStore.sync failed: \(error.localizedDescription, privacy: .private)")
             return String(appLocalized: "Satın alımlar şu anda geri yüklenemedi. İnternet bağlantını kontrol edip tekrar dene.")
         }
-        await refreshEntitlements()
+        guard await refreshForResult() else {
+            return String(appLocalized: "Apple abonelik durumunu doğrulayamadık. Lütfen biraz sonra tekrar dene.")
+        }
         return isPremium
             ? String(appLocalized: "Premium aboneliğin geri yüklendi.")
             : String(appLocalized: "Bu Apple hesabında etkin bir Premium abonelik bulamadık.")
@@ -210,25 +212,33 @@ final class SubscriptionStore {
 
     /// Recomputes `isPremium` from the verified current entitlements.
     func refreshEntitlements() async {
-        guard isEnabled else { return }
+        _ = await refreshForResult()
+    }
+
+    // A superseded refresh or an unverified result cannot confirm absence.
+    private func refreshForResult() async -> Bool {
+        guard isEnabled else { return false }
+        var unverified = false
         entitlementRevision += 1
         let revision = entitlementRevision
         var candidates: [AccessPeriod] = []
         for await verification in Transaction.currentEntitlements {
-            guard revision == entitlementRevision, !Task.isCancelled else { return }
+            guard revision == entitlementRevision, !Task.isCancelled else { return false }
             guard case let .verified(transaction) = verification else {
+                unverified = true
                 logUnverified(verification)
                 continue
             }
             if let period = await accessPeriod(for: transaction) { candidates.append(period) }
         }
-        guard revision == entitlementRevision, !Task.isCancelled else { return }
+        guard revision == entitlementRevision, !Task.isCancelled else { return false }
         // Recheck the clock after the final await. An expired candidate must not hide
         // another active plan, and a late response must never publish a stale grant.
         let now = Date()
         let best = candidates.filter { $0.until > now }.max { $0.until < $1.until }
         applyEntitlement(best?.transaction)
         await applyBenefits(best, revision: revision)
+        return revision == entitlementRevision && !Task.isCancelled && (best != nil || !unverified)
     }
 
     private struct AccessPeriod {

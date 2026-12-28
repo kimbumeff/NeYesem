@@ -1,7 +1,5 @@
-import FirebaseAILogic
 import Foundation
 import NeYesemCore
-import os
 
 /// Estimates a cooked dish from one photo: name, portion, nutrition, confidence and tips.
 @MainActor
@@ -10,65 +8,7 @@ protocol DishAnalysisAI: AnyObject {
     func analyzeDish(jpeg: Data) async throws -> DishAnalysis
 }
 
-// MARK: - Gemini
-
-extension GeminiAIService: DishAnalysisAI {
-    func analyzeDish(jpeg: Data) async throws -> DishAnalysis {
-        let parts: [any Part] = [
-            InlineDataPart(data: jpeg, mimeType: "image/jpeg"),
-            TextPart(DishAnalysisPrompts.request)
-        ]
-        let answer = try await generateVision(
-            content: [ModelContent(role: "user", parts: parts)],
-            feature: .dishAnalysis,
-            config: GenerationConfig(responseMIMEType: "application/json", responseSchema: DishAnalysisSchemas.dish),
-            instruction: DishAnalysisPrompts.instruction + AIOutputLanguage.dishRule
-        )
-        do {
-            return try DishAnalysisParser.parse(answer)
-        } catch {
-            logger.error("Dish analysis answer unusable: \(String(describing: error), privacy: .private)")
-            throw AIServiceError.nothingFound
-        }
-    }
-}
-
-/// Deliberately loose (see `GeminiSchemas`): no enums, bounds or maxItems.
-enum DishAnalysisSchemas {
-    static let dish: Schema = .object(
-        properties: [
-            "dishName": .string(description: "Yemeğin Türkçe adı (ör. \"Mercimek Çorbası\"). Fotoğrafta pişmiş yemek yoksa boş metin."),
-            "portion": .string(description: "Görünen porsiyonun Türkçe tarifi, ör. \"1 kase (yaklaşık 300 g)\"."),
-            "estimatedGrams": .double(description: "Görünen porsiyonun tahmini gramı; bilinmiyorsa null.", nullable: true),
-            "kcal": .double(description: "Görünen porsiyonun tahmini kalorisi (kcal)."),
-            "protein": .double(description: "Protein, gram."),
-            "carbs": .double(description: "Karbonhidrat, gram."),
-            "fat": .double(description: "Yağ, gram."),
-            "fiber": .double(description: "Lif, gram."),
-            "confidence": .double(description: "0 ile 1 arası güven; yemek ya da porsiyon belirsizse düşük."),
-            "tips": .array(items: .string(), description: "En fazla 3 kısa, nazik Türkçe öneri; tıbbi iddia yok."),
-            "mainIngredients": .array(items: .string(), description: "Görünen ana malzemeler, küçük harf Türkçe adlar.")
-        ],
-        propertyOrdering: [
-            "dishName", "portion", "estimatedGrams", "kcal", "protein", "carbs", "fat", "fiber",
-            "confidence", "tips", "mainIngredients"
-        ]
-    )
-}
-
 enum DishAnalysisPrompts {
-    static let instruction = """
-    You estimate the nutrition of a cooked dish from a single photo for Ne Yesem?, a Turkish \
-    cooking app. Identify the dish (prefer the common Turkish name), estimate the visible portion \
-    and its calories, protein, carbohydrates, fat and fiber. Return only JSON matching the schema.
-    Rules:
-    - Write dishName, portion, tips and mainIngredients in Turkish.
-    - Values describe the portion that is visible on the plate, not 100 g.
-    - Be honest about uncertainty: lower the confidence for mixed plates, sauces, hidden oil or unclear portions.
-    - Tips are short, friendly and practical (e.g. adding vegetables, less oil); never medical or diet advice.
-    - If the photo shows no cooked food or drink, return an empty dishName and zeros.
-    """
-
     static let request = "Bu tabaktaki yemeği tahmin et."
 }
 
