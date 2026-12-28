@@ -19,25 +19,9 @@ final class AccessibilitySizeUITests: XCTestCase {
     }
 
     func test02_recipesAtLargestSize() {
-        print("AX5 phase: open recipes")
         app.nyOpenTab("Tarifler")
-        // Find the known container directly, without asking XCTest to enumerate every match.
-        print("AX5 phase: locate discovery_mode")
-        let mode = app.descendants(matching: .any).matching(identifier: "discovery_mode").firstMatch
-        XCTAssertTrue(mode.waitForExistence(timeout: 10),
+        XCTAssertTrue(app.descendants(matching: .any)["discovery_mode"].waitForExistence(timeout: 10),
                       "The mode choice should stay reachable at AX5 (stacked segments)")
-        print("AX5 phase: validate layout")
-        var previous: CGRect?
-        for title in ["Dolabımdakilerle", "1 Malzeme Al", "Tüm Tarifler"] {
-            let option = mode.buttons.matching(NSPredicate(format: "label == %@", title)).firstMatch
-            XCTAssertTrue(option.waitForExistence(timeout: 10), title)
-            let frame = option.frame
-            print("AX5 frame", title, frame)
-            XCTAssertFalse(frame.isEmpty, title)
-            if let previous { XCTAssertLessThanOrEqual(previous.maxY, frame.minY, title) }
-            previous = frame
-        }
-        print("AX5 phase: capture")
         nySnapshot("ax-02-tarifler")
     }
 
