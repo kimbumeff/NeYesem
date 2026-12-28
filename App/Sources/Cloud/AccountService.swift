@@ -38,6 +38,7 @@ final class AccountService {
     }
 
     private(set) var state: State
+    private(set) var purchaseGeneration = UUID()
     private(set) var isWorking = false
     /// Also blocks a pending household transition from reattaching the kitchen during deletion.
     private(set) var deletingUID: String?
@@ -83,6 +84,7 @@ final class AccountService {
         authHandle = Auth.auth().addStateDidChangeListener { [weak self] _, user in
             let account = user.map { AccountUser(uid: $0.uid, displayName: $0.displayName, email: $0.email) }
             Task { @MainActor in
+                self?.purchaseGeneration = UUID()
                 self?.state = account.map(State.signedIn) ?? .signedOut
             }
         }
@@ -257,6 +259,7 @@ final class AccountService {
     }
 
     func signOut() {
+        purchaseGeneration = UUID()
         do {
             GIDSignIn.sharedInstance.signOut()
             try Auth.auth().signOut()
@@ -269,6 +272,7 @@ final class AccountService {
     /// sign-in), deletes the cloud data, revokes the Apple token when there is one, then deletes
     /// the account. Returns true when the account is gone.
     func deleteAccount(_ proof: Reauthentication, deleteData: () async throws -> Void) async -> Bool {
+        purchaseGeneration = UUID()
         guard !isWorking else { return false }
         guard let user = Auth.auth().currentUser, user.uid == signedInUID else {
             errorMessage = String(appLocalized: "Oturum değişti. Hesabını kontrol edip tekrar dene.")

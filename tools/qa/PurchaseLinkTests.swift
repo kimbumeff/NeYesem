@@ -51,6 +51,18 @@ struct LinkTests {
         expect(!permits(a,id,.production))
         expect(!permits(a,id,.sandbox,false))
         expect(calls == 9)
+        let wire = try JSONDecoder().decode(Link.ServerReply.self, from: Data("""
+        {"uid":"A","environment":"Sandbox","token":"\(id.uuidString)"}
+        """.utf8))
+        expect(wire.environment == .sandbox && wire.token == id.uuidString)
+        expect((try? Link.check(link,current:b)) == nil)
+        expect((try? Link.check(link,current:again)) == nil)
+        let cancelled = Task { @MainActor in
+            withUnsafeCurrentTask { $0?.cancel() }
+            return (try? Link.check(link,current:a)) == nil
+        }
+        expect(await cancelled.value)
+        precondition(count == 26)
         print("Purchase link cases passed:",count)
     }
 }

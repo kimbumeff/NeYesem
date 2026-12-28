@@ -411,6 +411,9 @@ final class SubscriptionStore {
 
     /// Turkish, user-facing text for a thrown purchase error; `nil` when the user simply cancelled.
     private func purchaseErrorMessage(_ error: Error) -> String? {
+        if error is PurchaseLink.Failure {
+            return String(appLocalized: "Hesap bağlantısı doğrulanamadı. Satın alma başlatılmadı.")
+        }
         if let storeError = error as? StoreKitError {
             switch storeError {
             case .userCancelled:

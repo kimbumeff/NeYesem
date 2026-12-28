@@ -13,6 +13,8 @@ struct PremiumStatusView: View {
     @Binding var isPaywallPresented: Bool
     @Binding var isManagingSubscription: Bool
     @State private var restoreResult: String?
+    @Environment(AccountService.self) private var account
+    @State private var checkingLink = false
 
     var body: some View {
         Section {
@@ -55,6 +57,23 @@ struct PremiumStatusView: View {
                 } message: {
                     Text(verbatim: restoreResult ?? "")
                 }
+            }
+
+            if subscriptions.isPremium, let session = account.purchaseSession {
+                Button("Mevcut bulut bağlantısını doğrula") {
+                    guard !checkingLink else { return }
+                    checkingLink = true
+                    Task {
+                        defer { checkingLink = false }
+                        let confirmed = await PurchaseLink.recover(session, account: account)
+                        guard session == account.purchaseSession else { return }
+                        restoreResult = confirmed
+                            ? String(appLocalized: "Bulut hakkın doğrulandı.")
+                            : String(appLocalized: "Cihazdaki Premium hakkın korunuyor. Bulut hakkı doğrulanamadı.")
+                    }
+                }
+                .disabled(checkingLink || subscriptions.isRestoring || subscriptions.isPurchasing)
+                .accessibilityIdentifier("premium_verify_existing")
             }
 
             ForEach(AIFeature.allCases, id: \.self) { feature in

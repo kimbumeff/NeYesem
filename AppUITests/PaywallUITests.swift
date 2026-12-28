@@ -126,6 +126,7 @@ final class PaywallUITests: XCTestCase {
         defer { app.terminate() }
         openPaywall(in: app)
         let buy = app.buttons["paywall_purchase"]
+        XCTAssertFalse(app.switches["premium_link_opt_in"].exists, "Guest checkout must not require a cloud account")
         XCTAssertTrue(buy.waitForExistence(timeout: 20), "The StoreKit test catalog must load")
         let id = "com.neyesem.premium." + plan
         let option = app.buttons["paywall_plan_" + id]

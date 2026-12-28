@@ -1,6 +1,102 @@
 {
   "sourceLanguage": "tr",
   "strings": {
+    "Bu satın almayı doğrulanmış hesabıma bağla": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Link this purchase to my verified account"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu satın almayı doğrulanmış hesabıma bağla"
+          }
+        }
+      }
+    },
+    "Hesap değişti. Bağlama tercihini yeniden seç.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The account changed. Choose whether to link again."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hesap değişti. Bağlama tercihini yeniden seç."
+          }
+        }
+      }
+    },
+    "Cihazdaki Premium hakkın korunuyor. Bulut hakkı doğrulanamadı.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your Premium access on this device is unchanged. Cloud access could not be verified."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cihazdaki Premium hakkın korunuyor. Bulut hakkı doğrulanamadı."
+          }
+        }
+      }
+    },
+    "Hesap bağlantısı doğrulanamadı. Satın alma başlatılmadı.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Account linking could not be verified. The purchase did not start."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hesap bağlantısı doğrulanamadı. Satın alma başlatılmadı."
+          }
+        }
+      }
+    },
+    "Mevcut bulut bağlantısını doğrula": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verify existing cloud link"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mevcut bulut bağlantısını doğrula"
+          }
+        }
+      }
+    },
+    "Bulut hakkın doğrulandı.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud access verified."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bulut hakkın doğrulandı."
+          }
+        }
+      }
+    },
     "%@ için": {
       "localizations": {
         "en": {

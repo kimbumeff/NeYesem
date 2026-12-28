@@ -20,6 +20,8 @@ struct PaywallView: View {
     let source: String
 
     @Environment(SubscriptionStore.self) private var subscriptions
+    @Environment(AccountService.self) private var account
+    @State private var linkChoice: PurchaseLink.Session?
     @Environment(RemoteFlags.self) private var flags
     @Environment(AppAnalytics.self) private var analytics
     @Environment(\.purchase) private var purchaseAction
@@ -39,6 +41,15 @@ struct PaywallView: View {
         NavigationStack {
             layout
                 .safeAreaInset(edge: .top, spacing: 0) {
+                    if let session = account.purchaseSession, !subscriptions.isPremium {
+                        Toggle("Bu satın almayı doğrulanmış hesabıma bağla", isOn: Binding(
+                            get: { linkChoice == session },
+                            set: { linkChoice = $0 ? session : nil }
+                        ))
+                        .disabled(storeBusy)
+                        .padding()
+                        .accessibilityIdentifier("premium_link_opt_in")
+                    }
                     if storeBusy && prolongedWait {
                         Text("Apple’dan yanıt bekleniyor. Bu ekranı kapatabilirsin. Sonucu Profil’den kontrol et.")
                             .typeStyle(.footnote)
@@ -143,6 +154,12 @@ struct PaywallView: View {
         signalStoreTest("started")
         #endif
         let variant = (shownVariant ?? resolvedVariant).rawValue
+        let selectedLink = linkChoice
+        guard selectedLink == nil || selectedLink == account.purchaseSession else {
+            linkChoice = nil
+            subscriptions.message = String(appLocalized: "Hesap değişti. Bağlama tercihini yeniden seç.")
+            return
+        }
         analytics.log(.purchaseStarted(product: product.id, variant: variant))
         Task {
             #if targetEnvironment(simulator)
@@ -158,9 +175,21 @@ struct PaywallView: View {
                     return .userCancelled
                 }
                 #endif
+                if let session = selectedLink {
+                    let binding = try await PurchaseLink.begin(session, account: account)
+                    guard !subscriptions.isPremium, !subscriptions.isRestoring else { throw PurchaseLink.Failure.unavailable }
+                    return try await PurchaseLink.checkout(product: item, action: purchaseAction,
+                                                          binding: binding, current: { account.purchaseSession })
+                }
                 return try await purchaseAction(item)
             }) {
                 analytics.log(.purchaseSucceeded(product: product.id, variant: variant))
+                if let session = selectedLink, account.purchaseSession == session {
+                    let synced = await PurchaseLink.recover(session, account: account)
+                    if !synced && account.purchaseSession == session {
+                        subscriptions.message = String(appLocalized: "Cihazdaki Premium hakkın korunuyor. Bulut hakkı doğrulanamadı.")
+                    }
+                }
             }
         }
     }
