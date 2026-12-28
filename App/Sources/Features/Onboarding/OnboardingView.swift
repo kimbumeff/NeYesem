@@ -187,7 +187,7 @@ private struct OnboardingPageIndicator: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private static let segmentWidth: CGFloat = 22
+    private static let segmentWidth: CGFloat = 16
     private static let segmentHeight: CGFloat = 4
 
     var body: some View {
@@ -195,7 +195,8 @@ private struct OnboardingPageIndicator: View {
             ForEach(0..<total, id: \.self) { index in
                 Capsule()
                     .fill(index <= current ? Color.accent : Color.rule)
-                    .frame(width: Self.segmentWidth, height: Self.segmentHeight)
+                    .frame(width: index == current ? Self.segmentWidth * 2 : Self.segmentWidth,
+                           height: Self.segmentHeight)
             }
         }
         .animation(Motion.state.animation(reduceMotion: reduceMotion), value: current)

@@ -12,6 +12,7 @@ struct CookingModeView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(AppAnalytics.self) private var analytics
     @Environment(WatchSyncService.self) private var watchSync
     let recipe: Recipe
@@ -346,9 +347,12 @@ struct CookingModeView: View {
         return VStack(alignment: .leading, spacing: Space.s5) {
             CookingStepNumber(number: index + 1, total: recipe.steps.count)
                 .countTransition(value: index)
+                .padding(.horizontal, Space.s3)
+                .padding(.vertical, Space.s1)
+                .overlay { Capsule().strokeBorder(Color.accent.opacity(0.35)) }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .modifier(StepTapArea(width: $stepAreaWidth, isEnabled: !voiceOverEnabled, onAdvance: advance))
-            if let visual, horizontalSizeClass == .regular {
+            if let visual, horizontalSizeClass == .regular, !typeSize.isAccessibilitySize {
                 // iPad: the picture sits beside the text.
                 HStack(alignment: .top, spacing: Space.s6) {
                     stepVisual(visual)
@@ -356,7 +360,7 @@ struct CookingModeView: View {
                     stepDetails(step)
                 }
             } else {
-                // Phones: the instruction comes before the picture so the whole step text is
+                // Phones and accessibility text: the instruction comes before the picture so the whole step text is
                 // readable without scrolling (QA 2026-12-09 #5: it was cut off below the picture).
                 stepDetails(step)
                 if let visual {
@@ -519,7 +523,7 @@ struct CookingModeView: View {
             Rule(.hair)
             content()
                 .screenMargin()
-                .padding(.vertical, Space.s4)
+                .padding(.vertical, Space.s3)
         }
         .background(Color.paper.ignoresSafeArea())
     }

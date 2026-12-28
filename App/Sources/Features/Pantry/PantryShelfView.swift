@@ -10,6 +10,7 @@ struct PantryShelfView: View {
     let daysLeft: (InventoryItem) -> Int?
     let onEdit: (InventoryItem) -> Void
 
+    @Environment(\.dynamicTypeSize) private var tileTypeSize
     @ScaledMetric(relativeTo: .body) private var tileWidth: CGFloat = 92
 
     /// Explicit: the private `@ScaledMetric` would make the memberwise init private.
@@ -71,13 +72,15 @@ struct PantryShelfView: View {
 
     private func shelfView(_ shelf: Shelf) -> some View {
         VStack(alignment: .leading, spacing: Space.s3) {
-            HStack(spacing: Space.s2) {
-                Image(systemName: shelf.symbol)
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Color.inkSoft)
-                    .accessibilityHidden(true)
+            AdaptiveStack(spacing: Space.s2) {
+                if !tileTypeSize.isAccessibilitySize {
+                    Image(systemName: shelf.symbol)
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Color.inkSoft)
+                        .accessibilityHidden(true)
+                }
                 Kicker(shelf.title)
-                Spacer(minLength: Space.s2)
+                if !tileTypeSize.isAccessibilitySize { Spacer(minLength: Space.s2) }
                 Text(verbatim: "\(shelf.items.count)")
                     .typeStyle(.numeralS)
                     .foregroundStyle(Color.inkSoft)
@@ -85,7 +88,13 @@ struct PantryShelfView: View {
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
             LazyVGrid(
-                columns: [GridItem(.adaptive(minimum: tileWidth), spacing: Space.s2, alignment: .top)],
+                columns: [
+                    GridItem(
+                        tileTypeSize.isAccessibilitySize ? .flexible() : .adaptive(minimum: tileWidth),
+                        spacing: Space.s2,
+                        alignment: .top
+                    )
+                ],
                 alignment: .leading,
                 spacing: Space.s4
             ) {
@@ -122,13 +131,12 @@ struct PantryShelfView: View {
             onEdit(item)
         } label: {
             VStack(spacing: Space.s1) {
-                FreshnessRing(ingredient: item.normalizedName, daysLeft: left, diameter: tileWidth * 0.7)
+                FreshnessRing(ingredient: item.normalizedName, daysLeft: left, diameter: min(tileWidth, 132) * 0.7)
                 Text(IngredientNames.displayStored(item.displayName))
                     .typeStyle(.footnote)
                     .fontWeight(.semibold)
                     .foregroundStyle(Color.ink)
                     .multilineTextAlignment(.center)
-                    .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
                 freshnessWord(item, daysLeft: left)
             }

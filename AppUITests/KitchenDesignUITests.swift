@@ -11,8 +11,10 @@ final class KitchenDesignUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-uiTesting", "-AppleLanguages", isPad ? "(en)" : "(tr)",
                                "-AppleLocale", isPad ? "en_US" : "tr_TR"] + extra
+        let start = ProcessInfo.processInfo.systemUptime
         app.launch()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: UITestTimeout.long))
+        print("DESIGN foreground ms \(Int((ProcessInfo.processInfo.systemUptime - start) * 1000))")
         return app
     }
 
@@ -47,6 +49,32 @@ final class KitchenDesignUITests: XCTestCase {
         row.tap()
         XCTAssertTrue(app.buttons["start_cooking"].nyWaitUntilHittable())
         nySnapshot("design-menemen")
+        app.buttons["start_cooking"].nyTapWhenHittable()
+        XCTAssertTrue(app.buttons["cooking_next"].nyWaitUntilHittable())
+        nySnapshot("design-cooking")
+    }
+
+    func testPantryAndShopping() {
+        let app = launch()
+        app.nyOpenTab(isPad ? "My Pantry" : "Dolabım")
+        XCTAssertTrue(app.buttons["inventory_add"].nyWaitUntilHittable())
+        nySnapshot("design-pantry")
+        app.nyOpenTab(isPad ? "Shopping" : "Alışveriş")
+        XCTAssertTrue(app.textFields["shopping_input"].nyWaitUntilHittable())
+        nySnapshot("design-shopping")
+    }
+
+    func testIntroAndChef() {
+        let app = launch(extra: ["-showOnboarding"])
+        XCTAssertTrue(app.buttons["onboarding_next"].nyWaitUntilHittable())
+        nySnapshot("design-intro")
+        app.buttons["onboarding_skip"].nyTapWhenHittable()
+        app.nyOpenTab(isPad ? "Recipes" : "Tarifler")
+        app.buttons["open_chef"].nyTapWhenHittable()
+        let generate = app.buttons["chef_generate"]
+        XCTAssertTrue(generate.waitForExistence(timeout: UITestTimeout.long))
+        XCTAssertTrue(app.nyScrollTo(generate))
+        nySnapshot("design-chef")
     }
 
     func testProfileRestoreReachable() throws {
@@ -63,6 +91,16 @@ final class KitchenDesignUITests: XCTestCase {
         XCTAssertEqual(plan.value as? String, isPad ? "Free" : "Ücretsiz")
         XCTAssertGreaterThanOrEqual(restore.frame.height, 44)
         nySnapshot("design-profile")
+        let upgrade = app.buttons["premium_upgrade"]
+        XCTAssertTrue(app.nyScrollTo(upgrade))
+        let bar = app.navigationBars.firstMatch
+        if bar.exists, upgrade.frame.minY < bar.frame.maxY + 8 {
+            let center = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            center.press(forDuration: 0.05, thenDragTo: center.withOffset(CGVector(dx: 0, dy: 180)))
+        }
+        upgrade.nyTapWhenHittable()
+        XCTAssertTrue(app.buttons["paywall_close"].nyWaitUntilHittable())
+        nySnapshot("design-paywall")
     }
 
     func testAdaptiveHome() {

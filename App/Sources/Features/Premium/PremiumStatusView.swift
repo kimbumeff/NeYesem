@@ -220,6 +220,13 @@ private struct UsageMeterRow: View {
                         quantity
                     }
                 }
+                let limit = limits.limit(for: feature, tier: .free)
+                if let remaining, limit > 0 {
+                    ProgressView(value: Double(min(max(remaining, 0), limit)), total: Double(limit))
+                        .progressViewStyle(.linear)
+                        .tint(remaining > 0 ? Color.olive : Color.cobalt)
+                        .accessibilityHidden(true)
+                }
                 if !otherTitles.isEmpty {
                     Text(verbatim: otherTitles)
                         .typeStyle(.footnote)

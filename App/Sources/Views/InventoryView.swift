@@ -8,6 +8,7 @@ struct InventoryView: View {
     @Environment(KitchenStore.self) private var store
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.dynamicTypeSize) private var summarySize
     let onAddTapped: () -> Void
     @State private var editingItem: InventoryItem?
     @State private var showsInputHub = false
@@ -120,9 +121,8 @@ struct InventoryView: View {
     }
 
     /// "38 ürün · 3 tanesi bu hafta bitmeli" / "38 ürün · acil bir şey yok".
-    private var summaryText: String {
+    private func summaryText(thisWeek: Int) -> String {
         let total = store.inventory.count
-        let thisWeek = store.inventory.filter { (store.daysLeft($0) ?? Int.max) <= Self.weekDays }.count
         guard thisWeek > 0 else { return String(appLocalized: "\(total) ürün · acil bir şey yok") }
         return String(appLocalized: "\(total) ürün · \(thisWeek) tanesi bu hafta bitmeli")
     }
@@ -251,6 +251,7 @@ struct InventoryView: View {
             }
         }
         .listStyle(.plain)
+        .contentMargins(.bottom, Space.s6, for: .scrollContent)
         .environment(\.editMode, $editMode)
         .safeAreaInset(edge: .bottom) {
             if editMode.isEditing, !visibleSelection(in: currentGroups).isEmpty {
@@ -266,7 +267,7 @@ struct InventoryView: View {
             placement: .navigationBarDrawer(displayMode: .always),
             prompt: "Dolabında ara"
         )
-        .overlay(alignment: .bottom) { toastStrip }
+        .safeAreaInset(edge: .bottom, spacing: 0) { toastStrip }
         .motion(.appear, value: toast?.id)
         .task(id: toast?.id) { await expireToast() }
     }
@@ -330,6 +331,7 @@ struct InventoryView: View {
             .screenMargin()
             .padding(.vertical, Space.s3)
         }
+        .contentMargins(.bottom, Space.s6, for: .scrollContent)
         .readableContentWidth()
         .paperBackground()
     }
@@ -343,27 +345,38 @@ struct InventoryView: View {
 
     /// v3: a warm card; tomato-tinted while something must be used this week.
     private var summaryCard: some View {
-        let hasUrgent = store.inventory.contains { (store.daysLeft($0) ?? Int.max) <= Self.weekDays }
-        return VStack(alignment: .leading, spacing: Space.s1) {
-            Text(summaryText)
-                .typeStyle(.body)
-                .fontWeight(.semibold)
-                .foregroundStyle(hasUrgent ? Color.accentPressed : Color.ink)
-                .fixedSize(horizontal: false, vertical: true)
-            if let monthText {
-                Text(monthText)
-                    .typeStyle(.footnote)
-                    .foregroundStyle(Color.inkSoft)
+        let thisWeek = store.inventory.filter { (store.daysLeft($0) ?? Int.max) <= Self.weekDays }.count
+        let hasUrgent = thisWeek > 0
+        let tint = hasUrgent ? Color.accentPressed : Color.olive
+        let shape = RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
+        return HStack(spacing: Space.s3) {
+            if !summarySize.isAccessibilitySize {
+                Image(systemName: hasUrgent ? "clock.fill" : "leaf.fill")
+                    .font(.title3)
+                    .foregroundStyle(tint)
+                    .padding(Space.s2)
+                    .background(tint.opacity(0.10), in: Circle())
+                    .accessibilityHidden(true)
+            }
+            VStack(alignment: .leading, spacing: Space.s1) {
+                Text(summaryText(thisWeek: thisWeek))
+                    .typeStyle(.body)
+                    .fontWeight(.semibold)
+                    .foregroundStyle(hasUrgent ? Color.accentPressed : Color.ink)
                     .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("inventory_month_outcome")
+                if let monthText {
+                    Text(monthText)
+                        .typeStyle(.footnote)
+                        .foregroundStyle(Color.inkSoft)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("inventory_month_outcome")
+                }
             }
         }
-            .padding(Space.s4)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                hasUrgent ? Color.accent.opacity(0.12) : Color.raised,
-                in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
-            )
+        .padding(Space.s3)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.raised, in: shape)
+        .overlay { shape.strokeBorder(hasUrgent ? tint.opacity(0.32) : Color.rule, lineWidth: 1) }
     }
 
     @ViewBuilder
@@ -711,7 +724,7 @@ private struct PantryRow: View {
             FreshnessRing(ingredient: item.normalizedName, daysLeft: daysLeft, diameter: Self.ringDiameter)
             VStack(alignment: .leading, spacing: Space.s1) {
                 nameText
-                HStack(spacing: Space.s2) {
+                AdaptiveStack(verticalAlignment: .firstTextBaseline, spacing: Space.s2) {
                     amount
                     if let daysLeft, daysLeft < Self.freshnessNoteDays,
                        let word = FreshnessRing.word(daysLeft: daysLeft) {

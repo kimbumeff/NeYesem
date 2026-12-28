@@ -137,6 +137,8 @@ struct ChefView: View {
                     : String(appLocalized: "Gerekirse birkaç eksik malzeme önerebilir."),
                 isOn: $onlyWhatIHave
             )
+            .padding(.horizontal, Space.s3)
+            .background(Color.raised, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
             .accessibilityIdentifier("chef_only_what_i_have")
         }
     }
@@ -244,11 +246,18 @@ struct ChefView: View {
     }
 
     private var remainingLine: some View {
-        Text(remainingText)
-            .typeStyle(.footnote)
-            .monospacedDigit()
-            .foregroundStyle(Color.inkSoft)
-            .accessibilityIdentifier("chef_remaining")
+        HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
+            Image(systemName: "sparkles")
+                .font(.footnote)
+                .foregroundStyle(Color.cobalt)
+                .accessibilityHidden(true)
+            Text(remainingText)
+                .typeStyle(.footnote)
+                .monospacedDigit()
+                .foregroundStyle(Color.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("chef_remaining")
+        }
     }
 
     private var generateButton: some View {
@@ -663,6 +672,7 @@ private struct ChefIngredientShelf: View {
 
 /// Plate + name + days under it, for the horizontal shelf.
 private struct ChefShelfItem: View {
+    @ScaledMetric(relativeTo: .footnote) private var shelfWidth: CGFloat = 88
     let item: InventoryItem
     let isSelected: Bool
     let dayText: String?
@@ -683,13 +693,15 @@ private struct ChefShelfItem: View {
             Text(verbatim: IngredientNames.displayStored(item.displayName))
                 .typeStyle(.meta)
                 .foregroundStyle(isSelected ? Color.ink : Color.inkSoft)
-                .lineLimit(1)
+                .lineLimit(2, reservesSpace: true)
+                .multilineTextAlignment(.center)
             Text(verbatim: dayText ?? " ")
                 .typeStyle(.footnote)
                 .foregroundStyle(Color.mustard)
-                .lineLimit(1)
+                .lineLimit(2)
+                .multilineTextAlignment(.center)
         }
-        .frame(minWidth: Theme.minRowHeight)
+        .frame(width: max(Theme.minRowHeight, shelfWidth))
     }
 }
 

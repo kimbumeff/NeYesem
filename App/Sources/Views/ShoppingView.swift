@@ -26,7 +26,11 @@ struct ShoppingView: View {
 
     /// Wide iPad windows flow the aisles in two columns (shopping.md "iPad": ≥ 1000pt).
     private var isSpread: Bool {
-        SpreadLayout.isSpread(sizeClass: horizontalSizeClass, width: screenWidth, minimum: Theme.wideSpreadMinWidth)
+        !chipTypeSize.isAccessibilitySize && SpreadLayout.isSpread(
+            sizeClass: horizontalSizeClass,
+            width: screenWidth,
+            minimum: Theme.wideSpreadMinWidth
+        )
     }
 
     private var pending: [ShoppingItem] { store.shopping.filter { !$0.isChecked } }
@@ -78,6 +82,7 @@ struct ShoppingView: View {
                 }
             }
             .listStyle(.plain)
+            .contentMargins(.bottom, Space.s6, for: .scrollContent)
             .readableContentWidth(SpreadLayout.contentWidth(isSpread: isSpread))
             .readsWidth($screenWidth)
             .paperBackground()
@@ -97,8 +102,10 @@ struct ShoppingView: View {
                     .accessibilityIdentifier("shopping_share")
                 }
             }
-            .overlay(alignment: .bottom) { purchaseStrip }
-            .overlay(alignment: .bottom) { movedConfirmation }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                purchaseStrip
+                movedConfirmation
+            }
             .motion(.appear, value: stripToken)
             .motion(.appear, value: movedToken)
             .task(id: stripToken) { await expireStrip() }
@@ -520,8 +527,7 @@ enum ShoppingAisleSplit {
 
 // MARK: - Counter
 
-/// ① "2/7" in large condensed numerals, "alındı" under it and a 2pt progress hairline
-/// (`ink` done / `rule` remaining). All done: "Liste tamam, hepsini aldın." One VoiceOver element.
+/// One VoiceOver element for the count and progress bar.
 private struct ShoppingCounter: View {
     let done: Int
     let total: Int
@@ -529,15 +535,29 @@ private struct ShoppingCounter: View {
     private var fraction: CGFloat { total == 0 ? 0 : CGFloat(done) / CGFloat(total) }
     static let barHeight: CGFloat = 6
 
+    @Environment(\.dynamicTypeSize) private var counterSize
+
     var body: some View {
+        let complete = total > 0 && done == total
+        let shape = RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
         VStack(alignment: .leading, spacing: Space.s1) {
-            Text("\(total) üründen \(done) tanesi alındı")
-                .font(.system(.title3, design: .serif, weight: .semibold))
-                .foregroundStyle(Color.ink)
-                .countTransition(value: done)
+            HStack(spacing: Space.s3) {
+                if !counterSize.isAccessibilitySize {
+                    Image(systemName: complete ? "checkmark.circle.fill" : "basket.fill")
+                        .font(.title3)
+                        .foregroundStyle(Color.olive)
+                        .padding(Space.s2)
+                        .background(Color.olive.opacity(0.10), in: Circle())
+                }
+                Text("\(total) üründen \(done) tanesi alındı")
+                    .font(.system(.title3, design: .serif, weight: .semibold))
+                    .foregroundStyle(Color.ink)
+                    .countTransition(value: done)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             progressLine
                 .padding(.top, Space.s2)
-            if done == total, total > 0 {
+            if complete {
                 Text("Liste tamam, hepsini aldın.")
                     .typeStyle(.reading)
                     .foregroundStyle(Color.ink)
@@ -545,8 +565,10 @@ private struct ShoppingCounter: View {
                     .padding(.top, Space.s2)
             }
         }
-        .padding(.top, Space.s2)
+        .padding(Space.s3)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.raised, in: shape)
+        .overlay { shape.strokeBorder(complete ? Color.olive.opacity(0.32) : Color.rule, lineWidth: 1) }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(total) üründen \(done) tanesi alındı")
     }

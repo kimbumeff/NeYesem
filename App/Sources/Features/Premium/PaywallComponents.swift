@@ -52,12 +52,14 @@ struct PaywallFeatureList: View {
                 PaywallRuledRow(
                     symbol: AIFeature.chef.premiumSymbol,
                     title: AIFeature.chef.premiumTitle,
-                    text: String(appLocalized: "Elindeki malzemelere, alerjilerine ve vaktine göre sana özel tarif.")
+                    text: String(appLocalized: "Elindeki malzemelere, alerjilerine ve vaktine göre sana özel tarif."),
+                    quota: PaywallBenefitText.comparison(for: .chef, limits: limits)
                 )
                 PaywallRuledRow(
                     symbol: AIFeature.photoScan.premiumSymbol,
                     title: AIFeature.photoScan.premiumTitle,
-                    text: String(appLocalized: "Buzdolabının ya da market poşetinin fotoğrafını çek, ürünler listeye gelsin. Sen onaylamadan hiçbir şey eklenmez.")
+                    text: String(appLocalized: "Buzdolabının ya da market poşetinin fotoğrafını çek, ürünler listeye gelsin. Sen onaylamadan hiçbir şey eklenmez."),
+                    quota: PaywallBenefitText.comparison(for: .photoScan, limits: limits)
                 )
                 PaywallRuledRow(
                     symbol: "sparkles",
@@ -200,8 +202,11 @@ struct PlanOption: View {
                     if let badge {
                         Text(verbatim: AppLocale.uppercased(badge))
                             .typeStyle(.kicker)
-                            .foregroundStyle(Color.accent)
+                            .foregroundStyle(Color.ink)
                             .fixedSize(horizontal: false, vertical: true)
+                            .padding(.horizontal, Space.s2)
+                            .padding(.vertical, Space.s1)
+                            .background(Color.accent.opacity(0.14), in: RoundedRectangle(cornerRadius: 8))
                     }
                 }
                 Text(verbatim: "\(product.displayPrice)\(product.periodSuffix)")
@@ -216,6 +221,7 @@ struct PlanOption: View {
                     Text(verbatim: trialText)
                         .typeStyle(.meta)
                         .foregroundStyle(Color.olive)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             Spacer(minLength: 0)

@@ -81,10 +81,7 @@ struct PaywallBenefitList: View {
                         symbol: feature.premiumSymbol,
                         title: feature.premiumTitle,
                         text: PaywallBenefitText.summary(for: feature),
-                        quota: PaywallBenefitText.quota(
-                            free: limits.limit(for: feature, tier: .free),
-                            premium: limits.limit(for: feature, tier: .premium)
-                        ),
+                        quota: PaywallBenefitText.comparison(for: feature, limits: limits),
                         showsRule: feature != AIFeature.allCases.last
                     )
                 }
@@ -100,7 +97,15 @@ struct PaywallBenefitList: View {
     }
 }
 
-private enum PaywallBenefitText {
+enum PaywallBenefitText {
+    /// Show the monthly comparison once, beside the first feature using this balance.
+    static func comparison(for feature: AIFeature, limits: UsageLimits) -> String? {
+        let pool = limits.pool(of: feature)
+        guard AIFeature.allCases.first(where: { pool.contains($0) }) == feature else { return nil }
+        return quota(free: limits.limit(for: feature, tier: .free),
+                     premium: limits.limit(for: feature, tier: .premium))
+    }
+
     static func quota(free: Int, premium: Int) -> String {
         let freeText: String = free > 0 ? String(appLocalized: "Ücretsiz: ayda \(free)") : String(appLocalized: "Yalnızca Premium")
         return String(appLocalized: "\(freeText) · Premium: ayda \(premium)")

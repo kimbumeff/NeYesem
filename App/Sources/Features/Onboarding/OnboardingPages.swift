@@ -14,7 +14,7 @@ private struct OnboardingHeader: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
-            Kicker(eyebrow)
+            Kicker(eyebrow, color: .cobalt)
             Text(title)
                 .typeStyle(.display)
                 .foregroundStyle(Color.ink)
@@ -34,14 +34,14 @@ private struct OnboardingNumberedLine: View {
     let number: Int
     let text: String
 
-    private static let disc: CGFloat = 30
+    @ScaledMetric(relativeTo: .body) private var disc: CGFloat = 30
 
     var body: some View {
         AdaptiveStack(verticalAlignment: .center, spacing: Space.s3) {
             Text(verbatim: "\(number)")
                 .typeStyle(.numeralS)
                 .foregroundStyle(Color.accent)
-                .frame(width: Self.disc, height: Self.disc)
+                .frame(minWidth: disc, minHeight: disc)
                 .background(Circle().fill(Color.accent.opacity(0.12)))
                 .accessibilityHidden(true)
             Text(text)
@@ -85,8 +85,7 @@ private struct OnboardingWordToggle: View {
     }
 }
 
-/// Edge-to-edge row of three plates (the "sofra" until the photo set lands). The middle plate is
-/// centred; the outer ones are cut by the screen edges.
+/// Warm linen under the welcome plates, with room for the larger centre dish.
 private struct OnboardingTableScene: View {
     let assets: [(name: String, title: String)]
 
@@ -97,20 +96,24 @@ private struct OnboardingTableScene: View {
     static func plateSize(for width: CGFloat, count: Int) -> CGFloat {
         let plates = CGFloat(max(count, 1))
         let gaps = Space.s3 * (plates - 1)
-        let available = width - 2 * Theme.screenMargin - gaps
+        let available = width - 2 * (Theme.screenMargin + Space.s3) - gaps
         return max(0, min(available / plates, maxPlate))
     }
 
     var body: some View {
         HStack(spacing: Space.s3) {
-            ForEach(Array(assets.enumerated()), id: \.offset) { _, asset in
+            ForEach(Array(assets.enumerated()), id: \.offset) { index, asset in
                 PlateImage(assetName: asset.name, title: asset.title, size: .hero)
                     .containerRelativeFrame(.horizontal) { width, _ in
                         OnboardingTableScene.plateSize(for: width, count: assets.count)
                     }
+                    .scaleEffect(index == 1 ? 1.06 : 0.94)
             }
         }
+        .padding(.vertical, Space.s3)
         .frame(maxWidth: .infinity)
+        .background { KitchenLinen() }
+        .clipShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
         .accessibilityHidden(true)
     }
 }
@@ -126,7 +129,7 @@ struct OnboardingWelcomePage: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: Space.s8) {
+            VStack(alignment: .leading, spacing: Space.s5) {
                 // First thing on first launch: the app's language, independent of the phone.
                 LanguagePicker()
                     .padding(.top, Space.s2)
