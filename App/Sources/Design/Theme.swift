@@ -243,7 +243,7 @@ extension View {
             RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                 .fill(Color.raised)
                 .shadow(color: Color.shadowWarm.opacity(0.06), radius: 1, x: 0, y: 1)
-                .shadow(color: Color.shadowWarm.opacity(0.14), radius: 14, x: 0, y: 10)
+                .shadow(color: Color.shadowWarm.opacity(0.075), radius: 8, x: 0, y: 4)
         )
     }
 

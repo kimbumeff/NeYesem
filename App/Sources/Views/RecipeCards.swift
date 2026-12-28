@@ -29,37 +29,30 @@ struct RuledRecipeRow: View {
     /// The user's allergens this recipe contains (search results only); shown as a warning line.
     var allergenWarning: Set<Allergen> = []
 
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
     var body: some View {
-        Group {
-            if dynamicTypeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: Space.s3) {
-                    plateBed
-                    texts
-                }
+        let surface = RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
+        AdaptiveStack(spacing: Space.s3) {
+            plateBed
+            texts
                 .frame(maxWidth: .infinity, alignment: .leading)
-            } else {
-                HStack(alignment: .center, spacing: Space.s3) {
-                    plateBed
-                    texts
-                    Spacer(minLength: 0)
-                }
-            }
         }
-        .padding(Space.s2)
-        .padding(.trailing, Space.s2)
+        .padding(Space.s3)
         .frame(maxWidth: .infinity, minHeight: Theme.minRowHeight, alignment: .leading)
-        .cardSurface()
+        .background {
+            surface.fill(Color.raised)
+                .shadow(color: Color.shadowWarm.opacity(0.055), radius: Space.s1, y: 2)
+                .overlay { surface.strokeBorder(Color.rule, lineWidth: 1) }
+        }
         .padding(.vertical, Space.s1)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 
-    /// The dish on a small linen bed, so the cut-out reads as an object on the card.
+    /// Give the dish most of its inset without squeezing the title on narrow phones.
     private var plateBed: some View {
         plateView
-            .padding(Space.s1)
+            .scaleEffect(1.10)
+            .padding(Space.s2)
             .background(Color.paper, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
     }
 
@@ -78,18 +71,58 @@ struct RuledRecipeRow: View {
                 .font(.system(.title3, design: .serif, weight: .semibold))
                 .foregroundStyle(Color.ink)
                 .multilineTextAlignment(.leading)
-                .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+                .lineLimit(nil)
+                .fixedSize(horizontal: false, vertical: true)
             metaLine
+            if let extra = extraText {
+                Text(verbatim: extra.text)
+                    .typeStyle(.footnote)
+                    .fontWeight(.semibold)
+                    .foregroundStyle(extra.isAccent ? Color.cobalt : Color.inkSoft)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if !allergenWarning.isEmpty {
                 AllergenWarningLine(allergens: allergenWarning)
             }
+            ingredientStatus
+        }
+    }
+
+    @ViewBuilder
+    private var ingredientStatus: some View {
+        if match.missing.isEmpty {
+            // If the ingredient cut-outs would squeeze the status on a narrow
+            // phone, keep the full-size text and use a single decorative glyph.
+            ViewThatFits(in: .horizontal) {
+                IngredientStack(match: match)
+                Label {
+                    Text("Hepsi var")
+                } icon: {
+                    Image(systemName: "checkmark.circle.fill")
+                        .accessibilityHidden(true)
+                }
+                .typeStyle(.footnote)
+                .fontWeight(.semibold)
+                .foregroundStyle(Color.olive)
+                .fixedSize(horizontal: false, vertical: true)
+            }
+        } else {
+            // Only the decorative artwork and +N scale limit here. The spoken
+            // missing-ingredient line above keeps the full Dynamic Type size.
             IngredientStack(match: match)
-                .padding(.top, Space.s1)
+                .dynamicTypeSize(...DynamicTypeSize.xLarge)
         }
     }
 
     private var metaLine: some View {
-        RecipeFactLine(recipe: match.recipe, extra: extraText)
+        HStack(alignment: .firstTextBaseline, spacing: Space.s1) {
+            Image(systemName: "clock")
+                .font(.footnote)
+                .foregroundStyle(Color.inkSoft)
+                .accessibilityHidden(true)
+            RecipeFactLine(recipe: match.recipe)
+        }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private var extraText: (text: String, isAccent: Bool)? {

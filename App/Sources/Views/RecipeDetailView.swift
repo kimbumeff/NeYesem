@@ -485,8 +485,12 @@ private struct DetailSofraImage: View {
         // first facts stay above the fold.
         .aspectRatio(photo == nil ? Self.cutoutAspect : 1, contentMode: .fit)
         .frame(maxWidth: .infinity)
-        .background(Color.paper)
-        .clipped()
+        .background {
+            if photo == nil { KitchenLinen() }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: Radius.hero, style: .continuous))
+        .screenMargin()
+        .padding(.top, Space.s2)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Tarif fotoğrafı"))
         .accessibilityAddTraits(.isImage)

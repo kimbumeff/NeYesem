@@ -124,7 +124,17 @@ struct HomeView: View {
     private var mastheadSection: some View {
         let hour = Calendar.current.component(.hour, from: Date.now)
         let slot = MealSlot(hour: hour)
-        return Masthead(kicker: HomeMastheadText.kicker(for: Date.now, slot: slot), trailing: { EmptyView() }) {
+        return VStack(alignment: .leading, spacing: Space.s3) {
+            HStack(spacing: Space.s2) {
+                Image(systemName: HomeMastheadText.symbol(for: slot))
+                    .foregroundStyle(Color.cobalt)
+                    .accessibilityHidden(true)
+                Kicker(HomeMastheadText.kicker(for: Date.now, slot: slot))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                Rule().layoutPriority(-1)
+            }
+            .padding(.top, Space.s3)
             mastheadContent(slot: slot, hour: hour)
         }
         .screenMargin()
@@ -159,7 +169,7 @@ struct HomeView: View {
                     .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.6), trigger: store.cookableNow.count)
                     .accessibilityElement(children: .combine)
                     .accessibilityLabel(spokenLabel)
-                    .accessibilityValue(Text("Öneri: \(featured.recipe.displayTitle)"))
+                    .accessibilityValue(Text("Öneri: \(featured.recipe.displayTitle)") + Text(verbatim: ". " + HomeMastheadText.facts(for: featured.recipe)))
                     .accessibilityIdentifier("home_cta")
                     .contextMenu { heroMenu(featured) }
                 heroActions(featured)
@@ -205,15 +215,15 @@ struct HomeView: View {
 
     /// The masthead's one primary action plus "Başka öner".
     private func heroActions(_ featured: RecipeMatch) -> some View {
-        let minutes: Int = featured.recipe.cookingTimeMinutes
-        return HStack(spacing: Space.s3) {
+        HStack(spacing: Space.s3) {
             if featured.tier == .canCookNow {
                 NavigationLink(value: featured.recipe) {
                     HStack(spacing: Space.s2) {
                         Text("Tarifi aç")
-                        Spacer(minLength: Space.s2)
-                        Text(String(appLocalized: "\(minutes) dk"))
-                            .typeStyle(.numeralS)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
+                        Image(systemName: "arrow.right")
+                            .accessibilityHidden(true)
                     }
                 }
                 .buttonStyle(PrimaryButtonStyle())
@@ -392,6 +402,15 @@ private enum HomeMastheadText {
         return "\(weekday) · \(mealWord(for: slot))"
     }
 
+    static func symbol(for slot: MealSlot) -> String {
+        switch slot {
+        case .breakfast: return "sunrise.fill"
+        case .lunch: return "sun.max.fill"
+        case .dinner: return "sunset.fill"
+        case .lateNight: return "moon.stars.fill"
+        }
+    }
+
     static func mealWord(for slot: MealSlot) -> String {
         switch slot {
         case .breakfast: return String(appLocalized: "Sabah")
@@ -422,9 +441,7 @@ private enum HomeMastheadText {
 
 // MARK: - Masthead pieces
 
-/// v3 masthead: the sentence "Bu akşam *menemen* var." (dish italic, tomato), one line saying why
-/// (an owned ingredient that spoils soon, or time and servings), then the cut-out dish bleeding
-/// off the trailing edge with up to three owned ingredients set in front of it.
+/// The recommendation remains one navigation target, including the ingredients and facts.
 private struct HomeMastheadDish: View {
     let match: RecipeMatch
     let leadIn: String
@@ -440,10 +457,17 @@ private struct HomeMastheadDish: View {
             headline
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-            Text(verbatim: reason)
-                .typeStyle(.callout)
-                .foregroundStyle(Color.inkSoft)
-                .fixedSize(horizontal: false, vertical: true)
+            if let soonest = spoilingSoon.first,
+               let word = FreshnessRing.word(daysLeft: soonest.days) {
+                HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
+                    Image(systemName: "leaf.fill")
+                        .foregroundStyle(FreshnessRing.tint(daysLeft: soonest.days))
+                    Text(verbatim: "\(IngredientNames.displayStored(soonest.item.displayName)): \(word)")
+                        .typeStyle(.callout)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .foregroundStyle(Color.inkSoft)
+                }
+            }
             stage
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -474,41 +498,55 @@ private struct HomeMastheadDish: View {
             .sorted { $0.days < $1.days }
     }
 
-    private var reason: String {
-        let facts: String = HomeMastheadText.facts(for: match.recipe)
-        guard let soonest = spoilingSoon.first,
-              let word = FreshnessRing.word(daysLeft: soonest.days) else { return facts }
-        let name: String = IngredientNames.displayStored(soonest.item.displayName)
-        return String(appLocalized: "\(facts). \(name): \(word).")
-    }
-
     /// Up to three owned ingredients that have artwork, for the still life.
     private var props: [String] {
-        let names = match.owned.map(\.name).filter { Illustration.ingredient($0) != nil }
-        return Array(names.prefix(HomeLayout.propCount))
+        Array(match.owned.lazy.map(\.name).filter { Illustration.ingredient($0) != nil }.prefix(HomeLayout.propCount))
     }
 
     private var stage: some View {
-        ZStack(alignment: .bottomLeading) {
-            PlateImage(recipe: match.recipe, size: .hero)
-                .containerRelativeFrame(.horizontal) { width, _ in
-                    // The nearest scroll view spans both pages.
-                    (isSpread ? width / 2 : width) * HomeLayout.plateShare
+        let dish = match.recipe
+        let shape = RoundedRectangle(cornerRadius: Radius.hero, style: .continuous)
+        return Group {
+            if dynamicTypeSize > .xLarge {
+                VStack(alignment: .leading, spacing: Space.s2) {
+                    Text(verbatim: HomeMastheadText.facts(for: dish))
+                        .typeStyle(.callout)
+                        .foregroundStyle(Color.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, Space.s4)
+                        .padding(.top, Space.s4)
+                    plate
+                        .frame(maxWidth: .infinity)
                 }
-                .frame(maxWidth: .infinity, alignment: .trailing)
-                .offset(x: HomeLayout.plateBleed)
-                .opacity(isPlateVisible ? 1 : 0)
-                .scaleEffect(isPlateVisible || reduceMotion ? 1 : HomeLayout.plateEntryScale)
-            if !dynamicTypeSize.isAccessibilitySize {
-                HStack(alignment: .bottom, spacing: -Space.s2) {
-                    ForEach(Array(props.enumerated()), id: \.offset) { index, name in
-                        PlateImage(ingredient: name, size: .m)
-                            .rotationEffect(.degrees(HomeLayout.propTilt[index % HomeLayout.propTilt.count]))
+            } else {
+                HStack(spacing: 0) {
+                    VStack(alignment: .leading, spacing: Space.s3) {
+                        fact("clock", String(appLocalized: "\(dish.cookingTimeMinutes) dk"))
+                        fact("person.2", String(appLocalized: "\(dish.servings) kişi"))
+                        fact("chart.bar", dish.difficulty.displayName.localizedKey)
+                        if !props.isEmpty {
+                            HStack(spacing: -Space.s3) {
+                                ForEach(Array(props.enumerated()), id: \.offset) { index, name in
+                                    PlateImage(ingredient: name, size: .xs)
+                                        .rotationEffect(.degrees(HomeLayout.propTilt[index % HomeLayout.propTilt.count]))
+                                }
+                            }
+                            .padding(.top, Space.s1)
+                        }
                     }
+                    .padding(.leading, Space.s4)
+                    .padding(.vertical, Space.s4)
+                    .layoutPriority(1)
+                    plate.frame(maxWidth: .infinity, alignment: .trailing)
                 }
-                .padding(.bottom, Space.s2)
             }
         }
+        .frame(maxWidth: .infinity)
+        .background {
+            KitchenLinen()
+        }
+        .clipShape(shape)
+        .overlay { shape.strokeBorder(Color.ink.opacity(0.06)) }
         .accessibilityHidden(true)
         .onAppear {
             withAnimation(Motion.appear.animation(reduceMotion: reduceMotion)) {
@@ -516,13 +554,31 @@ private struct HomeMastheadDish: View {
             }
         }
     }
+
+    private func fact(_ symbol: String, _ value: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
+            Image(systemName: symbol)
+                .frame(width: Space.s5)
+                .foregroundStyle(Color.cobalt)
+            Text(verbatim: value)
+                .monospacedDigit()
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .foregroundStyle(Color.ink)
+        .typeStyle(.footnote)
+        .fontWeight(.semibold)
+    }
+
+    private var plate: some View {
+        PlateImage(recipe: match.recipe, size: .hero)
+            .frame(maxWidth: isSpread ? 320 : 360)
+            .padding(.vertical, Space.s2)
+            .opacity(isPlateVisible ? 1 : 0)
+            .scaleEffect(isPlateVisible || reduceMotion ? 1 : HomeLayout.plateEntryScale)
+    }
 }
 
-/// Measures of the v3 masthead.
 enum HomeLayout {
-    /// Share of the content width the dish takes; it then bleeds past the trailing edge.
-    static let plateShare: CGFloat = 0.66
-    static let plateBleed: CGFloat = 24
     static let plateEntryScale: CGFloat = 0.94
     static let propCount = 3
     static let propTilt: [Double] = [-8, 6, -3]
@@ -654,7 +710,7 @@ private struct HomeShelfItem: View {
     let item: InventoryItem
     let daysLeft: Int?
 
-    static let width: CGFloat = 72
+    @ScaledMetric(relativeTo: .footnote) private var itemWidth: CGFloat = 80
 
     var body: some View {
         VStack(spacing: Space.s1) {
@@ -663,17 +719,17 @@ private struct HomeShelfItem: View {
                 .typeStyle(.footnote)
                 .fontWeight(.semibold)
                 .foregroundStyle(Color.ink)
-                .lineLimit(1)
-                .minimumScaleFactor(0.85)
+                .lineLimit(2)
+                .multilineTextAlignment(.center)
             if let word = FreshnessRing.word(daysLeft: daysLeft) {
                 Text(verbatim: word)
                     .typeStyle(.footnote)
                     .fontWeight(.semibold)
                     .foregroundStyle(daysLeft.map { $0 <= HomeLayout.soonDays } == true ? FreshnessRing.tint(daysLeft: daysLeft) : Color.inkSoft)
-                    .lineLimit(1)
+                    .lineLimit(2)
             }
         }
-        .frame(width: HomeShelfItem.width)
+        .frame(width: itemWidth)
         .accessibilityElement(children: .combine)
     }
 }

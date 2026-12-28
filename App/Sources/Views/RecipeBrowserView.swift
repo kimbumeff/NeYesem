@@ -49,7 +49,7 @@ struct RecipeGroup: Identifiable {
 }
 
 /// "Tarifler" (docs/design/screens/recipes.md): system search + segmented mode, a result phrase,
-/// boxless filter words, then a ruled list grouped under sticky dotted index headers. No cards.
+/// filter words, then recipe cards grouped under sticky category headers.
 struct RecipeBrowserView: View {
     @Environment(KitchenStore.self) private var store
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -66,7 +66,8 @@ struct RecipeBrowserView: View {
 
     /// iPad: recipe rows in two columns.
     private var isSpread: Bool {
-        SpreadLayout.isSpread(sizeClass: horizontalSizeClass, width: screenWidth)
+        !dynamicTypeSize.isAccessibilitySize
+            && SpreadLayout.isSpread(sizeClass: horizontalSizeClass, width: screenWidth)
     }
 
     private var trimmedSearch: String {
@@ -194,7 +195,6 @@ struct RecipeBrowserView: View {
         .listSectionSeparator(.hidden)
     }
 
-    /// System segmented control; a menu at accessibility sizes so the Turkish labels never clip.
     /// v3 segments (they stack vertically at accessibility sizes).
     private var modePicker: some View {
         ChoiceSegments(selection: $mode, identifier: "discovery_mode") { $0.title }
@@ -202,20 +202,22 @@ struct RecipeBrowserView: View {
 
     /// "12 tarif · elindekiyle" / "17 tarif · 2 filtre  Temizle".
     private func summaryRow(count: Int) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: Space.s3) {
+        AdaptiveStack(verticalAlignment: .firstTextBaseline, spacing: Space.s2) {
             Text(verbatim: summaryText(count: count))
                 .typeStyle(.meta)
-                .foregroundStyle(Color.inkSoft)
+                .fontWeight(.semibold)
+                .foregroundStyle(Color.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .countTransition(value: count)
                 .accessibilityIdentifier("discovery_result_count")
-            Spacer(minLength: 0)
             if !filters.isEmpty {
                 Button("Temizle", action: clearFilters)
                     .buttonStyle(TextButtonStyle())
                     .accessibilityIdentifier("discovery_clear_filters")
             }
         }
-        .frame(minHeight: Theme.minHit)
+        .frame(minHeight: filters.isEmpty ? Space.s8 : Theme.minHit)
     }
 
     private func summaryText(count: Int) -> String {
@@ -507,26 +509,26 @@ private struct BrowserRowInsets: ViewModifier {
     }
 }
 
-/// Sticky index header "KAHVALTI ··········· 5" (recipes.md ⑤): section rule, kicker, dotted
-/// leader, count in the category's print tone. One VoiceOver header: "Kahvaltı, 5 tarif".
+/// Sticky category index with one VoiceOver header: "Kahvaltı, 5 tarif".
 private struct BrowserIndexHeader: View {
     let title: String
     let count: Int
     let tint: Color
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.s2) {
-            Rule(.section)
-            HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
-                Kicker(title)
-                BrowserDotLeader()
-                    .stroke(Color.rule, style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [0, 6]))
-                    .frame(minWidth: Space.s4, maxWidth: .infinity)
-                    .frame(height: Space.s1)
-                Text(verbatim: "\(count)")
-                    .typeStyle(.numeralS)
-                    .foregroundStyle(tint)
-            }
+        HStack(alignment: .center, spacing: Space.s2) {
+            Kicker(title, color: tint)
+                .fixedSize(horizontal: false, vertical: true)
+                .layoutPriority(1)
+            BrowserDotLeader()
+                .stroke(Color.ruleStrong.opacity(0.55), style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [0, 6]))
+                .frame(minWidth: Space.s2, maxWidth: .infinity)
+                .frame(height: Space.s1)
+            Text(verbatim: "\(count)")
+                .typeStyle(.numeralS)
+                .monospacedDigit()
+                .foregroundStyle(tint)
+                .fixedSize()
         }
         .padding(.top, Space.s3)
         .padding(.bottom, Space.s2)

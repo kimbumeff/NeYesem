@@ -2,11 +2,10 @@ import NeYesemCore
 import StoreKit
 import SwiftUI
 
-/// Profile section (profile.md ②): current plan, this month's remaining free AI uses as a
-/// typographic table (Archivo numerals, no icons or meters), and the next step ("Premium'a geç"
-/// text action opens the paywall, "Aboneliği yönet" opens Apple's sheet).
+/// The account plan, its actions and one row per monthly allowance.
 /// The surrounding profile presents both sheets even when this section scrolls offscreen.
 struct PremiumStatusView: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(SubscriptionStore.self) private var subscriptions
     @Environment(RemoteFlags.self) private var flags
     @Environment(AIClient.self) private var ai
@@ -18,33 +17,38 @@ struct PremiumStatusView: View {
 
     var body: some View {
         Section {
-            LabeledContent("Plan") {
-                Text(verbatim: planName)
-                    .typeStyle(subscriptions.isPremium ? .rowTitle : .body)
-                    .foregroundStyle(subscriptions.isPremium ? Color.olive : Color.inkSoft)
-            }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text("Plan"))
-            .accessibilityValue(Text(verbatim: planName))
-            .accessibilityIdentifier("premium_plan")
+            VStack(alignment: .leading, spacing: Space.s2) {
+                planSummary
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Text("Plan"))
+                    .accessibilityValue(Text(verbatim: planName))
+                    .accessibilityIdentifier("premium_plan")
 
-            if subscriptions.isPremium {
-                Text(verbatim: renewalText)
-                    .typeStyle(.footnote)
-                    .foregroundStyle(Color.inkSoft)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("premium_renewal_status")
+                if subscriptions.isPremium {
+                    Text(verbatim: renewalText)
+                        .typeStyle(.callout)
+                        .foregroundStyle(Color.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("premium_renewal_status")
+                }
             }
+            .padding(.vertical, Space.s3)
+
             if subscriptions.isEnabled {
                 Button {
                     Task { restoreResult = await subscriptions.restorePurchases() }
                 } label: {
-                    HStack {
+                    HStack(spacing: Space.s2) {
+                        if subscriptions.isRestoring {
+                            ProgressView().controlSize(.small)
+                        } else {
+                            Image(systemName: "arrow.clockwise")
+                                .accessibilityHidden(true)
+                        }
                         Text("Satın alımları geri yükle")
                             .fixedSize(horizontal: false, vertical: true)
-                        if subscriptions.isRestoring { ProgressView() }
                     }
-                    .frame(minHeight: 44)
+                    .frame(maxWidth: .infinity, minHeight: Theme.minHit, alignment: .leading)
                 }
                 .buttonStyle(TextButtonStyle())
                 .disabled(subscriptions.isRestoring || subscriptions.isPurchasing)
@@ -76,7 +80,7 @@ struct PremiumStatusView: View {
                 .accessibilityIdentifier("premium_verify_existing")
             }
 
-            ForEach(AIFeature.allCases, id: \.self) { feature in
+            ForEach(allowances, id: \.self) { feature in
                 UsageMeterRow(
                     feature: feature,
                     remaining: ai.remainingUses(feature),
@@ -85,9 +89,20 @@ struct PremiumStatusView: View {
             }
 
             if subscriptions.isPremium {
-                Button("Aboneliği yönet") { isManagingSubscription = true }
-                    .buttonStyle(TextButtonStyle())
-                    .accessibilityIdentifier("premium_manage")
+                Button {
+                    isManagingSubscription = true
+                } label: {
+                    HStack(spacing: Space.s2) {
+                        Text("Aboneliği yönet")
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right")
+                            .imageScale(.small)
+                            .accessibilityHidden(true)
+                    }
+                }
+                .buttonStyle(TextButtonStyle())
+                .accessibilityIdentifier("premium_manage")
             } else {
                 PremiumUpgradeCard(loadFailed: loadFailed) { isPaywallPresented = true }
                     .accessibilityIdentifier("premium_upgrade")
@@ -97,6 +112,39 @@ struct PremiumStatusView: View {
             ProfileSectionHead(title: String(appLocalized: "Premium"))
         } footer: {
             Text(footerText)
+        }
+    }
+
+    private var planSummary: some View {
+        HStack(spacing: Space.s3) {
+            if !typeSize.isAccessibilitySize {
+                Image(systemName: subscriptions.isPremium ? "checkmark.seal.fill" : "person.crop.circle")
+                    .font(.title2)
+                    .foregroundStyle(subscriptions.isPremium ? Color.olive : Color.inkSoft)
+                    .frame(minWidth: Theme.minHit, minHeight: Theme.minHit)
+                    .background(Color.paper, in: Circle())
+                    .accessibilityHidden(true)
+            }
+            VStack(alignment: .leading, spacing: Space.s1) {
+                Text("Plan")
+                    .typeStyle(.meta)
+                    .foregroundStyle(Color.inkSoft)
+                Text(verbatim: planName)
+                    .typeStyle(.title2)
+                    .foregroundStyle(Color.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    /// Photo, receipt and dish recognition all spend from the same balance.
+    /// Keep the order of the first appearance of each feature pool.
+    private var allowances: [AIFeature] {
+        var seen = Set<AIFeature>()
+        return AIFeature.allCases.filter { feature in
+            guard !seen.contains(feature) else { return false }
+            seen.formUnion(flags.usageLimits.pool(of: feature))
+            return true
         }
     }
 
@@ -138,24 +186,67 @@ struct PremiumStatusView: View {
     }
 }
 
-/// "AI Şef ········ 2/3 kaldı": name in `body`, value in Archivo numerals; the premium fair-use
-/// cap ("ayda 200") for premium (`remaining == nil`). Coral only when the quota is used up.
+/// Free accounts show remaining uses. Subscribers see monthly caps, never a balance.
 private struct UsageMeterRow: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let feature: AIFeature
     let remaining: Int?
     let limits: UsageLimits
 
+    private var otherTitles: String {
+        let pool = limits.pool(of: feature)
+        return AIFeature.allCases.filter { $0 != feature && pool.contains($0) }
+            .map(\.premiumTitle).joined(separator: " · ")
+    }
+
     var body: some View {
-        AdaptiveStack(verticalAlignment: .firstTextBaseline, spacing: Space.s2) {
-            Text(verbatim: feature.premiumTitle)
-                .typeStyle(.body)
-                .foregroundStyle(Color.ink)
-            Spacer(minLength: Space.s2)
-            Text(verbatim: valueText)
-                .typeStyle(.numeralS)
-                .foregroundStyle(valueColor)
+        HStack(alignment: .firstTextBaseline, spacing: Space.s3) {
+            if !typeSize.isAccessibilitySize {
+                Image(systemName: feature.premiumSymbol)
+                    .font(.body)
+                    .foregroundStyle(Color.inkSoft)
+                    .frame(minWidth: Space.s6)
+                    .accessibilityHidden(true)
+            }
+            VStack(alignment: .leading, spacing: Space.s1) {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
+                        title.fixedSize(horizontal: true, vertical: true)
+                        Spacer(minLength: 0)
+                        quantity.fixedSize(horizontal: true, vertical: true)
+                    }
+                    VStack(alignment: .leading, spacing: Space.s1) {
+                        title
+                        quantity
+                    }
+                }
+                if !otherTitles.isEmpty {
+                    Text(verbatim: otherTitles)
+                        .typeStyle(.footnote)
+                        .foregroundStyle(Color.inkSoft)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
         }
-        .accessibilityElement(children: .combine)
+        .padding(.vertical, Space.s2)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: [feature.premiumTitle, otherTitles]
+            .filter { !$0.isEmpty }.joined(separator: ", ")))
+        .accessibilityValue(Text(verbatim: valueText))
+    }
+
+    private var title: some View {
+        Text(verbatim: feature.premiumTitle)
+            .typeStyle(.body)
+            .foregroundStyle(Color.ink)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var quantity: some View {
+        Text(verbatim: valueText)
+            .typeStyle(.numeralS)
+            .foregroundStyle(valueColor)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private var valueText: String {
@@ -169,7 +260,7 @@ private struct UsageMeterRow: View {
 
     private var valueColor: Color {
         guard let remaining else { return .olive }
-        return remaining == 0 ? .accent : .inkSoft
+        return remaining == 0 ? .cobalt : .ink
     }
 }
 

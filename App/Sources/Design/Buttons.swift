@@ -38,7 +38,7 @@ struct PrimaryButtonStyle: ButtonStyle {
             .padding(.vertical, Space.s3)
             .frame(maxWidth: .infinity, minHeight: ButtonMetrics.filledHeight)
             .background(fill, in: shape)
-            .shadow(color: enabled ? Color.accent.opacity(0.35) : .clear, radius: 12, x: 0, y: 8)
+            .shadow(color: enabled ? Color.accent.opacity(0.18) : .clear, radius: 8, x: 0, y: 4)
             .contentShape(shape)
             .scaleEffect(configuration.isPressed && !reduceMotion ? ButtonMetrics.pressedScale : 1)
             .allowsHitTesting(!isLoading)
