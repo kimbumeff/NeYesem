@@ -163,7 +163,7 @@ struct InventoryView: View {
 
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
-        ToolbarItem(placement: .topBarLeading) {
+        ToolbarItem(placement: horizontalSizeClass == .regular ? .topBarTrailing : .topBarLeading) {
             NavigationLink {
                 CookHistoryView()
             } label: {
@@ -187,7 +187,8 @@ struct InventoryView: View {
         ToolbarItem(placement: .topBarTrailing) {
             sortMenu
         }
-        ToolbarItem(placement: .topBarTrailing) {
+        // Give Add its own side on iPad, away from the tab strip overflow.
+        ToolbarItem(placement: horizontalSizeClass == .regular ? .topBarLeading : .topBarTrailing) {
             Button(action: onAddTapped) {
                 Image(systemName: "plus")
             }

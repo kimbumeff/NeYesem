@@ -159,9 +159,13 @@ struct RecipeBrowserView: View {
             .modifier(DebouncedRecipeSearch(appliedText: $appliedSearch))
             .autocorrectionDisabled()
             .toolbar {
+                // The regular-width tab strip competes with trailing toolbar buttons.
+                if horizontalSizeClass == .regular {
+                    ToolbarItem(placement: .topBarLeading) { chefButton }
+                }
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     libraryButton
-                    chefButton
+                    if horizontalSizeClass != .regular { chefButton }
                     filterButton
                 }
             }

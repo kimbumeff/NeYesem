@@ -57,6 +57,7 @@ final class KitchenDesignUITests: XCTestCase {
     func testPantryAndShopping() {
         let app = launch()
         app.nyOpenTab(isPad ? "My Pantry" : "Dolabım")
+        if isPad { nySnapshot("design-pantry-actions") }
         XCTAssertTrue(app.buttons["inventory_add"].nyWaitUntilHittable())
         nySnapshot("design-pantry")
         app.nyOpenTab(isPad ? "Shopping" : "Alışveriş")
@@ -70,6 +71,7 @@ final class KitchenDesignUITests: XCTestCase {
         nySnapshot("design-intro")
         app.buttons["onboarding_skip"].nyTapWhenHittable()
         app.nyOpenTab(isPad ? "Recipes" : "Tarifler")
+        if isPad { nySnapshot("design-recipes-actions") }
         app.buttons["open_chef"].nyTapWhenHittable()
         let generate = app.buttons["chef_generate"]
         XCTAssertTrue(generate.waitForExistence(timeout: UITestTimeout.long))
@@ -92,8 +94,15 @@ final class KitchenDesignUITests: XCTestCase {
         XCTAssertGreaterThanOrEqual(restore.frame.height, 44)
         nySnapshot("design-profile")
         let upgrade = app.buttons["premium_upgrade"]
-        XCTAssertTrue(app.nyScrollTo(upgrade))
-        let bar = app.navigationBars.firstMatch
+        if isPad {
+            // A screen-wide flick can jump over a row in the short profile form sheet.
+            let reached = app.nyDragIntoView(upgrade)
+            nySnapshot("design-upgrade")
+            XCTAssertTrue(reached)
+        } else {
+            XCTAssertTrue(app.nyScrollTo(upgrade))
+        }
+        let bar = app.navigationBars[isPad ? "Profile" : "Profil"]
         if bar.exists, upgrade.frame.minY < bar.frame.maxY + 8 {
             let center = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
             center.press(forDuration: 0.05, thenDragTo: center.withOffset(CGVector(dx: 0, dy: 180)))
