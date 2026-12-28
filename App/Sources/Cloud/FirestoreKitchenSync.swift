@@ -39,7 +39,7 @@ final class FirestoreKitchenSync: KitchenCloudSync {
     private var recipesRef: CollectionReference { kitchenRef.collection("recipes") }
     private var preferencesRef: DocumentReference { userRef.collection("settings").document("preferences") }
 
-    private enum SyncReadError: Error { case pendingWrites }
+    private enum SyncReadError: Error { case pendingWrites, invalidDocumentID }
 
     // MARK: Read
 
@@ -55,10 +55,10 @@ final class FirestoreKitchenSync: KitchenCloudSync {
               !recipes.metadata.hasPendingWrites, !preferences.metadata.hasPendingWrites else {
             throw SyncReadError.pendingWrites
         }
-        return KitchenSnapshot(
+        return try KitchenSnapshot(
             inventory: Self.decodeAll(inventory, as: InventoryItem.self),
             shopping: Self.decodeAll(shopping, as: ShoppingItem.self),
-            preferences: Self.decodePreferences(preferences) ?? .empty,
+            preferences: Self.decodePreferences(preferences),
             savedRecipes: Self.decodeAll(recipes, as: SavedRecipe.self)
         )
     }
@@ -71,24 +71,27 @@ final class FirestoreKitchenSync: KitchenCloudSync {
         listeners = [
             inventoryRef.addSnapshotListener(includeMetadataChanges: true) { snapshot, error in
                 if let snapshot, error == nil, snapshot.metadata.isFromCache || snapshot.metadata.hasPendingWrites { return }
-                let update = snapshot.map { CloudUpdate.inventory(Self.decodeAll($0, as: InventoryItem.self)) }
-                Self.deliver(update, error, onUpdate, onError)
+                Self.deliver(snapshot, error, onUpdate, onError) {
+                    .inventory(try Self.decodeAll($0, as: InventoryItem.self))
+                }
             },
             shoppingRef.addSnapshotListener(includeMetadataChanges: true) { snapshot, error in
                 if let snapshot, error == nil, snapshot.metadata.isFromCache || snapshot.metadata.hasPendingWrites { return }
-                let update = snapshot.map { CloudUpdate.shopping(Self.decodeAll($0, as: ShoppingItem.self)) }
-                Self.deliver(update, error, onUpdate, onError)
+                Self.deliver(snapshot, error, onUpdate, onError) {
+                    .shopping(try Self.decodeAll($0, as: ShoppingItem.self))
+                }
             },
             recipesRef.addSnapshotListener(includeMetadataChanges: true) { snapshot, error in
                 if let snapshot, error == nil, snapshot.metadata.isFromCache || snapshot.metadata.hasPendingWrites { return }
-                let update = snapshot.map { CloudUpdate.savedRecipes(Self.decodeAll($0, as: SavedRecipe.self)) }
-                Self.deliver(update, error, onUpdate, onError)
+                Self.deliver(snapshot, error, onUpdate, onError) {
+                    .savedRecipes(try Self.decodeAll($0, as: SavedRecipe.self))
+                }
             },
             preferencesRef.addSnapshotListener(includeMetadataChanges: true) { snapshot, error in
                 if let snapshot, error == nil, snapshot.metadata.isFromCache || snapshot.metadata.hasPendingWrites { return }
-                // An unreadable document must never wipe the user's allergies: skip it instead.
-                let update = snapshot.flatMap(Self.decodePreferences).map(CloudUpdate.preferences)
-                Self.deliver(update, error, onUpdate, onError)
+                Self.deliver(snapshot, error, onUpdate, onError) {
+                    .preferences(try Self.decodePreferences($0))
+                }
             }
         ]
     }
@@ -185,40 +188,51 @@ final class FirestoreKitchenSync: KitchenCloudSync {
 
     // MARK: Decoding
 
-    nonisolated private static func deliver(
-        _ update: CloudUpdate?,
+    nonisolated private static func deliver<Snapshot>(
+        _ snapshot: Snapshot?,
         _ error: Error?,
         _ onUpdate: @escaping @MainActor (CloudUpdate) -> Void,
-        _ onError: @escaping @MainActor (Error) -> Void
+        _ onError: @escaping @MainActor (Error) -> Void,
+        decode: (Snapshot) throws -> CloudUpdate
     ) {
-        if let error {
+        do {
+            if let error { throw error }
+            guard let snapshot else { return }
+            let update = try decode(snapshot)
+            Task { @MainActor in onUpdate(update) }
+        } catch {
             logger.error("Listener failed: \(error.localizedDescription, privacy: .private)")
             Task { @MainActor in onError(error) }
-        } else if let update {
-            Task { @MainActor in onUpdate(update) }
         }
     }
 
-    /// Skips (and logs) documents that cannot be decoded instead of failing the whole collection.
-    nonisolated private static func decodeAll<Record: Decodable>(_ snapshot: QuerySnapshot, as type: Record.Type) -> [Record] {
-        snapshot.documents.compactMap { document in
-            do {
-                return try document.data(as: Record.self)
-            } catch {
-                logger.error("Skipping unreadable document \(document.documentID, privacy: .private): \(String(describing: error), privacy: .private)")
-                return nil
+    // A collection is a replacement, not a delta. Omitting one bad document would
+    // be indistinguishable from a remote deletion on a previously synced device.
+    nonisolated static func checkedRecords<Source, Record: Identifiable>(
+        _ sources: [Source], decode: (Source) throws -> (String, Record)
+    ) throws -> [Record] where Record.ID == UUID {
+        var ids = Set<UUID>()
+        return try sources.map { source in
+            let (key, record) = try decode(source)
+            guard UUID(uuidString: key) == record.id, ids.insert(record.id).inserted else {
+                throw SyncReadError.invalidDocumentID
             }
+            return record
         }
     }
 
-    /// `.empty` when nothing is stored yet; `nil` when the stored document cannot be read.
-    nonisolated private static func decodePreferences(_ snapshot: DocumentSnapshot) -> UserPreferences? {
-        guard snapshot.exists else { return .empty }
-        do {
-            return try snapshot.data(as: UserPreferences.self)
-        } catch {
-            logger.error("Unreadable preferences: \(String(describing: error), privacy: .private)")
-            return nil
+    nonisolated private static func decodeAll<Record: Decodable & Identifiable>(
+        _ snapshot: QuerySnapshot, as type: Record.Type
+    ) throws -> [Record] where Record.ID == UUID {
+        try checkedRecords(snapshot.documents) { document in
+            (document.documentID, try document.data(as: Record.self))
         }
+    }
+
+    // Only an absent document represents empty preferences. Malformed data stops
+    // the merge so the client cannot publish defaults over an existing allergy list.
+    nonisolated private static func decodePreferences(_ snapshot: DocumentSnapshot) throws -> UserPreferences {
+        guard snapshot.exists else { return .empty }
+        return try snapshot.data(as: UserPreferences.self)
     }
 }

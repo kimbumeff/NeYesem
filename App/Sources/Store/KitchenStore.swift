@@ -310,26 +310,25 @@ final class KitchenStore {
 
     private func applyRemote(_ update: CloudUpdate, generation: Int) {
         guard generation == cloudGeneration else { return }
-        // Firestore returns documents by id; keep the order the user added things in.
-        // Only re-match / re-filter when the update can change the recipe matches.
+        // Publish only a durable snapshot. Otherwise the next local edit could
+        // silently commit a cloud change that failed its first disk write.
+        let next: KitchenSnapshot
         switch update {
         case let .inventory(items):
-            inventory = items.sorted { $0.createdAt < $1.createdAt }
-            rerank()
+            next = snapshot.with(inventory: items.sorted { $0.createdAt < $1.createdAt })
         case let .shopping(items):
-            shopping = items.sorted { $0.createdAt < $1.createdAt }
+            next = snapshot.with(shopping: items.sorted { $0.createdAt < $1.createdAt })
         case let .preferences(value):
-            preferences = value
-            refilter()
+            next = snapshot.with(preferences: value)
         case let .savedRecipes(items):
-            savedRecipes = items.sorted { $0.createdAt < $1.createdAt }
-            rerank()
+            next = snapshot.with(savedRecipes: items.sorted { $0.createdAt < $1.createdAt })
         }
-        guard persistLocally() else {
+        guard persistLocally(next) else {
             stopCloud()
             syncStatus = .failed
             return
         }
+        replaceState(with: next)
         markSynced()
     }
 

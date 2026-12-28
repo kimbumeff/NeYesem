@@ -40,7 +40,7 @@ public struct KitchenSnapshot: Codable, Equatable, Sendable {
             shopping: try c.decodeIfPresent([ShoppingItem].self, forKey: .shopping) ?? [],
             preferences: try c.decodeIfPresent(UserPreferences.self, forKey: .preferences) ?? .empty,
             savedRecipes: try c.decodeIfPresent([SavedRecipe].self, forKey: .savedRecipes) ?? [],
-            deletions: (try? c.decodeIfPresent([UUID: Date].self, forKey: .deletions)) ?? [:]
+            deletions: try c.decodeIfPresent([UUID: Date].self, forKey: .deletions) ?? [:]
         )
     }
 
