@@ -122,7 +122,14 @@ struct HomeView: View {
     // MARK: ① Masthead
 
     private var mastheadSection: some View {
-        let hour = Calendar.current.component(.hour, from: Date.now)
+        var hour = Calendar.current.component(.hour, from: Date.now)
+        #if DEBUG && targetEnvironment(simulator)
+        // Keep the one-missing lunch fixture stable across runner time zones.
+        let arguments = ProcessInfo.processInfo.arguments
+        if arguments.contains("-uiTesting") && arguments.contains("-kitchenLunchFixture") {
+            hour = 12
+        }
+        #endif
         let slot = MealSlot(hour: hour)
         return VStack(alignment: .leading, spacing: Space.s3) {
             HStack(spacing: Space.s2) {

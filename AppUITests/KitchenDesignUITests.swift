@@ -17,12 +17,13 @@ final class KitchenDesignUITests: XCTestCase {
     }
 
     func testRecommendationAndShuffle() {
-        let app = launch()
+        let app = launch(extra: ["-kitchenLunchFixture"])
         let shuffle = app.buttons["home_shuffle"]
         XCTAssertTrue(shuffle.nyWaitUntilHittable())
         let suggestion = app.buttons["home_cta"]
         let before = suggestion.value as? String
-        XCTAssertNotNil(before)
+        XCTAssertTrue(before?.contains(isPad ? "1 ingredient missing" : "1 malzeme eksik") == true,
+                      "Must reproduce the missing-ingredient recommendation before switching")
         nySnapshot("design-home")
         shuffle.tap()
         let changed = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
@@ -65,7 +66,7 @@ final class KitchenDesignUITests: XCTestCase {
     }
 
     func testAdaptiveHome() {
-        let app = launch(extra: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
+        let app = launch(extra: ["-kitchenLunchFixture", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
         XCTAssertTrue(app.buttons["home_cta"].waitForExistence(timeout: UITestTimeout.long))
         nySnapshot("design-large")
         let open = app.buttons["home_open_recipe"]

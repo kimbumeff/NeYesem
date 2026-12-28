@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   integrated:
-    if: github.repository == 'kimbumeff/NeYesem' && github.actor == github.repository_owner && github.run_attempt == 1 && github.event.before == '8a50afb0328ef2e3cb048d62ec92614638ea1458'
+    if: github.repository == 'kimbumeff/NeYesem' && github.actor == github.repository_owner && github.run_attempt == 1 && github.event.before == 'a98e99cd881cf474808725ea21060b5a93b03ff8'
     runs-on: macos-26
     timeout-minutes: 55
     steps:
