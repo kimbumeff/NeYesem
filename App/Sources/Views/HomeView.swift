@@ -15,7 +15,7 @@ struct HomeView: View {
     @State private var isChefPresented = false
     @Environment(\.dynamicTypeSize) private var homeTypeSize
     @State private var screenWidth: CGFloat = 0
-    /// "Başka öner": how many times the user asked for another cookable dish.
+    /// Index in the current meal-time rotation.
     @State private var heroShuffle = 0
 
     /// Cookable rows under the masthead (spec ⑤: at most 4).
@@ -161,7 +161,8 @@ struct HomeView: View {
         let oneAwayMatches = store.safeMatches.filter { $0.tier == .oneMissing }
         // Time-of-day pick that is never a drink or a dessert.
         let picked = HeroRecipePicker.pick(cookable: store.cookableNow, oneAway: oneAwayMatches, hour: hour)
-        let featured = shuffled(picked)
+        let suggestions = heroSuggestions(startingWith: picked)
+        let featured = suggestions.isEmpty ? nil : suggestions[heroShuffle % suggestions.count]
         let spokenLabel = String(appLocalized: "\(ready) tarif şimdi hazır, \(oneAwayMatches.count) tarif bir malzeme uzakta")
         if let featured {
             VStack(alignment: .leading, spacing: Space.s4) {
@@ -169,10 +170,10 @@ struct HomeView: View {
                     .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.6), trigger: store.cookableNow.count)
                     .accessibilityElement(children: .combine)
                     .accessibilityLabel(spokenLabel)
-                    .accessibilityValue(Text("Öneri: \(featured.recipe.displayTitle)") + Text(verbatim: ". " + HomeMastheadText.facts(for: featured.recipe)))
+                    .accessibilityValue(Text("Öneri: \(featured.recipe.displayTitle)") + Text(verbatim: ". " + HomeMastheadText.facts(for: featured.recipe) + HomeMastheadText.spokenMissing(featured)))
                     .accessibilityIdentifier("home_cta")
                     .contextMenu { heroMenu(featured) }
-                heroActions(featured)
+                heroActions(featured, canShuffle: suggestions.count > 1)
                 if featured.tier != .canCookNow {
                     Button {
                         isChefPresented = true
@@ -205,34 +206,30 @@ struct HomeView: View {
         }
     }
 
-    /// The picker's dish, or after "Başka öner" the next cookable dish (never a drink or dessert).
-    private func shuffled(_ picked: RecipeMatch?) -> RecipeMatch? {
-        guard heroShuffle > 0, let picked, picked.tier == .canCookNow else { return picked }
-        let pool = store.cookableNow.filter { !HeroRecipePicker.excludedCategories.contains($0.recipe.category) }
-        guard pool.count > 1, let start = pool.firstIndex(where: { $0.id == picked.id }) else { return picked }
-        return pool[(start + heroShuffle) % pool.count]
+    /// Start with the meal-time pick, even if it needs one ingredient. Cycle only
+    /// through eligible alternatives, so a drink never enables a dead shuffle button.
+    private func heroSuggestions(startingWith picked: RecipeMatch?) -> [RecipeMatch] {
+        guard let picked else { return [] }
+        let alternatives = store.cookableNow.filter {
+            $0.id != picked.id && !HeroRecipePicker.excludedCategories.contains($0.recipe.category)
+        }
+        return [picked] + alternatives
     }
 
-    /// The masthead's one primary action plus "Başka öner".
-    private func heroActions(_ featured: RecipeMatch) -> some View {
+    private func heroActions(_ featured: RecipeMatch, canShuffle: Bool) -> some View {
         HStack(spacing: Space.s3) {
-            if featured.tier == .canCookNow {
-                NavigationLink(value: featured.recipe) {
-                    HStack(spacing: Space.s2) {
-                        Text("Tarifi aç")
-                            .fixedSize(horizontal: false, vertical: true)
-                        Spacer(minLength: 0)
-                        Image(systemName: "arrow.right")
-                            .accessibilityHidden(true)
-                    }
+            NavigationLink(value: featured.recipe) {
+                HStack(spacing: Space.s2) {
+                    Text("Tarifi aç")
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    Image(systemName: "arrow.right")
+                        .accessibilityHidden(true)
                 }
-                .buttonStyle(PrimaryButtonStyle())
-                .accessibilityIdentifier("home_open_recipe")
-            } else {
-                Button("Tarifleri gör", action: onShowRecipes)
-                    .buttonStyle(PrimaryButtonStyle())
             }
-            if store.cookableNow.count > 1 {
+            .buttonStyle(PrimaryButtonStyle())
+            .accessibilityIdentifier("home_open_recipe")
+            if canShuffle {
                 Button {
                     heroShuffle += 1
                 } label: {
@@ -250,23 +247,12 @@ struct HomeView: View {
         }
     }
 
-    /// Cookable hero opens the recipe; a one-away hero opens Tarifler in "1 Malzeme Al".
-    @ViewBuilder
+    /// Both the artwork and primary action lead to the dish actually shown.
     private func heroLink(featured: RecipeMatch, slot: MealSlot) -> some View {
-        let leadIn = featured.tier == .canCookNow
-            ? HomeMastheadText.leadIn(for: slot)
-            : String(appLocalized: "Bir malzemeyle")
-        if featured.tier == .canCookNow {
-            NavigationLink(value: featured.recipe) {
-                HomeMastheadDish(match: featured, leadIn: leadIn, isSpread: isSpread)
-            }
-            .buttonStyle(PressableRowStyle())
-        } else {
-            Button(action: onShowRecipes) {
-                HomeMastheadDish(match: featured, leadIn: leadIn, isSpread: isSpread)
-            }
-            .buttonStyle(PressableRowStyle())
+        NavigationLink(value: featured.recipe) {
+            HomeMastheadDish(match: featured, leadIn: HomeMastheadText.leadIn(for: slot), isSpread: isSpread)
         }
+        .buttonStyle(PressableRowStyle())
     }
 
     @ViewBuilder
@@ -429,6 +415,17 @@ private enum HomeMastheadText {
         }
     }
 
+    static func missing(_ match: RecipeMatch) -> String? {
+        guard let ingredient = match.missing.first else { return nil }
+        let count = match.missingCount
+        let label = String(appLocalized: "\(count) malzeme eksik")
+        return "\(label): \(ingredient.localizedName)"
+    }
+
+    static func spokenMissing(_ match: RecipeMatch) -> String {
+        missing(match).map { ". " + $0 } ?? ""
+    }
+
     /// "20 dk · 2 kişi · kolay"
     static func facts(for recipe: Recipe) -> String {
         let servingCount: Int = recipe.servings
@@ -457,7 +454,16 @@ private struct HomeMastheadDish: View {
             headline
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-            if let soonest = spoilingSoon.first,
+            if let missing = HomeMastheadText.missing(match) {
+                HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
+                    Image(systemName: "basket")
+                    Text(verbatim: missing)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .typeStyle(.callout)
+                .fontWeight(.semibold)
+                .foregroundStyle(Color.cobalt)
+            } else if let soonest = spoilingSoon.first,
                let word = FreshnessRing.word(daysLeft: soonest.days) {
                 HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
                     Image(systemName: "leaf.fill")
@@ -482,7 +488,7 @@ private struct HomeMastheadDish: View {
         let dish: Text = Text(verbatim: dishName).italic().foregroundColor(Color.accent)
         let sentence: Text = match.tier == .canCookNow
             ? Text("\(leadIn) \(dish) var.")
-            : Text("Bir malzeme alırsan \(dish) olur.")
+            : Text(verbatim: match.recipe.displayTitle)
         return sentence
             .typeStyle(.display)
             .foregroundStyle(Color.ink)

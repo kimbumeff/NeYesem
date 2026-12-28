@@ -25,7 +25,13 @@ final class KitchenDesignUITests: XCTestCase {
         XCTAssertNotNil(before)
         nySnapshot("design-home")
         shuffle.tap()
+        let changed = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            guard let next = suggestion.value as? String else { return false }
+            return !next.isEmpty && next != before
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter().wait(for: [changed], timeout: 8), .completed)
         XCTAssertNotEqual(suggestion.value as? String, before)
+        nySnapshot("design-shuffle")
         app.buttons["home_open_recipe"].nyTapWhenHittable()
         XCTAssertTrue(app.buttons["start_cooking"].nyWaitUntilHittable())
         nySnapshot("design-detail")
@@ -62,9 +68,12 @@ final class KitchenDesignUITests: XCTestCase {
         let app = launch(extra: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
         XCTAssertTrue(app.buttons["home_cta"].waitForExistence(timeout: UITestTimeout.long))
         nySnapshot("design-large")
-        XCTAssertTrue(app.nyScrollTo(app.buttons["home_open_recipe"]))
-        app.buttons["home_open_recipe"].nyTapWhenHittable()
+        let open = app.buttons["home_open_recipe"]
+        XCTAssertTrue(app.nyDragIntoView(open))
+        nySnapshot("design-large-button")
+        open.nyTapWhenHittable()
         XCTAssertTrue(app.buttons["start_cooking"].nyWaitUntilHittable())
+        nySnapshot("design-large-detail")
     }
 }
 #endif

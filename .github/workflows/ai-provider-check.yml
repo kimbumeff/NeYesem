@@ -1,4 +1,4 @@
-name: Kitchen UI visual regression
+name: Kitchen home shuffle and large text regression
 on:
   push:
     branches: [local/ai-provider]
@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   integrated:
-    if: github.repository == 'kimbumeff/NeYesem' && github.actor == github.repository_owner && github.run_attempt == 1 && github.event.before == 'ff14b55421fc13f834ebfcc9005483b0763f5b1c'
+    if: github.repository == 'kimbumeff/NeYesem' && github.actor == github.repository_owner && github.run_attempt == 1 && github.event.before == '8a50afb0328ef2e3cb048d62ec92614638ea1458'
     runs-on: macos-26
     timeout-minutes: 55
     steps:
@@ -78,7 +78,7 @@ jobs:
           result="$RUNNER_TEMP/iPhone.xcresult"
           xcrun simctl list devices available | awk -v id="$sim" '/^-- / {runtime=$0} index($0,id){print "DESIGN device",runtime,$0}'
           rc=0
-          xcodebuild test-without-building -scheme NeYesem -project NeYesem.xcodeproj -destination "id=$sim" -derivedDataPath build/DD -disableAutomaticPackageResolution ENABLE_TESTABILITY=YES CODE_SIGNING_ALLOWED=NO ARCHS=arm64 COMPILER_INDEX_STORE_ENABLE=NO -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 180 -only-testing:NeYesemUITests/KitchenDesignUITests -resultBundlePath "$result" > "$log" 2>&1 || rc=$?
+          xcodebuild test-without-building -scheme NeYesem -project NeYesem.xcodeproj -destination "id=$sim" -derivedDataPath build/DD -disableAutomaticPackageResolution ENABLE_TESTABILITY=YES CODE_SIGNING_ALLOWED=NO ARCHS=arm64 COMPILER_INDEX_STORE_ENABLE=NO -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 180 -only-testing:NeYesemUITests/KitchenDesignUITests/testAdaptiveHome -only-testing:NeYesemUITests/KitchenDesignUITests/testRecommendationAndShuffle -resultBundlePath "$result" > "$log" 2>&1 || rc=$?
           grep -E 'Test Case |error:|Executed |TEST EXECUTE|failed' "$log" | tail -40 || true
           xcrun xcresulttool get test-results summary --path "$result" > "$RUNNER_TEMP/summary.json"
           python3 - "$RUNNER_TEMP/summary.json" <<'PY'
@@ -86,7 +86,7 @@ jobs:
           d=json.load(open(sys.argv[1]))
           print("DESIGN iPhone", {key:d.get(key) for key in ["result","totalTestCount","passedTests","failedTests","skippedTests"]})
           for t in d.get("testFailures",[]): print("DESIGN issue",t.get("testName"),str(t.get("failureText"))[:300])
-          assert d["totalTestCount"]==4 and d["passedTests"]==4 and d["failedTests"]==0
+          assert d["totalTestCount"]==2 and d["passedTests"]==2 and d["failedTests"]==0
           PY
           exit "$rc"
       - name: iPad visual and interaction checks
@@ -104,7 +104,7 @@ jobs:
           result="$RUNNER_TEMP/iPad.xcresult"
           xcrun simctl list devices available | awk -v id="$sim" '/^-- / {runtime=$0} index($0,id){print "DESIGN device",runtime,$0}'
           rc=0
-          xcodebuild test-without-building -scheme NeYesem -project NeYesem.xcodeproj -destination "id=$sim" -derivedDataPath build/DD -disableAutomaticPackageResolution ENABLE_TESTABILITY=YES CODE_SIGNING_ALLOWED=NO ARCHS=arm64 COMPILER_INDEX_STORE_ENABLE=NO -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 180 -only-testing:NeYesemUITests/KitchenDesignUITests -resultBundlePath "$result" > "$log" 2>&1 || rc=$?
+          xcodebuild test-without-building -scheme NeYesem -project NeYesem.xcodeproj -destination "id=$sim" -derivedDataPath build/DD -disableAutomaticPackageResolution ENABLE_TESTABILITY=YES CODE_SIGNING_ALLOWED=NO ARCHS=arm64 COMPILER_INDEX_STORE_ENABLE=NO -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 180 -only-testing:NeYesemUITests/KitchenDesignUITests/testAdaptiveHome -only-testing:NeYesemUITests/KitchenDesignUITests/testRecommendationAndShuffle -resultBundlePath "$result" > "$log" 2>&1 || rc=$?
           grep -E 'Test Case |error:|Executed |TEST EXECUTE|failed' "$log" | tail -40 || true
           xcrun xcresulttool get test-results summary --path "$result" > "$RUNNER_TEMP/summary.json"
           python3 - "$RUNNER_TEMP/summary.json" <<'PY'
@@ -112,7 +112,7 @@ jobs:
           d=json.load(open(sys.argv[1]))
           print("DESIGN iPad", {key:d.get(key) for key in ["result","totalTestCount","passedTests","failedTests","skippedTests"]})
           for t in d.get("testFailures",[]): print("DESIGN issue",t.get("testName"),str(t.get("failureText"))[:300])
-          assert d["totalTestCount"]==4 and d["passedTests"]==4 and d["failedTests"]==0
+          assert d["totalTestCount"]==2 and d["passedTests"]==2 and d["failedTests"]==0
           PY
           exit "$rc"
       - name: Synthetic app screenshots
