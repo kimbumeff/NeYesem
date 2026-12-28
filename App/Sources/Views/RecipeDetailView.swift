@@ -25,10 +25,12 @@ struct RecipeDetailView: View {
     @State private var screenWidth: CGFloat = 0
     @Environment(\.dismiss) private var dismiss
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// iPad "open cookbook": image, title and ingredients left; steps and the rest right.
     private var isSpread: Bool {
-        SpreadLayout.isSpread(sizeClass: horizontalSizeClass, width: screenWidth)
+        !typeSize.isAccessibilitySize
+            && SpreadLayout.isSpread(sizeClass: horizontalSizeClass, width: screenWidth)
     }
 
     private var servings: Int {
@@ -397,13 +399,13 @@ struct RecipeDetailView: View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: Space.s2) {
                 Rule(.section)
-                HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
+                AdaptiveStack(verticalAlignment: .firstTextBaseline, spacing: Space.s2) {
                     Kicker(String(appLocalized: "Hazırlanışı"))
                         .accessibilityAddTraits(.isHeader)
                     Text("\(recipe.steps.count) adım")
                         .typeStyle(.meta)
                         .foregroundStyle(Color.inkSoft)
-                    Spacer(minLength: Space.s2)
+                    if !typeSize.isAccessibilitySize { Spacer(minLength: Space.s2) }
                     NavigationLink {
                         ChefChatView(recipeTitle: recipe.title)
                     } label: {

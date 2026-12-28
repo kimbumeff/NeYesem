@@ -122,6 +122,11 @@ final class KitchenDesignUITests: XCTestCase {
         open.nyTapWhenHittable()
         XCTAssertTrue(app.buttons["start_cooking"].nyWaitUntilHittable())
         nySnapshot("design-large-detail")
+        let ask = app.buttons["recipe_ask_chef"]
+        XCTAssertTrue(app.nyDragIntoView(ask, maxDrags: 24))
+        XCTAssertEqual(ask.label, isPad ? "Ask the Chef" : "Şef'e sor")
+        XCTAssertGreaterThanOrEqual(ask.frame.height, 44)
+        nySnapshot("design-large-method")
     }
 }
 #endif
