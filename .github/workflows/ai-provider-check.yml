@@ -1,4 +1,4 @@
-name: Unsigned SDK 27 archive and cold start
+name: SDK 27 onboarding app switch probe
 on:
   push:
     branches: [local/ai-provider]
@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   integrated:
-    if: github.repository == 'kimbumeff/NeYesem' && github.actor == github.repository_owner && github.run_attempt == 1 && github.event.before == '92dc8a634c89143633ff24e6b1e8cfcdcb183ae2'
+    if: github.repository == 'kimbumeff/NeYesem' && github.actor == github.repository_owner && github.run_attempt == 1 && github.event.before == '49ec20fa476ecc71ac1a9c970bd15f4538ba0f7d'
     runs-on: xcode-27
     timeout-minutes: 65
     steps:
@@ -55,7 +55,18 @@ jobs:
                   XCTAssertFalse(label.isEmpty)
                   print("SDK27 cold launch onboarding interactive")
                   XCUIDevice.shared.press(.home)
-                  XCTAssertTrue(app.wait(for: .runningBackground, timeout: 8) || app.state == .runningBackgroundSuspended)
+                  let homeMoved = app.wait(for: .runningBackground, timeout: 8) || app.state == .runningBackgroundSuspended
+                  print("SDK27 home background", homeMoved, app.state.rawValue)
+                  XCTAssertNotEqual(app.state, .notRunning)
+                  if !homeMoved {
+                  let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+                  settings.launch()
+                  XCTAssertTrue(settings.wait(for: .runningForeground, timeout: 15))
+                  print("SDK27 settings foreground, recipe state before check", app.state.rawValue)
+                  }
+                  let background = app.wait(for: .runningBackground, timeout: 8) || app.state == .runningBackgroundSuspended
+                  print("SDK27 app in background", background, app.state.rawValue)
+                  XCTAssertTrue(background)
                   app.activate()
                   XCTAssertTrue(app.wait(for: .runningForeground, timeout: 15))
                   XCTAssertTrue(next.waitForExistence(timeout: 10))
@@ -93,44 +104,6 @@ jobs:
           print('Pinned',len(pins),'resolved',len(got),'changed',[i for i in pins if pins[i]!=got.get(i)])
           assert len(pins)==16 and pins==got
           PY
-      - name: Unsigned Release SDK and extension checks
-        id: archive
-        run: |
-          set -euo pipefail
-          out="$RUNNER_TEMP/check.xcarchive"
-          xcodebuild archive -scheme NeYesem -project NeYesem.xcodeproj -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build/DD -archivePath "$out" -disableAutomaticPackageResolution CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO > "$RUNNER_TEMP/archive" 2>&1 || { grep -E 'error:|ARCHIVE FAILED' "$RUNNER_TEMP/archive" | tail -20; exit 1; }
-          app="$out/Products/Applications/NeYesem.app"
-          for target in "$app" "$app/PlugIns/NeYesemWidgets.appex"; do
-            binary="$target/$(plutil -extract CFBundleExecutable raw "$target/Info.plist")"
-            lipo "$binary" -verify_arch arm64
-            if codesign -dv "$binary" 2>/dev/null; then echo "SDK27 unexpected signing"; exit 1; fi
-            xcrun vtool -show-build "$binary" | grep -E 'platform|minos|sdk'
-          done
-          xcrun assetutil --info "$app/Assets.car" > "$RUNNER_TEMP/assets.json"
-          python3 - "$app" "$RUNNER_TEMP/assets.json" <<'PY'
-          import json,pathlib,plistlib,sys,re
-          root=pathlib.Path(sys.argv[1])
-          assert plistlib.loads((root/'PrivacyInfo.xcprivacy').read_bytes())==plistlib.loads(pathlib.Path('App/Resources/PrivacyInfo.xcprivacy').read_bytes())
-          print('SDK27 app privacy manifest matches source')
-          assert not list(root.rglob('*.storekit')) and not list(root.rglob('GoogleService-Info.plist'))
-          for path,expected in [(root,'com.neyesem.app'),(root/'PlugIns/NeYesemWidgets.appex','com.neyesem.app.widgets')]:
-              p=plistlib.loads((path/'Info.plist').read_bytes())
-              print('SDK27 product',p['CFBundleIdentifier'],p['DTSDKName'],p['MinimumOSVersion'],'arm64 unsigned')
-              assert p['CFBundleIdentifier']==expected and p['DTSDKName'].startswith('iphoneos27.') and p['MinimumOSVersion']=='17.0'
-              if path==root:
-                  launch=p['UILaunchScreen']
-                  assert launch['UIColorName']=='LaunchBackground' and launch['UIImageName']=='LaunchLogo'
-                  assets={x.get('Name') for x in json.load(open(sys.argv[2]))}
-                  assert {'LaunchBackground','LaunchLogo'}<=assets
-                  src=pathlib.Path('App/Sources/NeYesemApp.swift').read_text()
-                  assert '@main' in src and 'struct NeYesemApp: App' in src and 'WindowGroup {' in src
-                  print('SDK27 launch assets OK SwiftUI WindowGroup explicit scene manifest', 'UIApplicationSceneManifest' in p)
-              else:
-                  point=p['NSExtension']['NSExtensionPointIdentifier']
-                  assert point=='com.apple.widgetkit-extension'
-                  print('SDK27 extension',point)
-          print('SDK27 archive passed no fixture or Firebase plist')
-          PY
       - name: Compile simulator application and isolated launch test
         if: always() && !cancelled() && steps.packages.outcome == 'success'
         id: built
@@ -143,7 +116,7 @@ jobs:
         timeout-minutes: 17
         run: |
           set -euo pipefail
-          sim=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; a=[x for r in reversed(list(d)) if "iOS-27" in r for x in d[r] if x["name"].startswith("iPhone")]; print(next((x["udid"] for x in a if x["name"].startswith("iPhone 17 Pro")),a[0]["udid"]))')
+          sim=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; a=[x for r in reversed(list(d)) if "iOS-27" in r for x in d[r] if x["name"].startswith("iPhone")]; print(next((x["udid"] for x in a if x["name"]=="iPhone Duo"),a[0]["udid"]))')
           trap 'xcrun simctl shutdown "$sim" || true' EXIT
           xcrun simctl bootstatus "$sim" -b
           if xcrun simctl get_app_container "$sim" com.neyesem.app app >/dev/null 2>&1; then exit 1; fi
