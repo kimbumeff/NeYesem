@@ -1,4 +1,4 @@
-name: Kitchen UI on Intel simulator
+name: Unsigned SDK 27 archive and cold start
 on:
   push:
     branches: [local/ai-provider]
@@ -6,28 +6,28 @@ permissions:
   contents: read
 jobs:
   integrated:
-    if: github.repository == 'kimbumeff/NeYesem' && github.actor == github.repository_owner && github.run_attempt == 1 && github.event.before == '4f8bef4f05726296fff571b713e31528418be4e2'
-    runs-on: macos-26-intel
-    timeout-minutes: 85
+    if: github.repository == 'kimbumeff/NeYesem' && github.actor == github.repository_owner && github.run_attempt == 1 && github.event.before == '92dc8a634c89143633ff24e6b1e8cfcdcb183ae2'
+    runs-on: xcode-27
+    timeout-minutes: 65
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Select Xcode and verify universal XcodeGen 2.49.1
+      - name: Select native Xcode and verify universal XcodeGen
         timeout-minutes: 6
         run: |
           set -euo pipefail
-          test "$(uname -m)" = x86_64
+          test "$(uname -m)" = arm64
           test ! -e App/Resources/GoogleService-Info.plist
-          xc=/Applications/Xcode_26.6.app
-          if [[ ! -d "$xc" ]]; then xc=$(ls -d /Applications/Xcode_26.*.app | sort -V | tail -1); fi
+          xc=/Applications/Xcode_27.2.app
+          if [[ ! -d "$xc" ]]; then xc=$(ls -d /Applications/Xcode_27.*.app | sort -V | tail -1); fi
           sudo xcode-select -s "$xc"
           xcodebuild -version
           cd "$RUNNER_TEMP"
           curl --proto '=https' --proto-redir '=https' --fail --silent --show-error -L --retry 2 https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip -o generator.zip
           echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  generator.zip" | shasum -a 256 -c -
           unzip -q generator.zip
-          lipo xcodegen/bin/xcodegen -verify_arch x86_64
+          lipo xcodegen/bin/xcodegen -verify_arch arm64
           chmod u+x xcodegen/bin/xcodegen
           xcodegen/bin/xcodegen version
           echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
@@ -35,6 +35,36 @@ jobs:
         timeout-minutes: 2
         run: |
           set -euo pipefail
+          test "$(git rev-parse HEAD:ci/Package.resolved)" = 06b3949393c26ae70b3fa9e960c955a8d1f3898c
+          git diff --exit-code
+          echo "SDK27 arch $(uname -m) device $(xcrun --sdk iphoneos --show-sdk-version)"
+          test "$(xcrun --sdk iphoneos --show-sdk-version | cut -d. -f1)" = 27
+          cat >AppUITests/SDK27LaunchTests.swift <<'SWIFT'
+          import XCTest
+          final class SDK27LaunchTests: XCTestCase {
+              @MainActor func testColdLaunch() {
+                  continueAfterFailure = false
+                  let app = XCUIApplication()
+                  XCTAssertEqual(app.state, .notRunning)
+                  app.launch()
+                  XCTAssertTrue(app.wait(for: .runningForeground, timeout: 30))
+                  let next = app.buttons["onboarding_next"].firstMatch
+                  XCTAssertTrue(next.waitForExistence(timeout: 25))
+                  XCTAssertTrue(next.wait(for: \.isHittable, toEqual: true, timeout: 12))
+                  let label = next.label
+                  XCTAssertFalse(label.isEmpty)
+                  print("SDK27 cold launch onboarding interactive")
+                  XCUIDevice.shared.press(.home)
+                  XCTAssertTrue(app.wait(for: .runningBackground, timeout: 8) || app.state == .runningBackgroundSuspended)
+                  app.activate()
+                  XCTAssertTrue(app.wait(for: .runningForeground, timeout: 15))
+                  XCTAssertTrue(next.waitForExistence(timeout: 10))
+                  XCTAssertEqual(next.label, label)
+                  XCTAssertTrue(next.wait(for: \.isHittable, toEqual: true, timeout: 10))
+                  print("SDK27 background foreground onboarding preserved")
+              }
+          }
+          SWIFT
           xcodegen generate
           dst=NeYesem.xcodeproj/project.xcworkspace/xcshareddata/swiftpm
           mkdir -p "$dst"
@@ -63,73 +93,73 @@ jobs:
           print('Pinned',len(pins),'resolved',len(got),'changed',[i for i in pins if pins[i]!=got.get(i)])
           assert len(pins)==16 and pins==got
           PY
-      - name: Build simulator app widget and test targets
+      - name: Unsigned Release SDK and extension checks
+        id: archive
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/check.xcarchive"
+          xcodebuild archive -scheme NeYesem -project NeYesem.xcodeproj -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build/DD -archivePath "$out" -disableAutomaticPackageResolution CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO > "$RUNNER_TEMP/archive" 2>&1 || { grep -E 'error:|ARCHIVE FAILED' "$RUNNER_TEMP/archive" | tail -20; exit 1; }
+          app="$out/Products/Applications/NeYesem.app"
+          for target in "$app" "$app/PlugIns/NeYesemWidgets.appex"; do
+            binary="$target/$(plutil -extract CFBundleExecutable raw "$target/Info.plist")"
+            lipo "$binary" -verify_arch arm64
+            if codesign -dv "$binary" 2>/dev/null; then echo "SDK27 unexpected signing"; exit 1; fi
+            xcrun vtool -show-build "$binary" | grep -E 'platform|minos|sdk'
+          done
+          xcrun assetutil --info "$app/Assets.car" > "$RUNNER_TEMP/assets.json"
+          python3 - "$app" "$RUNNER_TEMP/assets.json" <<'PY'
+          import json,pathlib,plistlib,sys,re
+          root=pathlib.Path(sys.argv[1])
+          assert plistlib.loads((root/'PrivacyInfo.xcprivacy').read_bytes())==plistlib.loads(pathlib.Path('App/Resources/PrivacyInfo.xcprivacy').read_bytes())
+          print('SDK27 app privacy manifest matches source')
+          assert not list(root.rglob('*.storekit')) and not list(root.rglob('GoogleService-Info.plist'))
+          for path,expected in [(root,'com.neyesem.app'),(root/'PlugIns/NeYesemWidgets.appex','com.neyesem.app.widgets')]:
+              p=plistlib.loads((path/'Info.plist').read_bytes())
+              print('SDK27 product',p['CFBundleIdentifier'],p['DTSDKName'],p['MinimumOSVersion'],'arm64 unsigned')
+              assert p['CFBundleIdentifier']==expected and p['DTSDKName'].startswith('iphoneos27.') and p['MinimumOSVersion']=='17.0'
+              if path==root:
+                  launch=p['UILaunchScreen']
+                  assert launch['UIColorName']=='LaunchBackground' and launch['UIImageName']=='LaunchLogo'
+                  assets={x.get('Name') for x in json.load(open(sys.argv[2]))}
+                  assert {'LaunchBackground','LaunchLogo'}<=assets
+                  src=pathlib.Path('App/Sources/NeYesemApp.swift').read_text()
+                  assert '@main' in src and 'struct NeYesemApp: App' in src and 'WindowGroup {' in src
+                  print('SDK27 launch assets OK SwiftUI WindowGroup explicit scene manifest', 'UIApplicationSceneManifest' in p)
+              else:
+                  point=p['NSExtension']['NSExtensionPointIdentifier']
+                  assert point=='com.apple.widgetkit-extension'
+                  print('SDK27 extension',point)
+          print('SDK27 archive passed no fixture or Firebase plist')
+          PY
+      - name: Compile simulator application and isolated launch test
+        if: always() && !cancelled() && steps.packages.outcome == 'success'
         id: built
         run: |
           set -euo pipefail
-          xcodebuild build-for-testing -project NeYesem.xcodeproj -scheme NeYesem -destination 'generic/platform=iOS Simulator' -derivedDataPath build/DD -disableAutomaticPackageResolution ENABLE_TESTABILITY=YES CODE_SIGNING_ALLOWED=NO ARCHS="$(uname -m)" COMPILER_INDEX_STORE_ENABLE=NO > "$RUNNER_TEMP/compile" 2>&1 || { tail -40 "$RUNNER_TEMP/compile"; grep 'error:' "$RUNNER_TEMP/compile" | tail -20; exit 1; }
+          xcodebuild build-for-testing -project NeYesem.xcodeproj -scheme NeYesem -destination 'generic/platform=iOS Simulator' -derivedDataPath build/DD -disableAutomaticPackageResolution CODE_SIGNING_ALLOWED=NO ARCHS=arm64 COMPILER_INDEX_STORE_ENABLE=NO > "$RUNNER_TEMP/compile" 2>&1 || { grep 'error:' "$RUNNER_TEMP/compile" | tail -20; exit 1; }
           echo 'Simulator targets built'
-      - name: iPhone visual and interaction checks
+      - name: First launch and scene resume
         if: always() && !cancelled() && steps.built.outcome == 'success'
-        timeout-minutes: 30
+        timeout-minutes: 17
         run: |
           set -euo pipefail
-          sim=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; a=[x for r in reversed(list(d)) if "iOS-26" in r for x in d[r] if x["name"].startswith("iPhone")]; print(next((x["udid"] for x in a if x["name"].startswith("iPhone 17e")),a[0]["udid"]))')
+          sim=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; a=[x for r in reversed(list(d)) if "iOS-27" in r for x in d[r] if x["name"].startswith("iPhone")]; print(next((x["udid"] for x in a if x["name"].startswith("iPhone 17 Pro")),a[0]["udid"]))')
           trap 'xcrun simctl shutdown "$sim" || true' EXIT
           xcrun simctl bootstatus "$sim" -b
-          xcrun simctl ui "$sim" appearance light
-          export TEST_RUNNER_SCREENSHOT_DIR="$RUNNER_TEMP/visual/iPhone"
-          mkdir -p "$TEST_RUNNER_SCREENSHOT_DIR"
+          if xcrun simctl get_app_container "$sim" com.neyesem.app app >/dev/null 2>&1; then exit 1; fi
+          echo 'SDK27 fresh simulator app absent'
           log="$RUNNER_TEMP/iPhone.log"
-          result="$RUNNER_TEMP/iPhone.xcresult"
-          xcrun simctl list devices available | awk -v id="$sim" '/^-- / {runtime=$0} index($0,id){print "DESIGN device",runtime,$0}'
+          result="$RUNNER_TEMP/launch.xcresult"
+          xcrun simctl list devices available | awk -v id="$sim" '/^-- / {runtime=$0} index($0,id){print "SDK27 device",runtime,$0}'
           rc=0
-          xcodebuild test-without-building -scheme NeYesem -project NeYesem.xcodeproj -destination "id=$sim" -derivedDataPath build/DD -disableAutomaticPackageResolution ENABLE_TESTABILITY=YES CODE_SIGNING_ALLOWED=NO ARCHS=x86_64 COMPILER_INDEX_STORE_ENABLE=NO -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 420 -only-testing:NeYesemUITests/KitchenDesignUITests/testAdaptiveHome -resultBundlePath "$result" > "$log" 2>&1 || rc=$?
-          if ((rc)); then xcrun simctl io "$sim" screenshot "$TEST_RUNNER_SCREENSHOT_DIR/design-failure.png" || true; fi
-          grep -E 't = +[0-9.]+s +(Tap |Find the |Waiting |Press and drag|Check for|Wait for |Synthesize|Tear Down|Open )' "$log" | tail -160 || true
-          grep -E 'DESIGN|Test Case |error:|Executed |TEST EXECUTE|failed' "$log" | tail -40 || true
+          xcodebuild test-without-building -scheme NeYesem -project NeYesem.xcodeproj -destination "id=$sim" -derivedDataPath build/DD -disableAutomaticPackageResolution ENABLE_TESTABILITY=YES CODE_SIGNING_ALLOWED=NO ARCHS=arm64 COMPILER_INDEX_STORE_ENABLE=NO -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 240 -only-testing:NeYesemUITests/SDK27LaunchTests/testColdLaunch -resultBundlePath "$result" > "$log" 2>&1 || rc=$?
+          grep -E 'SDK27|Test Case |error:|Executed |TEST EXECUTE|failed' "$log" | tail -50 || true
           xcrun xcresulttool get test-results summary --path "$result" > "$RUNNER_TEMP/summary.json"
           python3 - "$RUNNER_TEMP/summary.json" <<'PY'
           import json,sys
           d=json.load(open(sys.argv[1]))
-          print("DESIGN iPhone", {key:d.get(key) for key in ["result","totalTestCount","passedTests","failedTests","skippedTests"]})
-          for t in d.get("testFailures",[]): print("DESIGN issue",t.get("testName"),str(t.get("failureText"))[:300])
+          print("SDK27 summary", {key:d.get(key) for key in ["result","totalTestCount","passedTests","failedTests","skippedTests"]})
+          for t in d.get("testFailures",[]): print("SDK27 issue",t.get("testName"),str(t.get("failureText"))[:300])
           assert d["totalTestCount"]==1 and d["passedTests"]==1 and d["failedTests"]==0
           PY
           exit "$rc"
-      - name: iPad visual and interaction checks
-        if: always() && !cancelled() && steps.built.outcome == 'success'
-        timeout-minutes: 30
-        run: |
-          set -euo pipefail
-          sim=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; a=[x for r in reversed(list(d)) if "iOS-26" in r for x in d[r] if x["name"].startswith("iPad")]; print(next((x["udid"] for x in a if x["name"].startswith("iPad Air 11")),a[0]["udid"]))')
-          trap 'xcrun simctl shutdown "$sim" || true' EXIT
-          xcrun simctl bootstatus "$sim" -b
-          xcrun simctl ui "$sim" appearance dark
-          export TEST_RUNNER_SCREENSHOT_DIR="$RUNNER_TEMP/visual/iPad"
-          mkdir -p "$TEST_RUNNER_SCREENSHOT_DIR"
-          log="$RUNNER_TEMP/iPad.log"
-          result="$RUNNER_TEMP/iPad.xcresult"
-          xcrun simctl list devices available | awk -v id="$sim" '/^-- / {runtime=$0} index($0,id){print "DESIGN device",runtime,$0}'
-          rc=0
-          xcodebuild test-without-building -scheme NeYesem -project NeYesem.xcodeproj -destination "id=$sim" -derivedDataPath build/DD -disableAutomaticPackageResolution ENABLE_TESTABILITY=YES CODE_SIGNING_ALLOWED=NO ARCHS=x86_64 COMPILER_INDEX_STORE_ENABLE=NO -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 420 -only-testing:NeYesemUITests/KitchenDesignUITests/testAdaptiveHome -resultBundlePath "$result" > "$log" 2>&1 || rc=$?
-          if ((rc)); then xcrun simctl io "$sim" screenshot "$TEST_RUNNER_SCREENSHOT_DIR/design-failure.png" || true; fi
-          grep -E 't = +[0-9.]+s +(Tap |Find the |Waiting |Press and drag|Check for|Wait for |Synthesize|Tear Down|Open )' "$log" | tail -160 || true
-          grep -E 'DESIGN|Test Case |error:|Executed |TEST EXECUTE|failed' "$log" | tail -40 || true
-          xcrun xcresulttool get test-results summary --path "$result" > "$RUNNER_TEMP/summary.json"
-          python3 - "$RUNNER_TEMP/summary.json" <<'PY'
-          import json,sys
-          d=json.load(open(sys.argv[1]))
-          print("DESIGN iPad", {key:d.get(key) for key in ["result","totalTestCount","passedTests","failedTests","skippedTests"]})
-          for t in d.get("testFailures",[]): print("DESIGN issue",t.get("testName"),str(t.get("failureText"))[:300])
-          assert d["totalTestCount"]==1 and d["passedTests"]==1 and d["failedTests"]==0
-          PY
-          exit "$rc"
-      - name: Synthetic app screenshots
-        if: always() && !cancelled() && steps.built.outcome == 'success'
-        uses: actions/upload-artifact@v4
-        with:
-          name: seeded-design
-          path: ${{ runner.temp }}/visual/*/design-*.png
-          retention-days: 1
-          if-no-files-found: error
