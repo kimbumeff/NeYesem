@@ -6,14 +6,14 @@ permissions:
   contents: read
 jobs:
   integrated:
-    if: github.repository == 'kimbumeff/NeYesem' && github.actor == github.repository_owner && github.run_attempt == 1 && github.event.before == '1b795bcf6592ffb666fb0abcdc668d775a74017e'
+    if: github.repository == 'kimbumeff/NeYesem' && github.actor == github.repository_owner && github.run_attempt == 1 && github.event.before == '0dd6c1c800b2a081ecab7a8e8506148b91a7de5b'
     runs-on: macos-26-intel
     timeout-minutes: 85
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Select native Xcode and install bottled generator
+      - name: Select Xcode and verify universal XcodeGen 2.49.1
         timeout-minutes: 6
         run: |
           set -euo pipefail
@@ -23,8 +23,14 @@ jobs:
           if [[ ! -d "$xc" ]]; then xc=$(ls -d /Applications/Xcode_26.*.app | sort -V | tail -1); fi
           sudo xcode-select -s "$xc"
           xcodebuild -version
-          command -v xcodegen || HOMEBREW_NO_AUTO_UPDATE=1 brew install --force-bottle xcodegen
-          command -v xcodegen
+          cd "$RUNNER_TEMP"
+          curl --proto '=https' --proto-redir '=https' --fail --silent --show-error -L --retry 2 https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip -o generator.zip
+          echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  generator.zip" | shasum -a 256 -c -
+          unzip -q generator.zip
+          lipo xcodegen/bin/xcodegen -verify_arch x86_64
+          chmod u+x xcodegen/bin/xcodegen
+          xcodegen/bin/xcodegen version
+          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
       - name: Generate project and install reviewed lock
         timeout-minutes: 2
         run: |
