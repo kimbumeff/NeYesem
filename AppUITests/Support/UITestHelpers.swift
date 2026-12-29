@@ -196,28 +196,34 @@ extension XCUIApplication {
         let upperLimit = window.minY + window.height * 0.15
         let lowerLimit = window.minY + window.height * 0.6
         let barPadding: CGFloat = 24
-        func isClear() -> Bool {
-            guard element.exists, element.isHittable else { return false }
-            let midY = element.frame.midY
-            guard midY > upperLimit else { return false }
+        // Reuse geometry only within one observation. Every drag and final
+        // confirmation must resolve the element again.
+        func placement() -> (clear: Bool, above: Bool) {
+            guard element.exists else { return (false, false) }
+            let bounds = element.frame
+            guard bounds.midY > upperLimit else { return (false, bounds.midY <= upperLimit) }
+            let fits: Bool
             if let bar, bar.exists {
-                return element.frame.maxY <= bar.frame.minY - barPadding
+                fits = bounds.maxY <= bar.frame.minY - barPadding
+            } else {
+                fits = bounds.midY < lowerLimit
             }
-            return midY < lowerLimit
+            return (fits && element.isHittable, false)
         }
         var drags = 0
-        while !isClear() && drags < maxDrags {
-            let isAbove = element.exists && element.frame.midY <= upperLimit
+        while true {
+            let position = placement()
+            if position.clear || drags >= maxDrags { break }
             let high = coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35))
             let low = coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
-            if isAbove {
+            if position.above {
                 high.press(forDuration: 0.1, thenDragTo: low)
             } else {
                 low.press(forDuration: 0.1, thenDragTo: high)
             }
             drags += 1
         }
-        return isClear()
+        return placement().clear
     }
 
     /// First element of any type whose label contains `text` (case and diacritics sensitive,

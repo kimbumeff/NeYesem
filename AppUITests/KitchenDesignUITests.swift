@@ -71,8 +71,15 @@ final class KitchenDesignUITests: XCTestCase {
         nySnapshot("design-intro")
         app.buttons["onboarding_skip"].nyTapWhenHittable()
         app.nyOpenTab(isPad ? "Recipes" : "Tarifler")
-        if isPad { nySnapshot("design-recipes-actions") }
-        app.buttons["open_chef"].nyTapWhenHittable()
+        let chef = app.buttons["open_chef"]
+        XCTAssertTrue(chef.nyWaitUntilHittable())
+        XCTAssertEqual(chef.label, isPad ? "AI Chef" : "AI Şef")
+        nySnapshot("design-recipes-actions")
+        if isPad {
+            XCTAssertGreaterThanOrEqual(chef.frame.width, 44)
+            XCTAssertGreaterThanOrEqual(chef.frame.height, 44)
+        }
+        chef.tap()
         let generate = app.buttons["chef_generate"]
         XCTAssertTrue(generate.waitForExistence(timeout: UITestTimeout.long))
         XCTAssertTrue(app.nyScrollTo(generate))

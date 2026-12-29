@@ -406,10 +406,21 @@ struct RecipeBrowserView: View {
     }
 
     private var chefButton: some View {
-        Button("AI Şef") {
-            isChefPresented = true
+        Group {
+            if horizontalSizeClass == .regular {
+                // The iPad tab strip reserves only one icon slot at this edge.
+                Button { isChefPresented = true } label: {
+                    Image(systemName: "sparkles")
+                        .foregroundStyle(Color.cobalt)
+                }
+                .buttonStyle(IconButtonStyle())
+                .accessibilityLabel("AI Şef")
+                .help("AI Şef")
+            } else {
+                Button("AI Şef") { isChefPresented = true }
+                    .buttonStyle(TextButtonStyle())
+            }
         }
-        .buttonStyle(TextButtonStyle())
         .accessibilityIdentifier("open_chef")
         .accessibilityHint("Dolabındakilerle sana özel bir tarif oluşturur")
     }
