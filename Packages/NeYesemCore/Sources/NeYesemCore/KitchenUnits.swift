@@ -222,3 +222,31 @@ public enum KitchenUnits {
         return gramsPerMl > 0 && !isLiquid
     }
 }
+
+extension KitchenMeasure {
+    /// Match only explicit whole household volumes. Never infer grams from volume.
+    public static func localVolume(_ question: String) -> String? {
+        var words = TextSearch.fold(question.trimmingCharacters(in: CharacterSet(charactersIn: " ?\n\t")))
+            .split(separator: " ").map(String.init)
+        guard words.count >= 3 else { return nil }
+        if words.count == 6, words.starts(with: ["how", "many", "ml", "in"]) {
+            guard let n = Int(words[4]), (1...100).contains(n) else { return nil }
+            switch words[5] {
+            case "teaspoon", "teaspoons": return "≈ \(n * 5) ml"
+            case "tablespoon", "tablespoons": return "≈ \(n * 15) ml"
+            default: return nil
+            }
+        }
+        let count: Int
+        if let n = Int(words[0]) {
+            guard (1...100).contains(n), String(n) == words[0] else { return nil }
+            count = n
+            words.removeFirst()
+        } else { count = 1 }
+        let suffix = Array(words.suffix(2))
+        guard suffix == ["kac", "ml"] || suffix == ["kac", "mililitre"] else { return nil }
+        let name = words.dropLast(2).joined(separator: " ")
+        guard let measure = allCases.first(where: { TextSearch.fold($0.displayName) == name }) else { return nil }
+        return "\(Int(Double(count) * measure.millilitres)) ml"
+    }
+}

@@ -173,3 +173,31 @@ public enum RecipeImportCategory {
         token == keyword || (keyword.count >= 5 && token.hasPrefix(keyword))
     }
 }
+
+extension ImportedRecipeData {
+    /// Accept a complete titled list only. Never discard ambiguous ingredient lines.
+    public static func fromNote(_ text: String) -> Self? {
+        guard text.count < RecipeImportInput.maxTextLength else { return nil }
+        let lines = text.split(whereSeparator: \.isNewline)
+            .map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        guard lines.count >= 5, lines.count <= maxIngredients + maxSteps + 3,
+              lines[0].count <= maxTitleLength, lines[0].contains(where: \.isLetter) else { return nil }
+        func heading(_ line: String) -> String {
+            TextSearch.fold(line.trimmingCharacters(in: CharacterSet(charactersIn: ": ")))
+        }
+        let starts = lines.indices.filter { ["malzemeler", "ingredients"].contains(heading(lines[$0])) }
+        let methods = lines.indices.filter {
+            ["yapilisi", "hazirlanisi", "instructions", "directions", "method"].contains(heading(lines[$0]))
+        }
+        guard starts == [1], methods.count == 1, let divider = methods.first, divider > 2 else { return nil }
+        let items = Array(lines[2..<divider])
+        let steps = Array(lines.dropFirst(divider + 1))
+        guard items.count <= maxIngredients, (1...maxSteps).contains(steps.count),
+              items.allSatisfy({ line in
+                  !line.contains(where: { "()[];,".contains($0) }) &&
+                  !line.hasSuffix(":") && IngredientLineParser.parse(line) != nil
+              }),
+              steps.allSatisfy({ $0.count <= maxStepLength && $0.contains(where: \.isLetter) }) else { return nil }
+        return Self(title: lines[0], ingredientLines: items, steps: steps)
+    }
+}

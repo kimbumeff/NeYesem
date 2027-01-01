@@ -335,7 +335,7 @@ struct DishAnalysisView: View {
         VStack(alignment: .leading, spacing: Space.s2) {
             FolioErrorLine(message: errorMessage(error), code: diagnosticCode(for: error))
                 .accessibilityIdentifier("dish_error")
-            if case .quotaExceeded = error {
+            if ai.shouldOfferPremium(for: error) {
                 Button("Planlara göz at") { showsPaywall = true }
                     .buttonStyle(TextButtonStyle())
             }
@@ -436,7 +436,7 @@ struct DishAnalysisView: View {
             guard !Task.isCancelled else { return }
             let aiError = (error as? AIServiceError) ?? .unavailable
             phase = .failed(aiError)
-            if case .quotaExceeded = aiError { showsPaywall = true }
+            if ai.shouldOfferPremium(for: aiError) { showsPaywall = true }
         }
         analysisTask = nil
     }

@@ -407,7 +407,7 @@ struct RecipeDetailView: View {
                         .foregroundStyle(Color.inkSoft)
                     if !typeSize.isAccessibilitySize { Spacer(minLength: Space.s2) }
                     NavigationLink {
-                        ChefChatView(recipeTitle: recipe.title)
+                        ChefChatView(recipe: scaledRecipe)
                     } label: {
                         Text("Şef'e sor")
                     }

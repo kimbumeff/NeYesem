@@ -49,10 +49,12 @@ struct ChefChatView: View {
     private static let bottomAnchor = "chef_chat_bottom"
 
     /// Title of the recipe the chat was opened from, if any.
-    private let recipeTitle: String?
+    private let recipe: Recipe?
+    private var recipeTitle: String? { recipe?.displayTitle }
+    @State private var localTurns: Set<UUID> = []
 
-    init(recipeTitle: String? = nil) {
-        self.recipeTitle = recipeTitle
+    init(recipe: Recipe? = nil) {
+        self.recipe = recipe
     }
 
     /// Prefilled first question when the chat is opened from a recipe.
@@ -109,6 +111,7 @@ struct ChefChatView: View {
         .onChange(of: ai.consentRevision) { _, _ in
             cancelPendingReply()
             messages.removeAll()
+            localTurns.removeAll()
             draft = ""
             failure = nil
         }
@@ -173,7 +176,7 @@ struct ChefChatView: View {
                     }
                 }
                 .buttonStyle(PressableRowStyle())
-                .disabled(isSending || !isOnline)
+                .disabled(isSending || (!isOnline && localAnswer(suggestion) == nil))
                 .accessibilityIdentifier("chef_chat_suggestion_\(index)")
             }
         }
@@ -206,7 +209,7 @@ struct ChefChatView: View {
         VStack(alignment: .leading, spacing: Space.s2) {
             FolioErrorLine(message: error.message, code: diagnosticCode(for: error))
                 .accessibilityIdentifier("chef_chat_error")
-            if case .quotaExceeded = error {
+            if ai.shouldOfferPremium(for: error) {
                 Button("Planlara göz at") { showsPaywall = true }
                     .buttonStyle(TextButtonStyle())
             } else if error != .foodSafety, messages.last?.role == .user, isOnline {
@@ -263,7 +266,7 @@ struct ChefChatView: View {
             HStack(spacing: Space.s2) {
                 ForEach(Array(suggestions.enumerated()), id: \.offset) { index, suggestion in
                     FolioWord(suggestion, isSelected: false) { send(suggestion) }
-                        .disabled(isSending || !isOnline)
+                        .disabled(isSending || (!isOnline && localAnswer(suggestion) == nil))
                         .accessibilityIdentifier("chef_chat_suggestion_\(index)")
                 }
             }
@@ -300,7 +303,7 @@ struct ChefChatView: View {
     }
 
     private var canSend: Bool {
-        isOnline && !isSending && !trimmedDraft.isEmpty
+        !isSending && !trimmedDraft.isEmpty && (isOnline || localAnswer(trimmedDraft) != nil)
     }
 
     /// Treated as online when no monitor is injected.
@@ -347,11 +350,41 @@ struct ChefChatView: View {
         draft = String(Self.recipeQuestion(for: recipeTitle).prefix(Self.maxDraftLength))
     }
 
+    private func localAnswer(_ text: String) -> String? {
+        if let volume = KitchenMeasure.localVolume(text) { return volume }
+        guard let recipe, text == suggestions.first, !recipe.ingredients.isEmpty else { return nil }
+        if FoodReplyGuard.requiresReview(text) { return AIServiceError.foodSafety.message }
+        let avoided = FoodReplyGuard.restrictions(store.preferences.allergies,
+            questions: messages.filter { $0.role == .user }.map(\.text) + [text])
+        let conflicts = AllergyGuard.allergens(in: recipe).intersection(avoided)
+        if !conflicts.isEmpty { return AIServiceError.unsafeRecipe(Array(conflicts)).message }
+        let persons = recipe.servings
+        let heading = String(appLocalized: "\(persons) kişilik")
+        let rows = recipe.ingredients.map { item in
+            let amount = LocalizedQuantity.format(item.quantity, item.unit)
+            let optional = item.isOptional ? String(appLocalized: "İsteğe bağlı") : nil
+            return "• " + [amount, IngredientNames.display(item.name), item.displayNote, optional]
+                .compactMap { $0 }.joined(separator: " ")
+        }
+        let reply = ([heading] + rows).joined(separator: "\n")
+        if FoodReplyGuard.requiresReview(reply) { return AIServiceError.foodSafety.message }
+        let extra = AllergyGuard.allergens(inText: reply).intersection(avoided)
+        return extra.isEmpty ? reply : AIServiceError.unsafeRecipe(Array(extra)).message
+    }
+
     private func send(_ text: String) {
         let question = String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(Self.maxDraftLength))
         guard !question.isEmpty, !isSending else { return }
         draft = ""
-        messages.append(ChefChatMessage(role: .user, text: question))
+        let turn = ChefChatMessage(role: .user, text: question)
+        if let answer = localAnswer(question) {
+            failure = nil
+            let response = ChefChatMessage(role: .chef, text: answer)
+            localTurns.formUnion([turn.id, response.id])
+            messages.append(contentsOf: [turn, response])
+            return
+        }
+        messages.append(turn)
         requestReply()
     }
 
@@ -364,7 +397,7 @@ struct ChefChatView: View {
     private func requestReply() {
         failure = nil
         isSending = true
-        let history = messages
+        let history = messages.filter { !localTurns.contains($0.id) }
         let context = self.context
         sendTask?.cancel()
         sendTask = Task {
@@ -376,7 +409,7 @@ struct ChefChatView: View {
                 guard !Task.isCancelled else { return }
                 let aiError = (error as? AIServiceError) ?? .unavailable
                 failure = aiError
-                if case .quotaExceeded = aiError { showsPaywall = true }
+                if ai.shouldOfferPremium(for: aiError) { showsPaywall = true }
             }
             isSending = false
         }

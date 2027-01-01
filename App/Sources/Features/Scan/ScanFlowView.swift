@@ -417,7 +417,7 @@ struct ScanFlowView: View {
         }
         analytics.log(.scanFailed(code: aiError.analyticsCode))
         phase = .failed(aiError)
-        if case .quotaExceeded = aiError {
+        if aiClient.shouldOfferPremium(for: aiError) {
             showPaywall = true
         }
     }

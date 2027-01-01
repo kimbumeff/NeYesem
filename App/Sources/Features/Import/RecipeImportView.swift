@@ -181,7 +181,7 @@ struct RecipeImportView: View {
                 if !isOnline, offlineMessage(for: failure) == nil { OfflineNoticeCard() }
                 submitButton
             case .idle:
-                if !isOnline { OfflineNoticeCard() }
+                if !isOnline && !localNoteAvailable { OfflineNoticeCard() }
                 submitButton
             }
             Text(remainingText)
@@ -262,7 +262,7 @@ struct RecipeImportView: View {
                     .foregroundStyle(Color.inkSoft)
                     .textSelection(.enabled)
             }
-            if case .ai(.quotaExceeded) = failure {
+            if case let .ai(error) = failure, ai.shouldOfferPremium(for: error) {
                 Button("Planlara göz at") { showsPaywall = true }
                     .buttonStyle(SecondaryButtonStyle())
             }
@@ -287,12 +287,18 @@ struct RecipeImportView: View {
     /// Treated as online when no monitor is injected.
     private var isOnline: Bool { network?.isOnline ?? true }
 
+    private var localNoteAvailable: Bool {
+        guard input.utf8.count <= 48_000, case let .text(text)? = RecipeImportInput.classify(input) else { return false }
+        return ImportedRecipeData.fromNote(text) != nil
+    }
+
     private var canSubmit: Bool {
-        isOnline && !isLoading && !input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        !isLoading && !input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
+            (isOnline || localNoteAvailable)
     }
 
     private var remainingText: String {
-        let base: String = String(appLocalized: "Tarif sitelerindeki bağlantılar hakkından düşmez.")
+        let base: String = String(appLocalized: "Cihazda okunan tarifler AI hakkından düşmez.")
         guard let remaining: Int = ai.remainingUses(.recipeImport) else { return base }
         if remaining <= 0 { return String(appLocalized: "Bu ayki ücretsiz AI düzenleme hakkın doldu. \(base)") }
         return String(appLocalized: "Bu ay \(remaining) ücretsiz AI düzenleme hakkın kaldı.")
@@ -324,7 +330,7 @@ struct RecipeImportView: View {
             guard !Task.isCancelled else { return }
             let failure = (error as? RecipeImportFailure) ?? .ai(.unavailable)
             phase = .failed(failure)
-            if case .ai(.quotaExceeded) = failure { showsPaywall = true }
+            if case let .ai(error) = failure, ai.shouldOfferPremium(for: error) { showsPaywall = true }
         }
         importTask = nil
     }

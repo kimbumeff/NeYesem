@@ -6,6 +6,7 @@ import os
 enum RecipeImportMethod: Hashable {
     /// schema.org data on the page, no AI involved.
     case structuredData
+    case localNote
     /// The AI rewrote pasted text or a page without structured data.
     case ai
 }
@@ -47,7 +48,7 @@ enum RecipeImportFailure: Error, Equatable {
     }
 }
 
-/// Link → fetch → JSON-LD (deterministic) → AI fallback on the page text. Text → AI.
+/// Link → fetch → JSON-LD (deterministic) → AI fallback on the page text. Text → local note parser → AI fallback.
 @MainActor
 struct RecipeImporter {
     /// Shorter pasted text cannot hold a recipe.
@@ -66,6 +67,10 @@ struct RecipeImporter {
         case let .text(text):
             guard text.count >= Self.minimumTextLength else { throw .textTooShort }
             stage(.writingRecipe)
+            if let note = ImportedRecipeData.fromNote(text) {
+                return ImportedRecipe(recipe: note.makeRecipe(id: RecipeLibrarySnapshot.makeCustomRecipeId()),
+                                      method: .localNote, sourceHost: nil)
+            }
             let recipe = try await aiRecipe(text: text, sourceURL: nil)
             return ImportedRecipe(recipe: recipe, method: .ai, sourceHost: nil)
         case let .url(url):

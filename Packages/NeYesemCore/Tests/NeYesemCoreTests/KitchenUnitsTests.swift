@@ -65,3 +65,27 @@ struct KitchenUnitsTests {
         #expect(KitchenUnits.density(for: "") == nil)
     }
 }
+
+@Test("Local conversions require a complete volume question")
+func localKitchenQuestion() {
+    #expect(KitchenMeasure.localVolume("2 su bardağı kaç ml?") == "400 ml")
+    #expect(KitchenMeasure.localVolume("Yemek kaşığı kaç mililitre?") == "15 ml")
+    #expect(KitchenMeasure.localVolume("How many ml in 3 teaspoons?") == "≈ 15 ml")
+    for unknown in ["-2 su bardağı kaç ml", "1 bardak kaç gram", "1,5 su bardağı kaç ml", "1 su bardağı süt kaç ml", "kaç ml"] {
+        #expect(KitchenMeasure.localVolume(unknown) == nil)
+    }
+}
+
+@Test("Pasted recipe notes require complete sections and preserve steps")
+func localRecipeNote() throws {
+    let note = "Salata\nMalzemeler:\n2 adet domates\n1 adet salatalık\nYapılışı:\nYıka.\nDoğra."
+    let parsed = try #require(ImportedRecipeData.fromNote(note))
+    #expect(parsed.steps == ["Yıka.", "Doğra."])
+    #expect(parsed.makeRecipe(id: "note").ingredients.count == 2)
+    #expect(ImportedRecipeData.fromNote("Soup\r\nIngredients:\r\n1 onion\r\nMethod:\r\nChop onion.")?.title == "Soup")
+    for bad in [note + "\nMalzemeler:", note + "\nYapılışı:", "Başlık\nMalzemeler\n2 elma\nYapılışı\n",
+                note.replacingOccurrences(of: "2 adet domates", with: "2 adet domates (susamlı)"),
+                note + String(repeating: "x", count: 900)] {
+        #expect(ImportedRecipeData.fromNote(bad) == nil)
+    }
+}

@@ -61,10 +61,11 @@ struct RecipeImportPreviewView: View {
         Section {
             VStack(alignment: .leading, spacing: Space.s1) {
                 Kicker(
+                    imported.method == .localNote ? String(appLocalized: "Cihazda okundu") :
                     imported.method == .structuredData
                         ? String(appLocalized: "Tarif sitesinden okundu")
                         : String(appLocalized: "AI ile düzenlendi"),
-                    color: imported.method == .structuredData ? .olive : .cobalt
+                    color: imported.method == .ai ? .cobalt : .olive
                 )
                 Text(sourceDetail)
                     .typeStyle(.footnote)

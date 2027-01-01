@@ -143,7 +143,7 @@ struct PremiumStatusView: View {
         var seen = Set<AIFeature>()
         return AIFeature.allCases.filter { feature in
             guard !seen.contains(feature) else { return false }
-            seen.formUnion(flags.usageLimits.pool(of: feature))
+            seen.formUnion(flags.usageLimits.pool(of: feature, tier: subscriptions.isPremium ? .premium : .free))
             return true
         }
     }
@@ -182,7 +182,7 @@ struct PremiumStatusView: View {
         if subscriptions.isPremium {
             return PremiumFairUse(limits: flags.usageLimits).footerText
         }
-        return String(appLocalized: "Fotoğraf, fiş ve tabak analizi aynı hakkı paylaşır. Hakların ay başında yenilenir.")
+        return String(appLocalized: "Ücretsiz AI hakları ay başında yenilenir.")
     }
 }
 
@@ -194,7 +194,7 @@ private struct UsageMeterRow: View {
     let limits: UsageLimits
 
     private var otherTitles: String {
-        let pool = limits.pool(of: feature)
+        let pool = limits.pool(of: feature, tier: remaining == nil ? .premium : .free)
         return AIFeature.allCases.filter { $0 != feature && pool.contains($0) }
             .map(\.premiumTitle).joined(separator: " · ")
     }
@@ -262,6 +262,7 @@ private struct UsageMeterRow: View {
             return String(appLocalized: "ayda \(premiumLimit)")
         }
         let freeLimit = limits.limit(for: feature, tier: .free)
+        if freeLimit == 0 { return String(appLocalized: "Yalnızca Premium") }
         return String(appLocalized: "\(remaining)/\(freeLimit) kaldı")
     }
 

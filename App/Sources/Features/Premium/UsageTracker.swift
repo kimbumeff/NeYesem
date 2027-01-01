@@ -56,7 +56,7 @@ final class UsageTracker: AIUsageGate {
     init(
         subscriptions: SubscriptionStore,
         defaults: UserDefaults = .standard,
-        limits: @escaping @MainActor () -> UsageLimits = { .standard },
+        limits: @escaping @MainActor () -> UsageLimits = { .funded },
         calendar: Calendar = UsageQuota.calendar(timeZone: .autoupdatingCurrent),
         now: @escaping () -> Date = { Date() },
         usesCloud: Bool = true

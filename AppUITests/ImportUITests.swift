@@ -15,6 +15,24 @@ final class ImportUITests: XCTestCase {
         app.launch()
     }
 
+    func testStructuredNoteWithoutCloudConsent() {
+        app.terminate()
+        app.launchArguments.append("-testAIConsent")
+        app.launch()
+        openProfile()
+        let entry = app.buttons["profile_recipe_import"]
+        scrollUntilHittable(entry)
+        entry.tap()
+        let input = app.textViews["import_input"]
+        XCTAssertTrue(input.waitForExistence(timeout: 5))
+        input.tap()
+        input.typeText("Salata\nMalzemeler:\n2 adet domates\n1 adet salatalık\nYapılışı:\nYıka.\nDoğra.")
+        app.buttons["import_submit"].nyTapWhenHittable()
+        XCTAssertTrue(app.textFields["import_title"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.textFields["import_title"].value as? String, "Salata")
+        XCTAssertTrue(app.descendants(matching: .any)["import_source"].label.contains("Cihazda okundu"))
+    }
+
     func testImportRequiresGeminiPermission() {
         app.terminate()
         app.launchArguments.append("-testAIConsent")

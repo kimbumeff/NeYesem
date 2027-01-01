@@ -66,7 +66,7 @@ final class UsageCloudCounter {
     /// Throws `Unavailable` when the server cannot answer within `timeout`; callers fall back to the
     /// local quota.
     func reserve(_ feature: AIFeature) async throws -> Bool {
-        switch try await reserve(feature, limit: UsageLimits.standard.limit(for: feature, tier: .free), premium: nil) {
+        switch try await reserve(feature, limit: UsageLimits.funded.limit(for: feature, tier: .free), premium: nil) {
         case .reserved: return true
         case .limitReached: return false
         }

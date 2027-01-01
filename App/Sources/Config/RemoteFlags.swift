@@ -124,11 +124,9 @@ final class RemoteFlags {
         return min(max(value, 0), 500)
     }
 
-    /// `UsageLimits.standard`, lowered by Remote Config (`ai_quotas_json` and the two legacy free
-    /// keys). Remote values can only lower a limit, so the console can never make a subscriber
-    /// cost more than they pay (`UsageEconomics`).
+    /// Remote Config can reduce the funded ceilings. The server authorizes each spend.
     var usageLimits: UsageLimits {
-        UsageLimits.standard
+        UsageLimits.funded
             .lowered(byJSON: string(.aiQuotasJSON))
             .loweringFree(.chef, to: freeChefPerMonth)
             .loweringFree(.photoScan, to: freeScanPerMonth)
@@ -136,8 +134,8 @@ final class RemoteFlags {
 
     // MARK: Defaults
 
-    static let defaultFreeChefPerMonth = UsageLimits.standard.limit(for: .chef, tier: .free)
-    static let defaultFreeScanPerMonth = UsageLimits.standard.limit(for: .photoScan, tier: .free)
+    static let defaultFreeChefPerMonth = UsageLimits.funded.limit(for: .chef, tier: .free)
+    static let defaultFreeScanPerMonth = UsageLimits.funded.limit(for: .photoScan, tier: .free)
 
     /// The value used when Remote Config is off, unreachable, or has no value for `key`.
     static func defaultValue(for key: RemoteFlagKey) -> NSObject {

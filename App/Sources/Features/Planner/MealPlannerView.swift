@@ -15,6 +15,7 @@ struct MealPlannerView: View {
     /// Optional so the view still works where no monitor is injected (previews).
     @Environment(NetworkMonitor.self) private var network: NetworkMonitor?
 
+    @State private var showsPaywall = false
     @State private var isRefining = false
     @State private var banner: PlannerBanner?
     @State private var feedbackTrigger = 0
@@ -94,6 +95,7 @@ struct MealPlannerView: View {
             }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar.readableContentWidth() }
+        .sheet(isPresented: $showsPaywall) { PaywallView(source: "meal_plan") }
         .sheet(isPresented: $showsSettings) { settingsSheet }
         .sensoryFeedback(.success, trigger: feedbackTrigger)
         .motion(.appear, value: banner)
@@ -361,6 +363,9 @@ struct MealPlannerView: View {
                 feedbackTrigger += 1
             } catch {
                 let aiError = (error as? AIServiceError) ?? .unavailable
+                if !Task.isCancelled, plans.plan == plan, ai.shouldOfferPremium(for: aiError) {
+                    showsPaywall = true
+                }
                 banner = PlannerBanner(
                     text: String(appLocalized: "\(aiError.offlineAwareMessage(isOnline: isOnline)) Menün olduğu gibi duruyor.")
                 )

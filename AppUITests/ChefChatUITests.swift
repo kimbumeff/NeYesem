@@ -11,7 +11,7 @@ final class ChefChatUITests: XCTestCase {
         app.launch()
     }
 
-    func test40_chefChatAnswersSuggestionAndTypedQuestion() {
+    private func openChat() {
         app.nyTab("Tarifler").tap()
         XCTAssertTrue(app.navigationBars["Tarifler"].waitForExistence(timeout: 10))
         let openChef = app.buttons["open_chef"]
@@ -24,6 +24,10 @@ final class ChefChatUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Şef'e sor"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.descendants(matching: .any)["chef_chat_remaining"].exists)
 
+    }
+
+    func test40_chefChatAnswersSuggestionAndTypedQuestion() {
+        openChat()
         let eggSuggestion = app.buttons["chef_chat_suggestion_1"]
         XCTAssertTrue(eggSuggestion.waitForExistence(timeout: 5))
         snapshot("40-sefe-sor")
@@ -33,6 +37,21 @@ final class ChefChatUITests: XCTestCase {
             .matching(NSPredicate(format: "label CONTAINS 'keten tohumu'")).firstMatch
         XCTAssertTrue(eggAnswer.waitForExistence(timeout: 15), "Mock chef should answer the egg question")
 
+        // Local questions still work after the one free cloud reply.
+        let field = app.descendants(matching: .any)["chef_chat_input"].firstMatch
+        field.nyTapWhenHittable()
+        field.typeText("2 su bardağı kaç ml?")
+        app.buttons["chef_chat_send"].nyTapWhenHittable()
+        XCTAssertTrue(app.nyElement(labelContaining: "400 ml").waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["paywall_close"].exists)
+        field.nyTapWhenHittable()
+        field.typeText("Pirinç nasıl tane tane olur?")
+        app.buttons["chef_chat_send"].nyTapWhenHittable()
+        XCTAssertTrue(app.buttons["paywall_close"].waitForExistence(timeout: 5))
+    }
+
+    func test43_firstTypedCloudQuestion() {
+        openChat()
         // A vertical-axis TextField is exposed as a text field or a text view depending on the iOS version.
         let input = app.descendants(matching: .any)["chef_chat_input"].firstMatch
         XCTAssertTrue(input.waitForExistence(timeout: 5))
@@ -67,6 +86,12 @@ final class ChefChatUITests: XCTestCase {
         XCTAssertTrue(first.label.contains("gramaj"))
         XCTAssertTrue(app.buttons["chef_chat_suggestion_2"].label.contains("Menemen"))
         snapshot("42-sefe-sor-tarif")
+        let meter = app.descendants(matching: .any)["chef_chat_remaining"].firstMatch
+        XCTAssertTrue(meter.exists)
+        let previous = meter.label
+        first.nyTapWhenHittable()
+        XCTAssertTrue(app.nyElement(labelContaining: "kişilik").waitForExistence(timeout: 5))
+        XCTAssertEqual(meter.label, previous)
     }
 
     func test42_unsafeQuestionDoesNotDebitOrDisplayAReply() {

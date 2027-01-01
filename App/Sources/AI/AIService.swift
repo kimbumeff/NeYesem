@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import NeYesemCore
 import Observation
@@ -10,7 +11,7 @@ enum AIServiceError: Error, Equatable {
     case signInRequired
     case sharingPermissionRequired
     case adultVerificationRequired
-    /// Free allowance used up; show the paywall.
+    /// Confirmed monthly limit. Only free users may be offered an upgrade.
     case quotaExceeded(AIFeature)
     /// The model answered, but nothing usable came out (e.g. blurry photo, no food visible).
     case nothingFound
@@ -34,7 +35,7 @@ enum AIServiceError: Error, Equatable {
         case .sharingPermissionRequired:
             return String(appLocalized: "Profil → Gizlilik bölümünde OpenAI ile paylaşıma izin verip tekrar dene.")
         case .quotaExceeded:
-            return String(appLocalized: "Bu ayki ücretsiz kullanım hakkın doldu.")
+            return String(appLocalized: "Bu özellik için aylık hakkın doldu.")
         case .dailyLimitReached:
             return String(appLocalized: "Bugünlük AI kullanımı doldu. Yarın yeniden deneyebilirsin.")
         case .nothingFound:
@@ -64,7 +65,7 @@ protocol AIService: AnyObject {
 protocol AIUsageGate: AnyObject {
     func canUse(_ feature: AIFeature) -> Bool
     func recordUse(_ feature: AIFeature)
-    /// Remaining free uses this period, or `nil` when unlimited (premium).
+    /// Remaining free uses this period, or `nil` when Premium hides the remaining balance.
     func remainingUses(_ feature: AIFeature) -> Int?
     /// Reserves the use on the server for signed-in users; false = monthly limit reached.
     func reserve(_ feature: AIFeature) async -> Bool
@@ -94,6 +95,8 @@ final class AIClient {
     var sharingAllowed: Bool {
         get { approvedUID != nil && approvedUID == currentUID() }
         set {
+            expiration?.cancel()
+            lastVision = nil
             consentRevision = UUID()
             defaults.set(consentRevision.uuidString, forKey: Self.consentKey + ".revision")
             approvedUID = newValue ? currentUID() : nil
@@ -135,7 +138,51 @@ final class AIClient {
 
     func remainingUses(_ feature: AIFeature) -> Int? { gate.remainingUses(feature) }
 
+    func shouldOfferPremium(for error: AIServiceError) -> Bool {
+        guard case let .quotaExceeded(feature) = error else { return false }
+        return gate.remainingUses(feature) != nil
+    }
+
+    enum VisionAnswer {
+        case items([ScannedItem])
+        case dish(DishAnalysis)
+    }
+
+    struct VisionKey: Equatable {
+        let owner: String
+        let language: String
+        let feature: AIFeature
+        let digests: [Data]
+    }
+
+    @ObservationIgnored private var lastVision: (key: VisionKey, answer: VisionAnswer, until: ContinuousClock.Instant)?
+    @ObservationIgnored private var expiration: Task<Void, Never>?
+
+    func visionKey(_ feature: AIFeature, _ images: [Data]) -> VisionKey? {
+        guard !Task.isCancelled, sharingAllowed, service.isAvailable, let owner = currentUID(),
+              !images.isEmpty, images.count <= ImageCompressor.maxImages else { return nil }
+        return VisionKey(owner: owner, language: ContentLocale.current.rawValue, feature: feature,
+                         digests: images.map { Data(SHA256.hash(data: $0)) })
+    }
+
+    func previousVision(_ key: VisionKey?) -> VisionAnswer? {
+        guard let key, let lastVision, lastVision.key == key, lastVision.until > .now else { return nil }
+        return lastVision.answer
+    }
+
+    func rememberVision(_ answer: VisionAnswer, key: VisionKey?) {
+        guard let key, key.owner == currentUID(), sharingAllowed else { return }
+        expiration?.cancel()
+        lastVision = (key, answer, .now.advanced(by: .seconds(300)))
+        expiration = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(300))
+            if !Task.isCancelled { self?.lastVision = nil }
+        }
+    }
+
     func scan(images: [Data]) async throws(AIServiceError) -> [ScannedItem] {
+        let key = visionKey(.photoScan, images)
+        if case let .items(items)? = previousVision(key) { return items }
         let access = try await checkAccess(.photoScan)
         let items: [ScannedItem]
         do {
@@ -147,6 +194,7 @@ final class AIClient {
         }
         try confirmAccess(access)
         guard !items.isEmpty else { throw .nothingFound }
+        rememberVision(.items(items), key: key)
         gate.recordUse(.photoScan)
         return items
     }

@@ -82,7 +82,7 @@ struct PaywallFreeList: View {
     /// Free quotas to quote (pass `flags.usageLimits` so remote overrides show correctly).
     let limits: UsageLimits
 
-    init(limits: UsageLimits = .standard) {
+    init(limits: UsageLimits = .funded) {
         self.limits = limits
     }
 
@@ -95,7 +95,13 @@ struct PaywallFreeList: View {
                 .typeStyle(.reading)
                 .foregroundStyle(Color.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            Text("Ücretsiz planda fotoğraf, fiş ve tabak analizi için ayda toplam \(limits.limit(for: .photoScan, tier: .free)) hak ve ayrıca \(limits.limit(for: .chef, tier: .free)) AI Şef tarifi var.")
+            Group {
+                if AIFeature.allCases.allSatisfy({ limits.limit(for: $0, tier: .free) == 1 }) {
+                    Text("Her AI özelliğini ayda bir kez ücretsiz kullanabilirsin. Fotoğraf, fiş ve tabak analizi ayrı sayılır.")
+                } else {
+                    Text("Ücretsiz planda her AI özelliğinin aylık hakkı ayrıdır. Kalan haklarını Profil’de görebilirsin.")
+                }
+            }
                 .typeStyle(.footnote)
                 .foregroundStyle(Color.inkSoft)
                 .fixedSize(horizontal: false, vertical: true)

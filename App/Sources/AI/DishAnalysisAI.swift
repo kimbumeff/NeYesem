@@ -38,6 +38,8 @@ extension MockAIService: DishAnalysisAI {
 
 extension AIClient {
     func analyzeDish(jpeg: Data) async throws(AIServiceError) -> DishAnalysis {
+        let key = visionKey(.dishAnalysis, [jpeg])
+        if case let .dish(analysis)? = previousVision(key) { return analysis }
         let access = try await checkAccess(.dishAnalysis)
         guard let analyzer = service as? any DishAnalysisAI else { throw .notConfigured }
         let analysis: DishAnalysis
@@ -49,6 +51,7 @@ extension AIClient {
             throw .unavailable
         }
         try confirmAccess(access)
+        rememberVision(.dish(analysis), key: key)
         gate.recordUse(.dishAnalysis)
         return analysis
     }

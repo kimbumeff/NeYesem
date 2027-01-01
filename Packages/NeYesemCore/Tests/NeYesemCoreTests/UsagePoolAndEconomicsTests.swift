@@ -100,3 +100,33 @@ struct UsageEconomicsTests {
         }
     }
 }
+
+@Suite("Funded AI allowances")
+struct FundedUsageTests {
+    @Test("Existing counters survive the change and remote increases cannot reopen free scans")
+    func oldCounters() {
+        let limits = UsageLimits.funded.lowered(byJSON: #"{"free":{"vision":5,"chefChat":10},"premium":{"chef":100}}"#)
+        #expect(limits == UsageLimits.funded)
+        let quota = UsageQuota(period: UsagePeriod(containing: now, calendar: utc),
+                               counts: [.chefChat: 2, .chef: 1, .photoScan: 6, .receiptScan: 4, .recipeImport: 1, .mealPlan: 1])
+        for feature in AIFeature.allCases {
+            #expect(quota.canUse(feature, tier: .free, limits: limits, at: now, calendar: utc) == (feature == .dishAnalysis))
+        }
+        #expect(!quota.canUse(.dishAnalysis, tier: .premium, limits: limits, at: now, calendar: utc))
+        #expect(quota.remaining(.chef, tier: .premium, limits: limits, at: now, calendar: utc) == 29)
+    }
+
+    @Test("Free features have separate allowances. Premium image features share ten uses.")
+    func limits() {
+        let limits = UsageLimits.funded
+        let expected: [AIFeature: Int] = [.chef: 30, .recipeImport: 6, .mealPlan: 4, .chefChat: 40]
+        for feature in AIFeature.allCases {
+            #expect(limits.limit(for: feature, tier: .free) == 1)
+            let quota = UsageQuota().recording(feature, at: now, calendar: utc)
+            for other in AIFeature.allCases {
+                #expect(quota.canUse(other, tier: .free, limits: limits, at: now, calendar: utc) == (other != feature))
+            }
+            #expect(limits.limit(for: feature, tier: .premium) == (expected[feature] ?? 10))
+        }
+    }
+}

@@ -53,7 +53,8 @@ final class KitchenAssistant: AIService, ReceiptAI, DishAnalysisAI, RecipeImport
             (error.userInfo[FunctionsErrorDetailsKey] as? [String: String])?["reason"] == "food_safety" {
             throw AIServiceError.foodSafety
         } catch let error as NSError where error.domain == FunctionsErrorDomain &&
-            error.code == FunctionsErrorCode.resourceExhausted.rawValue {
+            error.code == FunctionsErrorCode.resourceExhausted.rawValue &&
+            (error.userInfo[FunctionsErrorDetailsKey] as? [String: String])?["reason"] == "monthly_quota" {
             throw AIServiceError.quotaExceeded(feature)
         }
     }

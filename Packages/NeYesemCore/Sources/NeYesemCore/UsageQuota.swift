@@ -10,13 +10,16 @@ public enum UsageTier: String, Codable, CaseIterable, Sendable {
 }
 
 /// Monthly limits per feature and tier. A feature missing from a table has a limit of 0
-/// (fail closed). Photo scan, receipt scan and dish analysis share one monthly allowance
+/// (fail closed). Premium photo scan, receipt scan and dish analysis share one monthly allowance
 /// (`visionPool`): each of them stores the pool's limit, and their uses are added up.
 public struct UsageLimits: Equatable, Sendable {
     private let free: [AIFeature: Int]
     private let premium: [AIFeature: Int]
 
-    public init(free: [AIFeature: Int], premium: [AIFeature: Int]) {
+    private let separateFreeScans: Bool
+
+    public init(free: [AIFeature: Int], premium: [AIFeature: Int], separateFreeScans: Bool = false) {
+        self.separateFreeScans = separateFreeScans
         self.free = free
         self.premium = premium
     }
@@ -25,8 +28,9 @@ public struct UsageLimits: Equatable, Sendable {
     public static let visionPool: Set<AIFeature> = [.photoScan, .receiptScan, .dishAnalysis]
 
     /// The features whose uses count against `feature`'s limit (itself, or the whole vision pool).
-    public func pool(of feature: AIFeature) -> Set<AIFeature> {
-        Self.visionPool.contains(feature) ? Self.visionPool : [feature]
+    public func pool(of feature: AIFeature, tier: UsageTier = .premium) -> Set<AIFeature> {
+        if tier == .free && separateFreeScans { return [feature] }
+        return Self.visionPool.contains(feature) ? Self.visionPool : [feature]
     }
 
     public func limit(for feature: AIFeature, tier: UsageTier) -> Int {
@@ -34,12 +38,19 @@ public struct UsageLimits: Equatable, Sendable {
         return max(0, table[feature] ?? 0)
     }
 
-    /// Sized so that even a subscriber who uses every allowance to the end never costs more in
-    /// AI calls than a yearly subscription brings in (see `UsageEconomics`, guarded by tests).
-    /// Free: enough to try every AI feature. Remote Config can only lower these (`lowered(byJSON:)`).
+    /// Historical limits retained for legacy fixtures and comparisons.
+    /// Current app limits come from funded, with optional further reductions.
     public static let standard = UsageLimits(
         free: [.photoScan: 5, .receiptScan: 5, .dishAnalysis: 5, .chef: 3, .recipeImport: 3, .mealPlan: 1, .chefChat: 10],
         premium: [.photoScan: 35, .receiptScan: 35, .dishAnalysis: 35, .chef: 100, .recipeImport: 30, .mealPlan: 8, .chefChat: 120]
+    )
+
+    /// Monthly ceilings mirrored by firebase/ai-proxy/funding.js.
+    /// No ad credits are issued without reconciled revenue.
+    public static let funded = UsageLimits(
+        free: [.photoScan: 1, .receiptScan: 1, .dishAnalysis: 1, .chef: 1, .recipeImport: 1, .mealPlan: 1, .chefChat: 1],
+        premium: [.photoScan: 10, .receiptScan: 10, .dishAnalysis: 10, .chef: 30, .recipeImport: 6, .mealPlan: 4, .chefChat: 40],
+        separateFreeScans: true
     )
 
     /// Remote Config keys for `lowered(byJSON:)`; "vision" sets the shared vision pool.
@@ -62,7 +73,8 @@ public struct UsageLimits: Equatable, Sendable {
               let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return self }
         return UsageLimits(
             free: Self.apply(object["free"], to: free),
-            premium: Self.apply(object["premium"], to: premium)
+            premium: Self.apply(object["premium"], to: premium),
+            separateFreeScans: separateFreeScans
         )
     }
 
@@ -94,7 +106,7 @@ public struct UsageLimits: Equatable, Sendable {
             table[member] = min(table[member] ?? 0, max(0, value))
         }
         let premiumTable = Dictionary(uniqueKeysWithValues: AIFeature.allCases.map { ($0, limit(for: $0, tier: .premium)) })
-        return UsageLimits(free: table, premium: premiumTable)
+        return UsageLimits(free: table, premium: premiumTable, separateFreeScans: separateFreeScans)
     }
 }
 
@@ -176,8 +188,8 @@ public struct UsageQuota: Codable, Equatable, Sendable {
     }
 
     /// Uses counted against `feature`'s limit: its own, or the whole vision pool's.
-    public func usedInPool(_ feature: AIFeature, limits: UsageLimits, at date: Date, calendar: Calendar) -> Int {
-        limits.pool(of: feature).reduce(0) { $0 + used($1, at: date, calendar: calendar) }
+    public func usedInPool(_ feature: AIFeature, tier: UsageTier = .premium, limits: UsageLimits, at date: Date, calendar: Calendar) -> Int {
+        limits.pool(of: feature, tier: tier).reduce(0) { $0 + used($1, at: date, calendar: calendar) }
     }
 
     public func remaining(
@@ -187,7 +199,7 @@ public struct UsageQuota: Codable, Equatable, Sendable {
         at date: Date,
         calendar: Calendar
     ) -> Int {
-        max(0, limits.limit(for: feature, tier: tier) - usedInPool(feature, limits: limits, at: date, calendar: calendar))
+        max(0, limits.limit(for: feature, tier: tier) - usedInPool(feature, tier: tier, limits: limits, at: date, calendar: calendar))
     }
 
     public func canUse(

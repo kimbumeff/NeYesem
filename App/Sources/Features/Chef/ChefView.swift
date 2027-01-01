@@ -326,7 +326,7 @@ struct ChefView: View {
         VStack(alignment: .leading, spacing: Space.s2) {
             FolioErrorLine(message: error.message, code: diagnosticCode(for: error))
                 .accessibilityIdentifier("chef_error")
-            if case .quotaExceeded = error {
+            if ai.shouldOfferPremium(for: error) {
                 Button("Planlara göz at") { showsPaywall = true }
                     .buttonStyle(TextButtonStyle())
             } else if let lastRequest {
@@ -504,7 +504,7 @@ struct ChefView: View {
             let aiError = (error as? AIServiceError) ?? .unavailable
             analytics.log(.aiChefFailed(code: aiError.analyticsCode))
             phase = .failed(aiError)
-            if case .quotaExceeded = aiError { showsPaywall = true }
+            if ai.shouldOfferPremium(for: aiError) { showsPaywall = true }
         }
     }
 
