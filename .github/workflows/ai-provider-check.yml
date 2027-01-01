@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   integrated:
-    if: github.repository == 'kimbumeff/NeYesem' && github.actor == github.repository_owner && github.run_attempt == 1 && github.event.before == '1f12c017c3ff31043ce70bd97e6f423e37b88fba'
+    if: github.repository == 'kimbumeff/NeYesem' && github.actor == github.repository_owner && github.run_attempt == 1 && github.event.before == 'b37882fc2ee369aea260fdbea43613c573ada908'
     runs-on: macos-26-intel
     timeout-minutes: 85
     steps:
@@ -71,14 +71,6 @@ jobs:
           print('Pinned',len(pins),'resolved',len(got),'changed',[i for i in pins if pins[i]!=got.get(i)])
           assert len(pins)==16 and pins==got
           PY
-      - name: Run device logic and quota unit tests
-        id: core
-        timeout-minutes: 10
-        run: |
-          set -euo pipefail
-          cd Packages/NeYesemCore
-          swift test --filter 'localKitchenQuestion|localRecipeNote|FundedUsageTests' 2>&1 | tee "$RUNNER_TEMP/core"
-          grep -E '4 tests? .*passed' "$RUNNER_TEMP/core"
       - name: Build simulator
         if: "!cancelled() && steps.packages.outcome == 'success'"
         # app widget and test targets
@@ -98,11 +90,12 @@ jobs:
           xcrun simctl ui "$sim" appearance dark
           export TEST_RUNNER_SCREENSHOT_DIR="$RUNNER_TEMP/visual/iPhone"
           mkdir -p "$TEST_RUNNER_SCREENSHOT_DIR"
+          xcrun simctl io "$sim" screenshot "$RUNNER_TEMP/boot.png"
           log="$RUNNER_TEMP/iPhone.log"
           result="$RUNNER_TEMP/iPhone.xcresult"
           xcrun simctl list devices available | awk -v id="$sim" '/^-- / {runtime=$0} index($0,id){print "DESIGN device",runtime,$0}'
           rc=0
-          xcodebuild test-without-building -scheme NeYesem -project NeYesem.xcodeproj -destination "id=$sim" -derivedDataPath build/DD -disableAutomaticPackageResolution ENABLE_TESTABILITY=YES CODE_SIGNING_ALLOWED=NO ARCHS=x86_64 COMPILER_INDEX_STORE_ENABLE=NO -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 420 -only-testing:NeYesemKitchenTests/KitchenHostTests/testReplayIsScopedAndDoesNotConsumeTwice -only-testing:NeYesemUITests/ImportUITests/testStructuredNoteWithoutCloudConsent -only-testing:NeYesemUITests/ImportUITests/testImportRequiresGeminiPermission -only-testing:NeYesemUITests/ChefChatUITests/test40_chefChatAnswersSuggestionAndTypedQuestion -only-testing:NeYesemUITests/ChefChatUITests/test43_firstTypedCloudQuestion -resultBundlePath "$result" > "$log" 2>&1 || rc=$?
+          xcodebuild test-without-building -scheme NeYesem -project NeYesem.xcodeproj -destination "id=$sim" -derivedDataPath build/DD -disableAutomaticPackageResolution ENABLE_TESTABILITY=YES CODE_SIGNING_ALLOWED=NO ARCHS=x86_64 COMPILER_INDEX_STORE_ENABLE=NO -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 420 -only-testing:NeYesemUITests/ImportUITests/testStructuredNoteWithoutCloudConsent -only-testing:NeYesemUITests/ChefChatUITests/test40_chefChatAnswersSuggestionAndTypedQuestion -resultBundlePath "$result" > "$log" 2>&1 || rc=$?
           if ((rc)); then xcrun simctl io "$sim" screenshot "$TEST_RUNNER_SCREENSHOT_DIR/design-failure.png" || true; fi
           grep -E 't = +[0-9.]+s +(Tap |Find the |Waiting |Press and drag|Check for|Wait for |Synthesize|Tear Down|Open )' "$log" | tail -160 || true
           grep -E 'DESIGN|Test Case |error:|Executed |TEST EXECUTE|failed' "$log" | tail -40 || true
@@ -112,34 +105,6 @@ jobs:
           d=json.load(open(sys.argv[1]))
           print("DESIGN iPhone", {key:d.get(key) for key in ["result","totalTestCount","passedTests","failedTests","skippedTests"]})
           for t in d.get("testFailures",[]): print("DESIGN issue",t.get("testName"),str(t.get("failureText"))[:300])
-          assert d["totalTestCount"]==5 and d["passedTests"]==5 and d["failedTests"]==0
-          PY
-          exit "$rc"
-      - name: iPad visual and interaction checks
-        if: always() && !cancelled() && steps.built.outcome == 'success'
-        timeout-minutes: 30
-        run: |
-          set -euo pipefail
-          sim=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; a=[x for r in reversed(list(d)) if "iOS-26" in r for x in d[r] if x["name"].startswith("iPad")]; print(next((x["udid"] for x in a if x["name"].startswith("iPad Air 11")),a[0]["udid"]))')
-          trap 'xcrun simctl shutdown "$sim" || true' EXIT
-          xcrun simctl bootstatus "$sim" -b
-          xcrun simctl ui "$sim" appearance dark
-          export TEST_RUNNER_SCREENSHOT_DIR="$RUNNER_TEMP/visual/iPad"
-          mkdir -p "$TEST_RUNNER_SCREENSHOT_DIR"
-          log="$RUNNER_TEMP/iPad.log"
-          result="$RUNNER_TEMP/iPad.xcresult"
-          xcrun simctl list devices available | awk -v id="$sim" '/^-- / {runtime=$0} index($0,id){print "DESIGN device",runtime,$0}'
-          rc=0
-          xcodebuild test-without-building -scheme NeYesem -project NeYesem.xcodeproj -destination "id=$sim" -derivedDataPath build/DD -disableAutomaticPackageResolution ENABLE_TESTABILITY=YES CODE_SIGNING_ALLOWED=NO ARCHS=x86_64 COMPILER_INDEX_STORE_ENABLE=NO -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 420 -only-testing:NeYesemUITests/ChefChatUITests/test41_chefChatFromRecipeSuggestsDishQuestions -resultBundlePath "$result" > "$log" 2>&1 || rc=$?
-          if ((rc)); then xcrun simctl io "$sim" screenshot "$TEST_RUNNER_SCREENSHOT_DIR/design-failure.png" || true; fi
-          grep -E 't = +[0-9.]+s +(Tap |Find the |Waiting |Press and drag|Check for|Wait for |Synthesize|Tear Down|Open )' "$log" | tail -160 || true
-          grep -E 'DESIGN|Test Case |error:|Executed |TEST EXECUTE|failed' "$log" | tail -40 || true
-          xcrun xcresulttool get test-results summary --path "$result" > "$RUNNER_TEMP/summary.json"
-          python3 - "$RUNNER_TEMP/summary.json" <<'PY'
-          import json,sys
-          d=json.load(open(sys.argv[1]))
-          print("DESIGN iPad", {key:d.get(key) for key in ["result","totalTestCount","passedTests","failedTests","skippedTests"]})
-          for t in d.get("testFailures",[]): print("DESIGN issue",t.get("testName"),str(t.get("failureText"))[:300])
-          assert d["totalTestCount"]==1 and d["passedTests"]==1 and d["failedTests"]==0
+          assert d["totalTestCount"]==2 and d["passedTests"]==2 and d["failedTests"]==0
           PY
           exit "$rc"

@@ -30,7 +30,7 @@ final class ImportUITests: XCTestCase {
         app.buttons["import_submit"].nyTapWhenHittable()
         XCTAssertTrue(app.textFields["import_title"].waitForExistence(timeout: 5))
         XCTAssertEqual(app.textFields["import_title"].value as? String, "Salata")
-        XCTAssertTrue(app.descendants(matching: .any)["import_source"].label.contains("Cihazda okundu"))
+        XCTAssertTrue(app.descendants(matching: .any)["import_source"].label.contains("CİHAZDA OKUNDU"))
     }
 
     func testImportRequiresGeminiPermission() {
