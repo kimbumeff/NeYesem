@@ -234,10 +234,10 @@ extension XCUIApplication {
 
     /// A tab button by its visible title. iPhone (and iPad on iOS 17): the bottom tab bar's
     /// button, exactly `tabBars.buttons[title]`. iPad on iOS 18+ draws the tab bar at the top and
-    /// may not expose it as a tab bar, so there the first button with that label is used instead.
+    /// may not expose it as a tab bar. Also allow that layout on iOS 27 (iPhone Duo).
     func nyTab(_ title: String) -> XCUIElement {
         let tabBarButton = tabBars.buttons[title]
-        guard UIDevice.current.userInterfaceIdiom == .pad else { return tabBarButton }
+        if #unavailable(iOS 27.0), UIDevice.current.userInterfaceIdiom != .pad { return tabBarButton }
         if tabBarButton.waitForExistence(timeout: UITestTimeout.short) { return tabBarButton }
         return buttons.matching(NSPredicate(format: "label == %@", title)).firstMatch
     }

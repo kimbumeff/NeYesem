@@ -12,7 +12,7 @@ final class ChefChatUITests: XCTestCase {
     }
 
     private func openChat() {
-        app.nyTab("Tarifler").tap()
+        app.nyOpenTab("Tarifler")
         XCTAssertTrue(app.navigationBars["Tarifler"].waitForExistence(timeout: 10))
         let openChef = app.buttons["open_chef"]
         XCTAssertTrue(openChef.waitForExistence(timeout: 5))

@@ -53,7 +53,7 @@ final class ScanUITests: XCTestCase {
     }
 
     func testPrintedFoodReview() {
-        app.nyTab("Ekle").tap()
+        app.nyOpenTab("Ekle")
         app.buttons["add_scan"].nyTapWhenHittable()
         app.buttons["scan_sample"].nyTapWhenHittable()
         app.buttons["scan_local"].nyTapWhenHittable()
