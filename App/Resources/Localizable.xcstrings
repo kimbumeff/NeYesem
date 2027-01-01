@@ -1,6 +1,118 @@
 {
   "sourceLanguage": "tr",
   "strings": {
+    "Ürün adlarını cihazda oku": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read product names on device"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ürün adlarını cihazda oku"
+          }
+        }
+      }
+    },
+    "Fiş veya ambalajdaki tanıdık adları arar. Fotoğraf gönderilmez, AI hakkın eksilmez.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Find familiar names on receipts or packaging. Photos stay on your device and no AI credits are used."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fiş veya ambalajdaki tanıdık adları arar. Fotoğraf gönderilmez, AI hakkın eksilmez."
+          }
+        }
+      }
+    },
+    "Bulut taraması kullanılamıyor. Ürün adlarını cihazda okuyabilirsin.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud scanning is unavailable. You can still read product names on your device."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bulut taraması kullanılamıyor. Ürün adlarını cihazda okuyabilirsin."
+          }
+        }
+      }
+    },
+    "AI ile tara": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan with AI"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI ile tara"
+          }
+        }
+      }
+    },
+    "Ürün adları cihazda okunuyor…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading product names on your device…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ürün adları cihazda okunuyor…"
+          }
+        }
+      }
+    },
+    "Ürün adı okunamadı. Yazıya yaklaşarak tekrar dene.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No product names found. Move closer to the text and try again."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ürün adı okunamadı. Yazıya yaklaşarak tekrar dene."
+          }
+        }
+      }
+    },
+    "Cihazda okundu. Eksik ürün olabilir. Doğru adları seç ve miktarları kendin gir.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read on device. Some items may be missing. Select the correct names and enter quantities yourself."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cihazda okundu. Eksik ürün olabilir. Doğru adları seç ve miktarları kendin gir."
+          }
+        }
+      }
+    },
     "Cihazda okundu": {
       "localizations": {
         "en": {

@@ -37,6 +37,7 @@ struct ScanFlowView: View {
     @State private var phase: Phase = .idle
     @State private var scanTask: Task<Void, Never>?
     @State private var scannedItems: [ScannedItem] = []
+    @State private var deviceOnly = false
     @State private var showReview = false
     @State private var showCamera = false
     @State private var showPaywall = false
@@ -79,7 +80,7 @@ struct ScanFlowView: View {
         }
         .sheet(isPresented: $showPaywall) { PaywallView(source: "scan") }
         .navigationDestination(isPresented: $showReview) {
-            ScanReviewView(items: scannedItems, source: mode, onDone: onDone)
+            ScanReviewView(items: scannedItems, source: mode, deviceOnly: deviceOnly, onDone: onDone)
         }
     }
 
@@ -126,6 +127,20 @@ struct ScanFlowView: View {
             .accessibilityIdentifier("scan_gallery")
             Rule(.hair)
 
+            if !photos.isEmpty {
+                Button {
+                    startScan(with: photos.map(\.image), local: true)
+                } label: {
+                    ScanSourceRow(title: String(appLocalized: "Ürün adlarını cihazda oku"), symbol: "text.viewfinder")
+                }
+                .buttonStyle(PressableRowStyle())
+                .disabled(isScanning)
+                .accessibilityIdentifier("scan_local")
+                Text("Fiş veya ambalajdaki tanıdık adları arar. Fotoğraf gönderilmez, AI hakkın eksilmez.")
+                    .typeStyle(.footnote)
+                    .foregroundStyle(Color.inkSoft)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if Self.isUITesting {
                 Button("Örnek fotoğrafla dene", action: scanSample)
                     .buttonStyle(TextButtonStyle())
@@ -220,11 +235,8 @@ struct ScanFlowView: View {
                 }
             }
         }
-        if !isOnline {
-            OfflineNoticeCard()
-        }
-        if !aiClient.isAvailable {
-            noticeLine(AIServiceError.notConfigured.message, symbol: "info.circle")
+        if !isOnline || !aiClient.isAvailable {
+            noticeLine(String(appLocalized: "Bulut taraması kullanılamıyor. Ürün adlarını cihazda okuyabilirsin."), symbol: "text.viewfinder")
         }
     }
 
@@ -296,7 +308,7 @@ struct ScanFlowView: View {
                     Button {
                         startScan(with: photos.map(\.image))
                     } label: {
-                        Text(mode.startTitle(photoCount: photos.count))
+                        Text(photos.isEmpty ? mode.startTitle(photoCount: 0) : String(appLocalized: "AI ile tara"))
                     }
                     .buttonStyle(PrimaryButtonStyle())
                     .disabled(!canScan)
@@ -311,7 +323,7 @@ struct ScanFlowView: View {
 
     private var scanningState: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
-            LoadingLine(text: mode.scanningText)
+            LoadingLine(text: deviceOnly ? String(appLocalized: "Ürün adları cihazda okunuyor…") : mode.scanningText)
                 .frame(minHeight: Theme.minHit)
             Button("Vazgeç", action: cancelScan)
                 .buttonStyle(SecondaryButtonStyle())
@@ -368,20 +380,45 @@ struct ScanFlowView: View {
 
     /// UI-test hook: scans one generated placeholder, since PhotosPicker cannot be driven in tests.
     private func scanSample() {
+        if ProcessInfo.processInfo.arguments.contains("-printedFoodSample") {
+            let image = UIGraphicsImageRenderer(size: CGSize(width: 640, height: 280)).image { ctx in
+                UIColor.white.setFill()
+                ctx.fill(CGRect(x: 0, y: 0, width: 640, height: 280))
+                ("DOMATES" as NSString).draw(at: CGPoint(x: 45, y: 80), withAttributes:
+                    [.font: UIFont.boldSystemFont(ofSize: 90), .foregroundColor: UIColor.black])
+            }
+            addPhotos([image])
+            return
+        }
         startScan(with: [Self.samplePhoto()])
     }
 
-    private func startScan(with images: [UIImage]) {
+    private func startScan(with images: [UIImage], local: Bool = false) {
         guard !images.isEmpty, !isScanning else { return }
         AIDiagnostics.lastFailure = nil
+        deviceOnly = local
+        photoNotice = nil
         phase = .scanning
-        analytics.log(.scanStarted)
+        if !local { analytics.log(.scanStarted) }
         scanTask = Task { await runScan(images) }
     }
 
     private func runScan(_ images: [UIImage]) async {
         let data = await ScanImageDownscaler.jpegData(from: images)
         guard !Task.isCancelled else { return }
+        if deviceOnly {
+            let items = await PrintedFoodReader().read(data, names: KnowledgeContent.productNames)
+            guard !Task.isCancelled else { return }
+            phase = .idle
+            scanTask = nil
+            if items.isEmpty {
+                photoNotice = String(appLocalized: "Ürün adı okunamadı. Yazıya yaklaşarak tekrar dene.")
+            } else {
+                scannedItems = items
+                showReview = true
+            }
+            return
+        }
         guard !data.isEmpty else {
             phase = .failed(.nothingFound)
             return

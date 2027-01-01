@@ -1,6 +1,7 @@
 import NeYesemCore
 import SwiftUI
 import UIKit
+import Vision
 
 /// What a photo scan reads: shelves/packages (`photo`) or a grocery receipt (`receipt`).
 /// Drives texts, limits and which AI call `ScanFlowView` makes.
@@ -162,5 +163,53 @@ struct ScanCameraPicker: UIViewControllerRepresentable {
         func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
             onFinish()
         }
+    }
+}
+
+/// A separate, local-only reader. Never pass arbitrary receipt lines to the pantry.
+actor PrintedFoodReader {
+    func read(_ images: [Data], names: [String: IngredientGuide]) -> [ScannedItem] {
+        var lines: [String] = []
+        for image in images {
+            guard !Task.isCancelled else { return [] }
+            let request = VNRecognizeTextRequest()
+            request.recognitionLevel = .accurate
+            request.usesLanguageCorrection = false
+            if let supported = try? request.supportedRecognitionLanguages() {
+                let languages = supported.filter { $0.hasPrefix("tr") || $0.hasPrefix("en-") }
+                if !languages.isEmpty { request.recognitionLanguages = languages }
+            }
+            do {
+                try VNImageRequestHandler(data: image, options: [:]).perform([request])
+            } catch { continue }
+            for row in (request.results ?? []).prefix(180) {
+                if let match = row.topCandidates(1).first, match.confidence >= 0.65 {
+                    lines.append(match.string)
+                }
+            }
+        }
+        return Self.candidates(lines, names: names)
+    }
+
+    static func candidates(_ lines: [String], names: [String: IngredientGuide]) -> [ScannedItem] {
+        var seen = Set<String>()
+        var items: [ScannedItem] = []
+        for line in lines where line.count <= 96 {
+            // Allow a receipt price or a printed package size, never a qualifier like "milk free".
+            let words = line.split(whereSeparator: \.isWhitespace)
+            let product = words.prefix { !$0.contains(where: \.isNumber) }
+            let suffix = words.dropFirst(product.count)
+            guard suffix.allSatisfy({ word in
+                ["kg","g","gr","ml","l","tl","₺","€","$"].contains(word.lowercased()) ||
+                word.allSatisfy { $0.isNumber || ".,*%₺€$".contains($0) }
+            }) else { continue }
+            let key = TextSearch.fold(product.joined(separator: " "))
+            guard !key.isEmpty, let guide = names[key],
+                  seen.insert(guide.name).inserted else { continue }
+            items.append(ScannedItem(normalizedName: guide.name, displayName: IngredientNames.display(guide.name),
+                                     quantity: nil, unit: nil, brand: nil, category: guide.category, confidence: 0.5))
+            if items.count == 50 { break }
+        }
+        return items
     }
 }

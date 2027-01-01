@@ -50,6 +50,19 @@ final class ChefChatUITests: XCTestCase {
         XCTAssertTrue(app.buttons["paywall_close"].waitForExistence(timeout: 5))
     }
 
+    func testLocalStorageTipBeforeCloud() {
+        openChat()
+        let input = app.descendants(matching: .any)["chef_chat_input"].firstMatch
+        input.nyTapWhenHittable()
+        input.typeText("Domates nasıl saklanır?")
+        app.buttons["chef_chat_send"].nyTapWhenHittable()
+        XCTAssertTrue(app.nyElement(labelContaining: "oda sıcaklığında").waitForExistence(timeout: 10))
+        input.nyTapWhenHittable()
+        input.typeText("Pirinç nasıl tane tane olur?")
+        app.buttons["chef_chat_send"].nyTapWhenHittable()
+        XCTAssertTrue(app.nyElement(labelContaining: "ılık suda").waitForExistence(timeout: 15))
+    }
+
     func test43_firstTypedCloudQuestion() {
         openChat()
         // A vertical-axis TextField is exposed as a text field or a text view depending on the iOS version.

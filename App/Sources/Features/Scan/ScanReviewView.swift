@@ -5,13 +5,15 @@ import SwiftUI
 /// Only the items the user leaves selected are written, and only after "… dolabıma ekle".
 struct ScanReviewView: View {
     @Environment(KitchenStore.self) private var store
+    let deviceOnly: Bool
     let source: ScanMode
     let onDone: () -> Void
 
     @State private var drafts: [ScanDraft]
     @FocusState private var focusedField: ScanDraft.Field?
 
-    init(items: [ScannedItem], source: ScanMode = .photo, onDone: @escaping () -> Void) {
+    init(items: [ScannedItem], source: ScanMode = .photo, deviceOnly: Bool = false, onDone: @escaping () -> Void) {
+        self.deviceOnly = deviceOnly
         self.source = source
         self.onDone = onDone
         _drafts = State(initialValue: items.map(ScanDraft.init))
@@ -69,7 +71,7 @@ struct ScanReviewView: View {
                 .foregroundStyle(Color.inkSoft)
                 .frame(maxWidth: Theme.readingWidth, alignment: .leading)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(source == .receipt
+            Text(deviceOnly ? String(appLocalized: "Cihazda okundu. Eksik ürün olabilir. Doğru adları seç ve miktarları kendin gir.") : source == .receipt
                  ? String(appLocalized: "Miktarları fişteki satırlardan okuduk; tartılı ürünlerde kiloyu aynen aldık.")
                  : String(appLocalized: "Miktarı yalnızca pakette okunabildiyse doldurduk."))
                 .typeStyle(.footnote)

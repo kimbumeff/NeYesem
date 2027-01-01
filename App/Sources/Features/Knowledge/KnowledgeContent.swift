@@ -27,6 +27,39 @@ enum KnowledgeContent {
         }
     }()
 
+    // Exact TR/EN names only. Similar varieties and ambiguous translations are not interchangeable.
+    static let productNames: [String: IngredientGuide] = {
+        var names = [String: IngredientGuide]()
+        var ambiguous = Set<String>()
+        for guide in ingredients {
+            for name in [guide.name, IngredientNames.display(guide.name, in: .en)] {
+                let key = TextSearch.fold(name)
+                if let other = names[key], other.name != guide.name { ambiguous.insert(key) }
+                names[key] = guide
+            }
+        }
+        for key in ambiguous { names.removeValue(forKey: key) }
+        return names
+    }()
+
+    static func foodTip(_ question: String) -> String? {
+        let q = TextSearch.fold(question.trimmingCharacters(in: CharacterSet(charactersIn: " ?\n\t")))
+        let name: String
+        let store: Bool
+        if q.hasSuffix(" nasil saklanir") {
+            name = String(q.dropLast(" nasil saklanir".count))
+            store = true
+        } else if q.hasSuffix(" nasil secilir") {
+            name = String(q.dropLast(" nasil secilir".count))
+            store = false
+        } else if q.hasPrefix("how do i store ") || q.hasPrefix("how do i choose ") {
+            store = q.hasPrefix("how do i store ")
+            name = String(q.dropFirst(store ? "how do i store ".count : "how do i choose ".count))
+        } else { return nil }
+        guard let guide = productNames[name] else { return nil }
+        return store ? guide.displayStore : guide.displayChoose
+    }
+
     static let bundledCollections: [CuratedCollection] = {
         do {
             return try CuratedContentProvider.loadBundled()

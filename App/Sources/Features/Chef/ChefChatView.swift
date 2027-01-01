@@ -352,10 +352,17 @@ struct ChefChatView: View {
 
     private func localAnswer(_ text: String) -> String? {
         if let volume = KitchenMeasure.localVolume(text) { return volume }
-        guard let recipe, text == suggestions.first, !recipe.ingredients.isEmpty else { return nil }
+        let tip = KnowledgeContent.foodTip(text)
+        guard tip != nil || (recipe != nil && text == suggestions.first) else { return nil }
         if FoodReplyGuard.requiresReview(text) { return AIServiceError.foodSafety.message }
         let avoided = FoodReplyGuard.restrictions(store.preferences.allergies,
             questions: messages.filter { $0.role == .user }.map(\.text) + [text])
+        if let tip {
+            if FoodReplyGuard.requiresReview(tip) { return AIServiceError.foodSafety.message }
+            let conflicts = AllergyGuard.allergens(inText: text + " " + tip).intersection(avoided)
+            return conflicts.isEmpty ? tip : AIServiceError.unsafeRecipe(Array(conflicts)).message
+        }
+        guard let recipe, !recipe.ingredients.isEmpty else { return nil }
         let conflicts = AllergyGuard.allergens(in: recipe).intersection(avoided)
         if !conflicts.isEmpty { return AIServiceError.unsafeRecipe(Array(conflicts)).message }
         let persons = recipe.servings

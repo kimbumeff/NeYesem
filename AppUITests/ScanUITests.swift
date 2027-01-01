@@ -9,6 +9,7 @@ final class ScanUITests: XCTestCase {
         continueAfterFailure = false
         app = XCUIApplication()
         app.launchArguments = ["-uiTesting", "-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR"]
+        if name.contains("testPrintedFood") { app.launchArguments += ["-printedFoodSample","-testAIConsent"] }
         app.launch()
     }
 
@@ -49,6 +50,19 @@ final class ScanUITests: XCTestCase {
         search.typeText("Süt")
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Süt'")).firstMatch
             .waitForExistence(timeout: 5), "Confirmed scan items should be in the pantry")
+    }
+
+    func testPrintedFoodReview() {
+        app.nyTab("Ekle").tap()
+        app.buttons["add_scan"].nyTapWhenHittable()
+        app.buttons["scan_sample"].nyTapWhenHittable()
+        app.buttons["scan_local"].nyTapWhenHittable()
+        let item = toggle(named: "Domates")
+        XCTAssertTrue(item.waitForExistence(timeout: 25))
+        XCTAssertFalse(isOn(item))
+        XCTAssertFalse(app.buttons["scan_confirm"].isEnabled)
+        item.tap()
+        XCTAssertTrue(app.buttons["scan_confirm"].isEnabled)
     }
 
     // MARK: - Helpers
