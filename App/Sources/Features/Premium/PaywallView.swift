@@ -245,7 +245,7 @@ struct PaywallLayoutA: View {
                 title: subscriptions.isPremium
                     ? String(appLocalized: "Premium seninle")
                     : String(appLocalized: "Dolabını fotoğrafla doldur, tarifini Şef'e yazdır"),
-                message: String(appLocalized: "Ne Yesem? ücretsiz kalıyor. Premium, AI özelliklerini ay boyunca dert etmeden kullanmak isteyenler için."),
+                message: String(appLocalized: "Yedi özellik cihazda ücretsiz çalışır. Cihazda yapılan işlemler bulut hakkından düşmez."),
                 identifier: "paywall_variant_a"
             )
         }

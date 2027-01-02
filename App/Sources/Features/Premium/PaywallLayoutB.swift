@@ -31,7 +31,7 @@ struct PaywallLayoutB: View {
                         title: subscriptions.isPremium
                             ? String(appLocalized: "Premium seninle, afiyet olsun")
                             : String(appLocalized: "Dolabındakiler, Şef'in elinde lezzete dönüşsün"),
-                        message: String(appLocalized: "Ne Yesem? ücretsiz. Premium ile tarama, Şef, haftalık menü ve tabak analizi için daha fazla aylık hak kazanırsın."),
+                        message: String(appLocalized: "Yedi özellik cihazda ücretsiz çalışır. Cihazda yapılan işlemler bulut hakkından düşmez."),
                         identifier: "paywall_variant_b"
                     )
                 }
@@ -86,7 +86,7 @@ struct PaywallBenefitList: View {
                     )
                 }
             }
-            Text("Ücretsiz planda fotoğraf, fiş ve tabak hakları ayrıdır. Premium’da üçü aynı havuzu kullanır. Haklar ay başında yenilenir.")
+            Text(String(appLocalized: "Premium bulut hakları ay başında yenilenir. Fotoğraf, fiş ve tabak aynı hakkı paylaşır."))
                 .typeStyle(.footnote)
                 .foregroundStyle(Color.inkSoft)
                 .fixedSize(horizontal: false, vertical: true)
@@ -107,7 +107,7 @@ enum PaywallBenefitText {
     }
 
     static func quota(free: Int, premium: Int) -> String {
-        let freeText: String = free > 0 ? String(appLocalized: "Ücretsiz: ayda \(free)") : String(appLocalized: "Yalnızca Premium")
+        let freeText: String = free > 0 ? String(appLocalized: "Ücretsiz: ayda \(free)") : String(appLocalized: "Cihazda ücretsiz")
         return String(appLocalized: "\(freeText) · Premium: ayda \(premium)")
     }
 

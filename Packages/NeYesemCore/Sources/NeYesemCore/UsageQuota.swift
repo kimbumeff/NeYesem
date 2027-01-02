@@ -48,8 +48,8 @@ public struct UsageLimits: Equatable, Sendable {
     /// Monthly ceilings mirrored by firebase/ai-proxy/funding.js.
     /// No ad credits are issued without reconciled revenue.
     public static let funded = UsageLimits(
-        free: [.photoScan: 1, .receiptScan: 1, .dishAnalysis: 1, .chef: 1, .recipeImport: 1, .mealPlan: 1, .chefChat: 1],
-        premium: [.photoScan: 10, .receiptScan: 10, .dishAnalysis: 10, .chef: 30, .recipeImport: 6, .mealPlan: 4, .chefChat: 40],
+        free: [.photoScan: 0, .receiptScan: 0, .dishAnalysis: 0, .chef: 0, .recipeImport: 0, .mealPlan: 0, .chefChat: 0],
+        premium: [.photoScan: 1, .receiptScan: 1, .dishAnalysis: 1, .chef: 1, .recipeImport: 1, .mealPlan: 1, .chefChat: 6],
         separateFreeScans: true
     )
 

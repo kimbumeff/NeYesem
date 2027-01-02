@@ -9,7 +9,7 @@ final class ScanUITests: XCTestCase {
         continueAfterFailure = false
         app = XCUIApplication()
         app.launchArguments = ["-uiTesting", "-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR"]
-        if name.contains("testPrintedFood") { app.launchArguments += ["-printedFoodSample","-testAIConsent"] }
+        if name.contains("testPrintedFood") { app.launchArguments += ["-printedFoodSample","-testAIConsent"] } else { app.launchArguments.append("-mockCloudPlan") }
         app.launch()
     }
 

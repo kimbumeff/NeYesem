@@ -66,7 +66,7 @@ final class KitchenDesignUITests: XCTestCase {
     }
 
     func testIntroAndChef() {
-        let app = launch(extra: ["-showOnboarding"])
+        let app = launch(extra: ["-showOnboarding", "-mockCloudPlan"])
         XCTAssertTrue(app.buttons["onboarding_next"].nyWaitUntilHittable())
         nySnapshot("design-intro")
         app.buttons["onboarding_skip"].nyTapWhenHittable()

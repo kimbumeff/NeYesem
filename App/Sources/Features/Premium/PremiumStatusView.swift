@@ -182,7 +182,7 @@ struct PremiumStatusView: View {
         if subscriptions.isPremium {
             return PremiumFairUse(limits: flags.usageLimits).footerText
         }
-        return String(appLocalized: "Ücretsiz AI hakları ay başında yenilenir.")
+        return String(appLocalized: "Yedi özellik cihazda ücretsiz çalışır. Cihazda yapılan işlemler bulut hakkından düşmez.")
     }
 }
 
@@ -257,18 +257,15 @@ private struct UsageMeterRow: View {
     }
 
     private var valueText: String {
-        guard let remaining else {
+        if remaining == nil {
             let premiumLimit: Int = limits.limit(for: feature, tier: .premium)
             return String(appLocalized: "ayda \(premiumLimit)")
         }
-        let freeLimit = limits.limit(for: feature, tier: .free)
-        if freeLimit == 0 { return String(appLocalized: "Yalnızca Premium") }
-        return String(appLocalized: "\(remaining)/\(freeLimit) kaldı")
+        return String(appLocalized: "Cihazda ücretsiz")
     }
 
     private var valueColor: Color {
-        guard let remaining else { return .olive }
-        return remaining == 0 ? .cobalt : .ink
+        remaining == nil ? .olive : .ink
     }
 }
 

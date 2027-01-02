@@ -1,3 +1,4 @@
+import NeYesemCore
 import XCTest
 @testable import NeYesem
 
@@ -14,13 +15,15 @@ extension KitchenHostTests {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         let tracker = UsageTracker(subscriptions: SubscriptionStore(isEnabled: false), defaults: defaults, usesCloud: false)
-        let ai = AIClient(service: MockAIService(), gate: tracker, currentUID: { "fixture" }, defaults: defaults)
+        let paid = PaidImageGate()
+        let ai = AIClient(service: MockAIService(), gate: paid, currentUID: { "fixture" }, defaults: defaults)
         ai.sharingAllowed = true
         let input = [Data([1, 2, 3])]
         let first = try await ai.scan(images: input)
         let second = try await ai.scan(images: input)
         XCTAssertEqual(first, second)
-        XCTAssertEqual(tracker.remainingUses(.photoScan), 0)
+        XCTAssertEqual(paid.used, 1)
+        XCTAssertFalse(tracker.canUse(.photoScan))
         XCTAssertNil(ai.previousVision(ai.visionKey(.receiptScan, input)))
         XCTAssertNil(ai.previousVision(ai.visionKey(.photoScan, [Data([4])])))
         let key = ai.visionKey(.photoScan, input)
@@ -46,5 +49,31 @@ extension KitchenHostTests {
         let items = PrintedFoodReader.candidates(lines, names: KnowledgeContent.productNames)
         XCTAssertEqual(items.map(\.normalizedName), ["domates", "süt"])
         XCTAssertTrue(items.allSatisfy { $0.quantity == nil && $0.unit == nil && $0.confidence < 0.6 })
+    }
+}
+
+@MainActor private final class PaidImageGate: AIUsageGate {
+    var hasPremium = true
+    var used = 0
+    func canUse(_ feature: AIFeature) -> Bool { used == 0 }
+    func remainingUses(_ feature: AIFeature) -> Int? { nil }
+    func reserve(_ feature: AIFeature) async -> Bool { canUse(feature) }
+    func recordUse(_ feature: AIFeature) { used += 1 }
+}
+
+extension KitchenHostTests {
+    @MainActor func testFreeNoCloudEvenWithConsent() async throws {
+        let suite = "test.free." + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let tracker = UsageTracker(subscriptions: SubscriptionStore(isEnabled: false), defaults: defaults, usesCloud: false)
+        let ai = AIClient(service: MockAIService(), gate: tracker, currentUID: { "fixture" }, defaults: defaults)
+        ai.sharingAllowed = true
+        for feature in AIFeature.allCases {
+            do { _ = try await ai.checkAccess(feature); XCTFail("free dispatch") }
+            catch { XCTAssertEqual(error, .quotaExceeded(feature)) }
+            XCTAssertFalse(tracker.canUse(feature))
+        }
+        XCTAssertEqual(AIFeature.allCases.count, 7)
     }
 }

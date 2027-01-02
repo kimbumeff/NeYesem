@@ -1,6 +1,294 @@
 {
   "sourceLanguage": "tr",
   "strings": {
+    "Cihazda ücretsiz": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Free on device"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cihazda ücretsiz"
+          }
+        }
+      }
+    },
+    "Yedi özellik cihazda ücretsiz çalışır. Cihazda yapılan işlemler bulut hakkından düşmez.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seven features run free on your device. On-device actions never use cloud credits."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yedi özellik cihazda ücretsiz çalışır. Cihazda yapılan işlemler bulut hakkından düşmez."
+          }
+        }
+      }
+    },
+    "Premium bulut hakları ay başında yenilenir. Fotoğraf, fiş ve tabak aynı hakkı paylaşır.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premium cloud credits renew monthly. Photos, receipts and dish analysis share one allowance."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premium bulut hakları ay başında yenilenir. Fotoğraf, fiş ve tabak aynı hakkı paylaşır."
+          }
+        }
+      }
+    },
+    "Aylık bulut hakları": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monthly cloud credits"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aylık bulut hakları"
+          }
+        }
+      }
+    },
+    "Bulut AI için Premium gerekir. Cihazdaki özellikleri ücretsiz kullanabilirsin.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud AI requires Premium. You can use on-device features for free."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bulut AI için Premium gerekir. Cihazdaki özellikleri ücretsiz kullanabilirsin."
+          }
+        }
+      }
+    },
+    "Ayda %lld bulut işlemi. Fotoğraf, fiş ve tabak için toplam %lld, tarif oluşturma %lld, tarif aktarma %lld, menü %lld, sohbet %lld. Cihazda kullanım ücretsiz.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld cloud actions per month. Photos, receipts and dish analysis share %lld. Recipes %lld, imports %lld, meal plans %lld, chat %lld. On-device use is free."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayda %lld bulut işlemi. Fotoğraf, fiş ve tabak için toplam %lld, tarif oluşturma %lld, tarif aktarma %lld, menü %lld, sohbet %lld. Cihazda kullanım ücretsiz."
+          }
+        }
+      }
+    },
+    "Fotoğraf seçip cihazda oku. Yalnızca görünen ürün adlarını tanır.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a photo to read on device. Only visible product names are recognized."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotoğraf seçip cihazda oku. Yalnızca görünen ürün adlarını tanır."
+          }
+        }
+      }
+    },
+    "Başlık, Malzemeler ve Yapılışı bölümlerini ayrı satırlara yaz. Uyumlu tarif bağlantıları da okunabilir.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Put the title, Ingredients and Method on separate lines. Supported recipe links also work."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başlık, Malzemeler ve Yapılışı bölümlerini ayrı satırlara yaz. Uyumlu tarif bağlantıları da okunabilir."
+          }
+        }
+      }
+    },
+    "Domates nasıl saklanır?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How do I store tomato?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Domates nasıl saklanır?"
+          }
+        }
+      }
+    },
+    "2 su bardağı kaç ml?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How many ml in 2 tablespoons?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2 su bardağı kaç ml?"
+          }
+        }
+      }
+    },
+    "Elma nasıl seçilir?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How do I choose apple?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elma nasıl seçilir?"
+          }
+        }
+      }
+    },
+    "Ölçüleri, ürün seçimini ve saklamayı sor. Diğer sorular için Premium gerekir.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask about measurements, selecting produce and storage. Other questions require Premium."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ölçüleri, ürün seçimini ve saklamayı sor. Diğer sorular için Premium gerekir."
+          }
+        }
+      }
+    },
+    "Cihazdaki tariflerden öneriler": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On-device recipe suggestions"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cihazdaki tariflerden öneriler"
+          }
+        }
+      }
+    },
+    "Bu seçimle uygun tarif bulunamadı. Malzemeleri değiştirebilirsin.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No matching recipes. Try changing the ingredients."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu seçimle uygun tarif bulunamadı. Malzemeleri değiştirebilirsin."
+          }
+        }
+      }
+    },
+    "Cihazda porsiyon hesabı": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On-device portion lookup"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cihazda porsiyon hesabı"
+          }
+        }
+      }
+    },
+    "Yemeği seç. Değerler tarifin bir porsiyonu için tahminidir. Fotoğraftan ölçüm yapılmaz.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a dish. Values are estimated per recipe serving. No photo measurement is used."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yemeği seç. Değerler tarifin bir porsiyonu için tahminidir. Fotoğraftan ölçüm yapılmaz."
+          }
+        }
+      }
+    },
+    "Yemek adı": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dish name"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yemek adı"
+          }
+        }
+      }
+    },
+    "Besin bilgisi olan tarif bulunamadı.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No recipes with nutrition data found."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Besin bilgisi olan tarif bulunamadı."
+          }
+        }
+      }
+    },
     "Ürün adlarını cihazda oku": {
       "localizations": {
         "en": {

@@ -24,6 +24,7 @@ struct DishAnalysisView: View {
     @State private var phase: DishPhase = .idle
     @State private var analysisTask: Task<Void, Never>?
     @State private var analysis: DishAnalysis?
+    @State private var dishQuery = ""
     @State private var showsSimilar = false
     @State private var showsPaywall = false
     @State private var notice: String?
@@ -46,8 +47,11 @@ struct DishAnalysisView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Theme.sectionGap) {
-                DishHeader()
-                photoBlock
+                deviceDish
+                if ai.hasPremium {
+                    DishHeader()
+                    photoBlock
+                }
                 if let notice { noticeText(notice) }
                 if let message = history.userMessage { noticeText(message) }
                 if hasLegacy {
@@ -91,7 +95,7 @@ struct DishAnalysisView: View {
                 }
             }
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) { bottomPanel.readableContentWidth() }
+        .safeAreaInset(edge: .bottom, spacing: 0) { if ai.hasPremium { bottomPanel.readableContentWidth() } }
         .onAppear { history.loadIfNeeded() }
         .onDisappear { cancelAnalysis() }
         .onChange(of: ai.consentRevision) { _, _ in
@@ -369,9 +373,31 @@ struct DishAnalysisView: View {
     }
 
     private var remainingText: String {
-        guard let remaining: Int = ai.remainingUses(.dishAnalysis) else { return String(appLocalized: "Premium'la rahatça analiz edebilirsin.") }
-        if remaining <= 0 { return String(appLocalized: "Bu ayki ücretsiz analiz hakkın doldu.") }
-        return String(appLocalized: "Bu ay \(remaining) ücretsiz analiz hakkın kaldı.")
+        String(appLocalized: "Premium bulut hakları ay başında yenilenir. Fotoğraf, fiş ve tabak aynı hakkı paylaşır.")
+    }
+
+    private var deviceDish: some View {
+        let query = dishQuery.trimmingCharacters(in: .whitespacesAndNewlines)
+        let options = store.safeMatches.map(\.recipe).filter {
+            !$0.isAiGenerated && ($0.nutrition?.kcal ?? 0) > 0 &&
+                (query.isEmpty || TextSearch.matches($0.displayTitle, query: query))
+        }.prefix(6)
+        return VStack(alignment: .leading, spacing: Space.s3) {
+            SectionHeader(String(appLocalized: "Cihazda porsiyon hesabı"))
+            Text(String(appLocalized: "Yemeği seç. Değerler tarifin bir porsiyonu için tahminidir. Fotoğraftan ölçüm yapılmaz."))
+                .typeStyle(.footnote)
+            TextField(String(appLocalized: "Yemek adı"), text: $dishQuery)
+                .textFieldStyle(.roundedBorder)
+                .accessibilityIdentifier("local_dish_search")
+            if options.isEmpty { Text(String(appLocalized: "Besin bilgisi olan tarif bulunamadı.")) }
+            ForEach(Array(options)) { recipe in
+                NavigationLink {
+                    RecipeDetailView(recipe: recipe)
+                } label: {
+                    Text(verbatim: "\(recipe.displayTitle) · \(recipe.nutrition?.kcal ?? 0) kcal")
+                }
+            }
+        }
     }
 
     // MARK: Actions

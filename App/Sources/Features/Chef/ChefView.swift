@@ -49,6 +49,8 @@ struct ChefView: View {
                 VStack(alignment: .leading, spacing: Theme.sectionGap) {
                     header
                     ingredientsSection
+                    localRecipes
+                    if ai.hasPremium {
                     ChefModeSection(
                         options: $modeOptions,
                         soonItems: soonItems,
@@ -58,6 +60,7 @@ struct ChefView: View {
                     )
                     constraintsSection
                     if hasPreferenceNotes { preferencesNotice }
+                    }
                 }
                 .screenMargin()
                 .padding(.top, Space.s4)
@@ -117,7 +120,7 @@ struct ChefView: View {
         VStack(alignment: .leading, spacing: Space.s3) {
             SectionHeader(String(appLocalized: "Malzemeler"), count: selectedNames.isEmpty ? nil : selectedNames.count)
             if pantryItems.isEmpty {
-                Text("Dolabın şu an boş. Ne istediğini aşağıdaki nota yazabilirsin.")
+                Text("Dolabım")
                     .typeStyle(.reading)
                     .foregroundStyle(Color.inkSoft)
                     .fixedSize(horizontal: false, vertical: true)
@@ -227,6 +230,7 @@ struct ChefView: View {
 
     private var bottomPanel: some View {
         FolioBottomBar {
+            if ai.hasPremium {
             switch phase {
             case .loading:
                 workingLine
@@ -239,6 +243,7 @@ struct ChefView: View {
                 if !isOnline { OfflineNoticeCard() }
                 remainingLine
                 generateButton
+            }
             }
             if flags.isChefChatEnabled, !isLoading { chatLink }
         }
@@ -257,6 +262,29 @@ struct ChefView: View {
                 .foregroundStyle(Color.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("chef_remaining")
+        }
+    }
+
+    private var localRecipes: some View {
+        let selected = selectedNames
+        let results = store.safeMatches.filter { match in
+            (!self.onlyWhatIHave || match.tier == .canCookNow) && !match.recipe.isAiGenerated && (selected.isEmpty || match.recipe.ingredients.contains { item in
+                selected.contains { IngredientMatcher.matches(pantry: $0, recipe: item.name) }
+            })
+        }.prefix(5)
+        return VStack(alignment: .leading, spacing: Space.s3) {
+            SectionHeader(String(appLocalized: "Cihazdaki tariflerden öneriler"))
+            if results.isEmpty {
+                Text(String(appLocalized: "Bu seçimle uygun tarif bulunamadı. Malzemeleri değiştirebilirsin."))
+            }
+            ForEach(Array(results)) { match in
+                NavigationLink {
+                    RecipeDetailView(recipe: match.recipe)
+                } label: {
+                    Text(match.recipe.displayTitle)
+                }
+                .accessibilityIdentifier("local_recipe_" + match.recipe.id)
+            }
         }
     }
 
@@ -422,9 +450,7 @@ struct ChefView: View {
     }
 
     private var remainingText: String {
-        guard let remaining: Int = ai.remainingUses(.chef) else { return String(appLocalized: "Premium'la rahatça tarif isteyebilirsin.") }
-        if remaining <= 0 { return String(appLocalized: "Bu ayki ücretsiz tarif hakkın doldu.") }
-        return String(appLocalized: "Bu ay \(remaining) ücretsiz tarif hakkın kaldı.")
+        ai.hasPremium ? String(appLocalized: "Premium bulut hakları ay başında yenilenir. Fotoğraf, fiş ve tabak aynı hakkı paylaşır.") : String(appLocalized: "Cihazda ücretsiz")
     }
 
     // MARK: Actions

@@ -127,7 +127,7 @@ struct ScanFlowView: View {
             .accessibilityIdentifier("scan_gallery")
             Rule(.hair)
 
-            if !photos.isEmpty {
+            if !photos.isEmpty && aiClient.hasPremium {
                 Button {
                     startScan(with: photos.map(\.image), local: true)
                 } label: {
@@ -235,7 +235,7 @@ struct ScanFlowView: View {
                 }
             }
         }
-        if !isOnline || !aiClient.isAvailable {
+        if aiClient.hasPremium && (!isOnline || !aiClient.isAvailable) {
             noticeLine(String(appLocalized: "Bulut taraması kullanılamıyor. Ürün adlarını cihazda okuyabilirsin."), symbol: "text.viewfinder")
         }
     }
@@ -297,14 +297,7 @@ struct ScanFlowView: View {
                 if isScanning {
                     scanningState
                 } else {
-                    if let remaining: Int = aiClient.remainingUses(mode.feature) {
-                        Text(mode == .receipt
-                             ? String(appLocalized: "Bu dönem \(remaining) ücretsiz fiş okuma hakkın var.")
-                             : String(appLocalized: "Bu dönem \(remaining) ücretsiz tarama hakkın var."))
-                            .typeStyle(.footnote)
-                            .foregroundStyle(Color.inkSoft)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+                    if aiClient.hasPremium {
                     Button {
                         startScan(with: photos.map(\.image))
                     } label: {
@@ -313,6 +306,18 @@ struct ScanFlowView: View {
                     .buttonStyle(PrimaryButtonStyle())
                     .disabled(!canScan)
                     .accessibilityIdentifier("scan_start")
+                    } else if photos.isEmpty {
+                        Text(String(appLocalized: "Fotoğraf seçip cihazda oku. Yalnızca görünen ürün adlarını tanır."))
+                            .typeStyle(.footnote)
+                    } else {
+                        Button {
+                            startScan(with: photos.map(\.image), local: true)
+                        } label: {
+                            Text("Ürün adlarını cihazda oku")
+                        }
+                        .buttonStyle(PrimaryButtonStyle())
+                        .accessibilityIdentifier("scan_local")
+                    }
                 }
             }
             .padding(.horizontal, Theme.screenMargin)
@@ -380,7 +385,7 @@ struct ScanFlowView: View {
 
     /// UI-test hook: scans one generated placeholder, since PhotosPicker cannot be driven in tests.
     private func scanSample() {
-        if ProcessInfo.processInfo.arguments.contains("-printedFoodSample") {
+        if !aiClient.hasPremium || ProcessInfo.processInfo.arguments.contains("-printedFoodSample") {
             let image = UIGraphicsImageRenderer(size: CGSize(width: 640, height: 280)).image { ctx in
                 UIColor.white.setFill()
                 ctx.fill(CGRect(x: 0, y: 0, width: 640, height: 280))

@@ -298,10 +298,7 @@ struct RecipeImportView: View {
     }
 
     private var remainingText: String {
-        let base: String = String(appLocalized: "Cihazda okunan tarifler AI hakkından düşmez.")
-        guard let remaining: Int = ai.remainingUses(.recipeImport) else { return base }
-        if remaining <= 0 { return String(appLocalized: "Bu ayki ücretsiz AI düzenleme hakkın doldu. \(base)") }
-        return String(appLocalized: "Bu ay \(remaining) ücretsiz AI düzenleme hakkın kaldı.")
+        ai.hasPremium ? String(appLocalized: "Cihazda okunan tarifler AI hakkından düşmez.") : String(appLocalized: "Başlık, Malzemeler ve Yapılışı bölümlerini ayrı satırlara yaz. Uyumlu tarif bağlantıları da okunabilir.")
     }
 
     // MARK: Actions

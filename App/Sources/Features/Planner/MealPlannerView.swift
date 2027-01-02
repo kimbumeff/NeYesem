@@ -145,7 +145,7 @@ struct MealPlannerView: View {
                 .accessibilityIdentifier("planner_days_pager")
             VStack(alignment: .leading, spacing: Space.s4) {
                 PlannerMissingSection(items: items)
-                if ai.isAvailable {
+                if ai.hasPremium && ai.isAvailable {
                     if !isOnline { OfflineNoticeCard() }
                     aiButton(plan)
                 }

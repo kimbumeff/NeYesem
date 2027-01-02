@@ -104,6 +104,7 @@ struct RecipeImporter {
     }
 
     private func aiRecipe(text: String, sourceURL: URL?) async throws(RecipeImportFailure) -> Recipe {
+        guard ai.hasPremium else { throw .noRecipeOnPage }
         do {
             return try await ai.importRecipe(fromText: text, sourceURL: sourceURL)
         } catch let error as AIServiceError {

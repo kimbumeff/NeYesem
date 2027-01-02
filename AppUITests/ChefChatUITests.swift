@@ -8,6 +8,7 @@ final class ChefChatUITests: XCTestCase {
         continueAfterFailure = false
         app = XCUIApplication()
         app.launchArguments = ["-uiTesting", "-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR"]
+        if !name.contains("testLocalStorage") { app.launchArguments.append("-mockCloudPlan") }
         app.launch()
     }
 
@@ -18,6 +19,10 @@ final class ChefChatUITests: XCTestCase {
         XCTAssertTrue(openChef.waitForExistence(timeout: 5))
         openChef.tap()
 
+        if name.contains("testLocalStorage") {
+            XCTAssertFalse(app.buttons["chef_generate"].exists)
+            XCTAssertTrue(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'local_recipe_'")).firstMatch.waitForExistence(timeout: 8))
+        }
         let openChat = app.buttons["chef_open_chat"]
         XCTAssertTrue(openChat.waitForExistence(timeout: 5))
         openChat.tap()
@@ -37,7 +42,7 @@ final class ChefChatUITests: XCTestCase {
             .matching(NSPredicate(format: "label CONTAINS 'keten tohumu'")).firstMatch
         XCTAssertTrue(eggAnswer.waitForExistence(timeout: 15), "Mock chef should answer the egg question")
 
-        // Local questions still work after the one free cloud reply.
+        // A local answer does not use a cloud credit.
         let field = app.descendants(matching: .any)["chef_chat_input"].firstMatch
         field.nyTapWhenHittable()
         field.typeText("2 su bardağı kaç ml?")
@@ -47,7 +52,7 @@ final class ChefChatUITests: XCTestCase {
         field.nyTapWhenHittable()
         field.typeText("Pirinç nasıl tane tane olur?")
         app.buttons["chef_chat_send"].nyTapWhenHittable()
-        XCTAssertTrue(app.buttons["paywall_close"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.nyElement(labelContaining: "ılık suda").waitForExistence(timeout: 15))
     }
 
     func testLocalStorageTipBeforeCloud() {
@@ -60,7 +65,8 @@ final class ChefChatUITests: XCTestCase {
         input.nyTapWhenHittable()
         input.typeText("Pirinç nasıl tane tane olur?")
         app.buttons["chef_chat_send"].nyTapWhenHittable()
-        XCTAssertTrue(app.nyElement(labelContaining: "ılık suda").waitForExistence(timeout: 15))
+        XCTAssertTrue(app.buttons["paywall_close"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.nyElement(labelContaining: "ılık suda").exists)
     }
 
     func test43_firstTypedCloudQuestion() {
@@ -114,6 +120,10 @@ final class ChefChatUITests: XCTestCase {
         XCTAssertTrue(openChef.waitForExistence(timeout: 5))
         openChef.tap()
 
+        if name.contains("testLocalStorage") {
+            XCTAssertFalse(app.buttons["chef_generate"].exists)
+            XCTAssertTrue(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'local_recipe_'")).firstMatch.waitForExistence(timeout: 8))
+        }
         let openChat = app.buttons["chef_open_chat"]
         XCTAssertTrue(openChat.waitForExistence(timeout: 5))
         openChat.tap()

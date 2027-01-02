@@ -12,6 +12,7 @@ final class ImportUITests: XCTestCase {
         continueAfterFailure = false
         app = XCUIApplication()
         app.launchArguments = ["-uiTesting", "-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR"]
+        if !name.contains("StructuredNote") && !name.contains("LocalDish") { app.launchArguments.append("-mockCloudPlan") }
         app.launch()
     }
 
@@ -92,6 +93,19 @@ final class ImportUITests: XCTestCase {
         app.buttons["Tariflerim"].nyTapWhenHittable()
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Ev Usulü Mercimek Çorbası'")).firstMatch
             .waitForExistence(timeout: 5), "Imported recipe should be listed under Tariflerim")
+    }
+
+    func testLocalDish() {
+        openProfile()
+        let open = app.buttons["profile_dish_analysis"]
+        scrollUntilHittable(open)
+        open.tap()
+        let query = app.textFields["local_dish_search"]
+        query.nyTapWhenHittable()
+        query.typeText("Menemen")
+        let match = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Menemen' AND label CONTAINS 'kcal'")).firstMatch
+        XCTAssertTrue(match.waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["dish_analyze"].exists)
     }
 
     func test02_dishAnalysisShowsNutritionAndSimilarRecipes() {

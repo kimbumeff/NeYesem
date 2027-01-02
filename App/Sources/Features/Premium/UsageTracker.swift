@@ -74,18 +74,32 @@ final class UsageTracker: AIUsageGate {
     static func makeForUITesting(subscriptions: SubscriptionStore) -> UsageTracker {
         let defaults = UserDefaults(suiteName: uiTestingSuiteName) ?? .standard
         defaults.removePersistentDomain(forName: uiTestingSuiteName)
-        return UsageTracker(subscriptions: subscriptions, defaults: defaults, usesCloud: false)
+        let tracker = UsageTracker(subscriptions: subscriptions, defaults: defaults, usesCloud: false)
+        #if DEBUG && targetEnvironment(simulator)
+        tracker.mockCloudPlan = ProcessInfo.processInfo.arguments.contains("-mockCloudPlan")
+        #endif
+        return tracker
     }
 
-    var tier: UsageTier { subscriptions.isPremium ? .premium : .free }
+    #if DEBUG && targetEnvironment(simulator)
+    private var mockCloudPlan = false
+    #endif
+    var hasPremium: Bool {
+        #if DEBUG && targetEnvironment(simulator)
+        if mockCloudPlan { return true }
+        #endif
+        return subscriptions.isPremium
+    }
+    var tier: UsageTier { hasPremium ? .premium : .free }
 
     // MARK: AIUsageGate
 
     func canUse(_ feature: AIFeature) -> Bool {
-        quota.canUse(feature, tier: tier, limits: limits, at: now(), calendar: calendar)
+        hasPremium && quota.canUse(feature, tier: tier, limits: limits, at: now(), calendar: calendar)
     }
 
     func recordUse(_ feature: AIFeature) {
+        guard hasPremium else { return }
         quota = quota.recording(feature, at: now(), calendar: calendar)
         persist()
     }

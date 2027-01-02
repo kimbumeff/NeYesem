@@ -110,23 +110,23 @@ struct FundedUsageTests {
         let quota = UsageQuota(period: UsagePeriod(containing: now, calendar: utc),
                                counts: [.chefChat: 2, .chef: 1, .photoScan: 6, .receiptScan: 4, .recipeImport: 1, .mealPlan: 1])
         for feature in AIFeature.allCases {
-            #expect(quota.canUse(feature, tier: .free, limits: limits, at: now, calendar: utc) == (feature == .dishAnalysis))
+            #expect(quota.canUse(feature, tier: .free, limits: limits, at: now, calendar: utc) == false)
         }
         #expect(!quota.canUse(.dishAnalysis, tier: .premium, limits: limits, at: now, calendar: utc))
-        #expect(quota.remaining(.chef, tier: .premium, limits: limits, at: now, calendar: utc) == 29)
+        #expect(quota.remaining(.chef, tier: .premium, limits: limits, at: now, calendar: utc) == 0)
     }
 
-    @Test("Free features have separate allowances. Premium image features share ten uses.")
+    @Test("Free is local only. Premium has ten actions and one shared image.")
     func limits() {
         let limits = UsageLimits.funded
-        let expected: [AIFeature: Int] = [.chef: 30, .recipeImport: 6, .mealPlan: 4, .chefChat: 40]
+        let expected: [AIFeature: Int] = [.chef: 1, .recipeImport: 1, .mealPlan: 1, .chefChat: 6]
         for feature in AIFeature.allCases {
-            #expect(limits.limit(for: feature, tier: .free) == 1)
+            #expect(limits.limit(for: feature, tier: .free) == 0)
             let quota = UsageQuota().recording(feature, at: now, calendar: utc)
             for other in AIFeature.allCases {
-                #expect(quota.canUse(other, tier: .free, limits: limits, at: now, calendar: utc) == (other != feature))
+                #expect(quota.canUse(other, tier: .free, limits: limits, at: now, calendar: utc) == false)
             }
-            #expect(limits.limit(for: feature, tier: .premium) == (expected[feature] ?? 10))
+            #expect(limits.limit(for: feature, tier: .premium) == (expected[feature] ?? 1))
         }
     }
 }

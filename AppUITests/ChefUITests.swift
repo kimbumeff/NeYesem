@@ -7,7 +7,7 @@ final class ChefUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
         app = XCUIApplication()
-        app.launchArguments = ["-uiTesting", "-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR"]
+        app.launchArguments = ["-uiTesting", "-mockCloudPlan", "-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR"]
         app.launch()
     }
 

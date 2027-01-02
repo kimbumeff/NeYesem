@@ -63,6 +63,7 @@ protocol AIService: AnyObject {
 /// Implemented by the subscription feature (`UsageTracker`).
 @MainActor
 protocol AIUsageGate: AnyObject {
+    var hasPremium: Bool { get }
     func canUse(_ feature: AIFeature) -> Bool
     func recordUse(_ feature: AIFeature)
     /// Remaining free uses this period, or `nil` when Premium hides the remaining balance.
@@ -85,7 +86,7 @@ final class AIClient {
     var historyOwner: String? { currentUID() }
 
     func canComplete(_ revision: UUID) -> Bool {
-        !Task.isCancelled && revision == consentRevision && sharingAllowed
+        hasPremium && !Task.isCancelled && revision == consentRevision && sharingAllowed
     }
 
     func confirmAccess(_ revision: UUID) throws(AIServiceError) {
@@ -134,7 +135,8 @@ final class AIClient {
         }
     }
 
-    var isAvailable: Bool { service.isAvailable }
+    var hasPremium: Bool { gate.hasPremium }
+    var isAvailable: Bool { service.isAvailable && hasPremium }
 
     func remainingUses(_ feature: AIFeature) -> Int? { gate.remainingUses(feature) }
 
@@ -159,7 +161,7 @@ final class AIClient {
     @ObservationIgnored private var expiration: Task<Void, Never>?
 
     func visionKey(_ feature: AIFeature, _ images: [Data]) -> VisionKey? {
-        guard !Task.isCancelled, sharingAllowed, service.isAvailable, let owner = currentUID(),
+        guard !Task.isCancelled, sharingAllowed, isAvailable, let owner = currentUID(),
               !images.isEmpty, images.count <= ImageCompressor.maxImages else { return nil }
         return VisionKey(owner: owner, language: ContentLocale.current.rawValue, feature: feature,
                          digests: images.map { Data(SHA256.hash(data: $0)) })
@@ -220,6 +222,7 @@ final class AIClient {
     }
 
     func checkAccess(_ feature: AIFeature) async throws(AIServiceError) -> UUID {
+        guard hasPremium else { throw .quotaExceeded(feature) }
         let revision = consentRevision
         guard service.isAvailable else { throw .notConfigured }
         guard let uid = currentUID() else { throw .signInRequired }
@@ -228,7 +231,7 @@ final class AIClient {
         guard budget.allows(cap: dailyCap(), at: date, calendar: .current) else { throw .dailyLimitReached }
         guard gate.canUse(feature) else { throw .quotaExceeded(feature) }
         guard await gate.reserve(feature) else { throw .quotaExceeded(feature) }
-        guard currentUID() == uid, sharingAllowed, revision == consentRevision else { throw .sharingPermissionRequired }
+        guard hasPremium, currentUID() == uid, sharingAllowed, revision == consentRevision else { throw .sharingPermissionRequired }
         guard !Task.isCancelled else { throw .unavailable }
         budget = budget.recording(at: date, calendar: .current)
         return revision

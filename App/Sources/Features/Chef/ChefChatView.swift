@@ -43,7 +43,10 @@ struct ChefChatView: View {
 
     /// Recipe-specific questions when opened from a recipe, the general ones otherwise.
     private var suggestions: [String] {
-        recipeTitle.map(Self.recipeSuggestions(for:)) ?? Self.suggestions
+        if ai.hasPremium { return recipeTitle.map(Self.recipeSuggestions(for:)) ?? Self.suggestions }
+        var local = [String(appLocalized: "Domates nasıl saklanır?"), String(appLocalized: "2 su bardağı kaç ml?"), String(appLocalized: "Elma nasıl seçilir?")]
+        if let recipeTitle { local[0] = Self.recipeSuggestions(for: recipeTitle)[0] }
+        return local
     }
     private static let maxDraftLength = ChefChatPrompts.maxMessageLength
     private static let bottomAnchor = "chef_chat_bottom"
@@ -79,7 +82,7 @@ struct ChefChatView: View {
                     if let failure {
                         errorBlock(failure)
                             .padding(.top, Space.s3)
-                    } else if !isOnline {
+                    } else if ai.hasPremium && !isOnline {
                         OfflineNoticeCard()
                             .padding(.top, Space.s3)
                     } else if !isSending, messages.last?.role == .user {
@@ -132,7 +135,7 @@ struct ChefChatView: View {
                 .typeStyle(.title1)
                 .foregroundStyle(Color.ink)
                 .accessibilityAddTraits(.isHeader)
-            Text("Dolabını biliyorum. Ne pişireceğini, neyin yerine ne koyacağını sor.")
+            Text(ai.hasPremium ? String(appLocalized: "Dolabını biliyorum. Ne pişireceğini, neyin yerine ne koyacağını sor.") : String(appLocalized: "Ölçüleri, ürün seçimini ve saklamayı sor. Diğer sorular için Premium gerekir."))
                 .typeStyle(.lede)
                 .foregroundStyle(Color.cobalt)
                 .fixedSize(horizontal: false, vertical: true)
@@ -314,9 +317,7 @@ struct ChefChatView: View {
     }
 
     private var remainingText: String {
-        guard let remaining: Int = ai.remainingUses(.chefChat) else { return String(appLocalized: "Premium'la rahatça sorabilirsin") }
-        if remaining <= 0 { return String(appLocalized: "Bu ayki soru hakkın doldu") }
-        return String(appLocalized: "Bu ay \(remaining) soru hakkın kaldı")
+        ai.hasPremium ? String(appLocalized: "Premium bulut hakları ay başında yenilenir. Fotoğraf, fiş ve tabak aynı hakkı paylaşır.") : String(appLocalized: "Cihazda ücretsiz")
     }
 
     /// Pantry names (items going off first), allergies, dislikes and onboarding diets.
@@ -346,7 +347,7 @@ struct ChefChatView: View {
     private func prefillRecipeQuestion() {
         guard !didPrefill else { return }
         didPrefill = true
-        guard let recipeTitle, messages.isEmpty, draft.isEmpty else { return }
+        guard ai.hasPremium, let recipeTitle, messages.isEmpty, draft.isEmpty else { return }
         draft = String(Self.recipeQuestion(for: recipeTitle).prefix(Self.maxDraftLength))
     }
 
@@ -391,6 +392,11 @@ struct ChefChatView: View {
             messages.append(contentsOf: [turn, response])
             return
         }
+        if FoodReplyGuard.requiresReview(question) {
+            failure = .foodSafety
+            return
+        }
+        guard ai.hasPremium else { draft = question; showsPaywall = true; return }
         messages.append(turn)
         requestReply()
     }

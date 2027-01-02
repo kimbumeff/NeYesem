@@ -15,7 +15,7 @@ final class PantryInputUITests: XCTestCase {
     }
 
     private func launch(_ extra: [String] = []) {
-        app.launchArguments = ["-uiTesting", "-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR"] + extra
+        app.launchArguments = ["-uiTesting", "-mockCloudPlan", "-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR"] + extra
         app.launch()
     }
 

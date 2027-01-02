@@ -68,7 +68,7 @@ struct PaywallFeatureList: View {
                 )
                 PaywallRuledRow(
                     symbol: "calendar",
-                    title: String(appLocalized: "Ay sonunu bekleme"),
+                    title: String(appLocalized: "Aylık bulut hakları"),
                     text: PremiumFairUse(limits: limits).paywallText,
                     showsRule: false
                 )
@@ -95,13 +95,7 @@ struct PaywallFreeList: View {
                 .typeStyle(.reading)
                 .foregroundStyle(Color.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            Group {
-                if AIFeature.allCases.allSatisfy({ limits.limit(for: $0, tier: .free) == 1 }) {
-                    Text("Her AI özelliğini ayda bir kez ücretsiz kullanabilirsin. Fotoğraf, fiş ve tabak analizi ayrı sayılır.")
-                } else {
-                    Text("Ücretsiz planda her AI özelliğinin aylık hakkı ayrıdır. Kalan haklarını Profil’de görebilirsin.")
-                }
-            }
+            Text(String(appLocalized: "Yedi özellik cihazda ücretsiz çalışır. Cihazda yapılan işlemler bulut hakkından düşmez."))
                 .typeStyle(.footnote)
                 .foregroundStyle(Color.inkSoft)
                 .fixedSize(horizontal: false, vertical: true)
