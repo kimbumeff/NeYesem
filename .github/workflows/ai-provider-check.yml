@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   integrated:
-    if: github.repository == 'kimbumeff/NeYesem' && github.actor == github.repository_owner && github.run_attempt == 1 && github.event.before == 'ac76fb98118944509db42feb28616802be101756'
+    if: github.repository == 'kimbumeff/NeYesem' && github.actor == github.repository_owner && github.run_attempt == 1 && github.event.before == 'eeea2a5a4adebaeffa3d8ef2f149fd750055d8d3'
     runs-on: xcode-27
     timeout-minutes: 65
     steps:
@@ -87,11 +87,12 @@ jobs:
         timeout-minutes: 26
         run: |
           set -euo pipefail
-          sim=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; a=[x for r in reversed(list(d)) if "iOS-27" in r for x in d[r] if x["name"].startswith("iPhone")]; print(next((x["udid"] for x in a if x["name"]=="iPhone Duo"),a[0]["udid"]))')
+          sim=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; a=[x for r in reversed(list(d)) if "iOS-27" in r for x in d[r] if x["name"].startswith("iPhone") and "Duo" not in x["name"]]; print(next((x["udid"] for x in a if x["name"]=="iPhone 17 Pro"),a[0]["udid"]))')
           trap 'xcrun simctl shutdown "$sim" || true' EXIT
           xcrun simctl bootstatus "$sim" -b
           if xcrun simctl get_app_container "$sim" com.neyesem.app app >/dev/null 2>&1; then exit 1; fi
           echo 'SDK27 fresh simulator app absent'
+          xcrun simctl io "$sim" screenshot "$RUNNER_TEMP/boot.png"
           log="$RUNNER_TEMP/iPhone.log"
           result="$RUNNER_TEMP/launch.xcresult"
           xcrun simctl list devices available | awk -v id="$sim" '/^-- / {runtime=$0} index($0,id){print "SDK27 device",runtime,$0}'
